@@ -25,7 +25,7 @@ OSPS IDs name requirements of the OpenSSF security baseline. A removed ID is not
 | ID | Control | Held by | Backed by | Done by |
 |---|---|---|---|---|
 | F1 | One rule file, AGENTS.md, and CLAUDE.md is one line pointing to it. | report | The AGENTS.md convention, which Codex and Copilot read; agentready tier 1 | codeworthy reads the files |
-| F2 | The rule file stays within its budget, every path it names exists, and the standard's own block matches word for word. | report | The article; agentready: keep it concise and link out | codeworthy counts words and paths |
+| F2 | The rule file stays within its budget, every path it names exists, and the standard's own block matches word for word. | report | [The article](https://blog.kunchenguid.com/p/your-agentsmd-is-a-neural-net); agentready: keep it concise and link out | codeworthy counts words and paths |
 | F3 | removed: The rule file is trained from real sessions, and the report shows the last pass. | - | removed by the owner | backpass is not asked of a project |
 | F4 | The README says what the project is and gives the first command. Every path it names exists. | report | agentready tier 1, README structure; OSPS-DO-01.01 | codeworthy reads the file |
 | F5 | The project's vision is written with the vision skill, and the owner approved it. | report | The owner's ruling; kunchenguid/vision; spec-kit's constitution file | the vision skill, which codeworthy installs |

@@ -12,7 +12,9 @@ It asks three things before anything is built.
 ## Results
 
 Checked on Dec 16, 2026 with TLC 2.19, from tla2tools 1.7.4: 24 setups and 5 control runs.
-A run named W or C is a control run and must fail: it shows that the setups that hold do reach a main with both changes in it.
+A run named W or C is a control run and must fail.
+A W run shows that the setups that hold do reach a main with both changes in it.
+A C run shows that a setting does get loosened, or tightened.
 A run that fails stops at the first broken promise, so its number of states is smaller than the whole and can differ from one run to the next.
 
 ## What changed in the design

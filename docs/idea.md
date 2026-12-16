@@ -34,6 +34,14 @@ codeworthy is a new project with its own repository, not a new version of it.
 baseline stays as it is, and moving projects across is later work, after codeworthy is done.
 [roj](https://github.com/rojcarranza/roj) is the second project codeworthy is meant to pass on.
 
+## How it fits roj, the three agents and the article
+
+roj runs codeworthy's gate and keeps the output as proof.
+roj also loads codeworthy's skill.
+codeworthy stays its own program and works where roj is absent.
+One guard script serves Claude Code, Copilot and Codex: each passes the command as JSON, and exit code 2 refuses it.
+The rule file's budget follows the article [Your AGENTS.md is a neural net](https://blog.kunchenguid.com/p/your-agentsmd-is-a-neural-net).
+
 ## Decisions
 
 The owner answered each of these. The full standard is in [standard.md](standard.md).
@@ -41,7 +49,7 @@ The owner answered each of these. The full standard is in [standard.md](standard
 | # | Question | Decision | What it gives up |
 |---|---|---|---|
 | 1 | Who is it for? | A core any project can adopt, with the owner's own tools as a separate pack. | One single list. |
-| 2 | What does a 95 to 100% coverage floor bind? | A change is refused under 95% of its changed lines. 100% is printed as the target. Whole-project coverage is printed and may not fall. | Changes that were only listed before are now refused. |
+| 2 | What does a 95 to 100% coverage floor bind? | A change is refused under 95% of its changed lines. 100% is printed as the target. | Changes that were only listed before are now refused. |
 | 3 | Which languages come first? | Rust, Shell and codeworthy's own language, which the design picks. Python is next. Each other language joins with the first project that uses it. | Reach at the start. |
 | 4 | Does a project need [backpass](https://github.com/kunchenguid/backpass)? | No. It is used only inside codeworthy's own repository. | A project's rule file is not trained from its sessions by the standard. |
 | 5 | Does the standard carry a `.no-mistakes.yaml`? | No file, and the standard says nothing about AI review. A project may still use [no-mistakes](https://github.com/kunchenguid/no-mistakes). | The report cannot show a project whose changes no second agent reads. |
@@ -67,7 +75,7 @@ These were put forward with the answers above and have had neither a yes nor a n
 1. "Review in backpass", part of the answer to question 4, means backpass's own review step inside codeworthy.
 2. A private project's report lists the three ways around the stored proof.
 3. Plug-ins have four limits: one may add a check and never loosen a core one; the project names the pack at an exact version with a checksum; a plug-in that fails to load reads as not run, and a gate then refuses; and the report prints its results under the pack's name.
-4. Decision records live in `docs/adr`. codeworthy's own planning records live in `docs/decisions/`, as its plan-first rule names them.
+4. Decision records live in `docs/adr`.
 
 ## Order of work
 
@@ -103,6 +111,8 @@ The rule that holds until the build plan is approved is in [AGENTS.md](../AGENTS
 
 | Subject | What is open |
 |---|---|
+| Whole-project coverage | C3 in [standard.md](standard.md) says it is printed and may not fall, and the same document cuts the program's job of comparing it with main. |
+| The decision log's folder | Proposal 4 says `docs/adr`, and the plan-first rule for codeworthy's own planning names `docs/decisions/`. |
 | The program's language and shape | Rust as one binary, or Python. It must suit plug-ins. |
 | How a plug-in is loaded | In the same process, or as a program of its own, as Terraform does. |
 | How a language is added | A data file per language, or code per language. |

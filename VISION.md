@@ -32,7 +32,7 @@ The agent writes the fixes, and the project's owner approves one pull request.
 
 A failing change is refused, and a passing gate means the branch passed with all of main in it.
 Where main and a change set a check differently, the stricter setting counts.
-No test is retried, focused or skipped without a condition and a reason.
+No test is retried or focused, and none is skipped without a condition and a reason.
 A change covers at least 95% of its changed lines, and the target is 100%.
 A line no test should cover carries a marker with a reason.
 Every skip, silenced check and looser setting is listed.
