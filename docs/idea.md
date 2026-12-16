@@ -1,0 +1,125 @@
+# The idea behind codeworthy
+
+Status: draft
+
+## In one sentence
+
+codeworthy is one written standard, a small program that proves a project meets it, and a skill that lets any coding agent close the gaps.
+Existing, proven tools do the checking.
+
+The program reads a project, new or existing, and tailors what depends on it.
+It calls no model and asks no questions.
+It prints a compliance report and a hand-over for the agent: ordered fixes, a done-when check for each and a never list.
+The report is the contract: the program writes it, the agent fixes what it names and the project's owner approves one pull request.
+
+```mermaid
+flowchart LR
+  project[A project] --> program[codeworthy runs the pinned tools]
+  program --> report[Report and hand-over]
+  report --> agent[An agent fixes the gaps]
+  agent --> project
+  report --> owner[The owner approves one pull request]
+```
+
+## The problem it answers
+
+A project that coding agents work in needs one standard they can follow and a way to show they followed it.
+The standard should improve quality, security, reliability, readability and maintainability.
+It covers the rule files and documents, tests and coverage, lint and limits, secrets and scans, and the agent's own commands.
+It should work for the languages the owner uses and for Claude Code, Copilot and Codex.
+
+Today's [baseline](https://github.com/rojcarranza/baseline) is the earlier attempt.
+codeworthy is a new project with its own repository, not a new version of it.
+baseline stays as it is, and moving projects across is later work, after codeworthy is done.
+[roj](https://github.com/rojcarranza/roj) is the second project codeworthy is meant to pass on.
+
+## How it fits roj, the three agents and the article
+
+roj runs codeworthy's gate and keeps the output as proof.
+roj also loads codeworthy's skill.
+codeworthy stays its own program and works where roj is absent.
+One guard script serves Claude Code, Copilot and Codex: each passes the command as JSON, and exit code 2 refuses it.
+The rule file's budget follows the article [Your AGENTS.md is a neural net](https://blog.kunchenguid.com/p/your-agentsmd-is-a-neural-net).
+
+## Decisions
+
+The owner answered each of these. The full standard is in [standard.md](standard.md).
+
+| # | Question | Decision | What it gives up |
+|---|---|---|---|
+| 1 | Who is it for? | A core any project can adopt, with the owner's own tools as a separate pack. | One single list. |
+| 2 | What does a 95 to 100% coverage floor bind? | A change is refused under 95% of its changed lines. 100% is printed as the target. | Changes that were only listed before are now refused. |
+| 3 | Which languages come first? | Rust, Shell and codeworthy's own language, which the design picks. Python is next. Each other language joins with the first project that uses it. | Reach at the start. |
+| 4 | Does a project need [backpass](https://github.com/kunchenguid/backpass)? | No. It is used only inside codeworthy's own repository. | A project's rule file is not trained from its sessions by the standard. |
+| 5 | Does the standard carry a `.no-mistakes.yaml`? | No file, and the standard says nothing about AI review. A project may still use [no-mistakes](https://github.com/kunchenguid/no-mistakes). | The report cannot show a project whose changes no second agent reads. |
+| 6, 15 | Where does it live, and what is it called? | A new public repository named codeworthy. Like seaworthy: inspected, and found fit to ship. | Today's baseline is not evolved in place. |
+| 7 | What else joins? | Mutation testing on changed code, run on demand. | A wider security scanner, a complexity limit, a duplication check and an update tool stay out. |
+| 8 | What does refusing skipped tests refuse? | Focus markers and bare skips. A skip with a condition and a reason is counted. | A stricter rule with no skips at all. |
+| 9 | How much does codeworthy do itself? | It owns the standard, the report and the hand-over, and runs existing tools. | Control over each check. |
+| 10 | Which secret scanner? | One dedicated scanner, betterleaks or gitleaks, and none of its own. | A check that needs no extra tool. |
+| 11 | Which more kinds of test join? | Declared test layers, and at least one functional test. | A required contract test, the host's code scanning and a policy engine. |
+| 12 | Who installs the tools? | Each project pins exact versions, a tool manager installs them and codeworthy checks the match. | A program that needs nothing else installed. |
+| 14 | What is in the first version? | 12 rules and six program jobs, proven on codeworthy and then roj. The program only checks, and the agent writes every file. Question 13, who writes files, folded into this one. | Documents, dependencies, workflows, the agent guard and the pack wait. |
+| 16 | What holds a private project? | A stored proof of each passed gate and the agent's guard, which refuses a push without one. This comes after the first version. | The host's own refusal. A merge on the website, a push from another computer and two changes that only fail together stay open. |
+| 17 | What may a pack hold? | It may bring plug-ins, code that runs inside codeworthy. After the first version. | A smaller and safer pack of settings only. |
+| 18 | Where does a report live? | In the pull request. Nothing is kept in the project. | A report that can be read without the host. |
+| 19 | Which documents must every project keep? | A decision log only, as control F8, after the first version. | A required product document and architecture file. |
+
+Also ruled: no rule asks for a nightly run on the main branch.
+
+### Proposals that stand unless the owner says no
+
+These were put forward with the answers above and have had neither a yes nor a no.
+
+1. "Review in backpass", part of the answer to question 4, means backpass's own review step inside codeworthy.
+2. A private project's report lists the three ways around the stored proof.
+3. Plug-ins have four limits: one may add a check and never loosen a core one; the project names the pack at an exact version with a checksum; a plug-in that fails to load reads as not run, and a gate then refuses; and the report prints its results under the pack's name.
+4. Decision records live in `docs/adr`.
+
+## Order of work
+
+```mermaid
+flowchart TB
+  subgraph pre[Before building]
+    direction LR
+    idea[1 Idea: VISION.md] --> prd[2 PRD: docs/PRD.md]
+    prd <--> spike[2a Prototype or spike]
+    prd --> design[3 Design: docs/ARCHITECTURE.md]
+    design --> log[3a Decision log]
+    design --> structure[3b Code structure plan]
+    design --> plan[4 Build plan: docs/BUILD-PLAN.md]
+  end
+  subgraph during[Building]
+    direction LR
+    rules[AGENTS.md from baseline] --> build[5 Build, one piece at a time]
+    build --> converge[Compare the code with the PRD and design]
+    converge -- gaps --> build
+  end
+  subgraph post[After building]
+    direction LR
+    release[6 Release and changelog] --> docs[Docs] --> retro[Retrospective] --> refresh[Refresh VISION.md, AGENTS.md and decisions]
+  end
+  pre -- build plan approved --> during
+  during -- converged --> post
+```
+
+"AGENTS.md from baseline" means today's baseline, because codeworthy cannot check a project before it is built.
+The rule that holds until the build plan is approved is in [AGENTS.md](../AGENTS.md).
+
+## Still open for the design
+
+| Subject | What is open |
+|---|---|
+| Whole-project coverage | C3 in [standard.md](standard.md) says it is printed and may not fall, and the same document cuts the program's job of comparing it with main. |
+| The decision log's folder | Proposal 4 says `docs/adr`, and the plan-first rule for codeworthy's own planning names `docs/decisions/`. |
+| The program's language and shape | Rust as one binary, or Python. It must suit plug-ins. |
+| How a plug-in is loaded | In the same process, or as a program of its own, as Terraform does. |
+| How a language is added | A data file per language, or code per language. |
+| The report's machine form | JSON or SARIF, and what roj stores. |
+| How the vision skill is installed | Its installer needs Node, and its review board starts a local web page. A locked-down computer may have neither. |
+| How projects move from today's baseline | The order, after codeworthy is done. |
+| Windows and Git Bash | How the program and the tools run there. |
+| backpass inside codeworthy | How the repository trains the rule text it ships. A lesson becomes a lint step or a test first, and a written rule last. |
+| When a private project's branch takes in main | The host does not hold it there on a free plan. |
+| A linter's own settings file | How main's copy is read, so that the stricter setting counts there too. |
+| Where slow tests run | The whole suite, and tests that need a network or a simulator, need a moment: the gate, or before a release. |
