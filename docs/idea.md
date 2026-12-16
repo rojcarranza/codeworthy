@@ -14,8 +14,7 @@ The report is the contract: the program writes it, the agent fixes what it names
 
 ```mermaid
 flowchart LR
-  project[A project] --> program[codeworthy checks it]
-  tools[Pinned tools] --> program
+  project[A project] --> program[codeworthy runs the pinned tools]
   program --> report[Report and hand-over]
   report --> agent[An agent fixes the gaps]
   agent --> project
