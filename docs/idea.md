@@ -74,11 +74,11 @@ The owner read Addy Osmani's article on testing for coding agents and chose a fi
 - Question 11: from declared layers plus one functional test, to all six layers required in every project. What the rule proves: each layer exists, runs and passes on every change. What it does not prove: that the important journeys are covered, because one passing test is enough for a layer. C2, a model run that fails on purpose (T14), the skill's end-to-end test for each key flow, and mutation testing on demand cover part of that.
 - Question 3: Swift joins next, and Python follows it.
 
-The same answer chose how a hook guards tests (G3): on end-to-end tests from the start, and on every test file once the project passes all six layers. The guard comes after the first version, as questions 14 and 16 ruled. PLS-1129 keeps its goal of modelling all of Praise Lineup's logic.
+The same answer chose how a hook guards tests (G3): on end-to-end tests from the start, and on every test file once the project passes all six layers. The guard comes after the first version, as questions 14 and 16 ruled.
 
 Kept: mutation testing on demand, contract tests optional, no nightly rule, no AI review in the standard.
 
-Open, marked in [standard.md](standard.md): `[NEEDS CLARIFICATION]` where the end-to-end layer and the model run, which waits for vision question 4 on CODE-5; what a project with no code of its own does; the property-testing tool for Swift; how the model checker is pinned; whether the first version still has six program jobs.
+Open, marked in [standard.md](standard.md): `[NEEDS CLARIFICATION]` where the end-to-end layer and the model run, which the vision decides; what a project with no code of its own does; how the program knows a test is a property test; the property-testing tool for Swift; how the model checker is pinned; whether the first version still has six program jobs.
 
 ### Proposals that stand unless the owner says no
 
@@ -136,4 +136,4 @@ The rule that holds until the build plan is approved is in [AGENTS.md](../AGENTS
 | When a private project's branch takes in main | The host does not hold it there on a free plan. |
 | A linter's own settings file | How main's copy is read, so that the stricter setting counts there too. |
 | Where slow tests run | The whole suite, and tests that need a network or a simulator, need a moment: the gate, or before a release. |
-| The six layers | `[NEEDS CLARIFICATION]` Where the end-to-end and model layers run (vision question 4 on CODE-5), what a project with no code of its own does, the property-testing tool for Swift, how the model checker is pinned, and whether six program jobs still suffice. |
+| The six layers | `[NEEDS CLARIFICATION]` Where the end-to-end and model layers run (before the merge or on the host after it, which the vision decides), what a project with no code of its own does, how the program knows a test is a property test, the property-testing tool for Swift, how the model checker is pinned, and whether six program jobs still suffice. |

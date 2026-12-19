@@ -8,7 +8,8 @@ What each control asks, what holds it and which tool does the work. The decision
 
 | Way | What it does | Count |
 |---|---|---|
-| Gate | refuses a push | 17 |
+| Gate | refuses a push | 15 |
+| Gate or the host's check | not decided: T10 and T14 | 2 |
 | Guard | refuses an agent's command | 5 |
 | Report | checked and counted, never refuses | 20 |
 | Guide | words in the skill, not counted | 4 |
@@ -17,7 +18,7 @@ What each control asks, what holds it and which tool does the work. The decision
 
 Who does the work: an existing tool alone 11, a tool with codeworthy 9, codeworthy alone 22, words in the skill 4.
 40 of the 42 controls cite an outside standard or tool. S3 and G2 rest on the owner's words alone.
-T13 to T15, G3 and G4 joined on Dec 19, 2026, when the owner chose all six test layers. T9, T10 and T14 became gate controls the same day. Where T10 and T14 run is not decided: [NEEDS CLARIFICATION: vision question 4 on CODE-5].
+T13 to T15, G3 and G4 joined on Dec 19, 2026, when the owner chose all six test layers. T9 became a gate control the same day, since a missing layer is a fail. T10 and T14 are held by the gate or by the host's check after the merge: [NEEDS CLARIFICATION: where the end-to-end layer and the model run, before the merge or on the host after it, which the vision decides].
 
 OSPS IDs name requirements of the OpenSSF security baseline. A removed ID is not used again.
 
@@ -47,10 +48,10 @@ OSPS IDs name requirements of the OpenSSF security baseline. A removed ID is not
 | T7 | removed: A test picker runs only the tests a change reaches. | - | dropped in the outside look | no outside standard asks for it, and each ecosystem's own picker follows imports where codeworthy matched names |
 | T8 | Mutation testing runs on changed code, on demand. | report | The owner's answer; cargo-mutants --in-diff; Stryker's incremental mode | cargo-mutants, mutmut, muter, gremlins |
 | T9 | The rule file names all six test layers, with one command each: static checks, unit, integration, end-to-end, property and model. Each layer has at least one test that ran and passed. A missing layer is a fail. | gate | The owner's answers of Dec 15 and Dec 19; the article's six layers; The Practical Test Pyramid's layers; Google's test sizes | codeworthy reads the rule file, runs each command and reads the runner's own report |
-| T10 | The end-to-end layer has at least one test through the project's real surface. `[NEEDS CLARIFICATION: where it runs, vision question 4 on CODE-5]` | gate | The owner's answers of Dec 15 and Dec 19; the article's end-to-end layer | codeworthy runs the end-to-end command and counts its tests |
+| T10 | The end-to-end layer has at least one test through the project's real surface. `[NEEDS CLARIFICATION: where it runs, before the merge or on the host after it, which the vision decides]` | gate or the host's check | The owner's answers of Dec 15 and Dec 19; the article's end-to-end layer | codeworthy runs the end-to-end command and counts its tests |
 | T12 | A fix that changes code also changes a test. One that does not is listed. | report | OpenSSF's silver badge asks it for at least 50% of fixed bugs; the owner's test rules | codeworthy reads the change |
 | T13 | The property layer has at least one passing property test. It replays its saved failures first and runs on a fixed seed in the gate. | gate | The article's fifth layer; proptest saves and replays failures; Hypothesis's CI profile; fast-check's seed | the property tool's own runner, and codeworthy reads its report |
-| T14 | The model layer has at least one model. Each run gives the verdict it declares, and at least one run must fail on purpose. `[NEEDS CLARIFICATION: held by the gate or by the host's check after the merge, vision question 4 on CODE-5]` | gate | The article's sixth layer; porism's declared verdicts and negative controls; tlaplus/Examples' manifest of expected results | the model checker's exit status, and codeworthy reads each run's declared verdict |
+| T14 | The model layer has at least one model. Each run gives the verdict it declares, and at least one run must fail on purpose. `[NEEDS CLARIFICATION: held by the gate or by the host's check after the merge, which the vision decides. How the model checker is pinned is open too]` | gate or the host's check | The article's sixth layer; porism's declared verdicts and negative controls; tlaplus/Examples' manifest of expected results | the model checker's exit status, and codeworthy reads each run's declared verdict |
 | T15 | A new or changed test fails on main's code. One that passes there is listed. Later: it adds a program job. | report | SWE-bench: a fix counts only when the tests that failed before now pass | codeworthy copies main, adds the changed tests and expects a failure |
 
 ### Coverage
@@ -131,13 +132,13 @@ The owner changed that answer on Dec 19, 2026: all six layers of the article are
 | Format check | Each language ships a formatter with a check mode. hk and megalinter run the same ones. | in: L1, a gate. | Nothing to add. |
 | Type check | agentready weighs type annotations highest of its 30 attributes, at 8%. | in: L3, a gate where the language has one. | Nothing to add. |
 | Static analysis | clippy, ruff, golangci-lint, SwiftLint and shellcheck find bugs without running code. Scorecard rates security static analysis medium. OpenSSF's baseline asks for it at level 3. | in: L2, a gate on new findings. | L2 names each linter's security rules, such as ruff's S group. The host's scanner stays out, as the owner answered. |
-| Component tests | The Practical Test Pyramid says test names are not settled. One team's component test is another's integration test. Google names sizes by what a test may touch. | in: T9, a declared layer. | Joined on the owner's answer. It runs beside the unit tests while it stays in memory. A project whose integration layer is its own is required, not declared (T9, Dec 19). |
+| Component tests | The Practical Test Pyramid says test names are not settled. One team's component test is another's integration test. Google names sizes by what a test may touch. | in: T9, inside the unit layer. | Joined on the owner's answer. It runs beside the unit tests while it stays in memory. |
 | Policy validation | conftest (3,319 stars) and checkov (9,225) test configuration and infrastructure files against a written policy. | half in: codeworthy's own check is policy validation for a repository. zizmor (X2) does it for workflows. | No policy engine, as the owner answered. |
 | Integration tests | Google suggests about 80% unit tests, 15% integration tests and 5% end-to-end tests. | in: T5 and T9. | Joined on the owner's answer, and since Dec 19 required as a layer, on real services. |
-| Contract tests | Pact tests an interface from its consumer's side. buf (11,563 stars), oasdiff and cargo-semver-checks refuse a breaking change to a published interface. | half in: T9, where a project declares one. | None is required, as the owner answered. |
+| Contract tests | Pact tests an interface from its consumer's side. buf (11,563 stars), oasdiff and cargo-semver-checks refuse a breaking change to a published interface. | half in: T9, inside the integration layer where a project has one. | None is required, as the owner answered. |
 | Functional tests | The pyramid asks for very few tests that run the product from end to end. They are the slowest and the first to flake. | in: T9 and T10. | Joined on the owner's answer, and since Dec 19 required as the end-to-end layer, with at least one passing test. |
 
-The gate runs the cheapest check first and stops at the first failure: 1 static checks (format L1, linter L2, type check and build L3, limits and secrets), 2 small tests (unit and component, with coverage of the change), 3 medium tests (integration, and the property layer T13, while they cannot flake). Mutation testing and the scans stay outside the gate. `[NEEDS CLARIFICATION: where the end-to-end layer (T10) and the model layer (T14) run, before the merge or on the host after it. Vision question 4 on CODE-5]`
+The gate runs the cheapest check first and stops at the first failure: 1 static checks (format L1, linter L2, type check and build L3, limits and secrets), 2 small tests (unit and component, with coverage of the change), 3 medium tests (integration with any contract tests, and the property layer T13, while they cannot flake). Mutation testing and the scans stay outside the gate. `[NEEDS CLARIFICATION: where the end-to-end layer (T10) and the model layer (T14) run, before the merge or on the host after it, which the vision decides]`
 Layers are declared, not detected: the project names each of the six in the rule file with one command, and codeworthy checks that the command runs, that at least one test ran and passed, and times it. A run that finds no tests is a fail. `[NEEDS CLARIFICATION: a project with no code of its own, such as a documents-only repository. The result "does not apply" exists, and the design says when it may be used]` `[NEEDS CLARIFICATION: how the program knows a test is a property test. The proposal reads the layer's own command in the rule file, not a library's name]`
 
 ## Kinds of test
@@ -185,7 +186,7 @@ The 42 controls fold into 16 rules. T8, mutation testing, becomes a command in t
 | Workflows | Workflow files are linted for unsafe patterns. | X2 | report | later |
 | Agent guard | One guard refuses secret reads, hook skips and destructive commands, and an edit to an end-to-end test without the owner's yes. It runs the fast check at turn end. | S2 G1 G2 G3 G4 | guard | later |
 
-The program's own jobs, 12 in the full design and 6 in the first version the owner chose. `[NEEDS CLARIFICATION: whether six jobs are still enough with six layers; the property and model layers are commands the program runs like any other, so the proposal expects yes, and the design decides]`
+The program's own jobs, 13 in the full design and 6 in the first version the owner chose. `[NEEDS CLARIFICATION: whether six jobs are still enough with six layers; the property and model layers are commands the program runs like any other, so the proposal expects yes, and the design decides]`
 
 | Job | First version | Why it goes or waits |
 |---|---|---|
@@ -200,6 +201,7 @@ The program's own jobs, 12 in the full design and 6 in the first version the own
 | Write files with a command named apply | no | Cut. The [model](prototype/model/README.md) shows the loop ends whoever writes, so the agent can write and the program can only check. |
 | Store a proof of each passed gate | no | Waits for the first private project, as chosen in question 16. A public project does not need it. |
 | Hold guard rules of its own | no | Waits. One rule of its own joins with the first private project: no push without a proof. cc-safety-net refuses the rest already. |
+| Run a change's new or changed tests against main's code (T15) | no | Waits. It is a report, and adds a job after the first version. |
 | Load the owner's pack | no | Waits. The owner chose plug-ins in question 17, so this becomes the largest job: it loads code, and keeps a form stable for it. |
 
 Challenged and kept:

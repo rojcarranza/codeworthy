@@ -499,7 +499,7 @@ baseline's scanner knew 8 of the 23 secret formats checked. Trivy was left out a
 
 ## Testing layers for coding agents: the article, porism and the surveyed projects, read on Dec 18
 
-Why it was read: the owner asked what tests every project should have. On Dec 19, 2026 the owner chose a fixed rule of all six layers, which changes questions 11 and 3 of [idea.md](idea.md) and adds T13 to T15, G3 and G4 to [standard.md](standard.md). Star counts are GitHub's on Dec 18 and move daily. The proposal's wording is in the planning notes; this section keeps what was read, and what was not.
+Why it was read: the owner asked what tests every project should have. On Dec 19, 2026 the owner chose a fixed rule of all six layers, which changes questions 11 and 3 of [idea.md](idea.md) and adds T13 to T15, G3 and G4 to [standard.md](standard.md). Star counts are GitHub's on Dec 18 and move daily. This section keeps what was read, and what was not.
 
 ### The article
 
@@ -556,4 +556,4 @@ roj, Praise Lineup's app and its server were searched on each main branch on Dec
 - That no tool exists to run a change's tests against main's code. The search was not exhaustive.
 - The exact setting that requires a code owner's review in a GitHub ruleset, and whether path rules need a paid plan.
 - How long Praise Lineup's end-to-end tests would take before a merge. Only the full suite's time is known.
-- [NEEDS CLARIFICATION] Where the end-to-end and model layers run (vision question 4 on CODE-5), the property-testing tool for Swift, and how the model checker is pinned. The research does not settle them.
+- [NEEDS CLARIFICATION] Where the end-to-end and model layers run (before the merge or on the host after it, which the vision decides), the property-testing tool for Swift, and how the model checker is pinned. The research does not settle them.
