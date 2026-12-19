@@ -49,7 +49,7 @@ The owner answered each of these. The full standard is in [standard.md](standard
 |---|---|---|---|
 | 1 | Who is it for? | A core any project can adopt, with the owner's own tools as a separate pack. | One single list. |
 | 2 | What does a 95 to 100% coverage floor bind? | A change is refused under 95% of its changed lines. 100% is printed as the target. | Changes that were only listed before are now refused. |
-| 3 | Which languages come first? | Rust, Shell and codeworthy's own language, which the design picks. Python is next. Each other language joins with the first project that uses it. | Reach at the start. |
+| 3 | Which languages come first? | Rust, Shell and codeworthy's own language, which the design picks. **Changed Dec 19, 2026:** Swift joins next and Python follows it, so Praise Lineup is the second pilot after roj. Each other language joins with the first project that uses it. | Reach at the start. Python moves from next to third. |
 | 4 | Does a project need [backpass](https://github.com/kunchenguid/backpass)? | No. It is used only inside codeworthy's own repository. | A project's rule file is not trained from its sessions by the standard. |
 | 5 | Does the standard carry a `.no-mistakes.yaml`? | No file, and the standard says nothing about AI review. A project may still use [no-mistakes](https://github.com/kunchenguid/no-mistakes). | The report cannot show a project whose changes no second agent reads. |
 | 6, 15 | Where does it live, and what is it called? | A new public repository named codeworthy. Like seaworthy: inspected, and found fit to ship. | Today's baseline is not evolved in place. |
@@ -57,7 +57,7 @@ The owner answered each of these. The full standard is in [standard.md](standard
 | 8 | What does refusing skipped tests refuse? | Focus markers and bare skips. A skip with a condition and a reason is counted. | A stricter rule with no skips at all. |
 | 9 | How much does codeworthy do itself? | It owns the standard, the report and the hand-over, and runs existing tools. | Control over each check. |
 | 10 | Which secret scanner? | One dedicated scanner, betterleaks or gitleaks, and none of its own. | A check that needs no extra tool. |
-| 11 | Which more kinds of test join? | Declared test layers, and at least one functional test. | A required contract test, the host's code scanning and a policy engine. |
+| 11 | Which more kinds of test join? | **Changed Dec 19, 2026:** all six layers in every project: static checks, unit, integration, end-to-end, property and model. Each has one command and at least one test that ran and passed, and a missing layer is a fail. (Dec 15: declared test layers, and at least one functional test.) | A required contract test, the host's code scanning and a policy engine. A list of journeys the owner approves, which was recommended and not chosen. Small projects also need a property test and a model. |
 | 12 | Who installs the tools? | Each project pins exact versions, a tool manager installs them and codeworthy checks the match. | A program that needs nothing else installed. |
 | 14 | What is in the first version? | 12 rules and six program jobs, proven on codeworthy and then roj. The program only checks, and the agent writes every file. Question 13, who writes files, folded into this one. | Documents, dependencies, workflows, the agent guard and the pack wait. |
 | 16 | What holds a private project? | A stored proof of each passed gate and the agent's guard, which refuses a push without one. This comes after the first version. | The host's own refusal. A merge on the website, a push from another computer and two changes that only fail together stay open. |
@@ -66,6 +66,19 @@ The owner answered each of these. The full standard is in [standard.md](standard
 | 19 | Which documents must every project keep? | A decision log only, as control F8, after the first version. | A required product document and architecture file. |
 
 Also ruled: no rule asks for a nightly run on the main branch.
+
+### Changed on Dec 19, 2026
+
+The owner read Addy Osmani's article on testing for coding agents and chose a fixed rule. Two earlier answers changed, and the standard follows them in [standard.md](standard.md) (T9, T10, T13, T14).
+
+- Question 11: from declared layers plus one functional test, to all six layers required in every project. What the rule proves: each layer exists, runs and passes on every change. What it does not prove: that the important journeys are covered, because one passing test is enough for a layer. C2, a model run that fails on purpose (T14), the skill's end-to-end test for each key flow, and mutation testing on demand cover part of that.
+- Question 3: Swift joins next, and Python follows it.
+
+The same answer chose how a hook guards tests (G3): on end-to-end tests from the start, and on every test file once the project passes all six layers. The guard comes after the first version, as questions 14 and 16 ruled.
+
+Kept: mutation testing on demand, contract tests optional, no nightly rule, no AI review in the standard.
+
+Open, marked in [standard.md](standard.md): `[NEEDS CLARIFICATION]` where the end-to-end layer and the model run, which the vision decides; what a project with no code of its own does; how the program knows a test is a property test; the property-testing tool for Swift; how the model checker is pinned; whether the first version still has six program jobs.
 
 ### Proposals that stand unless the owner says no
 
@@ -123,3 +136,4 @@ The rule that holds until the build plan is approved is in [AGENTS.md](../AGENTS
 | When a private project's branch takes in main | The host does not hold it there on a free plan. |
 | A linter's own settings file | How main's copy is read, so that the stricter setting counts there too. |
 | Where slow tests run | The whole suite, and tests that need a network or a simulator, need a moment: the gate, or before a release. |
+| The six layers | `[NEEDS CLARIFICATION]` Where the end-to-end and model layers run (before the merge or on the host after it, which the vision decides), what a project with no code of its own does, how the program knows a test is a property test, the property-testing tool for Swift, how the model checker is pinned, and whether six program jobs still suffice. |
