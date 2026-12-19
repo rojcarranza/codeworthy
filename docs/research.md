@@ -2,7 +2,7 @@
 
 Status: draft
 
-Read on Dec 15 and 16, 2026, from each tool's own documents and source. Nothing here was run inside Copilot or Codex.
+Read on Dec 15 and 16, 2026, and the testing section on Dec 18, from each tool's own documents and source. Nothing here was run inside Copilot or Codex.
 Star counts are as read and move daily. Each part lists what it could not verify.
 
 ## The check behind each control in Rust, Python, Swift, Go and Shell
@@ -496,3 +496,64 @@ baseline's scanner knew 8 of the 23 secret formats checked. Trivy was left out a
 - roj's .no-mistakes.yaml, 295 bytes: every auto-fix count is 0. Its lint command and its extra gate call today's baseline.
 - OpenSSF security baseline, OSPS-QA-07.01, level 3: "at least one non-author human approval of the changes before merging". Scorecard, Code-Review: risk High.
 - Not done: no run of no-mistakes was compared with another review for what it finds.
+
+## Testing layers for coding agents: the article, porism and the surveyed projects, read on Dec 18
+
+Why it was read: the owner asked what tests every project should have. On Dec 19, 2026 the owner chose a fixed rule of all six layers, which changes questions 11 and 3 of [idea.md](idea.md) and adds T13 to T15, G3 and G4 to [standard.md](standard.md). Star counts are GitHub's on Dec 18 and move daily. The proposal's wording is in the planning notes; this section keeps what was read, and what was not.
+
+### The article
+
+"Testing for coding agents", Addy Osmani, https://x.com/addyosmani/status/2133821323004760171, Dec 18, 2026. About 2,500 words and eight pictures, read in full without a sign-in.
+
+- Claim: the best way to improve an agent's work is to give it a way to check that work, and the quality of the suite decides how much can be handed over.
+- Five needs of a check: one step with no manual login or service; a clear pass or fail; useful words on failure; deterministic; fast enough to run many times. Four map to controls T1, T9, F7, T3, T4 and T5. The third, useful failure words, no program can judge without a model, so it stays guidance.
+- Six layers: types, lint and build; unit; integration on real services; end-to-end, one per critical journey, with the contract "don't change the test, just make this pass"; property-based tests; TLA+ specs, "probably not necessary for most apps", only where several things touch the same state and a mistake is costly.
+- Its end-to-end steps end with two hooks: one stops the agent changing tests without asking, one runs the test command when a turn ends. The first covers only the agent's editing tools, so the suite must also run in CI. G3 and G4 take these.
+- What a suite cannot do: say whether a feature is worth building, looks right, stays maintainable or is secure.
+
+### porism
+
+https://github.com/yusuftayman/porism, MIT, JavaScript. Created Dec 18, 2026, one commit, 3 stars. Its README says its workflows "have not yet run with real agents end to end", so it is an idea to learn from, not a tool to depend on. README, method, contract, the shop example and its scripts were read. None of it was run.
+
+| Idea | Taken? | Why |
+|---|---|---|
+| Each model run has a declared verdict (`must-hold`, `current`, `negative-control`, `goal`), and a script fails on another verdict | Yes, T14 | Checkable by exit status |
+| Each property has a negative control the checker must reject | Yes, T14 | The article's advice: a model that never fails proves nothing |
+| A known violation runs as an expected failure | Yes, T2 | Passes while the bug is there, fails the day it is fixed |
+| Each rule names the test that pins it | In the skill only | The owner chose the fixed rule, so the standard does not check it |
+| A rule table with rows on both sides of every limit | In the skill | The article's "$100 and $101" as a habit |
+| A change to code a model owns must change the model | Later | Adds a program job |
+| Sealed hashes and committed results; Lean 4 proofs; workflows of up to 10 agents | No | codeworthy keeps no result in the project and adds no second toolchain. porism's own claim is about 100 M subagent tokens for 75 components, and more than 5 agents at once needs the owner's yes |
+
+### The surveyed projects
+
+More than 80 repositories were looked at; the files read are listed under Read in part. What each gave, by kind.
+
+- **Specs and test IDs.** github/spec-kit (156,193 stars), Fission-AI/OpenSpec (77,386), bmad-code-org/BMAD-METHOD (56,993) and duckduckgo/apple-browsers (287): none proves with a program that an ID has a passing test. spec-kit calls tests "OPTIONAL", OpenSpec validates the spec's shape only, BMAD's mapping is written by a model, and apple-browsers lists tests and not journeys. No project does this mapping, so the fixed rule does not need it; a list could be added later.
+- **Runner reports.** Playwright (102,849) writes JSON with each test's tags and status; Maestro (16,770) JUnit with `junitId`; Xcode's `xcresulttool` JSON with names, tags and counts of skipped and expected failures; nextest (3,465) JUnit with `--no-tests=fail` and `flaky-result = "fail"`; pytest (14,914) JUnit with `xfail_strict`. This is what lets a program read "at least one test passed" for each layer.
+- **End-to-end that does not flake.** Playwright's `forbidOnly`, `failOnFlakyTests`, retries at 0 and one `webServer` command; mskelton/eslint-plugin-playwright (401) rules such as `no-wait-for-timeout` and `no-focused-test`; testing-library (3,350) queries by role; firefox-ios (13,087) seeded state through launch arguments; jj (32,945), uv (93,439) and cargo (15,944) with a cleared environment, a fake home, a fixed seed and no network; ripgrep (71,115) naming regression tests after the issue; insta (3,005) never rewriting snapshots in CI; swift-testing (2,182) `.disabled("reason")` and `withKnownIssue`.
+- **Integration on real services.** testcontainers-rs (1,161), sqlx (17,886) a fresh database per test, vapor (26,229) migrating before and reverting after, docker/compose (39,340) `up --wait`. stripe-mock (1,669) says it is "meant for basic sanity checks". localstack (65,077) and minio (61,217) are archived, so a standard names no stand-in service.
+- **Property tests.** proptest (2,332) saves failures to a committed folder and replays them first (T13); Hypothesis (9,425) has a CI profile with no randomness; fast-check (5,451) replays by seed and path; black (42,329) checks two properties on every run; tigerbeetle (17,636) replays by seed and commit and has one fuzzer that fails on purpose. Scorecard (5,942) finds fuzzing by library name and misses Hypothesis and proptest, so the program reads the runner's report instead. typelift/SwiftCheck (1,428) has had no release since 2022, and no credible Swift property-testing library was found.
+- **Models.** tlaplus/Examples (1,656) keeps a manifest of each run's expected result and CI fails on any other (T14); tlaplus/tlaplus (3,441) ships TLC as one 4.5 MB Java file whose exit status separates success, safety failure and liveness failure; p-org/P (3,781) passes only when exactly three planted-bug cases fail; etcd (52,759) keeps a ledger of past bugs with a command that must still reproduce each; stateright (2,205), loom (2,916) and shuttle (1,161) check models inside Rust's own runner; Specular (918) has agents write TLA+ from code; quint (2,394) needs Node; microsoft/CCF (885) deleted its TLA+ specs on Nov 5, 2026 for models an agent writes in Lean. The tool is not settled, so T14 names none and reads each run's declared verdict.
+- **Guarding tests.** Claude Code, OpenAI Codex (139,070) and GitHub Copilot CLI (11,595) all have a hook that can refuse an edit and one that can force another turn at turn end. Claude Code's guide says the agent "can still change the protected files with shell commands", so a hook is early warning, not proof. GitHub's documentation says "Pull request authors cannot approve their own pull requests", so a code-owner rule does not suit an owner whose agents open pull requests in the owner's name. nizos/tdd-guard (2,411) uses a model to judge, so it does not fit.
+- **Proving a test can fail.** SWE-bench (6,349) counts a fix only when the tests that failed before now pass (T15); cargo-mutants (1,447) runs on changed lines with an exit status per outcome (T8); Google's testing blog of April 2021 shows mutants on changed and covered lines. No popular tool was found that runs a change's tests against main's code; it is a short script.
+- **Agent skills.** obra/superpowers (340,403) "Verify RED - Watch It Fail. MANDATORY"; mattpocock/skills (351,975) names tests that repeat the code and mocks that drift; addyosmani/agent-skills (125,636) reproduce a bug with a failing test first; anthropics/skills (209,460) tells the agent to wait for `networkidle`, which the Playwright lint rule bans. Advice in a skill can be wrong or skipped, which is the vision's reason to hold a rule in a program.
+
+### Read in part
+
+Models: tlaplus/Examples, tlaplus/tlaplus, microsoft/CCF, etcd-io/raft and etcd, mongodb/mongo, quint, apalache, P, fizzbee, Specular, tlaplus/AgentSkills, loom, shuttle, stateright, turmoil, madsim, tigerbeetle, foundationdb, jepsen. Property tests: fast-check, jest, Hypothesis, black, proptest, nom, quickcheck, cargo-fuzz, SwiftCheck, swift-testing, Scorecard. End-to-end: Playwright, eslint-plugin-playwright, Cypress and testing-library documentation, firefox-ios, apple-browsers, Maestro documentation, swift-snapshot-testing, Detox, Xcode's own help for `xcodebuild` and `xcresulttool`. Command-line tools: assert_cmd, snapbox, insta, cargo, ripgrep, jj, uv, nextest. Integration: testcontainers-rs, sqlx, compose, vapor, hummingbird examples, pglite, neondatabase/create-branch-action, localstack, stripe-mock, Apple's StoreKitTest documentation. Lists and specs: pytest, cucumber-js, spec-kit, OpenSpec, BMAD. Guards: the hooks documentation of Claude Code, Codex and Copilot, GitHub's documentation on code owners and rulesets, cc-safety-net, tdd-guard. Proving a test can fail: SWE-bench's `grading.py`, cargo-mutants, stryker-js, muter, Google's blog. Skills: addyosmani/agent-skills, superpowers, anthropics/skills, mattpocock/skills, and chapter 11 of "Software Engineering at Google". Stars, licence and last push came from GitHub's API on Dec 18, 2026.
+
+### Pilot repositories, read only
+
+roj, Praise Lineup's app and its server were searched on each main branch on Dec 18. None has all six layers. roj lacks an integration layer of its own, property tests and a model. The app lacks property tests and a model, and its integration and end-to-end tests run nightly only (about 2 h 50 min for the full UI suite). The server lacks unit tests in Swift, property tests and a model. Nothing in any of the three was changed or run.
+
+### Not verified
+
+- No test, model or tool was run, in any project. Every count for roj and Praise Lineup is a search count, and the line between shared state and plain logic is a reader's judgment.
+- porism's own claims: its cost figure and what its workflows find.
+- The AWS and MongoDB papers on formal methods. Their pages refused the read, so nothing here rests on them.
+- That Swift Testing's tags reach Xcode's result file in practice. The file's schema has the field, and no test was run.
+- That no tool exists to run a change's tests against main's code. The search was not exhaustive.
+- The exact setting that requires a code owner's review in a GitHub ruleset, and whether path rules need a paid plan.
+- How long Praise Lineup's end-to-end tests would take before a merge. Only the full suite's time is known.
+- [NEEDS CLARIFICATION] Where the end-to-end and model layers run (vision question 4 on CODE-5), the property-testing tool for Swift, and how the model checker is pinned. The research does not settle them.
