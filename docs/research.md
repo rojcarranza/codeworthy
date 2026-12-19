@@ -543,17 +543,16 @@ More than 80 repositories were looked at; the files read are listed under Read i
 
 Models: tlaplus/Examples, tlaplus/tlaplus, microsoft/CCF, etcd-io/raft and etcd, mongodb/mongo, quint, apalache, P, fizzbee, Specular, tlaplus/AgentSkills, loom, shuttle, stateright, turmoil, madsim, tigerbeetle, foundationdb, jepsen. Property tests: fast-check, jest, Hypothesis, black, proptest, nom, quickcheck, cargo-fuzz, SwiftCheck, swift-testing, Scorecard. End-to-end: Playwright, eslint-plugin-playwright, Cypress and testing-library documentation, firefox-ios, apple-browsers, Maestro documentation, swift-snapshot-testing, Detox, Xcode's own help for `xcodebuild` and `xcresulttool`. Command-line tools: assert_cmd, snapbox, insta, cargo, ripgrep, jj, uv, nextest. Integration: testcontainers-rs, sqlx, compose, vapor, hummingbird examples, pglite, neondatabase/create-branch-action, localstack, stripe-mock, Apple's StoreKitTest documentation. Lists and specs: pytest, cucumber-js, spec-kit, OpenSpec, BMAD. Guards: the hooks documentation of Claude Code, Codex and Copilot, GitHub's documentation on code owners and rulesets, cc-safety-net, tdd-guard. Proving a test can fail: SWE-bench's `grading.py`, cargo-mutants, stryker-js, muter, Google's blog. Skills: addyosmani/agent-skills, superpowers, anthropics/skills, mattpocock/skills, and chapter 11 of "Software Engineering at Google". Stars, licence and last push came from GitHub's API on Dec 18, 2026.
 
-### Pilot repositories, read only
+### Pilot repository, read only
 
-roj, Praise Lineup's app and its server were searched on each main branch on Dec 18. None has all six layers. roj lacks an integration layer of its own, property tests and a model. The app lacks property tests and a model, and its integration and end-to-end tests run nightly only (about 2 h 50 min for the full UI suite). The server lacks unit tests in Swift, property tests and a model. Nothing in any of the three was changed or run.
+roj was searched on its main branch on Dec 18. It lacks an integration layer of its own, property tests and a model, so it does not yet have all six layers. Nothing in it was changed or run. Swift joins next, and a second pilot project follows roj.
 
 ### Not verified
 
-- No test, model or tool was run, in any project. Every count for roj and Praise Lineup is a search count, and the line between shared state and plain logic is a reader's judgment.
+- No test, model or tool was run, in any project. Every count for roj is a search count, and the line between shared state and plain logic is a reader's judgment.
 - porism's own claims: its cost figure and what its workflows find.
 - The AWS and MongoDB papers on formal methods. Their pages refused the read, so nothing here rests on them.
 - That Swift Testing's tags reach Xcode's result file in practice. The file's schema has the field, and no test was run.
 - That no tool exists to run a change's tests against main's code. The search was not exhaustive.
 - The exact setting that requires a code owner's review in a GitHub ruleset, and whether path rules need a paid plan.
-- How long Praise Lineup's end-to-end tests would take before a merge. Only the full suite's time is known.
 - [NEEDS CLARIFICATION] Where the end-to-end and model layers run (before the merge or on the host after it, which the vision decides), the property-testing tool for Swift, and how the model checker is pinned. The research does not settle them.
