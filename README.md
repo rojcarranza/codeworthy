@@ -1,12 +1,12 @@
-# codeworthy
+# dod
 
 One written standard for a project, a program that proves a project meets it, and a skill that lets an agent close the gaps.
 
-codeworthy is being planned. Nothing is built yet, so there is no command to run.
+dod is being planned. Nothing is built yet, so there is no command to run.
 
 | Document | What it holds |
 |---|---|
-| [VISION.md](VISION.md) | What codeworthy accepts and what it resists |
+| [VISION.md](VISION.md) | What dod accepts and what it resists |
 | [docs/idea.md](docs/idea.md) | The idea, the decisions behind it and the order of work |
 | [docs/standard.md](docs/standard.md) | Every control, the rules they fold into and what the first version holds |
 | [docs/research.md](docs/research.md) | The tools and projects the idea was checked against |

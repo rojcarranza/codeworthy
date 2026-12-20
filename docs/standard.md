@@ -1,4 +1,4 @@
-# The codeworthy standard
+# The dod standard
 
 Status: draft
 
@@ -16,7 +16,7 @@ What each control asks, what holds it and which tool does the work. The decision
 
 ## The controls: 42 in 9 areas and 4 lines of guidance
 
-Who does the work: an existing tool alone 11, a tool with codeworthy 9, codeworthy alone 22, words in the skill 4.
+Who does the work: an existing tool alone 11, a tool with dod 9, dod alone 22, words in the skill 4.
 40 of the 42 controls cite an outside standard or tool. S3 and G2 rest on the owner's words alone.
 T13 to T15, G3 and G4 joined on Dec 19, 2026, when the owner chose all six test layers. T9 became a gate control the same day, since a missing layer is a fail. T10 and T14 are held by the gate or by the host's check after the merge: [NEEDS CLARIFICATION: where the end-to-end layer and the model run, before the merge or on the host after it, which the vision decides].
 
@@ -26,14 +26,14 @@ OSPS IDs name requirements of the OpenSSF security baseline. A removed ID is not
 
 | ID | Control | Held by | Backed by | Done by |
 |---|---|---|---|---|
-| F1 | One rule file, AGENTS.md, and CLAUDE.md is one line pointing to it. | report | The AGENTS.md convention, which Codex and Copilot read; agentready tier 1 | codeworthy reads the files |
-| F2 | The rule file stays within its budget, every path it names exists, and the standard's own block matches word for word. | report | [The article](https://blog.kunchenguid.com/p/your-agentsmd-is-a-neural-net); agentready: keep it concise and link out | codeworthy counts words and paths |
+| F1 | One rule file, AGENTS.md, and CLAUDE.md is one line pointing to it. | report | The AGENTS.md convention, which Codex and Copilot read; agentready tier 1 | dod reads the files |
+| F2 | The rule file stays within its budget, every path it names exists, and the standard's own block matches word for word. | report | [The article](https://blog.kunchenguid.com/p/your-agentsmd-is-a-neural-net); agentready: keep it concise and link out | dod counts words and paths |
 | F3 | removed: The rule file is trained from real sessions, and the report shows the last pass. | - | removed by the owner | backpass is not asked of a project |
-| F4 | The README says what the project is and gives the first command. Every path it names exists. | report | agentready tier 1, README structure; OSPS-DO-01.01 | codeworthy reads the file |
-| F5 | The project's vision is written with the vision skill, and the owner approved it. | report | The owner's ruling; kunchenguid/vision; spec-kit's constitution file | the vision skill, which codeworthy installs |
-| F6 | A public project has a licence file and a security contact. | report | OSPS-LE-03.01 and OSPS-VM-02.01, level 1; Scorecard License and Security-Policy | codeworthy reads the files |
-| F7 | The rule file names the setup command, the gate and one fast check for a single file. | report | agentready tier 1, single-file verification; exadel's areas 2 and 10 | codeworthy reads the rule file |
-| F8 | The project keeps a decision log. Each record has a date and a status, and a replaced record names the one that replaces it. | report | The answer to question 19; agentready: architecture decision records; Michael Nygard, 2011 | codeworthy reads the records |
+| F4 | The README says what the project is and gives the first command. Every path it names exists. | report | agentready tier 1, README structure; OSPS-DO-01.01 | dod reads the file |
+| F5 | The project's vision is written with the vision skill, and the owner approved it. | report | The owner's ruling; kunchenguid/vision; spec-kit's constitution file | the vision skill, which dod installs |
+| F6 | A public project has a licence file and a security contact. | report | OSPS-LE-03.01 and OSPS-VM-02.01, level 1; Scorecard License and Security-Policy | dod reads the files |
+| F7 | The rule file names the setup command, the gate and one fast check for a single file. | report | agentready tier 1, single-file verification; exadel's areas 2 and 10 | dod reads the rule file |
+| F8 | The project keeps a decision log. Each record has a date and a status, and a replaced record names the one that replaces it. | report | The answer to question 19; agentready: architecture decision records; Michael Nygard, 2011 | dod reads the records |
 
 ### Tests
 
@@ -41,18 +41,18 @@ OSPS IDs name requirements of the OpenSSF security baseline. A removed ID is not
 |---|---|---|---|---|
 | T1 | Tests run in the gate with one command. | gate | OSPS-QA-06.01, level 2; agentready tier 1; Scorecard CI-Tests | the project's own test runner |
 | T2 | No focus marker, and no skip without a condition and a reason. Skips on a condition are counted. An expected failure counts like a skip: it has a reason, and it fails the run when the bug is fixed. | gate | eslint-plugin-jest and Playwright refuse focus markers; the idea refuses skips; the answer to question 8; porism's known violations; the runners' own strict expected-failure marks (pytest `xfail_strict`, Swift Testing `withKnownIssue`) | the runner's own skip and expected-failure counts, and a lint rule where one exists |
-| T3 | No retry setting in any test tool. | gate | The idea; Google: tests lose value near 1% flakiness. Stricter than Playwright's starter | codeworthy searches the settings |
-| T4 | Every test asserts, none sleeps a fixed time, and unit tests start no program. | gate | eslint-plugin-jest expect-expect; Playwright no-wait-for-timeout; Google's small tests | the lint plugin in JavaScript, codeworthy's search elsewhere |
-| T5 | Unit tests run apart from integration tests, in under 60 seconds. | report | Bazel's short timeout of 60 seconds; Google's test sizes | codeworthy reads the unit command and its time |
+| T3 | No retry setting in any test tool. | gate | The idea; Google: tests lose value near 1% flakiness. Stricter than Playwright's starter | dod searches the settings |
+| T4 | Every test asserts, none sleeps a fixed time, and unit tests start no program. | gate | eslint-plugin-jest expect-expect; Playwright no-wait-for-timeout; Google's small tests | the lint plugin in JavaScript, dod's search elsewhere |
+| T5 | Unit tests run apart from integration tests, in under 60 seconds. | report | Bazel's short timeout of 60 seconds; Google's test sizes | dod reads the unit command and its time |
 | T6 | removed: The whole suite runs nightly on the main branch. | - | removed by the owner | no rule asks for a nightly run on main |
-| T7 | removed: A test picker runs only the tests a change reaches. | - | dropped in the outside look | no outside standard asks for it, and each ecosystem's own picker follows imports where codeworthy matched names |
+| T7 | removed: A test picker runs only the tests a change reaches. | - | dropped in the outside look | no outside standard asks for it, and each ecosystem's own picker follows imports where dod matched names |
 | T8 | Mutation testing runs on changed code, on demand. | report | The owner's answer; cargo-mutants --in-diff; Stryker's incremental mode | cargo-mutants, mutmut, muter, gremlins |
-| T9 | The rule file names all six test layers, with one command each: static checks, unit, integration, end-to-end, property and model. Each layer has at least one test that ran and passed. A missing layer is a fail. | gate | The owner's answers of Dec 15 and Dec 19; the article's six layers; The Practical Test Pyramid's layers; Google's test sizes | codeworthy reads the rule file, runs each command and reads the runner's own report |
-| T10 | The end-to-end layer has at least one test through the project's real surface. `[NEEDS CLARIFICATION: where it runs, before the merge or on the host after it, which the vision decides]` | gate or the host's check | The owner's answers of Dec 15 and Dec 19; the article's end-to-end layer | codeworthy runs the end-to-end command and counts its tests |
-| T12 | A fix that changes code also changes a test. One that does not is listed. | report | OpenSSF's silver badge asks it for at least 50% of fixed bugs; the owner's test rules | codeworthy reads the change |
-| T13 | The property layer has at least one passing property test. It replays its saved failures first and runs on a fixed seed in the gate. | gate | The article's fifth layer; proptest saves and replays failures; Hypothesis's CI profile; fast-check's seed | the property tool's own runner, and codeworthy reads its report |
-| T14 | The model layer has at least one model. Each run gives the verdict it declares, and at least one run must fail on purpose. `[NEEDS CLARIFICATION: held by the gate or by the host's check after the merge, which the vision decides. How the model checker is pinned is open too]` | gate or the host's check | The article's sixth layer; porism's declared verdicts and negative controls; tlaplus/Examples' manifest of expected results | the model checker's exit status, and codeworthy reads each run's declared verdict |
-| T15 | A new or changed test fails on main's code. One that passes there is listed. Later: it adds a program job. | report | SWE-bench: a fix counts only when the tests that failed before now pass | codeworthy copies main, adds the changed tests and expects a failure |
+| T9 | The rule file names all six test layers, with one command each: static checks, unit, integration, end-to-end, property and model. Each layer has at least one test that ran and passed. A missing layer is a fail. | gate | The owner's answers of Dec 15 and Dec 19; the article's six layers; The Practical Test Pyramid's layers; Google's test sizes | dod reads the rule file, runs each command and reads the runner's own report |
+| T10 | The end-to-end layer has at least one test through the project's real surface. `[NEEDS CLARIFICATION: where it runs, before the merge or on the host after it, which the vision decides]` | gate or the host's check | The owner's answers of Dec 15 and Dec 19; the article's end-to-end layer | dod runs the end-to-end command and counts its tests |
+| T12 | A fix that changes code also changes a test. One that does not is listed. | report | OpenSSF's silver badge asks it for at least 50% of fixed bugs; the owner's test rules | dod reads the change |
+| T13 | The property layer has at least one passing property test. It replays its saved failures first and runs on a fixed seed in the gate. | gate | The article's fifth layer; proptest saves and replays failures; Hypothesis's CI profile; fast-check's seed | the property tool's own runner, and dod reads its report |
+| T14 | The model layer has at least one model. Each run gives the verdict it declares, and at least one run must fail on purpose. `[NEEDS CLARIFICATION: held by the gate or by the host's check after the merge, which the vision decides. How the model checker is pinned is open too]` | gate or the host's check | The article's sixth layer; porism's declared verdicts and negative controls; tlaplus/Examples' manifest of expected results | the model checker's exit status, and dod reads each run's declared verdict |
+| T15 | A new or changed test fails on main's code. One that passes there is listed. Later: it adds a program job. | report | SWE-bench: a fix counts only when the tests that failed before now pass | dod copies main, adds the changed tests and expects a failure |
 
 ### Coverage
 
@@ -60,7 +60,7 @@ OSPS IDs name requirements of the OpenSSF security baseline. A removed ID is not
 |---|---|---|---|---|
 | C1 | The full test run writes a coverage file. | report | agentready tier 1, test execution and coverage | each language's coverage tool |
 | C2 | A change is refused when under 95% of its changed lines are covered. 100% is printed as the target. A line no test should cover carries a marker with a reason, and is counted. | gate | The owner's answer; diff_cover's fail-under; SonarQube: 80% on new code; Google: 90% per commit | diff_cover's method on each tool's coverage file |
-| C3 | Whole-project coverage is printed and may not fall. | report | Google's project bands of 60, 75 and 90% | codeworthy compares two numbers |
+| C3 | Whole-project coverage is printed and may not fall. | report | Google's project bands of 60, 75 and 90% | dod compares two numbers |
 
 ### Lint, format and types
 
@@ -69,13 +69,13 @@ OSPS IDs name requirements of the OpenSSF security baseline. A removed ID is not
 | L1 | A format check for each language. | gate | Each language's own formatter; hk and megalinter run the same ones | the formatter |
 | L2 | A linter for each language. Today's findings are listed and new ones refused. | gate | SonarQube: no new issues; PHPStan's baseline file; ESLint's suppressions file | the linter, and its own list where it has one |
 | L3 | A type check and a build where the language has them. | gate | agentready's heaviest attribute, at 8%; the article's first layer, types, lint and build | the compiler, or mypy, pyright or ty; the build command |
-| L4 | Markers that silence a check are counted, and every setting looser than the standard is listed. | report | agentready: at most 5 per 1,000 lines | codeworthy counts them |
+| L4 | Markers that silence a check are counted, and every setting looser than the standard is listed. | report | agentready: at most 5 per 1,000 lines | dod counts them |
 
 ### Code limits
 
 | ID | Control | Held by | Backed by | Done by |
 |---|---|---|---|---|
-| M1 | No code file over 1,000 lines, with a warning from 500. | gate | The idea; pylint's default of 1,000; SwiftLint errors at 1,000; agentready: no file over 1,000 | codeworthy counts lines |
+| M1 | No code file over 1,000 lines, with a warning from 500. | gate | The idea; pylint's default of 1,000; SwiftLint errors at 1,000; agentready: no file over 1,000 | dod counts lines |
 | M2 | Function length is held by the linter's own rule. | gate | The idea; clippy, ruff, SwiftLint and golangci-lint each ship one | the linter |
 
 ### Secrets
@@ -84,7 +84,7 @@ OSPS IDs name requirements of the OpenSSF security baseline. A removed ID is not
 |---|---|---|---|---|
 | S1 | No secret in a commit: one dedicated scanner in the gate, and .env files ignored. | gate | OSPS-BR-07.01, level 1; gitleaks ships 222 rules; the answer to question 10 | betterleaks or gitleaks, and GitHub's push protection on public projects |
 | S2 | An agent is refused reading secret files or putting a secret on a command line. | guard | The idea; cc-safety-net; exadel caps its guardrail score on an unguarded secret file | the guard |
-| S3 | Secrets live in a named store, never in the project. | report | The idea: no secrets stored | codeworthy reads a line in the profile, so it prints as stated |
+| S3 | Secrets live in a named store, never in the project. | report | The idea: no secrets stored | dod reads a line in the profile, so it prints as stated |
 
 ### Security scans
 
@@ -92,15 +92,15 @@ OSPS IDs name requirements of the OpenSSF security baseline. A removed ID is not
 |---|---|---|---|---|
 | X1 | Dependencies are audited for known vulnerabilities when a lockfile changes and when the report runs. | report | Scorecard Vulnerabilities, high risk; SonarQube's gate for agent-written code | osv-scanner, chosen earlier |
 | X2 | Workflow files are linted for unsafe patterns. | report | OSPS-BR-01.01, level 1; Scorecard Dangerous-Workflow, critical | zizmor, chosen earlier |
-| X3 | The lockfile is committed, install scripts are listed, and a new version waits one day. | report | OSPS-QA-02.01, level 1; agentready tier 1; pnpm's default of one day | codeworthy reads the files and settings |
-| X4 | No built binary is committed. | gate | OSPS-QA-05.01, level 1; Scorecard Binary-Artifacts, high risk | codeworthy checks added files |
+| X3 | The lockfile is committed, install scripts are listed, and a new version waits one day. | report | OSPS-QA-02.01, level 1; agentready tier 1; pnpm's default of one day | dod reads the files and settings |
+| X4 | No built binary is committed. | gate | OSPS-QA-05.01, level 1; Scorecard Binary-Artifacts, high risk | dod checks added files |
 | X5 | The host protects the main branch: no force push, no deletion, and one required check on a branch that holds all of main, where the plan allows. | report | OSPS-AC-03.01, level 1; Scorecard Branch-Protection, tiers 1 and 3; the TLA+ model | the host's own rules, read with a sign-in |
 
 ### Agent guard
 
 | ID | Control | Held by | Backed by | Done by |
 |---|---|---|---|---|
-| G1 | One guard for every agent refuses hook skips, force pushes, destructive commands and secret reads. | guard | cc-safety-net guards 16 agent programs; agentready: agent hooks always run | cc-safety-net where installed, plus codeworthy's own rules |
+| G1 | One guard for every agent refuses hook skips, force pushes, destructive commands and secret reads. | guard | cc-safety-net guards 16 agent programs; agentready: agent hooks always run | cc-safety-net where installed, plus dod's own rules |
 | G2 | Each project sets who may commit and push: the agent through the gate, or only a person. | guard | The owner's rule for work projects | the guard |
 | G3 | An agent's edit to an end-to-end test is refused until the owner says yes. Once the project passes all six layers, the same holds for every test file. Later. | guard | The article: "don't change the test, just make this pass", with a hook that stops the agent changing tests without asking; Claude Code, Codex and Copilot hooks can refuse an edit; the owner's answer of Dec 19 | the guard |
 | G4 | The fast check runs when an agent's turn ends. Later. | guard | The article's second hook; the same three agents have a hook at turn end | the guard |
@@ -109,8 +109,8 @@ OSPS IDs name requirements of the OpenSSF security baseline. A removed ID is not
 
 | ID | Control | Held by | Backed by | Done by |
 |---|---|---|---|---|
-| W1 | One gate command, and a push needs proof for its exact tree. Where main and the change set a check differently, the stricter setting counts. | gate | OSPS-QA-03.01, level 2; git-branchless keys its results by tree; an earlier choice of the default branch; the TLA+ model | codeworthy |
-| W2 | Each project names where its proof lives: a check the host requires, or this computer. With this computer, the report lists the ways round it. | report | Git's own FAQ; agentready: CI is the one check that can't be skipped | the host's required check, or codeworthy's record |
+| W1 | One gate command, and a push needs proof for its exact tree. Where main and the change set a check differently, the stricter setting counts. | gate | OSPS-QA-03.01, level 2; git-branchless keys its results by tree; an earlier choice of the default branch; the TLA+ model | dod |
+| W2 | Each project names where its proof lives: a check the host requires, or this computer. With this computer, the report lists the ways round it. | report | Git's own FAQ; agentready: CI is the one check that can't be skipped | the host's required check, or dod's record |
 | W3 | removed: Every path the README and the architecture document name exists. | - | dropped in the outside look | folded into F2 and F4 |
 
 ### How the agent works
@@ -133,13 +133,13 @@ The owner changed that answer on Dec 19, 2026: all six layers of the article are
 | Type check | agentready weighs type annotations highest of its 30 attributes, at 8%. | in: L3, a gate where the language has one. | Nothing to add. |
 | Static analysis | clippy, ruff, golangci-lint, SwiftLint and shellcheck find bugs without running code. Scorecard rates security static analysis medium. OpenSSF's baseline asks for it at level 3. | in: L2, a gate on new findings. | L2 names each linter's security rules, such as ruff's S group. The host's scanner stays out, as the owner answered. |
 | Component tests | The Practical Test Pyramid says test names are not settled. One team's component test is another's integration test. Google names sizes by what a test may touch. | in: T9, inside the unit layer. | Joined on the owner's answer. It runs beside the unit tests while it stays in memory. |
-| Policy validation | conftest (3,319 stars) and checkov (9,225) test configuration and infrastructure files against a written policy. | half in: codeworthy's own check is policy validation for a repository. zizmor (X2) does it for workflows. | No policy engine, as the owner answered. |
+| Policy validation | conftest (3,319 stars) and checkov (9,225) test configuration and infrastructure files against a written policy. | half in: dod's own check is policy validation for a repository. zizmor (X2) does it for workflows. | No policy engine, as the owner answered. |
 | Integration tests | Google suggests about 80% unit tests, 15% integration tests and 5% end-to-end tests. | in: T5 and T9. | Joined on the owner's answer, and since Dec 19 required as a layer, on real services. |
 | Contract tests | Pact tests an interface from its consumer's side. buf (11,563 stars), oasdiff and cargo-semver-checks refuse a breaking change to a published interface. | half in: T9, inside the integration layer where a project has one. | None is required, as the owner answered. |
 | Functional tests | The pyramid asks for very few tests that run the product from end to end. They are the slowest and the first to flake. | in: T9 and T10. | Joined on the owner's answer, and since Dec 19 required as the end-to-end layer, with at least one passing test. |
 
 The gate runs the cheapest check first and stops at the first failure: 1 static checks (format L1, linter L2, type check and build L3, limits and secrets), 2 small tests (unit and component, with coverage of the change), 3 medium tests (integration with any contract tests, and the property layer T13, while they cannot flake). Mutation testing and the scans stay outside the gate. `[NEEDS CLARIFICATION: where the end-to-end layer (T10) and the model layer (T14) run, before the merge or on the host after it, which the vision decides]`
-Layers are declared, not detected: the project names each of the six in the rule file with one command, and codeworthy checks that the command runs, that at least one test ran and passed, and times it. A run that finds no tests is a fail. `[NEEDS CLARIFICATION: a project with no code of its own, such as a documents-only repository. The result "does not apply" exists, and the design says when it may be used]` `[NEEDS CLARIFICATION: how the program knows a test is a property test. The proposal reads the layer's own command in the rule file, not a library's name]`
+Layers are declared, not detected: the project names each of the six in the rule file with one command, and dod checks that the command runs, that at least one test ran and passed, and times it. A run that finds no tests is a fail. `[NEEDS CLARIFICATION: a project with no code of its own, such as a documents-only repository. The result "does not apply" exists, and the design says when it may be used]` `[NEEDS CLARIFICATION: how the program knows a test is a property test. The proposal reads the layer's own command in the rule file, not a library's name]`
 
 ## Kinds of test
 

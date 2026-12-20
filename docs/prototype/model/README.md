@@ -1,4 +1,4 @@
-# TLA+ model of codeworthy's logic
+# TLA+ model of dod's logic
 
 Status: draft
 
