@@ -1,4 +1,4 @@
-# Research behind codeworthy
+# Research behind dod
 
 Status: draft
 
@@ -327,12 +327,12 @@ A look that does not lean on today's baseline.
 This is what was proposed on Dec 15. Where it differs from [standard.md](standard.md), the standard is current.
 Method: notes from an earlier survey of 90 projects with three deep studies, plus six host reads and five README reads done on Dec 15.
 
-| Layer | What popular, credible projects do | Verdict | What codeworthy does |
+| Layer | What popular, credible projects do | Verdict | What dod does |
 |---|---|---|---|
 | The written standard | OpenSSF's security baseline lists 63 requirements in 3 levels, each with an ID. agentready lists 30 attributes in 4 tiers. Neither covers tests, limits and agents together. | adapt | One list of its own. Each control cites the outside ID behind it, and results are levels, never a score. |
 | The checker and its report | agentready and Scorecard score a different list. Minder and CLOMonitor need a server. exadel's assessment and shipshape are prompts an agent runs, so two runs can differ. | build | A small program, because a gate must answer the same way twice. It borrows four results: pass, fail, does not apply, not run. It adds stated, for a line only an agent wrote. |
-| Lint, format and types | Every language has maintained tools of its own. hk carries 204 ready steps, and megalinter covers 67 languages. | adopt | codeworthy runs each language's own formatter, linter and type checker. It writes none. |
-| Known findings that may only shrink | PHPStan's baseline file, ESLint's suppressions file and golangci-lint's new-from-merge-base do this. SonarQube judges new code only. | adopt | The tool's own list where it has one. codeworthy keeps no list of its own, and judges only the changed lines. |
+| Lint, format and types | Every language has maintained tools of its own. hk carries 204 ready steps, and megalinter covers 67 languages. | adopt | dod runs each language's own formatter, linter and type checker. It writes none. |
+| Known findings that may only shrink | PHPStan's baseline file, ESLint's suppressions file and golangci-lint's new-from-merge-base do this. SonarQube judges new code only. | adopt | The tool's own list where it has one. dod keeps no list of its own, and judges only the changed lines. |
 | Secrets | gitleaks ships 222 rules, and betterleaks continues it. GitHub blocks pushes of known token formats to public projects for free. | adopt | A dedicated scanner, as answered in question 10. It replaces an earlier choice against a second one. |
 | Coverage of a change | diff_cover refuses a change under a set percent of its lines. SonarQube asks 80% on new code. Google calls 90% per commit a good lower threshold. | adopt | The same method at 95%. Each language's own tool writes the coverage file. |
 | Dependencies and workflows | osv-scanner reads lockfiles against the OSV database, and zizmor audits workflow files. Scorecard rates both checks high or critical. | adopt | osv-scanner and zizmor, chosen earlier. |
@@ -357,7 +357,7 @@ Verdicts: adopt 8, adapt 4, build 1.
 | ossf/scorecard | 5,925, Apache-2.0 | 20 security checks, each with a risk level. | Public GitHub and GitLab projects only, and it gives a score. | Its branch protection tiers, and its free action on public projects. |
 | mindersec/minder | 447, Apache-2.0 | A platform that enrolls repositories and holds them to a profile, by alert or by fix. | It needs a server or its hosted service. | Each rule is set to alert only or to fix. |
 | qltysh/qlty | 3,247, BSL 1.1 | One command for linting, new findings only, secrets, and total and changed-line coverage. | Its own licence says it is not open source. | Nothing copied. It shows the one-command shape works. |
-| kunchenguid/no-mistakes | 9,405, MIT | A pipeline before the push: AI review, tests, lint, documents, pull request and CI. | It starts a model, and codeworthy calls none. | No file, as answered in question 5. A project may still use it. |
+| kunchenguid/no-mistakes | 9,405, MIT | A pipeline before the push: AI review, tests, lint, documents, pull request and CI. | It starts a model, and dod calls none. | No file, as answered in question 5. A project may still use it. |
 
 ### Where today's baseline loses to an existing tool
 
@@ -450,7 +450,7 @@ baseline's scanner knew 8 of the 23 secret formats checked. Trivy was left out a
 - uptocode: a PyPI package of July 2026, "Evidence-backed architecture-quality analysis for Python agent applications".
 - groundrules, houserules, trysquare, holdtrue, shipworthy, roadworthy: each has a small project that guides or checks coding agents.
 - Not done: no trademark search and no domain search.
-- codeworthy was picked on Dec 16. It is also the name of a GitHub account, which does not affect a repository under another account.
+- codeworthy was picked on Dec 16 and renamed dod on Dec 20, 2026. It is also the name of a GitHub account, which does not affect a repository under another account.
 
 ### On private projects (question 16)
 
@@ -523,7 +523,7 @@ https://github.com/yusuftayman/porism, MIT, JavaScript. Created Dec 18, 2026, on
 | Each rule names the test that pins it | In the skill only | The owner chose the fixed rule, so the standard does not check it |
 | A rule table with rows on both sides of every limit | In the skill | The article's "$100 and $101" as a habit |
 | A change to code a model owns must change the model | Later | Adds a program job |
-| Sealed hashes and committed results; Lean 4 proofs; workflows of up to 10 agents | No | codeworthy keeps no result in the project and adds no second toolchain. porism's own claim is about 100 M subagent tokens for 75 components, and more than 5 agents at once needs the owner's yes |
+| Sealed hashes and committed results; Lean 4 proofs; workflows of up to 10 agents | No | dod keeps no result in the project and adds no second toolchain. porism's own claim is about 100 M subagent tokens for 75 components, and more than 5 agents at once needs the owner's yes |
 
 ### The surveyed projects
 

@@ -2,7 +2,7 @@
 
 Status: draft
 
-`codeworthy` exists so that "this project meets the standard" is something a program proves, not something a coding agent claims.
+`dod` exists so that "this project meets the standard" is something a program proves, not something a coding agent claims.
 It serves people whose projects coding agents work in, and it turns a project into a compliance report and a hand-over the agent follows.
 It owns exactly one thing: the verdict on whether a project meets one written standard.
 
@@ -16,10 +16,10 @@ Each project names the version of the standard it answers to.
 
 ## Existing tools do the checking
 
-codeworthy owns the standard, the report and the hand-over.
+dod owns the standard, the report and the hand-over.
 It runs the best existing tool for each check and writes no linter, formatter or scanner of its own.
 It keeps a small check of its own only where no tool exists, such as a line count.
-Each project pins exact tool versions, a tool manager installs them and codeworthy checks the match.
+Each project pins exact tool versions, a tool manager installs them and dod checks the match.
 
 ## The program checks and the agent fixes
 
@@ -46,7 +46,7 @@ A report lives in the pull request, and nothing about it is kept in the project.
 
 ## Scope
 
-codeworthy is not a linter, a formatter, a type checker or a scanner.
+dod is not a linter, a formatter, a type checker or a scanner.
 It is not an AI reviewer, and the standard says nothing about AI review.
 It is not a scaffold that fills a project with files.
 It asks a project for a decision log, and leaves a product document and an architecture file to the owner's own way of working.
