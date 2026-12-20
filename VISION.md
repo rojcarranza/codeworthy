@@ -3,9 +3,11 @@
 Status: draft
 
 `dod` is a definition of done for a software project.
-It is one written standard that says when a project is technically ready to ship to production and built well, and a program that checks a project against it.
-It exists so that "done" is something a program proves, not something a person or a coding agent claims.
-It serves the people who ship a project and the coding agents that work in it, and it turns the project into a report of what is done and a hand-over of what is left to fix.
+It is one written standard and a program that checks a project against it.
+The standard says when a project is technically ready to ship to production and built well.
+dod exists so that "done" is something a program proves, not something a person or a coding agent claims.
+It serves the people who ship a project and the coding agents that work in it.
+It turns a project into a report of what is done and a hand-over of what is left to fix.
 It owns exactly one thing: the verdict on whether a project is done.
 
 ## Done means ready to ship and built well
