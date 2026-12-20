@@ -450,7 +450,17 @@ baseline's scanner knew 8 of the 23 secret formats checked. Trivy was left out a
 - uptocode: a PyPI package of July 2026, "Evidence-backed architecture-quality analysis for Python agent applications".
 - groundrules, houserules, trysquare, holdtrue, shipworthy, roadworthy: each has a small project that guides or checks coding agents.
 - Not done: no trademark search and no domain search.
-- codeworthy was picked on Dec 16 and renamed dod on Dec 20, 2026. It is also the name of a GitHub account, which does not affect a repository under another account.
+- codeworthy was picked on Dec 16 and renamed dod on Dec 20, 2026. The name codeworthy is also a GitHub account, which does not affect a repository under another account.
+
+### Names checked on Dec 20 for the rename
+
+The owner asked for a three-letter name with a meaning behind it. The shortlist was qed, dod, aye, mot and ump. The owner chose dod, short for definition of done. It matches the done-when check each fix carries in the hand-over, and it is the easiest of the five to type.
+
+- dod on other indexes: npm has a command-line tool of 2024 with that name, and PyPI has a library of 2020. crates.io, Homebrew and Linux package lists have none.
+- dod on GitHub: a web framework with 186 stars. None of the repositories checked is a code-quality or agent tool.
+- Search results mix the name with the US Department of Defense.
+- Every three-letter name is taken on npm, so a package published there would need a longer name.
+- Not done: no trademark search and no domain search.
 
 ### On private projects (question 16)
 
