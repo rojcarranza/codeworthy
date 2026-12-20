@@ -555,7 +555,7 @@ Models: tlaplus/Examples, tlaplus/tlaplus, microsoft/CCF, etcd-io/raft and etcd,
 
 ### Pilot repository, read only
 
-roj was searched on its main branch on Dec 18. It lacks an integration layer of its own, property tests and a model, so it does not yet have all six layers. Nothing in it was changed or run. Swift joins next, and a second pilot project follows roj.
+roj was searched on its main branch on Dec 18. It lacks an integration layer of its own, property tests and a model, so it does not yet have all six layers. Nothing in it was changed or run. Swift joins next. The pilot order changed on Dec 20, 2026: PraiseLineup is piloted first and roj follows it.
 
 ### Not verified
 

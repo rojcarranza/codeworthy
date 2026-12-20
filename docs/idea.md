@@ -31,7 +31,7 @@ It should work for the languages the owner uses and for Claude Code, Copilot and
 Today's [baseline](https://github.com/rojcarranza/baseline) is the earlier attempt.
 dod is a new project with its own repository, not a new version of it.
 baseline stays as it is, and moving projects across is later work, after dod is done.
-[roj](https://github.com/rojcarranza/roj) is the second project dod is meant to pass on.
+PraiseLineup, a Swift app, is the first project dod is piloted on, and [roj](https://github.com/rojcarranza/roj) follows it.
 
 ## How it fits roj, the three agents and the article
 
@@ -49,7 +49,7 @@ The owner answered each of these. The full standard is in [standard.md](standard
 |---|---|---|---|
 | 1 | Who is it for? | A core any project can adopt, with the owner's own tools as a separate pack. | One single list. |
 | 2 | What does a 95 to 100% coverage floor bind? | A change is refused under 95% of its changed lines. 100% is printed as the target. | Changes that were only listed before are now refused. |
-| 3 | Which languages come first? | Rust, Shell and dod's own language, which the design picks. **Changed Dec 19, 2026:** Swift joins next and Python follows it, so Praise Lineup is the second pilot after roj. Each other language joins with the first project that uses it. | Reach at the start. Python moves from next to third. |
+| 3 | Which languages come first? | Rust, Shell and dod's own language, which the design picks. **Changed Dec 19, 2026:** Swift joins next and Python follows it. **Changed Dec 20, 2026:** PraiseLineup is the first pilot and roj follows it, so the pilot needs Swift. `[NEEDS CLARIFICATION: whether Swift joins the first version, which the PRD decides]` Each other language joins with the first project that uses it. | Reach at the start. Python moves from next to third. |
 | 4 | Does a project need [backpass](https://github.com/kunchenguid/backpass)? | No. It is used only inside dod's own repository. | A project's rule file is not trained from its sessions by the standard. |
 | 5 | Does the standard carry a `.no-mistakes.yaml`? | No file, and the standard says nothing about AI review. A project may still use [no-mistakes](https://github.com/kunchenguid/no-mistakes). | The report cannot show a project whose changes no second agent reads. |
 | 6, 15 | Where does it live, and what is it called? | A new public repository named dod, short for definition of done. **Changed Dec 20, 2026:** it was first named codeworthy, after seaworthy: inspected, and found fit to ship. | Today's baseline is not evolved in place. |
@@ -59,7 +59,7 @@ The owner answered each of these. The full standard is in [standard.md](standard
 | 10 | Which secret scanner? | One dedicated scanner, betterleaks or gitleaks, and none of its own. | A check that needs no extra tool. |
 | 11 | Which more kinds of test join? | **Changed Dec 19, 2026:** all six layers in every project: static checks, unit, integration, end-to-end, property and model. Each has one command and at least one test that ran and passed, and a missing layer is a fail. (Dec 15: declared test layers, and at least one functional test.) | A required contract test, the host's code scanning and a policy engine. A list of journeys the owner approves, which was recommended and not chosen. Small projects also need a property test and a model. |
 | 12 | Who installs the tools? | Each project pins exact versions, a tool manager installs them and dod checks the match. | A program that needs nothing else installed. |
-| 14 | What is in the first version? | 12 rules and six program jobs, proven on dod and then roj. The program only checks, and the agent writes every file. Question 13, who writes files, folded into this one. | Documents, dependencies, workflows, the agent guard and the pack wait. |
+| 14 | What is in the first version? | 12 rules and six program jobs, proven on dod first. **Changed Dec 20, 2026:** the first pilot is PraiseLineup, judged on whether dod helps, and roj follows it. (Before: proven on dod and then roj.) The program only checks, and the agent writes every file. Question 13, who writes files, folded into this one. | Documents, dependencies, workflows, the agent guard and the pack wait. |
 | 16 | What holds a private project? | A stored proof of each passed gate and the agent's guard, which refuses a push without one. This comes after the first version. | The host's own refusal. A merge on the website, a push from another computer and two changes that only fail together stay open. |
 | 17 | What may a pack hold? | It may bring plug-ins, code that runs inside dod. After the first version. | A smaller and safer pack of settings only. |
 | 18 | Where does a report live? | In the pull request. Nothing is kept in the project. | A report that can be read without the host. |
@@ -79,6 +79,12 @@ The same answer chose how a hook guards tests (G3): on end-to-end tests from the
 Kept: mutation testing on demand, contract tests optional, no nightly rule, no AI review in the standard.
 
 Open, marked in [standard.md](standard.md): `[NEEDS CLARIFICATION]` where the end-to-end layer and the model run, which the vision decides; what a project with no code of its own does; how the program knows a test is a property test; the property-testing tool for Swift; how the model checker is pinned; whether the first version still has six program jobs.
+
+### Changed on Dec 20, 2026
+
+The owner restated the goal: dod is a definition of done that checks whether a project is technically ready to ship to production and built well. [VISION.md](../VISION.md) carries the wording, which stays a draft until the owner approves it.
+
+- Questions 3 and 14: PraiseLineup is the first pilot, judged on whether dod helps, and roj follows it.
 
 ### Proposals that stand unless the owner says no
 
