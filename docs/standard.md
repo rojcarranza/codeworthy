@@ -122,6 +122,8 @@ OSPS IDs name requirements of the OpenSSF security baseline. A removed ID is not
 | A3 | A root cause comes before a fix. | guide | superpowers: no fixes without root cause investigation | words in the skill |
 | A4 | A lesson becomes a lint step or a test before it becomes a written rule. | guide | compound-engineering's ce-compound: the cheapest durable form first | words in the skill |
 
+`[NEEDS CLARIFICATION: the owner answered on Dec 21, 2026 that no rule is advice, so these four cannot stay as guide. See the last section]`
+
 ## The eight kinds of check the owner asked about
 
 The owner answered question 11 on Dec 15: test layers a project declares (T9) and one functional test (T10) join the standard. Contract tests as a requirement, host code scanning and a policy engine stay out.
@@ -244,4 +246,7 @@ The owner answered eleven hard cases on the draft of [VISION.md](../VISION.md). 
 - The report gives a score, the number of rules met, and a project may show a badge. `[NEEDS CLARIFICATION: how the score counts a rule that does not apply, and where the badge reads the score from, since nothing else about a report is kept in the project]`
 - A project that joins with older gaps reads as done once every change since then passes the gate, and the report lists the older gaps. `[NEEDS CLARIFICATION: how the report words done for such a project, and how it tells an older gap from a new one for a tool that keeps no list]`
 - A rule passes, or is set aside as not applying, only on proof dod can verify. `[NEEDS CLARIFICATION: what counts as proof that a rule does not apply, which also settles the project with no code of its own]`
-- No command lets a change past a refusing gate, a rule about how an agent works is never advice, and a pack's plug-in calls no model. The controls above already agree with these three.
+- A rule about how an agent works is never advice. `[NEEDS CLARIFICATION: A1 to A4, under How the agent works, are held as guide, words in the skill that are not counted. Each needs a check dod can verify, or it leaves the rules, and the Guide row in the first table goes with them]`
+- Every project has all six layers, and its owner decides where and when they run. `[NEEDS CLARIFICATION: whether that choice covers all six layers, as the draft of the vision says, or only the end-to-end and model layers, as T10, T14 and the gate's order above say. The owner's words fit both, and the owner is asked with the vision's approval. Both documents then say the same]`
+- A verdict holds for the version of the standard its report names, so a new version can change the verdict on an unchanged project.
+- No command lets a change past a refusing gate, and a pack's plug-in calls no model. The controls above already agree with these two.

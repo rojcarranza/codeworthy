@@ -19,14 +19,14 @@ Done includes the release: a version and a tag, a changelog entry, release notes
 A project is done when it meets every rule that applies to it, and until then the report says exactly what is left.
 A project that joins with older gaps is done once every change since then passes the gate, and the report lists the older gaps.
 
-## The same project gets the same verdict
+## The same project and standard get the same verdict
 
 The program calls no model and asks no questions.
 A check reads as pass, fail, does not apply, not run or stated.
 A tool that is missing, or differs from the version the project pins, reads as not run, and a gate then refuses.
 A result that rests only on a line an agent wrote prints as stated and never counts as met.
 dod lets a rule pass, or sets it aside as not applying, only when it has proof it can verify.
-Every project answers to the latest version of the standard, none stays behind on an old one, and each report names the version it checked.
+Every project answers to the latest version of the standard, none stays behind on an old one, and a verdict holds for the version its report names.
 
 ## Existing tools do the checking
 

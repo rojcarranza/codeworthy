@@ -49,7 +49,7 @@ The owner answered each of these. The full standard is in [standard.md](standard
 |---|---|---|---|
 | 1 | Who is it for? | A core any project can adopt, with the owner's own tools as a separate pack. | One single list. |
 | 2 | What does a 95 to 100% coverage floor bind? | A change is refused under 95% of its changed lines. 100% is printed as the target. | Changes that were only listed before are now refused. |
-| 3 | Which languages come first? | Rust, Shell and dod's own language, which the design picks. **Changed Dec 19, 2026:** Swift joins next and Python follows it. **Changed Dec 20, 2026:** PraiseLineup is the first pilot and roj follows it, so the pilot needs Swift. `[NEEDS CLARIFICATION: whether Swift joins the first version, which the PRD decides]` Each other language joins with the first project that uses it. | Reach at the start. Python moves from next to third. |
+| 3 | Which languages come first? | Rust, Shell and dod's own language, which the design picks. **Changed Dec 19, 2026:** Swift joins next and Python follows it. **Changed Dec 20, 2026:** PraiseLineup is the first pilot and roj follows it, so the pilot needs Swift. **Dec 21, 2026:** the owner may change which project is first, and the pilot then needs that project's languages. `[NEEDS CLARIFICATION: whether Swift joins the first version, which the PRD decides]` Each other language joins with the first project that uses it. | Reach at the start. Python moves from next to third. |
 | 4 | Does a project need [backpass](https://github.com/kunchenguid/backpass)? | No. It is used only inside dod's own repository. | A project's rule file is not trained from its sessions by the standard. |
 | 5 | Does the standard carry a `.no-mistakes.yaml`? | No file, and the standard says nothing about AI review. A project may still use [no-mistakes](https://github.com/kunchenguid/no-mistakes). | The report cannot show a project whose changes no second agent reads. |
 | 6, 15 | Where does it live, and what is it called? | A new public repository named dod, short for definition of done. **Changed Dec 20, 2026:** it was first named codeworthy, after seaworthy: inspected, and found fit to ship. | Today's baseline is not evolved in place. |
@@ -95,10 +95,10 @@ The owner answered eleven hard cases on the draft of [VISION.md](../VISION.md), 
 - Done includes the release: a version and a tag, a changelog entry, release notes, a written way to roll back, and crash reports where the project needs them. These are new rules.
 - Question 18: the report gives a score, the number of rules met, and the owner may add a badge to the project.
 - dod has no command that lets a change past a refusing gate, not for an urgent fix and not on the owner's word.
-- Question 11: all six layers stay required, and each project's owner decides where and when each one runs.
-- A rule about how an agent works, such as the size of the rule file, is a rule like any other and never advice.
+- Question 11: all six layers stay required, and each project's owner decides where and when they run. `[NEEDS CLARIFICATION: whether that covers all six layers or only the end-to-end and model layers, which the owner is asked with the vision's approval]`
+- A rule about how an agent works, such as the size of the rule file, is a rule like any other and never advice. The standard's four lines of guidance, A1 to A4, are therefore owed a check or leave the rules.
 - Question 17: a pack's plug-in calls no model.
-- Every project answers to the latest version of the standard. This changes one of the two points the model settled.
+- Every project answers to the latest version of the standard. This changes one of the two points the model settled, and a new version can now change the verdict on an unchanged project.
 - A rule passes, or is set aside as not applying, only on proof dod can verify. Control S3 only reads a line in the profile, so it cannot pass as it stands.
 - Questions 3 and 14: the vision names no pilot project, and the owner may change which project is first. A rule does not leave the standard because a pilot found no fault with it.
 
