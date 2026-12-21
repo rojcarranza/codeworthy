@@ -9,7 +9,7 @@ What each control asks, what holds it and which tool does the work. The decision
 | Way | What it does | Count |
 |---|---|---|
 | Gate | refuses a push | 15 |
-| Gate or the host's check | not decided: T10 and T14 | 2 |
+| Gate or the host's check | each project's owner decides which: T10 and T14 | 2 |
 | Guard | refuses an agent's command | 5 |
 | Report | checked and counted, never refuses | 20 |
 | Guide | words in the skill, not counted | 4 |
@@ -18,7 +18,7 @@ What each control asks, what holds it and which tool does the work. The decision
 
 Who does the work: an existing tool alone 11, a tool with dod 9, dod alone 22, words in the skill 4.
 40 of the 42 controls cite an outside standard or tool. S3 and G2 rest on the owner's words alone.
-T13 to T15, G3 and G4 joined on Dec 19, 2026, when the owner chose all six test layers. T9 became a gate control the same day, since a missing layer is a fail. T10 and T14 are held by the gate or by the host's check after the merge: [NEEDS CLARIFICATION: where the end-to-end layer and the model run, before the merge or on the host after it, which the vision decides].
+T13 to T15, G3 and G4 joined on Dec 19, 2026, when the owner chose all six test layers. T9 became a gate control the same day, since a missing layer is a fail. T10 and T14 are held by the gate or by the host's check after the merge. The owner answered on Dec 21, 2026: every project has all six layers, and each project's owner decides where and when each one runs.
 
 OSPS IDs name requirements of the OpenSSF security baseline. A removed ID is not used again.
 
@@ -48,10 +48,10 @@ OSPS IDs name requirements of the OpenSSF security baseline. A removed ID is not
 | T7 | removed: A test picker runs only the tests a change reaches. | - | dropped in the outside look | no outside standard asks for it, and each ecosystem's own picker follows imports where dod matched names |
 | T8 | Mutation testing runs on changed code, on demand. | report | The owner's answer; cargo-mutants --in-diff; Stryker's incremental mode | cargo-mutants, mutmut, muter, gremlins |
 | T9 | The rule file names all six test layers, with one command each: static checks, unit, integration, end-to-end, property and model. Each layer has at least one test that ran and passed. A missing layer is a fail. | gate | The owner's answers of Dec 15 and Dec 19; the article's six layers; The Practical Test Pyramid's layers; Google's test sizes | dod reads the rule file, runs each command and reads the runner's own report |
-| T10 | The end-to-end layer has at least one test through the project's real surface. `[NEEDS CLARIFICATION: where it runs, before the merge or on the host after it, which the vision decides]` | gate or the host's check | The owner's answers of Dec 15 and Dec 19; the article's end-to-end layer | dod runs the end-to-end command and counts its tests |
+| T10 | The end-to-end layer has at least one test through the project's real surface. The project's owner decides where it runs, before the merge or on the host after it. | gate or the host's check | The owner's answers of Dec 15 and Dec 19; the article's end-to-end layer | dod runs the end-to-end command and counts its tests |
 | T12 | A fix that changes code also changes a test. One that does not is listed. | report | OpenSSF's silver badge asks it for at least 50% of fixed bugs; the owner's test rules | dod reads the change |
 | T13 | The property layer has at least one passing property test. It replays its saved failures first and runs on a fixed seed in the gate. | gate | The article's fifth layer; proptest saves and replays failures; Hypothesis's CI profile; fast-check's seed | the property tool's own runner, and dod reads its report |
-| T14 | The model layer has at least one model. Each run gives the verdict it declares, and at least one run must fail on purpose. `[NEEDS CLARIFICATION: held by the gate or by the host's check after the merge, which the vision decides. How the model checker is pinned is open too]` | gate or the host's check | The article's sixth layer; porism's declared verdicts and negative controls; tlaplus/Examples' manifest of expected results | the model checker's exit status, and dod reads each run's declared verdict |
+| T14 | The model layer has at least one model. Each run gives the verdict it declares, and at least one run must fail on purpose. The project's owner decides whether the gate holds it or the host's check after the merge. `[NEEDS CLARIFICATION: how the model checker is pinned]` | gate or the host's check | The article's sixth layer; porism's declared verdicts and negative controls; tlaplus/Examples' manifest of expected results | the model checker's exit status, and dod reads each run's declared verdict |
 | T15 | A new or changed test fails on main's code. One that passes there is listed. Later: it adds a program job. | report | SWE-bench: a fix counts only when the tests that failed before now pass | dod copies main, adds the changed tests and expects a failure |
 
 ### Coverage
@@ -84,7 +84,7 @@ OSPS IDs name requirements of the OpenSSF security baseline. A removed ID is not
 |---|---|---|---|---|
 | S1 | No secret in a commit: one dedicated scanner in the gate, and .env files ignored. | gate | OSPS-BR-07.01, level 1; gitleaks ships 222 rules; the answer to question 10 | betterleaks or gitleaks, and GitHub's push protection on public projects |
 | S2 | An agent is refused reading secret files or putting a secret on a command line. | guard | The idea; cc-safety-net; exadel caps its guardrail score on an unguarded secret file | the guard |
-| S3 | Secrets live in a named store, never in the project. | report | The idea: no secrets stored | dod reads a line in the profile, so it prints as stated |
+| S3 | Secrets live in a named store, never in the project. `[NEEDS CLARIFICATION: the owner answered on Dec 21, 2026 that a rule passes only on proof dod can verify. A line in the profile is not proof, so S3 needs a check a program can run, or it leaves the rules that count toward done]` | report | The idea: no secrets stored | dod reads a line in the profile, so it prints as stated |
 
 ### Security scans
 
@@ -138,7 +138,7 @@ The owner changed that answer on Dec 19, 2026: all six layers of the article are
 | Contract tests | Pact tests an interface from its consumer's side. buf (11,563 stars), oasdiff and cargo-semver-checks refuse a breaking change to a published interface. | half in: T9, inside the integration layer where a project has one. | None is required, as the owner answered. |
 | Functional tests | The pyramid asks for very few tests that run the product from end to end. They are the slowest and the first to flake. | in: T9 and T10. | Joined on the owner's answer, and since Dec 19 required as the end-to-end layer, with at least one passing test. |
 
-The gate runs the cheapest check first and stops at the first failure: 1 static checks (format L1, linter L2, type check and build L3, limits and secrets), 2 small tests (unit and component, with coverage of the change), 3 medium tests (integration with any contract tests, and the property layer T13, while they cannot flake). Mutation testing and the scans stay outside the gate. `[NEEDS CLARIFICATION: where the end-to-end layer (T10) and the model layer (T14) run, before the merge or on the host after it, which the vision decides]`
+The gate runs the cheapest check first and stops at the first failure: 1 static checks (format L1, linter L2, type check and build L3, limits and secrets), 2 small tests (unit and component, with coverage of the change), 3 medium tests (integration with any contract tests, and the property layer T13, while they cannot flake). Mutation testing and the scans stay outside the gate. The end-to-end layer (T10) and the model layer (T14) run where each project's owner decides, before the merge or on the host after it, as the owner answered on Dec 21, 2026. `[NEEDS CLARIFICATION: how a project declares where each layer runs, and what the gate prints for a layer that runs after the merge]`
 Layers are declared, not detected: the project names each of the six in the rule file with one command, and dod checks that the command runs, that at least one test ran and passed, and times it. A run that finds no tests is a fail. `[NEEDS CLARIFICATION: a project with no code of its own, such as a documents-only repository. The result "does not apply" exists, and the design says when it may be used]` `[NEEDS CLARIFICATION: how the program knows a test is a property test. The proposal reads the layer's own command in the rule file, not a library's name]`
 
 ## Kinds of test
@@ -233,4 +233,15 @@ Revised T2: no focus marker, and no skip without a condition and a reason. Skips
 The owner was told and may disagree.
 
 - A project may loosen a setting, and the report lists each looser setting as a gap. It counts only after it has merged, because main's stricter setting still judges the change that lowers it.
-- A project answers to the version of the standard it names. With a version per computer, the fix loop never ends.
+- A project answers to the version of the standard it names. With a version per computer, the fix loop never ends. **Changed Dec 21, 2026:** the owner disagreed. Every project answers to the latest version, and none stays behind on an old one. `[NEEDS CLARIFICATION: how every computer and the host agree on which version is the latest, so that the fix loop the model found cannot start]`
+
+## Owed since the owner's answers of Dec 21, 2026
+
+The owner answered eleven hard cases on the draft of [VISION.md](../VISION.md). These answers ask for rules the controls above do not hold yet. Each is written when the standard is next revised, and the counts above change then.
+
+- Done includes what was asked for. `[NEEDS CLARIFICATION: the controls by which each change names its issue, each acceptance line in that issue names a test, and dod checks that those tests exist and passed, and how dod reads an issue on each host]`
+- Done includes the release. `[NEEDS CLARIFICATION: the controls for a version and a tag, a changelog entry, release notes, a written way to roll back, and crash reports where the project needs them, and how a program proves each one]`
+- The report gives a score, the number of rules met, and a project may show a badge. `[NEEDS CLARIFICATION: how the score counts a rule that does not apply, and where the badge reads the score from, since nothing else about a report is kept in the project]`
+- A project that joins with older gaps reads as done once every change since then passes the gate, and the report lists the older gaps. `[NEEDS CLARIFICATION: how the report words done for such a project, and how it tells an older gap from a new one for a tool that keeps no list]`
+- A rule passes, or is set aside as not applying, only on proof dod can verify. `[NEEDS CLARIFICATION: what counts as proof that a rule does not apply, which also settles the project with no code of its own]`
+- No command lets a change past a refusing gate, a rule about how an agent works is never advice, and a pack's plug-in calls no model. The controls above already agree with these three.
