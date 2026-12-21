@@ -23,7 +23,7 @@ A run that fails stops at the first broken promise, so its number of states is s
 - A branch must hold all of main before it merges.
 - The standard's block in the rule file matches word for word.
 - Every setting looser than the standard is listed.
-- Each project names its version of the standard.
+- Each project names its version of the standard. **Changed Dec 21, 2026:** the owner chose that every project answers to the latest version instead. The model was not run again for this, so how every computer agrees on the latest version is open, as [standard.md](../../standard.md) marks.
 - The proof and the push guard are optional on a public project, where the host's check does that job.
 
 ## What the model does not show

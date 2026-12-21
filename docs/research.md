@@ -555,7 +555,7 @@ Models: tlaplus/Examples, tlaplus/tlaplus, microsoft/CCF, etcd-io/raft and etcd,
 
 ### Pilot repository, read only
 
-roj was searched on its main branch on Dec 18. It lacks an integration layer of its own, property tests and a model, so it does not yet have all six layers. Nothing in it was changed or run. Swift joins next, and a second pilot project follows roj.
+roj was searched on its main branch on Dec 18. It lacks an integration layer of its own, property tests and a model, so it does not yet have all six layers. Nothing in it was changed or run. Swift joins next. The pilot order changed on Dec 20, 2026: PraiseLineup is piloted first and roj follows it. On Dec 21, 2026 the owner said the first pilot project may still change.
 
 ### Not verified
 
@@ -565,4 +565,4 @@ roj was searched on its main branch on Dec 18. It lacks an integration layer of 
 - That Swift Testing's tags reach Xcode's result file in practice. The file's schema has the field, and no test was run.
 - That no tool exists to run a change's tests against main's code. The search was not exhaustive.
 - The exact setting that requires a code owner's review in a GitHub ruleset, and whether path rules need a paid plan.
-- [NEEDS CLARIFICATION] Where the end-to-end and model layers run (before the merge or on the host after it, which the vision decides), the property-testing tool for Swift, and how the model checker is pinned. The research does not settle them.
+- [NEEDS CLARIFICATION] The property-testing tool for Swift, and how the model checker is pinned. The research does not settle them. Where the end-to-end and model layers run was open here too, until the owner answered on Dec 21, 2026 that each project's owner decides.
