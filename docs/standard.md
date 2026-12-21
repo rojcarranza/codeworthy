@@ -59,7 +59,7 @@ OSPS IDs name requirements of the OpenSSF security baseline. A removed ID is not
 | ID | Control | Held by | Backed by | Done by |
 |---|---|---|---|---|
 | C1 | The full test run writes a coverage file. | report | agentready tier 1, test execution and coverage | each language's coverage tool |
-| C2 | A change is refused when under 95% of its changed lines are covered. 100% is printed as the target. A line no test should cover carries a marker with a reason, and is counted. | gate | The owner's answer; diff_cover's fail-under; SonarQube: 80% on new code; Google: 90% per commit | diff_cover's method on each tool's coverage file |
+| C2 | A change is refused when under 95% of its changed lines are covered. 100% is printed as the target. No line is marked as needing no test: up to 5% untested is the only allowance, as the owner answered in question 20 on Dec 20, 2026. | gate | The owner's answers; diff_cover's fail-under; SonarQube: 80% on new code; Google: 90% per commit | diff_cover's method on each tool's coverage file |
 | C3 | Whole-project coverage is printed and may not fall. | report | Google's project bands of 60, 75 and 90% | dod compares two numbers |
 
 ### Lint, format and types
@@ -94,7 +94,7 @@ OSPS IDs name requirements of the OpenSSF security baseline. A removed ID is not
 | X2 | Workflow files are linted for unsafe patterns. | report | OSPS-BR-01.01, level 1; Scorecard Dangerous-Workflow, critical | zizmor, chosen earlier |
 | X3 | The lockfile is committed, install scripts are listed, and a new version waits one day. | report | OSPS-QA-02.01, level 1; agentready tier 1; pnpm's default of one day | dod reads the files and settings |
 | X4 | No built binary is committed. | gate | OSPS-QA-05.01, level 1; Scorecard Binary-Artifacts, high risk | dod checks added files |
-| X5 | The host protects the main branch: no force push, no deletion, and one required check on a branch that holds all of main, where the plan allows. | report | OSPS-AC-03.01, level 1; Scorecard Branch-Protection, tiers 1 and 3; the TLA+ model | the host's own rules, read with a sign-in |
+| X5 | The host protects the main branch: no force push, no deletion, and one required check on a branch that holds all of main, where the plan allows. | report | OSPS-AC-03.01, level 1; Scorecard Branch-Protection, tiers 1 and 3; the TLA+ model | the host's own rules, read with a sign-in. On a public GitHub project a ruleset reads without one, and classic branch protection does not |
 
 ### Agent guard
 
@@ -209,7 +209,7 @@ The program's own jobs, 13 in the full design and 6 in the first version the own
 Challenged and kept:
 
 - The program itself. Settings files and a skill alone cannot print the same verdict twice, or say that a check did not run.
-- The 95% gate on changed lines. It needs one way out, because the owner's test rules say "Never write a test only to cover a line". Such a line carries a marker with a reason, and the report counts it.
+- The 95% gate on changed lines. The owner's test rules say "Never write a test only to cover a line", so the first cut gave such a line a marker with a reason. **Changed Dec 20, 2026:** the owner answered in question 20 that no line is marked, and the 5% under the floor is the only way out. `[NEEDS CLARIFICATION: VISION.md, approved on Dec 21, 2026, still says such a line carries a marker with a reason. Only the owner changes an approved document, so the sentence waits for their word]`
 - Exact tool pins. The model shows the same trouble for tools as for the standard: two versions give two answers.
 - The four lines on how an agent works. They cost four sentences.
 
