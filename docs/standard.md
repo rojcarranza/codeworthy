@@ -18,7 +18,7 @@ What each control asks, what holds it and which tool does the work. The decision
 
 Who does the work: an existing tool alone 11, a tool with dod 9, dod alone 22, words in the skill 4.
 40 of the 42 controls cite an outside standard or tool. S3 and G2 rest on the owner's words alone.
-T13 to T15, G3 and G4 joined on Dec 19, 2026, when the owner chose all six test layers. T9 became a gate control the same day, since a missing layer is a fail. T10 and T14 are held by the gate or by the host's check after the merge. The owner answered on Dec 21, 2026: every project has all six layers, and each project's owner decides where and when each one runs.
+T13 to T15, G3 and G4 joined on Dec 19, 2026, when the owner chose all six test layers. T9 became a gate control the same day, since a missing layer is a fail. T10 and T14 are held by the gate or by the host's check after the merge. The owner answered on Dec 21, 2026: every project has all six layers, the gate runs four of them, and each project's owner decides where and when the end-to-end and model layers run.
 
 OSPS IDs name requirements of the OpenSSF security baseline. A removed ID is not used again.
 
@@ -239,7 +239,7 @@ The owner was told and may disagree.
 
 ## Owed since the owner's answers of Dec 21, 2026
 
-The owner answered eleven hard cases on the draft of [VISION.md](../VISION.md). These answers ask for rules the controls above do not hold yet. Each is written when the standard is next revised, and the counts above change then.
+The owner answered eleven hard cases on the draft of [VISION.md](../VISION.md) and approved the vision the same day. These answers ask for rules the controls above do not hold yet. Each is written when the standard is next revised, and the counts above change then.
 
 - Done includes what was asked for. `[NEEDS CLARIFICATION: the controls by which each change names its issue, each acceptance line in that issue names a test, and dod checks that those tests exist and passed, and how dod reads an issue on each host]`
 - Done includes the release. `[NEEDS CLARIFICATION: the controls for a version and a tag, a changelog entry, release notes, a written way to roll back, and crash reports where the project needs them, and how a program proves each one]`
@@ -247,6 +247,6 @@ The owner answered eleven hard cases on the draft of [VISION.md](../VISION.md). 
 - A project that joins with older gaps reads as done once every change since then passes the gate, and the report lists the older gaps. `[NEEDS CLARIFICATION: how the report words done for such a project, and how it tells an older gap from a new one for a tool that keeps no list]`
 - A rule passes, or is set aside as not applying, only on proof dod can verify. `[NEEDS CLARIFICATION: what counts as proof that a rule does not apply, which also settles the project with no code of its own]`
 - A rule about how an agent works is never advice, and a rule no program can check stays as a rule the agent must follow. It is no part of the verdict, and done does not wait on it. `[NEEDS CLARIFICATION: A1 to A4, under How the agent works, are held as guide, words in the skill that are not counted, and S3 prints as stated. The standard owes a kind for a rule for agents, which replaces guide in the first table, its words in the skill and the hand-over, and how the report shows it]`
-- Every project has all six layers, and its owner decides where and when they run. `[NEEDS CLARIFICATION: whether that choice covers all six layers, as the draft of the vision says, or only the end-to-end and model layers, as T10, T14 and the gate's order above say. The owner's words fit both, and the owner is asked with the vision's approval. Both documents then say the same]`
+- Every project has all six layers. The owner chose with the vision's approval that the gate runs four of them, the static checks and the unit, integration and property layers, and that each project's owner decides where and when the end-to-end and model layers run. T10, T14 and the gate's order above already say so.
 - A verdict holds for the version of the standard its report names, so a new version can change the verdict on an unchanged project.
 - No command lets a change past a refusing gate, and a pack's plug-in calls no model. The controls above already agree with these two.

@@ -1,6 +1,6 @@
 # Vision
 
-Status: draft
+Status: approved
 
 `dod` is a definition of done for a software project.
 It is one written standard, a program that checks a project against it, and a skill that lets a coding agent close the gaps.
@@ -47,7 +47,7 @@ The agent writes the fixes, and the project's owner approves one pull request.
 A failing change is refused, and a passing gate means the branch passed with all of main in it.
 dod has no command that lets a change past a refusing gate, not for an urgent fix and not on the owner's word.
 Where main and a change set a check differently, the stricter setting counts.
-Every project has all six test layers, end-to-end tests among them, and its owner decides where and when each one runs.
+Every project has all six test layers: the gate runs four, and its owner decides where and when the end-to-end tests and the model run.
 No test is retried or focused, and none is skipped without a condition and a reason.
 A change covers at least 95% of its changed lines, the target is 100%, and a line no test should cover carries a marker with a reason.
 Every skip, silenced check and looser setting is listed.

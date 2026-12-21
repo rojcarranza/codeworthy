@@ -82,20 +82,20 @@ Open, marked in [standard.md](standard.md): `[NEEDS CLARIFICATION]` what a proje
 
 ### Changed on Dec 20, 2026
 
-The owner restated the goal: dod is a definition of done that checks whether a project is technically ready to ship to production and built well. [VISION.md](../VISION.md) carries the wording, which stays a draft until the owner approves it.
+The owner restated the goal: dod is a definition of done that checks whether a project is technically ready to ship to production and built well. [VISION.md](../VISION.md) carries the wording, which the owner approved on Dec 21, 2026.
 
 - Questions 3 and 14: PraiseLineup is the first pilot, judged on whether dod helps, and roj follows it.
 
 ### Changed on Dec 21, 2026
 
-The owner answered eleven hard cases on the draft of [VISION.md](../VISION.md), which carries the wording. The standard does not hold all of them yet, and [standard.md](standard.md) lists what is owed.
+The owner answered eleven hard cases on the draft of [VISION.md](../VISION.md), which carries the wording, and approved the vision the same day. The standard does not hold all of them yet, and [standard.md](standard.md) lists what is owed.
 
 - A project that joins with older gaps reads as done once every change since then passes the gate, and the report lists the older gaps.
 - Done includes what was asked for: each change names its issue, each acceptance line names a test, and dod checks that those tests exist and passed. These are new rules.
 - Done includes the release: a version and a tag, a changelog entry, release notes, a written way to roll back, and crash reports where the project needs them. These are new rules.
 - Question 18: the report gives a score, the number of rules met, and the owner may add a badge to the project.
 - dod has no command that lets a change past a refusing gate, not for an urgent fix and not on the owner's word.
-- Question 11: all six layers stay required, and each project's owner decides where and when they run. `[NEEDS CLARIFICATION: whether that covers all six layers or only the end-to-end and model layers, which the owner is asked with the vision's approval]`
+- Question 11: all six layers stay required. The gate runs four of them, and each project's owner decides where and when the end-to-end tests and the model run. The owner chose that scope with the vision's approval.
 - A rule about how an agent works, such as the size of the rule file, is a rule like any other and never advice. The standard's four lines of guidance, A1 to A4, are therefore rules the agent must follow, and the standard owes them that kind. The owner added the same day that this is the mission and not a condition: dod has a set of rules that agents follow, and the vision's opening now says so.
 - Question 17: a pack's plug-in calls no model.
 - Every project answers to the latest version of the standard. This changes one of the two points the model settled, and a new version can now change the verdict on an unchanged project.
