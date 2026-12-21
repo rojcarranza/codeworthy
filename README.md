@@ -9,8 +9,10 @@ dod is being planned. Nothing is built yet, so there is no command to run.
 | [VISION.md](VISION.md) | What dod accepts and what it resists |
 | [docs/idea.md](docs/idea.md) | The idea, the decisions behind it and the order of work |
 | [docs/standard.md](docs/standard.md) | Every control, the rules they fold into and what the first version holds |
+| [docs/PRD.md](docs/PRD.md) | What dod must do, what it must not do and how each requirement is shown to hold |
 | [docs/research.md](docs/research.md) | The tools and projects the idea was checked against |
 | [docs/prototype/model/](docs/prototype/model/README.md) | A TLA+ model of the gate, the fix loop and the settings |
+| [docs/prototype/coverage/](docs/prototype/coverage/README.md) | A trial of the 95% coverage gate on real changes |
 
 Each planning document carries a `Status:` line. Read the first one to start: `VISION.md`.
 

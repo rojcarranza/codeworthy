@@ -64,6 +64,7 @@ The owner answered each of these. The full standard is in [standard.md](standard
 | 17 | What may a pack hold? | It may bring plug-ins, code that runs inside dod. After the first version. **Dec 21, 2026:** a plug-in calls no model. | A smaller and safer pack of settings only. |
 | 18 | Where does a report live? | In the pull request. Nothing is kept in the project. **Dec 21, 2026:** the report gives a score, and the owner may add a badge to the project. | A report that can be read without the host. |
 | 19 | Which documents must every project keep? | A decision log only, as control F8, after the first version. | A required product document and architecture file. |
+| 20 | When may a change say that one of its own lines needs no test? | Never. Up to 5% untested is the only allowance. Asked with the first draft of [PRD.md](PRD.md) and answered on Dec 20, 2026. | A line with a good reason gets no way out, so one such line refuses a change under 20 lines. A short list of accepted reasons in main's settings, which was recommended and not chosen. |
 
 Also ruled: no rule asks for a nightly run on the main branch.
 
@@ -85,6 +86,7 @@ Open, marked in [standard.md](standard.md): `[NEEDS CLARIFICATION]` what a proje
 The owner restated the goal: dod is a definition of done that checks whether a project is technically ready to ship to production and built well. [VISION.md](../VISION.md) carries the wording, which the owner approved on Dec 21, 2026.
 
 - Questions 3 and 14: PraiseLineup is the first pilot, judged on whether dod helps, and roj follows it.
+- Question 20: a change never says that one of its own lines needs no test, and up to 5% untested is the only allowance. C2 in [standard.md](standard.md) and CHG-3 in [PRD.md](PRD.md) follow it. `[NEEDS CLARIFICATION: VISION.md, approved the next day, still says such a line carries a marker with a reason. Only the owner changes an approved document, so the sentence waits for their word]`
 
 ### Changed on Dec 21, 2026
 
@@ -111,6 +113,8 @@ These were put forward with the answers above and have had neither a yes nor a n
 2. A private project's report lists the three ways around the stored proof.
 3. Plug-ins have four limits: one may add a check and never loosen a core one; the project names the pack at an exact version with a checksum; a plug-in that fails to load reads as not run, and a gate then refuses; and the report prints its results under the pack's name.
 4. Decision records live in `docs/adr`.
+
+More came with the product requirements, and section 12 of [PRD.md](PRD.md) lists them.
 
 ## Order of work
 
