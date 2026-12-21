@@ -13,8 +13,11 @@ It owns exactly one thing: the verdict on whether a project is done.
 ## Done means ready to ship and built well
 
 Every rule in the standard is there because it helps make a project ready for production, or shows that it is built well.
-The standard covers the rule files and documents, tests and coverage, lint and limits, secrets and scans, and the agent's own commands.
-A project is done when it meets every rule, and until then the report says exactly what is left.
+A rule about how an agent works, such as the size of the rule file or of a code file, counts like any other: an agent follows every rule, and none is advice.
+Done includes what was asked for: each change names its issue, each acceptance line in that issue names a test, and dod checks that those tests exist and passed.
+Done includes the release: a version and a tag, a changelog entry, release notes, a written way to roll back, and crash reports where the project needs them.
+A project is done when it meets every rule that applies to it, and until then the report says exactly what is left.
+A project that joins with older gaps is done once every change since then passes the gate, and the report lists the older gaps.
 
 ## The same project gets the same verdict
 
@@ -22,48 +25,45 @@ The program calls no model and asks no questions.
 A check reads as pass, fail, does not apply, not run or stated.
 A tool that is missing, or differs from the version the project pins, reads as not run, and a gate then refuses.
 A result that rests only on a line an agent wrote prints as stated and never counts as met.
-Each project names the version of the standard it answers to.
+dod lets a rule pass, or sets it aside as not applying, only when it has proof it can verify.
+Every project answers to the latest version of the standard, none stays behind on an old one, and each report names the version it checked.
 
 ## Existing tools do the checking
 
-dod writes the standard, the report and the hand-over.
-It runs the best existing tool for each check and writes no linter, formatter or scanner of its own.
-It keeps a small check of its own only where no tool exists, such as a line count.
+dod writes the standard, the report and the hand-over, and runs the best existing tool for each check.
+It writes no linter, formatter or scanner of its own, and keeps a small check of its own only where no tool exists, such as a line count.
 Each project pins exact tool versions, a tool manager installs them and dod checks the match.
 
 ## The program checks and the agent fixes
 
 dod is written for two readers, a person and a coding agent, and each rule says in plain words what it checks and how to show it is met.
-The program reads the project and reports, and it writes none of the project's files.
-It never commits, pushes or opens a pull request.
-The hand-over orders the fixes, gives each a done-when check and lists what the agent must never do.
-An agent that follows the hand-over can bring a project to done without guessing.
+The program reads the project and reports: it writes none of the project's files and never commits, pushes or opens a pull request.
+The hand-over orders the fixes, gives each a done-when check and lists what the agent must never do, so an agent that follows it reaches done without guessing.
 The agent writes the fixes, and the project's owner approves one pull request.
 
 ## A gate is honest
 
 A failing change is refused, and a passing gate means the branch passed with all of main in it.
+dod has no command that lets a change past a refusing gate, not for an urgent fix and not on the owner's word.
 Where main and a change set a check differently, the stricter setting counts.
+Every project has all six test layers, end-to-end tests among them, and its owner decides where and when each one runs.
 No test is retried or focused, and none is skipped without a condition and a reason.
-A change covers at least 95% of its changed lines, and the target is 100%.
-A line no test should cover carries a marker with a reason.
+A change covers at least 95% of its changed lines, the target is 100%, and a line no test should cover carries a marker with a reason.
 Every skip, silenced check and looser setting is listed.
 
 ## One core for every project
 
-A personal, private or work project answers to the same core.
-The core holds only what any project can adopt.
-An owner's own tools and habits live in a pack of their own, and the pack may bring plug-ins.
-A report lives in the pull request, and nothing about it is kept in the project.
+A personal, private or work project answers to the same core, which holds only what any project can adopt.
+An owner's own tools and habits live in a pack of their own, and the pack may bring plug-ins, which call no model either.
+A report lives in the pull request and gives a score, the number of rules met, and the project keeps nothing of it but a badge its owner may add.
 
 ## Scope
 
-dod is not a linter, a formatter, a type checker or a scanner.
+dod is not a linter, a formatter, a type checker, a scanner or a scaffold that fills a project with files.
 It is not an AI reviewer, and the standard says nothing about AI review.
-It is not a scaffold that fills a project with files.
 It asks a project for a decision log, and leaves a product document and an architecture file to the owner's own way of working.
-dod meets its own standard before it judges another project.
-Its first pilot is PraiseLineup, where it is judged on whether it helps a real project get ready to ship, and roj follows.
+dod meets its own standard before it judges another project, and is then piloted on a real project and judged on whether it helps that project get ready to ship.
+A rule does not leave the standard because a pilot found no fault with it.
 
 A change aligns when it makes a verdict more repeatable, puts an existing tool to work, makes a rule easier for a person or an agent to apply, or lets an agent close a gap without anyone guessing.
-A change should be resisted when it lets a failing or unrun check read as passed, calls a model to judge, writes a project's files for it, adds a rule that neither helps a project ship nor shows it is built well, or adds a rule to the core that only one owner needs.
+A change should be resisted when it lets a failing, unrun or unproven check read as passed, opens a way past a refusing gate, calls a model to judge, writes a project's files for it, turns a rule into advice, adds a rule that neither helps a project ship nor shows it is built well, or adds a rule to the core that only one owner needs.
