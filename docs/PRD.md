@@ -196,7 +196,7 @@ The pull request that builds one changes its state here and links the proof.
 |---|---|---|---|---|
 | CHG-1 | The gate judges the change. An older gap is listed and never refuses, except that tests, types and format judge the whole project. | Sample: an old lint finding and an old long file beside a clean change. | Question 14, proposal 2 in section 12 | not built |
 | CHG-2 | Under 95% of the changed lines run by a test refuses the change. The report prints 100% as the target and names each line no test ran. | Sample: a change just under, one at 95% and one at 100%, in each language. Real run. | Question 2 | not built |
-| CHG-3 | A change can never say that one of its own lines needs no test. dod reads no such mark, and a line that carries the coverage tool's own exclusion mark still counts as untested. Up to 5% of the changed lines may stay untested, and that is the only allowance. | Sample: an untested line that carries the coverage tool's own exclusion mark, in each language whose tool has one. The line is named and counts as untested. | Question 20 | not built |
+| CHG-3 | A change can never say that one of its own lines needs no test. dod reads no such mark. A changed line of code still counts as untested when it carries the coverage tool's own exclusion mark, and when it is in the ordinary build but left out of the coverage build, as Rust code under `#[cfg(not(coverage))]` is. Up to 5% of the changed lines may stay untested, and that is the only allowance. `[NEEDS CLARIFICATION: VISION.md, approved on Dec 21, 2026, still says a line no test should cover carries a marker with a reason. Question 2 in section 12 asks whether that sentence changes]` | Sample: an untested line that carries the coverage tool's own exclusion mark, in each language whose tool has one, and a Rust line under `#[cfg(not(coverage))]`. Each line is named and counts as untested. `[NEEDS CLARIFICATION: how a changed line of code for another system counts, such as Rust code for Windows while dod runs only on macOS and Linux. No build on those systems holds such a line, and the trial found it is not measured there]` | Question 20 | not built |
 | CHG-4 | A focus marker, a skip with no condition or reason, and a retry setting refuse the change. An expected failure counts like a skip. | Sample: one of each, in each language whose test runner has it. | Question 8, controls T2 and T3 | not built |
 | CHG-5 | A change to code with no change to a test is listed. So is each deleted test and each silenced check. | Sample: one of each. | Controls T12 and L4, proposal 3 in section 12 | not built |
 
@@ -206,7 +206,7 @@ The pull request that builds one changes its state here and links the proof.
 |---|---|---|---|---|
 | MRG-1 | One command is the gate. The agent runs it before a push, and the host runs the same one on the pull request. | Real run: both reports show the same results. | Control W1 | not built |
 | MRG-2 | On a public project the host refuses to merge a change that failed, or a branch that lacks part of main. | Host trial: a failing change, a branch behind main, and two changes that pass alone and fail together. Model: main always passes. | Model, question 14, proposal 1 in section 12 | not built |
-| MRG-3 | The report reads the host's merge rule and lists what is missing from it. On a public GitHub project it needs no sign-in. | Sample: recorded answers with and without the rule. Real run. | Control X5, section 9 | not built |
+| MRG-3 | The report reads the host's merge rule and lists what is missing from it. On a public GitHub project it reads a ruleset with no sign-in. Classic branch protection, GitHub's older kind of merge rule, needs a sign-in. | Sample: recorded answers with a ruleset, with classic branch protection and with no rule. Real run. `[NEEDS CLARIFICATION: what the report shows for classic branch protection when it has no sign-in]` | Control X5, section 9 | not built |
 
 ### The report and the hand-over
 
@@ -287,8 +287,9 @@ An ordinary test could reach 30 of them. About 6 had a good reason to stay untes
 **Shell coverage works on both systems.**
 bashcov on macOS and kcov on Linux gave the same answer for each line of one of roj's scripts.
 
-**GitHub shows a public project's merge rule to anyone.**
-GitHub answers a read of roj's merge rule with no sign-in.
+**GitHub shows a public project's ruleset to anyone, and not its classic branch protection.**
+GitHub answers a read of the rulesets on roj's main with no sign-in.
+It refuses a read of classic branch protection, its older kind of merge rule, without one.
 On Dec 16, 2026, roj had no active rule and no required check on main, as [research.md](research.md) records.
 
 ## 10. Risks
@@ -296,7 +297,7 @@ On Dec 16, 2026, roj had no active rule and no required check on main, as [resea
 | Risk | What limits it |
 |---|---|
 | A covered line is not a checked line. One study found weak checks or none in [80.2% of agents' test changes](https://arxiv.org/abs/2606.18168). | Tests that check nothing are listed, and mutation testing runs on demand. |
-| In a change under 20 lines, one untested line is enough to refuse it, even a line with a good reason. | Nothing. The owner chose this in question 20. A pass then never rests on a line that a change excused for itself. 13 of baseline's 47 code changes added fewer than 20 lines. |
+| In a change under 20 lines, one untested line is enough to refuse it, even a line with a good reason. | Nothing. The owner chose this in question 20. A pass then never rests on a line that a change excused for itself, as CHG-3 says. 13 of baseline's 47 code changes added fewer than 20 lines. |
 | A refactor that moves untested code is refused. | The agent adds the tests first, in a change of their own. |
 | The tool manager rests on one main author. | dod only reads its files, so another can replace it. |
 | The gate itself can be wrong. | A planted fault for every rule, and a clean twin beside it. |
@@ -312,7 +313,8 @@ On Dec 16, 2026, roj had no active rule and no required check on main, as [resea
 - How main is repaired when main itself fails the gate.
 - kcov or bashcov for Shell, and betterleaks or gitleaks for secrets.
 - The property tool for each first language, and how the model checker is pinned.
-- How a coverage tool's own exclusion mark is kept from taking a line out of the count.
+- How a coverage tool's own exclusion mark, or code the coverage build leaves out, is kept from taking a line out of the count. diff_cover's method, which control C2 names, skips a line that is missing from the coverage file.
+- What the report shows for classic branch protection on GitHub when it has no sign-in.
 - How every computer and the host agree on the latest version of the standard.
 - How the report tells an older gap from a new one, for a tool that keeps no list.
 - The rule file's budget. This draft lists a file over 1,500 words. The standard names no number, and the article it follows gives 5,000 tokens as an example.
@@ -327,7 +329,7 @@ This document stays a draft until the owner has answered the questions and appro
 ### Questions
 
 1. **Question 21.** What must have passed through dod before its first version counts as done: how many real changes, and whether each pilot must pass all 12 rules.
-2. **The vision's coverage sentence.** [VISION.md](../VISION.md), approved on Dec 21, 2026, says a line no test should cover carries a marker with a reason. The owner answered question 20 on Dec 20, 2026: a change never says so, and up to 5% untested is the only allowance. This document and the standard follow the answer. The vision's sentence is unchanged, because only the owner changes an approved document.
+2. **The vision's coverage sentence.** [VISION.md](../VISION.md), approved on Dec 21, 2026, says a line no test should cover carries a marker with a reason. The owner answered question 20 on Dec 20, 2026: a change never says so, and up to 5% untested is the only allowance. This document and the standard follow the answer. The vision's sentence is unchanged, because only the owner changes an approved document. Does the vision's sentence change to match the answer to question 20?
 3. **Swift.** Whether Swift joins the first version, since the first planned pilot is a Swift app.
 4. **The first pilot.** Which project is first, and how the first version holds a pilot that is a private project.
 5. **The rules added on Dec 21, 2026.** Whether what was asked for and the release join the first version or come later.
@@ -336,6 +338,7 @@ This document stays a draft until the owner has answered the questions and appro
 8. **Proof that a rule does not apply.** What counts as proof, which also settles a project with no code of its own and a check that no tool does for a language, such as function length in Shell. And whether control S3 gets a check a program can run or becomes a rule for agents.
 9. **Rules for agents.** How the report and the hand-over show a rule no program can check.
 10. **One verdict across systems.** Whether macOS and Linux must give the same verdict for the same commit and tools. RUN-3 asks for the same report only on computers with the same system.
+11. **Code for another system.** Whether a changed line of code for a system dod does not run on, such as Windows, counts as untested. No build on macOS or Linux holds such a line, so no coverage file measures it there.
 
 ### Proposals that stand unless the owner says no
 

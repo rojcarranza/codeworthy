@@ -94,7 +94,7 @@ OSPS IDs name requirements of the OpenSSF security baseline. A removed ID is not
 | X2 | Workflow files are linted for unsafe patterns. | report | OSPS-BR-01.01, level 1; Scorecard Dangerous-Workflow, critical | zizmor, chosen earlier |
 | X3 | The lockfile is committed, install scripts are listed, and a new version waits one day. | report | OSPS-QA-02.01, level 1; agentready tier 1; pnpm's default of one day | dod reads the files and settings |
 | X4 | No built binary is committed. | gate | OSPS-QA-05.01, level 1; Scorecard Binary-Artifacts, high risk | dod checks added files |
-| X5 | The host protects the main branch: no force push, no deletion, and one required check on a branch that holds all of main, where the plan allows. | report | OSPS-AC-03.01, level 1; Scorecard Branch-Protection, tiers 1 and 3; the TLA+ model | the host's own rules, read with a sign-in, or without one on a public GitHub project |
+| X5 | The host protects the main branch: no force push, no deletion, and one required check on a branch that holds all of main, where the plan allows. | report | OSPS-AC-03.01, level 1; Scorecard Branch-Protection, tiers 1 and 3; the TLA+ model | the host's own rules, read with a sign-in. On a public GitHub project a ruleset reads without one, and classic branch protection does not |
 
 ### Agent guard
 
