@@ -96,10 +96,11 @@ The owner answered eleven hard cases on the draft of [VISION.md](../VISION.md), 
 - Question 18: the report gives a score, the number of rules met, and the owner may add a badge to the project.
 - dod has no command that lets a change past a refusing gate, not for an urgent fix and not on the owner's word.
 - Question 11: all six layers stay required, and each project's owner decides where and when they run. `[NEEDS CLARIFICATION: whether that covers all six layers or only the end-to-end and model layers, which the owner is asked with the vision's approval]`
-- A rule about how an agent works, such as the size of the rule file, is a rule like any other and never advice. The standard's four lines of guidance, A1 to A4, are therefore owed a check or leave the rules.
+- A rule about how an agent works, such as the size of the rule file, is a rule like any other and never advice. The standard's four lines of guidance, A1 to A4, are therefore rules the agent must follow, and the standard owes them that kind.
 - Question 17: a pack's plug-in calls no model.
 - Every project answers to the latest version of the standard. This changes one of the two points the model settled, and a new version can now change the verdict on an unchanged project.
 - A rule passes, or is set aside as not applying, only on proof dod can verify. Control S3 only reads a line in the profile, so it cannot pass as it stands.
+- The owner added the same day: where no program can check a rule, the rule stays as a rule for agents to follow. It is not dropped. It is no part of the verdict, so done does not wait on it.
 - Questions 3 and 14: the vision names no pilot project, and the owner may change which project is first. A rule does not leave the standard because a pilot found no fault with it.
 
 ### Proposals that stand unless the owner says no

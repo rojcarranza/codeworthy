@@ -84,7 +84,7 @@ OSPS IDs name requirements of the OpenSSF security baseline. A removed ID is not
 |---|---|---|---|---|
 | S1 | No secret in a commit: one dedicated scanner in the gate, and .env files ignored. | gate | OSPS-BR-07.01, level 1; gitleaks ships 222 rules; the answer to question 10 | betterleaks or gitleaks, and GitHub's push protection on public projects |
 | S2 | An agent is refused reading secret files or putting a secret on a command line. | guard | The idea; cc-safety-net; exadel caps its guardrail score on an unguarded secret file | the guard |
-| S3 | Secrets live in a named store, never in the project. `[NEEDS CLARIFICATION: the owner answered on Dec 21, 2026 that a rule passes only on proof dod can verify. A line in the profile is not proof, so S3 needs a check a program can run, or it leaves the rules that count toward done]` | report | The idea: no secrets stored | dod reads a line in the profile, so it prints as stated |
+| S3 | Secrets live in a named store, never in the project. `[NEEDS CLARIFICATION: the owner answered on Dec 21, 2026 that a rule passes only on proof dod can verify, and that a rule no program can check stays as a rule for agents to follow. A line in the profile is not proof, so S3 gets a check a program can run, or it becomes a rule for agents, outside the verdict]` | report | The idea: no secrets stored | dod reads a line in the profile, so it prints as stated |
 
 ### Security scans
 
@@ -122,7 +122,7 @@ OSPS IDs name requirements of the OpenSSF security baseline. A removed ID is not
 | A3 | A root cause comes before a fix. | guide | superpowers: no fixes without root cause investigation | words in the skill |
 | A4 | A lesson becomes a lint step or a test before it becomes a written rule. | guide | compound-engineering's ce-compound: the cheapest durable form first | words in the skill |
 
-`[NEEDS CLARIFICATION: the owner answered on Dec 21, 2026 that no rule is advice, so these four cannot stay as guide. See the last section]`
+`[NEEDS CLARIFICATION: the owner answered on Dec 21, 2026 that no rule is advice, and that a rule no program can check stays as a rule for agents to follow. These four are then rules the agent must follow, outside the verdict, and the word guide no longer fits. See the last section]`
 
 ## The eight kinds of check the owner asked about
 
@@ -246,7 +246,7 @@ The owner answered eleven hard cases on the draft of [VISION.md](../VISION.md). 
 - The report gives a score, the number of rules met, and a project may show a badge. `[NEEDS CLARIFICATION: how the score counts a rule that does not apply, and where the badge reads the score from, since nothing else about a report is kept in the project]`
 - A project that joins with older gaps reads as done once every change since then passes the gate, and the report lists the older gaps. `[NEEDS CLARIFICATION: how the report words done for such a project, and how it tells an older gap from a new one for a tool that keeps no list]`
 - A rule passes, or is set aside as not applying, only on proof dod can verify. `[NEEDS CLARIFICATION: what counts as proof that a rule does not apply, which also settles the project with no code of its own]`
-- A rule about how an agent works is never advice. `[NEEDS CLARIFICATION: A1 to A4, under How the agent works, are held as guide, words in the skill that are not counted. Each needs a check dod can verify, or it leaves the rules, and the Guide row in the first table goes with them]`
+- A rule about how an agent works is never advice, and a rule no program can check stays as a rule the agent must follow. It is no part of the verdict, and done does not wait on it. `[NEEDS CLARIFICATION: A1 to A4, under How the agent works, are held as guide, words in the skill that are not counted, and S3 prints as stated. The standard owes a kind for a rule for agents, which replaces guide in the first table, its words in the skill and the hand-over, and how the report shows it]`
 - Every project has all six layers, and its owner decides where and when they run. `[NEEDS CLARIFICATION: whether that choice covers all six layers, as the draft of the vision says, or only the end-to-end and model layers, as T10, T14 and the gate's order above say. The owner's words fit both, and the owner is asked with the vision's approval. Both documents then say the same]`
 - A verdict holds for the version of the standard its report names, so a new version can change the verdict on an unchanged project.
 - No command lets a change past a refusing gate, and a pack's plug-in calls no model. The controls above already agree with these two.

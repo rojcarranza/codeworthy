@@ -26,6 +26,7 @@ A check reads as pass, fail, does not apply, not run or stated.
 A tool that is missing, or differs from the version the project pins, reads as not run, and a gate then refuses.
 A result that rests only on a line an agent wrote prints as stated and never counts as met.
 dod lets a rule pass, or sets it aside as not applying, only when it has proof it can verify.
+Where no program can check a rule, it stays as a rule the agent must follow: it is no part of the verdict, and done does not wait on it.
 Every project answers to the latest version of the standard, none stays behind on an old one, and a verdict holds for the version its report names.
 
 ## Existing tools do the checking
