@@ -49,7 +49,7 @@ dod has no command that lets a change past a refusing gate, not for an urgent fi
 Where main and a change set a check differently, the stricter setting counts.
 Every project has all six test layers: the gate runs four, and its owner decides where and when the end-to-end tests and the model run.
 No test is retried or focused, and none is skipped without a condition and a reason.
-A change covers at least 95% of its changed lines, the target is 100%, and a line no test should cover carries a marker with a reason.
+A change covers at least 95% of its changed lines, the target is 100%, and no line is marked as needing no test: up to 5% untested is the only allowance.
 Every skip, silenced check and looser setting is listed.
 
 ## One core for every project
