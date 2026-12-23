@@ -31,7 +31,7 @@ It should work for the languages the owner uses and for Claude Code, Copilot and
 Today's [baseline](https://github.com/rojcarranza/baseline) is the earlier attempt.
 dod is a new project with its own repository, not a new version of it.
 baseline stays as it is, and moving projects across is later work, after dod is done.
-PraiseLineup, a Swift app, is planned as the first project dod is piloted on, and [roj](https://github.com/rojcarranza/roj) follows it. The owner may change which project comes first.
+[roj](https://github.com/rojcarranza/roj) is the first project dod is piloted on, as the owner chose on Dec 22, 2026. PraiseLineup, a Swift app, follows once Swift has joined, after the first version.
 
 ## How it fits roj, the three agents and the article
 
@@ -48,23 +48,24 @@ The owner answered each of these. The full standard is in [standard.md](standard
 | # | Question | Decision | What it gives up |
 |---|---|---|---|
 | 1 | Who is it for? | A core any project can adopt, with the owner's own tools as a separate pack. | One single list. |
-| 2 | What does a 95 to 100% coverage floor bind? | A change is refused under 95% of its changed lines. 100% is printed as the target. | Changes that were only listed before are now refused. |
-| 3 | Which languages come first? | Rust, Shell and dod's own language, which the design picks. **Changed Dec 19, 2026:** Swift joins next and Python follows it. **Changed Dec 20, 2026:** PraiseLineup is the first pilot and roj follows it, so the pilot needs Swift. **Dec 21, 2026:** the owner may change which project is first, and the pilot then needs that project's languages. `[NEEDS CLARIFICATION: whether Swift joins the first version, which the PRD decides]` Each other language joins with the first project that uses it. | Reach at the start. Python moves from next to third. |
+| 2 | What does a 95 to 100% coverage floor bind? | A change is refused under 95% of its changed lines. 100% is printed as the target. **Dec 22, 2026:** the floor is fixed, and no setting lowers it. | Changes that were only listed before are now refused. A project joins only when each of its changes can reach 95%. |
+| 3 | Which languages come first? | Rust, Shell and dod's own language, which the design picks. **Changed Dec 19, 2026:** Swift joins next and Python follows it. **Changed Dec 20, 2026:** PraiseLineup is the first pilot and roj follows it, so the pilot needs Swift. **Dec 21, 2026:** the owner may change which project is first, and the pilot then needs that project's languages. **Changed Dec 22, 2026:** roj is the first pilot, and Swift joins after the first version, with PraiseLineup as its first project. Each other language joins with the first project that uses it. | Reach at the start. Python moves from next to third. The first version cannot judge a Swift app. |
 | 4 | Does a project need [backpass](https://github.com/kunchenguid/backpass)? | No. It is used only inside dod's own repository. | A project's rule file is not trained from its sessions by the standard. |
 | 5 | Does the standard carry a `.no-mistakes.yaml`? | No file, and the standard says nothing about AI review. A project may still use [no-mistakes](https://github.com/kunchenguid/no-mistakes). | The report cannot show a project whose changes no second agent reads. |
 | 6, 15 | Where does it live, and what is it called? | A new public repository named dod, short for definition of done. **Changed Dec 20, 2026:** it was first named codeworthy, after seaworthy: inspected, and found fit to ship. | Today's baseline is not evolved in place. |
-| 7 | What else joins? | Mutation testing on changed code, run on demand. | A wider security scanner, a complexity limit, a duplication check and an update tool stay out. |
+| 7 | What else joins? | Mutation testing on changed code, run on demand. **Changed Dec 22, 2026:** the owner asked for a whole pre-production list of tests. Mutation tests stay on demand in the first version, and get a pass or fail of their own after it. | A wider security scanner, a complexity limit, a duplication check and an update tool stay out. |
 | 8 | What does refusing skipped tests refuse? | Focus markers and bare skips. A skip with a condition and a reason is counted. | A stricter rule with no skips at all. |
 | 9 | How much does dod do itself? | It owns the standard, the report and the hand-over, and runs existing tools. | Control over each check. |
 | 10 | Which secret scanner? | One dedicated scanner, betterleaks or gitleaks, and none of its own. | A check that needs no extra tool. |
-| 11 | Which more kinds of test join? | **Changed Dec 19, 2026:** all six layers in every project: static checks, unit, integration, end-to-end, property and model. Each has one command and at least one test that ran and passed, and a missing layer is a fail. (Dec 15: declared test layers, and at least one functional test.) | A required contract test, the host's code scanning and a policy engine. A list of journeys the owner approves, which was recommended and not chosen. Small projects also need a property test and a model. |
+| 11 | Which more kinds of test join? | **Changed Dec 19, 2026:** all six layers in every project: static checks, unit, integration, end-to-end, property and model. Each has one command and at least one test that ran and passed, and a missing layer is a fail. (Dec 15: declared test layers, and at least one functional test.) **Changed Dec 22, 2026:** the owner asked for every kind of test on a pre-production list of 20 kinds. Fuzz, smoke and contract tests join the first version, each where a project has the thing it tests, and seven more kinds come later. | The host's code scanning and a policy engine. A required contract test, until Dec 22, 2026. A list of journeys the owner approves, which was recommended and not chosen. Small projects also need a property test and a model. Three more checks are built and tried before the first pilot. |
 | 12 | Who installs the tools? | Each project pins exact versions, a tool manager installs them and dod checks the match. | A program that needs nothing else installed. |
-| 14 | What is in the first version? | 12 rules and six program jobs, proven on dod first. **Changed Dec 20, 2026:** the first pilot is PraiseLineup, judged on whether dod helps, and roj follows it. (Before: proven on dod and then roj.) **Dec 21, 2026:** the owner may change which project is first, and the vision names none. The program only checks, and the agent writes every file. Question 13, who writes files, folded into this one. | Documents, dependencies, workflows, the agent guard and the pack wait. |
+| 14 | What is in the first version? | 12 rules and six program jobs, proven on dod first. **Changed Dec 20, 2026:** the first pilot is PraiseLineup, judged on whether dod helps, and roj follows it. (Before: proven on dod and then roj.) **Dec 21, 2026:** the owner may change which project is first, and the vision names none. **Changed Dec 22, 2026:** 14 rules, because what was asked for and the release join. roj is the first pilot. dod first passes all of its own standard: its gate passes the 14 rules, and a person reads dod against the other four. The program only checks, and the agent writes every file. Question 13, who writes files, folded into this one. | Documents, dependencies, workflows, the agent guard and the pack wait. The standard owes the controls of the two rules that joined. |
 | 16 | What holds a private project? | A stored proof of each passed gate and the agent's guard, which refuses a push without one. This comes after the first version. | The host's own refusal. A merge on the website, a push from another computer and two changes that only fail together stay open. |
 | 17 | What may a pack hold? | It may bring plug-ins, code that runs inside dod. After the first version. **Dec 21, 2026:** a plug-in calls no model. | A smaller and safer pack of settings only. |
-| 18 | Where does a report live? | In the pull request. Nothing is kept in the project. **Dec 21, 2026:** the report gives a score, and the owner may add a badge to the project. | A report that can be read without the host. |
+| 18 | Where does a report live? | In the pull request. Nothing is kept in the project. **Dec 21, 2026:** the report gives a score, and the owner may add a badge to the project. **Dec 22, 2026:** a rule that does not apply is left out of both of the score's numbers, and the badge shows the verdict only, read from the gate's status on the host. | A report that can be read without the host. A badge that shows the score. |
 | 19 | Which documents must every project keep? | A decision log only, as control F8, after the first version. | A required product document and architecture file. |
-| 20 | When may a change say that one of its own lines needs no test? | Never. Up to 5% untested is the only allowance. Asked with the first draft of [PRD.md](PRD.md) and answered on Dec 20, 2026. | A line with a good reason gets no way out, so one such line refuses a change under 20 lines. A short list of accepted reasons in main's settings, which was recommended and not chosen. |
+| 20 | When may a change say that one of its own lines needs no test? | Never. Up to 5% untested is the only allowance. Asked with the first draft of [PRD.md](PRD.md) and answered on Dec 20, 2026. **Dec 22, 2026:** the vision's sentence now says the same, and a changed line that no build holds counts as untested too. | A line with a good reason gets no way out, so one such line refuses a change under 20 lines. A short list of accepted reasons in main's settings, which was recommended and not chosen. |
+| 21 | What must have passed through dod before its first version counts as done? | 30 real changes in a row get a right verdict, and the pilot has no gap at all: its older gaps are closed too. Asked with the twelve questions of [PRD.md](PRD.md) and answered on Dec 22, 2026. | About a week more than 10 changes take, and the wait until the pilot's older gaps are closed. |
 
 Also ruled: no rule asks for a nightly run on the main branch.
 
@@ -79,14 +80,14 @@ The same answer chose how a hook guards tests (G3): on end-to-end tests from the
 
 Kept: mutation testing on demand, contract tests optional, no nightly rule, no AI review in the standard.
 
-Open, marked in [standard.md](standard.md): `[NEEDS CLARIFICATION]` what a project with no code of its own does; how the program knows a test is a property test; the property-testing tool for Swift; how the model checker is pinned; whether the first version still has six program jobs. Where the end-to-end layer and the model run was open too, until the owner's answer of Dec 21, 2026.
+Open, marked in [standard.md](standard.md): `[NEEDS CLARIFICATION]` how the program knows a test is a property test; the property-testing tool for Swift; how the model checker is pinned; whether the first version still has six program jobs. Where the end-to-end layer and the model run was open too, until the owner's answer of Dec 21, 2026. So was what a project with no code of its own does, until the answer of Dec 22, 2026.
 
 ### Changed on Dec 20, 2026
 
 The owner restated the goal: dod is a definition of done that checks whether a project is technically ready to ship to production and built well. [VISION.md](../VISION.md) carries the wording, which the owner approved on Dec 21, 2026.
 
 - Questions 3 and 14: PraiseLineup is the first pilot, judged on whether dod helps, and roj follows it.
-- Question 20: a change never says that one of its own lines needs no test, and up to 5% untested is the only allowance. C2 in [standard.md](standard.md) and CHG-3 in [PRD.md](PRD.md) follow it. `[NEEDS CLARIFICATION: VISION.md, approved the next day, still says such a line carries a marker with a reason. Only the owner changes an approved document, so the sentence waits for their word]`
+- Question 20: a change never says that one of its own lines needs no test, and up to 5% untested is the only allowance. C2 in [standard.md](standard.md) and CHG-3 in [PRD.md](PRD.md) follow it. VISION.md, approved the next day, still said such a line carries a marker with a reason, until the owner changed that sentence on Dec 22, 2026.
 
 ### Changed on Dec 21, 2026
 
@@ -105,6 +106,24 @@ The owner answered eleven hard cases on the draft of [VISION.md](../VISION.md), 
 - The owner added the same day: where no program can check a rule, the rule stays as a rule for agents to follow. It is not dropped. It is no part of the verdict, so done does not wait on it.
 - Questions 3 and 14: the vision names no pilot project, and the owner may change which project is first. A rule does not leave the standard because a pilot found no fault with it.
 
+### Changed on Dec 22, 2026
+
+The owner answered the twelve questions of the product requirements and approved them the same day. Section 12 of [PRD.md](PRD.md) holds each answer and what it gives up.
+
+- Question 21: the first version is done after 30 real changes in a row get a right verdict, and once the pilot has no gap at all.
+- The vision's coverage sentence changed to match question 20: no line is marked as needing no test.
+- Questions 3 and 14: roj is the first pilot, held by GitHub's merge rule. Swift joins after the first version, with PraiseLineup as its first project. This reverses the choice of Dec 20, 2026.
+- Question 14: what was asked for and the release join the first version, which then has 14 rules. dod passes all of its own standard before it judges another project: its gate passes the 14, and a person reads dod against the other four.
+- The verdict says done when every checked rule is met. A project with a language dod cannot judge reads as done for the languages checked, and the verdict names each unjudged one.
+- Question 18: a rule that does not apply is left out of both of the score's numbers, and the badge shows the verdict only.
+- A rule is set aside only on a condition the rule names, which dod tests itself on the tracked files. A project with no code of its own is judged on the rules that still apply. Where no tool does a check for a language, dod counts it itself.
+- Control S3 is a rule for agents, outside the verdict. The report and the hand-over show the rules for agents in a section of their own, marked as not checked.
+- Every system a project names must pass on the host, and one commit gets one verdict.
+- Question 20: a changed line that no build holds counts as untested, inside the 5% allowance.
+- Question 2: the 95% floor is fixed, and no setting lowers it.
+- Questions 7 and 11: the owner asked for every kind of test on a pre-production list of 20 kinds. Fuzz, smoke and contract tests join the first version, and seven more kinds come later. [standard.md](standard.md) places all 20.
+- The ten proposals of the product requirements stand, because the owner refused none. One of them settles a point that was open for the design: whole-project coverage is printed and compared with nothing.
+
 ### Proposals that stand unless the owner says no
 
 These were put forward with the answers above and have had neither a yes nor a no.
@@ -114,7 +133,7 @@ These were put forward with the answers above and have had neither a yes nor a n
 3. Plug-ins have four limits: one may add a check and never loosen a core one; the project names the pack at an exact version with a checksum; a plug-in that fails to load reads as not run, and a gate then refuses; and the report prints its results under the pack's name.
 4. Decision records live in `docs/adr`.
 
-More came with the product requirements, and section 12 of [PRD.md](PRD.md) lists them.
+Ten more came with the product requirements, and section 12 of [PRD.md](PRD.md) lists them. The owner refused none of those ten on Dec 22, 2026, so they stand.
 
 ## Order of work
 
@@ -150,7 +169,6 @@ The rule that holds until the build plan is approved is in [AGENTS.md](../AGENTS
 
 | Subject | What is open |
 |---|---|
-| Whole-project coverage | C3 in [standard.md](standard.md) says it is printed and may not fall, and the same document cuts the program's job of comparing it with main. |
 | The decision log's folder | Proposal 4 says `docs/adr`, and the plan-first rule for dod's own planning names `docs/decisions/`. |
 | The program's language and shape | Rust as one binary, or Python. It must suit plug-ins. |
 | How a plug-in is loaded | In the same process, or as a program of its own, as Terraform does. |
@@ -163,4 +181,4 @@ The rule that holds until the build plan is approved is in [AGENTS.md](../AGENTS
 | When a private project's branch takes in main | The host does not hold it there on a free plan. |
 | A linter's own settings file | How main's copy is read, so that the stricter setting counts there too. |
 | Where slow tests run | The whole suite, and tests that need a network or a simulator, need a moment: the gate, or before a release. |
-| The six layers | `[NEEDS CLARIFICATION]` How a project declares where its end-to-end and model layers run, which each project's owner decides since Dec 21, 2026; what a project with no code of its own does, how the program knows a test is a property test, the property-testing tool for Swift, how the model checker is pinned, and whether six program jobs still suffice. |
+| The six layers | `[NEEDS CLARIFICATION]` How a project declares where its end-to-end and model layers run, which each project's owner decides since Dec 21, 2026; how the program knows a test is a property test, the property-testing tool for Swift, how the model checker is pinned, and whether six program jobs still suffice. |

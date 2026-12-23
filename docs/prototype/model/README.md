@@ -22,7 +22,7 @@ A run that fails stops at the first broken promise, so its number of states is s
 - Where main and a change set a check differently, the stricter setting counts. A stored proof names main's settings too.
 - A branch must hold all of main before it merges.
 - The standard's block in the rule file matches word for word.
-- Every setting looser than the standard is listed.
+- Every setting looser than the standard is listed. **Dec 22, 2026:** the owner fixed the coverage floor at 95%, and no setting lowers it. [Loop.tla](Loop.tla) uses a lowered floor as its loosened setting, so runs L6 to L8 now stand for any other setting a project may loosen. The model was not changed.
 - Each project names its version of the standard. **Changed Dec 21, 2026:** the owner chose that every project answers to the latest version instead. The model was not run again for this, so how every computer agrees on the latest version is open, as [standard.md](../../standard.md) marks.
 - The proof and the push guard are optional on a public project, where the host's check does that job.
 

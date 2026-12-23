@@ -2,7 +2,7 @@
 
 Status: draft
 
-Read on Dec 15 and 16, 2026, and the testing section on Dec 18, from each tool's own documents and source. Nothing here was run inside Copilot or Codex.
+Read on Dec 15 and 16, 2026, the testing section on Dec 18, and the last section on Dec 21 and 22, from each tool's own documents and source. Nothing here was run inside Copilot or Codex.
 Star counts are as read and move daily. Each part lists what it could not verify.
 
 ## The check behind each control in Rust, Python, Swift, Go and Shell
@@ -543,7 +543,7 @@ More than 80 repositories were looked at; the files read are listed under Read i
 - **Runner reports.** Playwright (102,849) writes JSON with each test's tags and status; Maestro (16,770) JUnit with `junitId`; Xcode's `xcresulttool` JSON with names, tags and counts of skipped and expected failures; nextest (3,465) JUnit with `--no-tests=fail` and `flaky-result = "fail"`; pytest (14,914) JUnit with `xfail_strict`. This is what lets a program read "at least one test passed" for each layer.
 - **End-to-end that does not flake.** Playwright's `forbidOnly`, `failOnFlakyTests`, retries at 0 and one `webServer` command; mskelton/eslint-plugin-playwright (401) rules such as `no-wait-for-timeout` and `no-focused-test`; testing-library (3,350) queries by role; firefox-ios (13,087) seeded state through launch arguments; jj (32,945), uv (93,439) and cargo (15,944) with a cleared environment, a fake home, a fixed seed and no network; ripgrep (71,115) naming regression tests after the issue; insta (3,005) never rewriting snapshots in CI; swift-testing (2,182) `.disabled("reason")` and `withKnownIssue`.
 - **Integration on real services.** testcontainers-rs (1,161), sqlx (17,886) a fresh database per test, vapor (26,229) migrating before and reverting after, docker/compose (39,340) `up --wait`. stripe-mock (1,669) says it is "meant for basic sanity checks". localstack (65,077) and minio (61,217) are archived, so a standard names no stand-in service.
-- **Property tests.** proptest (2,332) saves failures to a committed folder and replays them first (T13); Hypothesis (9,425) has a CI profile with no randomness; fast-check (5,451) replays by seed and path; black (42,329) checks two properties on every run; tigerbeetle (17,636) replays by seed and commit and has one fuzzer that fails on purpose. Scorecard (5,942) finds fuzzing by library name and misses Hypothesis and proptest, so the program reads the runner's report instead. typelift/SwiftCheck (1,428) has had no release since 2022, and no credible Swift property-testing library was found.
+- **Property tests.** proptest (2,332) saves failures to a committed folder and replays them first (T13); Hypothesis (9,425) has a CI profile with no randomness; fast-check (5,451) replays by seed and path; black (42,329) checks two properties on every run; tigerbeetle (17,636) replays by seed and commit and has one fuzzer that fails on purpose. Scorecard (5,942) finds fuzzing by library name and misses Hypothesis and proptest, so the program reads the runner's report instead. typelift/SwiftCheck (1,428) has had no release since March 2019, and no credible Swift property-testing library was found.
 - **Models.** tlaplus/Examples (1,656) keeps a manifest of each run's expected result and CI fails on any other (T14); tlaplus/tlaplus (3,441) ships TLC as one 4.5 MB Java file whose exit status separates success, safety failure and liveness failure; p-org/P (3,781) passes only when exactly three planted-bug cases fail; etcd (52,759) keeps a ledger of past bugs with a command that must still reproduce each; stateright (2,205), loom (2,916) and shuttle (1,161) check models inside Rust's own runner; Specular (918) has agents write TLA+ from code; quint (2,394) needs Node; microsoft/CCF (885) deleted its TLA+ specs on Nov 5, 2026 for models an agent writes in Lean. The tool is not settled, so T14 names none and reads each run's declared verdict.
 - **Guarding tests.** Claude Code, OpenAI Codex (139,070) and GitHub Copilot CLI (11,595) all have a hook that can refuse an edit and one that can force another turn at turn end. Claude Code's guide says the agent "can still change the protected files with shell commands", so a hook is early warning, not proof. GitHub's documentation says "Pull request authors cannot approve their own pull requests", so a code-owner rule does not suit an owner whose agents open pull requests in the owner's name. nizos/tdd-guard (2,411) uses a model to judge, so it does not fit.
 - **Proving a test can fail.** SWE-bench (6,349) counts a fix only when the tests that failed before now pass (T15); cargo-mutants (1,447) runs on changed lines with an exit status per outcome (T8); Google's testing blog of April 2021 shows mutants on changed and covered lines. No popular tool was found that runs a change's tests against main's code; it is a short script.
@@ -555,7 +555,7 @@ Models: tlaplus/Examples, tlaplus/tlaplus, microsoft/CCF, etcd-io/raft and etcd,
 
 ### Pilot repository, read only
 
-roj was searched on its main branch on Dec 18. It lacks an integration layer of its own, property tests and a model, so it does not yet have all six layers. Nothing in it was changed or run. Swift joins next. The pilot order changed on Dec 20, 2026: PraiseLineup is piloted first and roj follows it. On Dec 21, 2026 the owner said the first pilot project may still change.
+roj was searched on its main branch on Dec 18. It lacks an integration layer of its own, property tests and a model, so it does not yet have all six layers. Nothing in it was changed or run. Swift joins next. The pilot order changed on Dec 20, 2026: PraiseLineup is piloted first and roj follows it. On Dec 21, 2026 the owner said the first pilot project may still change. On Dec 22, 2026 the owner chose roj as the first pilot, and PraiseLineup follows with Swift, after the first version.
 
 ### Not verified
 
@@ -566,3 +566,105 @@ roj was searched on its main branch on Dec 18. It lacks an integration layer of 
 - That no tool exists to run a change's tests against main's code. The search was not exhaustive.
 - The exact setting that requires a code owner's review in a GitHub ruleset, and whether path rules need a paid plan.
 - [NEEDS CLARIFICATION] The property-testing tool for Swift, and how the model checker is pinned. The research does not settle them. Where the end-to-end and model layers run was open here too, until the owner answered on Dec 21, 2026 that each project's owner decides.
+
+## Read for the owner's answers of Dec 22, 2026
+
+Read on Dec 21 and 22, 2026, for the twelve questions of the [product requirements](PRD.md) and for the pre-production list of tests. Each line says what a project's own documents or source say. Nothing was run, except the small diff-cover trial in the [coverage notes](prototype/coverage/README.md).
+
+### On when a new check may refuse (question 21)
+
+- [Kubernetes](https://github.com/kubernetes/sig-release/blob/master/release-blocking-jobs.md) lets a new job block a release only after a week of runs, and a person decides.
+- [Kubernetes conformance tests](https://github.com/kubernetes/community/blob/master/contributors/devel/sig-architecture/conformance-tests.md) must run with no flake for two weeks first.
+- [Ruff](https://github.com/astral-sh/ruff/blob/main/docs/versioning.md) keeps a new rule in preview for one minor release or more.
+- [LLVM](https://llvm.org/docs/HowToAddABuilder.html) asks a new builder for several days of green history.
+- [Google](https://abseil.io/resources/swe-book/html/ch20.html) lets a check stop the build only when it never refuses correct code.
+- [golangci-lint](https://github.com/golangci/golangci-lint) asks an adopting project to pass on new code only.
+- None of them counts changes. They count days or weeks without a failure.
+- The limit behind 30 changes is the rule of three: after N right verdicts in a row, at most about 3 in N are wrong, at 95% confidence.
+
+### On Swift
+
+- [SwiftCheck](https://github.com/typelift/SwiftCheck), the best known property library, had its last release in March 2019.
+- [Swift Testing](https://github.com/swiftlang/swift-testing/issues/25) generates no inputs. The request for it has been open since September 2023.
+- [Exhaust](https://github.com/nesevis/exhaust) and [PropertyBased](https://github.com/x-sheep/swift-property-based) are the live libraries. Each has 27 stars and one author.
+- [diff_cover](https://github.com/Bachmann1234/diff_cover) reads Swift coverage through lcov, so changed-line coverage needs no new tool.
+
+### On what holds a gate without the host
+
+- [Git's own FAQ](https://git-scm.com/docs/gitfaq) says a hook on a developer's computer is not effective as a policy control.
+- [git-test](https://github.com/mhagger/git-test) and [git-branchless](https://github.com/arxanas/git-branchless) store a check's result by the tree it ran on. Neither stops a merge on the website.
+- [gittuf](https://github.com/gittuf/gittuf) aims to hold rules without the host. It calls itself beta and advises use beside host rules.
+- [GitHub](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) gives a private project a merge rule only on its Pro, Team or Enterprise plans.
+
+### On what was asked for and the release
+
+- That a change names its issue is cheap to check: [GitHub](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue) links them from words such as Closes.
+- [reqstool](https://github.com/reqstool/reqstool-client), [APISnoop](https://github.com/cncf/apisnoop) and [Ferrocene](https://github.com/ferrocene/ferrocene) tie a requirement to a passed test by program. None reads a GitHub issue, so dod would build this check itself.
+- [Cucumber](https://github.com/cucumber/cucumber-js) and [OpenFastTrace](https://github.com/itsallcode/openfasttrace) show that a program can tie a written line to a test.
+- [towncrier](https://github.com/twisted/towncrier) and [changesets](https://github.com/changesets/changesets) can refuse a change with no changelog entry. Each has a way past, which dod does not allow.
+- [release-please](https://github.com/googleapis/release-please) and [cargo-release](https://github.com/crate-ci/cargo-release) make a release and check little. A tag and a changelog heading exist at release time, not when a change merges.
+- For a way to roll back and for crash reports no program check was found. [Kubernetes](https://github.com/kubernetes/enhancements) keeps rollback as written answers that a person approves.
+
+### On a verdict that covers part of a standard
+
+- No checker read for this prints a plain done or compliant while it judges only part of a standard.
+- [OpenSCAP](https://github.com/OpenSCAP/openscap)'s best verdict reads "There were no failed or uncertain rules."
+- [repo-review](https://github.com/scientific-python/repo-review) prints "All checks passed (with some skips)" on one line.
+- [GitHub code scanning](https://docs.github.com/en/code-security/concepts/code-scanning/codeql/codeql-code-scanning) analyses the languages it knows and calls the result "incomplete analysis".
+- [InSpec](https://github.com/inspec/inspec) keeps an exit code of its own for a run where nothing failed and something was skipped.
+- The [OSPS Baseline](https://github.com/ossf/security-baseline) asks for a dated claim that names the standard's version and the level reached.
+
+### On the score and the badge
+
+- [Lighthouse](https://github.com/GoogleChrome/lighthouse) and OpenSCAP leave a rule that does not apply out of the count and the total. A program decides it there.
+- The [OpenSSF Best Practices badge](https://github.com/ossf/best-practices-badge) and [CLOMonitor](https://github.com/cncf/clomonitor) count it as met. A person declares it there, with a written reason.
+- The [XCCDF standard](https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nistir7275r4.pdf) names the cost of leaving rules out: scores "may not be directly comparable because the maximum score can vary".
+- [GitHub's workflow badge](https://docs.github.com/en/actions/how-tos/monitor-workflows/add-a-status-badge) stores nothing and shows passing or failing. For a private project it is "not accessible externally".
+- [Scorecard](https://github.com/ossf/scorecard-action) keeps its number on its own server. [python-coverage-comment-action](https://github.com/py-cov-action/python-coverage-comment-action) commits its number to a side branch, and [dynamic-badges-action](https://github.com/Schneegans/dynamic-badges-action) writes it to a gist with a personal token.
+
+### On proof that a rule does not apply, and on rules no program can check
+
+- In Lighthouse, OpenSCAP and InSpec the proof is a condition in the rule, tested on the target. OpenSCAP says a rule that names no such condition "is considered always applicable".
+- None of the three calls a missing tool does not apply. The XCCDF standard has a separate result for it, not checked, and [kube-bench](https://github.com/aquasecurity/kube-bench) reads a scored check it could not run as failed.
+- The OSPS Baseline holds its first level for "any code or non-code project".
+- [shfmt](https://github.com/mvdan/sh) prints a script's syntax tree with its `--to-json` option, so a program can count a Shell function's lines. The count was not tried.
+- Lighthouse lists rules no program can check under "Additional items to manually check", with no weight in the score. kube-bench prints them as warnings and says "[WARN] is not [FAIL]".
+- [CIS](https://www.cisecurity.org/insights/blog/changes-to-cis-benchmark-assessment-recommendation-scoring) renamed "Not Scored" to "Manual", and says manual items "are equally important to automated".
+- [MITRE SAF](https://github.com/mitre/saf) is the exception: an unreviewed item counts against the total until a person attests to it.
+
+### On one verdict across systems, and code that no build holds
+
+- [trio](https://github.com/python-trio/trio) and [cargo](https://github.com/rust-lang/cargo) gather every system's jobs into one job that fails when any of them fails.
+- trio and [urllib3](https://github.com/urllib3/urllib3) judge coverage once, on data joined from all systems. [starship](https://github.com/starship/starship) joins three systems for Rust.
+- [uv](https://github.com/astral-sh/uv) and [rustls](https://github.com/rustls/rustls) do not make a merge wait for macOS.
+- diff_cover says it "does not report lines that appear in one and not in the other".
+- [Rust](https://doc.rust-lang.org/rustc/instrument-coverage.html) and [Go](https://go.dev/blog/cover) put counters in compiled code only, so no tool of theirs counts a line that no build holds. [coverage.py](https://github.com/coveragepy/coveragepy) reads all the source, so in Python such a line counts as untested by default.
+- [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov) can join one run for each build option, so code behind an option can be built and measured.
+
+### On a fixed coverage floor
+
+- The OpenSSF Best Practices badge fixes its number: 80% for silver and 90% for gold, with no setting.
+- [SonarQube](https://github.com/SonarSource/sonarqube)'s built-in gate is read-only at 80% on new code. A custom gate may lower it.
+- [Codecov](https://docs.codecov.com/docs/commit-status), coverage.py and diff_cover leave the number to each project. Codecov by default reads the settings of the branch under test, so a change can lower its own target.
+
+### On the pre-production kinds a program can run
+
+- **Fuzz tests.** rustls fuzzes each target for 10 seconds on pull requests, and [systemd](https://github.com/systemd/systemd) for 600 seconds. [ruff](https://github.com/astral-sh/ruff) and [rust-bitcoin](https://github.com/rust-bitcoin/rust-bitcoin) run their long fuzzing daily, outside pull requests. [OSS-Fuzz](https://github.com/google/oss-fuzz) passes a run that finds no crash in its time.
+- **Smoke tests.** [Homebrew/install](https://github.com/Homebrew/install), a Shell project, runs its install script on every pull request and then installs one package. [Software Engineering at Google](https://abseil.io/resources/swe-book/html/ch14.html) defines the kind: "If the SUT starts successfully, the test passes."
+- **Contract tests.** rustls, [tokio](https://github.com/tokio-rs/tokio) and rust-bitcoin run [cargo-semver-checks](https://github.com/obi1kenobi/cargo-semver-checks) on pull requests, and a break fails the job. That tool serves a published Rust library. [buf](https://github.com/bufbuild/buf) and [oasdiff](https://github.com/oasdiff/oasdiff) do the same for Protobuf and OpenAPI.
+- **Mutation tests.** Of the projects read, only [cargo-mutants](https://github.com/sourcefrog/cargo-mutants)' own repository runs them on pull requests. rust-bitcoin and [librustzcash](https://github.com/zcash/librustzcash) run them weekly. [Stryker](https://github.com/stryker-mutator/stryker-js) can fail a build under a set score, and that setting is off by default. [Google](https://testing.googleblog.com/2021/04/mutation-testing.html) shows mutants as opt-in review findings.
+- **Benchmarks.** [criterion.rs](https://github.com/bheisler/criterion.rs) says of running them in CI, "You probably shouldn't (or, if you do, don't rely on the results)." [Bencher](https://bencher.dev/docs/explanation/continuous-benchmarking/) reports "greater than 30% variance between runs" on GitHub's runners. rustls counts CPU instructions in place of time.
+- **UI/UX tests.** [pa11y-ci](https://github.com/pa11y/pa11y-ci) and [Playwright](https://github.com/microsoft/playwright)'s screenshot check each end in a pass or a fail. [axe-core](https://github.com/dequelabs/axe-core) says it finds "on average 57% of WCAG issues automatically". [W3C](https://www.w3.org/WAI/test-evaluate/tools/selecting/): "Tools cannot check all accessibility aspects automatically. Human judgement is required." A screenshot check needs the environment that made its reference pictures, as Playwright and [swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing) both say.
+
+### On the pre-production kinds that lean on people
+
+- **Threat modeling.** The [OpenSSF baseline](https://baseline.openssf.org/versions/2026-08-28) asks for it only at level 3, its highest. [Node.js](https://github.com/nodejs/node) and [Envoy](https://github.com/envoyproxy/envoy) each keep their threat model as a tracked file.
+- **Penetration tests.** The [OpenSSF gold badge](https://www.bestpractices.dev/en/criteria/2) asks for a security review "within the last 5 years". [curl](https://curl.se/docs/audits.html) and [Linkerd](https://github.com/linkerd/linkerd2) publish the reports of outside audits. The [ZAP baseline scan](https://www.zaproxy.org/docs/docker/baseline-scan/) scans passively and attacks nothing, so it is no penetration test.
+- **Usability tests.** [NN/g](https://www.nngroup.com/articles/usability-testing-101/) names what such a test needs: "a facilitator, tasks, a design, and a participant". [Drupal](https://classic.drupal.org/about/core/policies/core-change-policies/core-gates/usability) holds usability as a review by people, asked for with a label on the issue.
+
+### Not verified
+
+- Which jobs each project requires before a merge. That setting is private, so a failing job read here is not proof of a refused merge.
+- No Swift tool, badge, merge rule or runner was tried.
+- No Swift or Python project was read for the pre-production kinds. One search found no mutation or fuzz tool for Shell, and the search went no further.
+- No project was found that lets a ZAP scan refuse a merge.
