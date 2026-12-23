@@ -2,7 +2,7 @@
 
 Status: draft
 
-A spike for the [product requirements](../../PRD.md), run on Dec 16, 2026. It is not product code.
+A spike for the [product requirements](../../PRD.md), run on Dec 16, 2026, with one small addition on Dec 21, 2026. It is not product code.
 
 ## What was asked
 
@@ -59,6 +59,7 @@ The nine changes with untested lines hold 647 separate untested places.
 - Code for another system, under `cfg(windows)`, is not compiled on a Mac. It is not measured there at all.
 
 The owner answered on Dec 20, 2026, in question 20, that a change never says so. dod reads no such mark, and up to 5% untested is the only allowance.
+The owner answered on Dec 22, 2026 that a changed line no build holds, such as the `cfg(windows)` code above, counts as untested too, inside that allowance.
 
 ## Shell
 
@@ -66,8 +67,35 @@ One test ran roj's `scripts/check-intent.sh` under bats 1.14.0.
 bashcov 4.0.3 on macOS with Bash 3.2, and kcov 44 on Debian 13, gave the same answer for each line: 8 measured, 6 run, and the 2 lines of the failure branch not run.
 Both write a Cobertura XML file, which diff-cover reads.
 
+## Two systems' coverage files: a small trial on Dec 21, 2026
+
+A scratch git repository held one file of ten lines on `main`.
+A branch added lines 11 to 14 to it and one new file, `src/win.rs`: five changed lines in all.
+Two made-up coverage files stood for two systems, and neither held `src/win.rs`.
+
+- `linux.xml`: line 11 ran, lines 12 and 13 did not run, and line 14 is absent.
+- `macos.xml`: lines 11 and 12 ran, and lines 13 and 14 are absent.
+
+diff-cover 12.0.0 scored the change against `main` with a floor of 95%.
+
+| Coverage files given | Printed | Exit status |
+|---|---|---|
+| `linux.xml` | `Missing lines 12-13`, `Total: 3 lines`, `Coverage: 33%` | 1 |
+| `macos.xml` | `Total: 2 lines`, `Coverage: 100%` | 0 |
+| Both | `Total: 3 lines`, `Missing: 0 lines`, `Coverage: 100%` | 0 |
+| A file that holds none of the changed lines | `No lines with coverage information in this diff.` | 0 |
+
+- The same commit and tool gave a refusal from one system's file and a pass from the other's.
+- Line 13 never ran on the one system that built it. Joined with a file that does not hold it, it read as covered.
+- Line 14 and `src/win.rs` are in no coverage file, so they are in no total and no list.
+- A change whose lines are all missing from the coverage file passed the floor.
+
+The owner answered on Dec 22, 2026 that every system a project names must pass on the host, and that a changed line no build holds counts as untested.
+So dod joins the systems' coverage itself, and diff-cover's own join cannot be used as it is.
+
 ## What this does not show
 
 - One project, one language and one reader.
 - Coverage shows that a line ran. It does not show that a test checked anything.
 - kcov on macOS was not tried.
+- The trial of Dec 21, 2026 used made-up coverage files, not files from two real systems.

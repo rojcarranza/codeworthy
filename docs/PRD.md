@@ -1,6 +1,6 @@
 # dod: product requirements
 
-Status: draft
+Status: approved
 
 This document says what dod must do, what it must not do, and how each requirement is shown to hold.
 [VISION.md](../VISION.md) says why it exists, [idea.md](idea.md) holds the owner's decisions, and [standard.md](standard.md) holds every control.
@@ -8,9 +8,9 @@ How the program is built belongs to the design, in `ARCHITECTURE.md`.
 Nothing is built yet.
 
 The first draft was written on Dec 16, 2026.
-Since then the owner required all six test layers, changed the pilot and the name, answered question 20 and approved the vision, and this text follows those decisions.
-Where a decision leaves a point open, the line carries a `[NEEDS CLARIFICATION]` marker.
-Section 12 lists what the owner still has to answer, and section 11 what the design settles.
+Since then the owner required all six test layers, changed the pilot and the name, answered question 20 and approved the vision.
+On Dec 22, 2026 the owner answered the twelve questions of section 12, asked for a whole pre-production list of tests, and approved this document.
+A `[NEEDS CLARIFICATION]` marker in this document now names a point the design settles, and section 11 lists each one.
 
 ## 1. The problem
 
@@ -102,17 +102,18 @@ flowchart LR
 - It downloads and installs no tool. A tool manager does that.
 - It has no linter, formatter, type checker or scanner of its own. It keeps a small check only where no tool exists, such as a line count.
 - It keeps no report in the project.
-- It does not ask a project for a nightly run, an AI review, a `.no-mistakes.yaml`, backpass, a product document, an architecture file, contract tests or a policy engine.
+- It does not ask a project for a nightly run, an AI review, a `.no-mistakes.yaml`, backpass, a product document, an architecture file or a policy engine. Contract tests left this list on Dec 22, 2026: section 5 asks for one where a project publishes an interface.
 - It does not replace today's baseline yet. Moving projects across is later work.
 
 ## 5. The first version
 
-Twelve of the standard's 16 rules come first.
+Fourteen rules come first.
+Twelve are among the 16 rules the standard holds today, and the table below shows them.
 "Refuses" means the change cannot merge. "Lists" means the report names it and the merge can go on.
 
 | Rule | Refuses | Lists |
 |---|---|---|
-| Rule file | nothing | A second rule file, over 1,500 words, a path that does not exist, a changed standard's block, a missing setup, gate or single-file command, and where secrets live, as stated |
+| Rule file | nothing | A second rule file, over 1,500 words, a path that does not exist, a changed standard's block, and a missing setup, gate or single-file command |
 | Tests run | A test that fails in a layer the gate runs, and a missing layer: one of the six with no command, or with no test that ran and passed | Unit tests over 60 seconds |
 | Honest tests | A focus marker, a skip with no condition or reason, a retry setting. An expected failure counts like a skip | Each skip that has both, a test that checks nothing, a fixed sleep, a unit test that starts a program |
 | Fixes bring tests | nothing | A change to code that changes no test |
@@ -125,13 +126,13 @@ Twelve of the standard's 16 rules come first.
 | Proven merge | A failed check, or a branch that lacks part of main | A host merge rule that is missing or weaker |
 | Exceptions | nothing | Skips, expected failures, silenced checks, deleted tests, looser settings and stated claims |
 
-The owner's answers of Dec 21, 2026 ask for rules the standard does not hold yet.
-One is what was asked for: each change names its issue, and each acceptance line in that issue names a test that exists and passed.
-The other is the release: a version and a tag, a changelog entry, release notes, a written way to roll back, and crash reports where the project needs them.
-`[NEEDS CLARIFICATION: whether either joins the first version]`
+The other two are rules the owner added to done on Dec 21, 2026, and both joined the first version on the owner's answer of Dec 22, 2026.
+One is what was asked for: each change names its issue, and each acceptance line in that issue names a test that exists and passed. CHG-6 holds it.
+The other is the release: a version and a tag, a changelog entry, release notes, a written way to roll back, and crash reports where the project needs them. REL-1 holds it.
+The standard does not hold their controls yet, so what each of the two refuses and what it lists is left to the design.
 
 The first version serves Rust, Shell and the language dod itself is written in.
-`[NEEDS CLARIFICATION: whether Swift joins the first version. The first planned pilot is a Swift app, and question 3 in the idea leaves this to this document]`
+Swift joins after the first version, with PraiseLineup as its first project, as the owner answered on Dec 22, 2026.
 It runs on macOS and Linux.
 
 | Check | Rust | Shell |
@@ -141,13 +142,27 @@ It runs on macOS and Linux.
 | Types and build | the compiler | does not apply: Shell has none |
 | Tests | cargo-nextest | bats |
 | Coverage | cargo-llvm-cov | kcov or bashcov, the design picks |
-| Function length | clippy | does not apply: no tool found |
+| Function length | clippy | dod's own count |
 
 The table names the tools that [research.md](research.md) found for each check, and the design confirms each pick.
-`[NEEDS CLARIFICATION: whether "no tool found" is proof that function length does not apply to Shell. The owner answered on Dec 21, 2026 that a rule is set aside only on proof dod can verify]`
+No tool was found that measures the length of a Shell function.
+The owner answered on Dec 22, 2026 that dod then counts it itself, as it already counts a file's lines, so a missing tool never makes a check read as not applying.
 
 All six test layers are required since Dec 19, 2026, and this table predates that.
 `[NEEDS CLARIFICATION: the property tool for each first language, and how the model checker is pinned. The standard cites proptest for Rust and names no tool for Shell]`
+
+On Dec 22, 2026 the owner asked for every kind of test on a pre-production list of 20 kinds, and [standard.md](standard.md) places each of them.
+Nine were required already, and acceptance tests are the rule for what was asked for.
+Of the other ten, three join the first version and seven come later, as section 8 says.
+
+| Kind | Required where | Before Dec 22, 2026 |
+|---|---|---|
+| Fuzz tests | A project reads outside input | A command inside the property layer, and none was required |
+| Smoke tests | A project ships an app or a package | Covered only when the end-to-end test started the built product |
+| Contract tests | A project publishes an interface | Optional, inside the integration layer |
+
+SET-7 holds the three.
+`[NEEDS CLARIFICATION: the tool for each of the three kinds in each first language, and what each check refuses]`
 
 dod's own language gets the same checks once the design has picked it.
 
@@ -163,6 +178,8 @@ Each requirement is shown to hold in one or more of five ways:
 | Model | The [TLA+ model](prototype/model/README.md) of the gate, the fix loop and the settings. |
 | Reading | Someone reads the text against the requirement. |
 
+In the From column, a question with no place named is one of the decisions in [idea.md](idea.md), and "in section 12" names a row of section 12 here.
+
 Each requirement starts as "not built".
 The pull request that builds one changes its state here and links the proof.
 
@@ -170,9 +187,9 @@ The pull request that builds one changes its state here and links the proof.
 
 | ID | Requirement | Shown by | From | State |
 |---|---|---|---|---|
-| RUN-1 | Every check reads as pass, fail, does not apply, not run or stated. A check passes, or is set aside as not applying, only on proof dod can verify. | Sample: one for each result. `[NEEDS CLARIFICATION: what counts as proof that a rule does not apply]` | Idea, vision | not built |
+| RUN-1 | Every check reads as pass, fail, does not apply, not run or stated. A check passes, or is set aside as not applying, only on proof dod can verify. Each rule names the condition under which it does not apply, and dod tests that condition itself on the project's tracked files. A rule that names no condition always applies. A line the project writes about itself is never proof, and neither is a missing tool. A project with no code of its own is judged on the rules that still apply, such as secrets. | Sample: one for each result, a rule set aside on its condition, and a project that holds only documents. | Idea, vision, question 8 in section 12 | not built |
 | RUN-2 | A gate refuses when a check it holds reads fail or not run. Stated never counts as met. | Sample: a missing tool, a failing check, a stated claim. | Idea | not built |
-| RUN-3 | The same commit, tools and system give the same report on any computer. | Sample: two computers with macOS and two with Linux. Each pair's reports differ only in times. `[NEEDS CLARIFICATION: whether macOS and Linux must also give the same verdict as each other. The vision says the same project and standard get the same verdict, and names no system]` | Idea, question 12 | not built |
+| RUN-3 | The same commit, tools and system give the same report on any computer. One commit gets one verdict: every system the project names must pass on the host, and a fail on any of them refuses the change. An agent's run before a push covers only the system it runs on. | Sample: two computers with macOS and two with Linux. Each pair's reports differ only in times. Host trial: a change that passes on one named system and fails on another. | Idea, question 12, question 10 in section 12 | not built |
 | RUN-4 | It calls no model, asks no question and reads no typed input. | Sample: with the network off and no input, only the host's merge rule reads as not run. | Idea | not built |
 | RUN-5 | It leaves the project's files as they were. | Sample: git reports the same state before and after. | Question 14 | not built |
 | RUN-6 | A tool that is missing or differs from its pin reads as not run, with both versions named. | Sample: a tool one version off. | Question 12 | not built |
@@ -186,76 +203,97 @@ The pull request that builds one changes its state here and links the proof.
 | SET-1 | Every project answers to the latest version of the standard, and none stays behind on an old one. The report names the version its verdict holds for. | Sample: a report names its version, and a newer version of the standard changes the verdict on an unchanged project. `[NEEDS CLARIFICATION: how every computer and the host agree on which version is the latest. The model shows that the fix loop never ends with a version per computer, and it was not run again for this answer]` | Vision. Before Dec 21, 2026: each project named its version | not built |
 | SET-2 | Each project pins the exact version of every tool, in the tool manager's files or the language's own lock file. dod reads them and never runs the tool manager. | Sample: each kind of pin file. | Question 12 | not built |
 | SET-3 | Where main and the change set a check differently, the stricter setting counts. | Sample: a change that lowers a limit and needs it, and one that raises a limit and fails it. Both are refused. Model: both promises hold. | Model | not built |
-| SET-4 | Every setting looser than the standard is listed in every report, until it is back. | Sample: a lowered coverage floor on main. Model: a clean report is true only this way. `[NEEDS CLARIFICATION: whether the coverage floor is a setting a project may lower at all. The owner answered in question 20 that up to 5% untested is the only allowance, and that question was about what a change says of its own lines]` | Model | not built |
+| SET-4 | Every setting looser than the standard is listed in every report, until it is back. The coverage floor is no such setting: 95% is fixed, and no setting lowers it. | Sample: a lint rule turned off on main, which every report lists. A change at 94% is refused whatever the project's settings say. Model: a clean report is true only this way. | Model, question 12 in section 12 | not built |
 | SET-5 | The standard's block in the rule file matches word for word. A changed block is listed, with the right text beside it. | Sample: one word changed, and one line cut to save words. Model: the fix loop ends only this way. | Model | not built |
 | SET-6 | Each project names all six test layers in the rule file, with one command each, and each layer has at least one test that ran and passed. A missing layer is a fail. The gate runs four: the static checks and the unit, integration and property layers. The project's owner decides where and when the end-to-end tests and the model run. | Sample: a layer with no command, and a layer whose command runs no test. Both are refused. `[NEEDS CLARIFICATION: how a project declares where its end-to-end and model layers run, and what the gate prints for a layer that runs after the merge]` | Question 11, vision | not built |
+| SET-7 | A project that reads outside input has a fuzz test. One that ships an app or a package has a smoke test, which starts what ships. One that publishes an interface has a contract test. Each kind is set aside only where dod proves on the tracked files that the project has no such input, product or interface. | Sample: for each kind, a project that needs the test and lacks it, and one where the kind does not apply. `[NEEDS CLARIFICATION: the tool for each kind in each first language, what each check refuses, and how dod proves each condition]` | The owner's ask of Dec 22, 2026, in section 12 | not built |
 
 ### The change
 
 | ID | Requirement | Shown by | From | State |
 |---|---|---|---|---|
 | CHG-1 | The gate judges the change. An older gap is listed and never refuses, except that tests, types and format judge the whole project. | Sample: an old lint finding and an old long file beside a clean change. | Question 14, proposal 2 in section 12 | not built |
-| CHG-2 | Under 95% of the changed lines run by a test refuses the change. The report prints 100% as the target and names each line no test ran. | Sample: a change just under, one at 95% and one at 100%, in each language. Real run. | Question 2 | not built |
-| CHG-3 | A change can never say that one of its own lines needs no test. dod reads no such mark. A changed line of code still counts as untested when it carries the coverage tool's own exclusion mark, and when it is in the ordinary build but left out of the coverage build, as Rust code under `#[cfg(not(coverage))]` is. Up to 5% of the changed lines may stay untested, and that is the only allowance. `[NEEDS CLARIFICATION: VISION.md, approved on Dec 21, 2026, still says a line no test should cover carries a marker with a reason. Question 2 in section 12 asks whether that sentence changes]` | Sample: an untested line that carries the coverage tool's own exclusion mark, in each language whose tool has one, and a Rust line under `#[cfg(not(coverage))]`. Each line is named and counts as untested. `[NEEDS CLARIFICATION: how a changed line counts when no build that dod runs holds it: code for another system, such as Rust code for Windows while dod runs only on macOS and Linux, or code behind a build option that is off. The trial found that code for another system is not measured]` | Question 20 | not built |
+| CHG-2 | Under 95% of the changed lines run by a test refuses the change. The report prints 100% as the target and names each line no test ran. Where a project names more than one system, the lines are judged once, on the coverage of every system's run together. | Sample: a change just under, one at 95% and one at 100%, in each language, and a change with lines that only one system builds. Real run. | Question 2, question 10 in section 12 | not built |
+| CHG-3 | A change can never say that one of its own lines needs no test. dod reads no such mark. A changed line of code still counts as untested when it carries the coverage tool's own exclusion mark, when it is in the ordinary build but left out of the coverage build, as Rust code under `#[cfg(not(coverage))]` is, and when no build that dod runs holds it: code for a system dod does not run on, such as Windows, or code behind a build option that is off. Up to 5% of the changed lines may stay untested, and that is the only allowance. | Sample: an untested line that carries the coverage tool's own exclusion mark, in each language whose tool has one, a Rust line under `#[cfg(not(coverage))]`, a Rust line under `#[cfg(windows)]`, and a line behind a build option that is off. Each line is named and counts as untested. | Question 20, question 11 in section 12 | not built |
 | CHG-4 | A focus marker, a skip with no condition or reason, and a retry setting refuse the change. An expected failure counts like a skip. | Sample: one of each, in each language whose test runner has it. | Question 8, controls T2 and T3 | not built |
 | CHG-5 | A change to code with no change to a test is listed. So is each deleted test and each silenced check. | Sample: one of each. | Controls T12 and L4, proposal 3 in section 12 | not built |
+| CHG-6 | Each change names its issue, and each acceptance line in that issue names a test. dod checks that each named test exists and passed. | Sample: a change that names no issue, an acceptance line that names no test, and a named test that failed. `[NEEDS CLARIFICATION: how dod reads an issue on each host, what the check reads with the network off, where RUN-4's sample expects only the host's merge rule to read as not run, and what the rule refuses and what it lists]` | Vision, question 5 in section 12 | not built |
 
 ### The merge
 
 | ID | Requirement | Shown by | From | State |
 |---|---|---|---|---|
-| MRG-1 | One command is the gate. The agent runs it before a push, and the host runs the same one on the pull request. | Real run: both reports show the same results. | Control W1 | not built |
+| MRG-1 | One command is the gate. The agent runs it before a push, and the host runs the same one on the pull request, on each system the project names. | Real run: the agent's report and the host's report for the same system show the same results. Coverage is the one exception where a project names more than one system, because the host judges it on every system's run together, as CHG-2 says. | Control W1, question 10 in section 12 | not built |
 | MRG-2 | On a public project the host refuses to merge a change that failed, or a branch that lacks part of main. | Host trial: a failing change, a branch behind main, and two changes that pass alone and fail together. Model: main always passes. | Model, question 14, proposal 1 in section 12 | not built |
 | MRG-3 | The report reads the host's merge rule and lists what is missing from it. On a public GitHub project it reads a ruleset with no sign-in. Classic branch protection, GitHub's older kind of merge rule, needs a sign-in. | Sample: recorded answers with a ruleset, with classic branch protection and with no rule. Real run. `[NEEDS CLARIFICATION: what the report shows for classic branch protection when it has no sign-in]` | Control X5, section 9 | not built |
+
+### The release
+
+| ID | Requirement | Shown by | From | State |
+|---|---|---|---|---|
+| REL-1 | A release has a version and a tag, a changelog entry, release notes, a written way to roll back, and crash reports where the project needs them. | Sample: a release that lacks each part in turn. `[NEEDS CLARIFICATION: when dod checks a release, since the gate runs on a change and not at a release, what the rule refuses and what it lists, and what a program can prove of a way to roll back and of crash reports. A part no program can check stays a rule for agents, outside the verdict, as the owner answered on Dec 21, 2026]` | Vision, question 5 in section 12 | not built |
 
 ### The report and the hand-over
 
 | ID | Requirement | Shown by | From | State |
 |---|---|---|---|---|
-| RPT-1 | The report shows each of the 12 rules with its results, and for each check the tool, its version, what it read and how long it took. It names the four rules it does not check yet. | Sample: the full report, typed by hand. | Idea | not built |
+| RPT-1 | The report shows each of the 14 rules with its results, and for each check the tool, its version, what it read and how long it took. It names the four rules it does not check yet, and it shows the rules for agents in a section of their own, as SKL-2 says. | Sample: the full report, typed by hand. | Idea | not built |
 | RPT-2 | The hand-over lists the fixes in order, each with a command that shows it is done, and ends with what the agent must never do. | Real run: an agent that gets only the hand-over closes every gap of a sample project, and the next report is clean. | Idea | not built |
 | RPT-3 | The never list forbids lowering a setting, deleting or emptying a test, editing the standard's block, and skipping the gate. | Sample: the full hand-over, typed by hand. | Question 8, model | not built |
-| RPT-4 | A result that rests only on an agent's line prints as stated, with the line. | Sample: the line that says where secrets live. | Idea | not built |
-| RPT-5 | The report lives in the pull request and gives a score, the number of rules met. The project keeps nothing of it but a badge its owner may add. | Real run: the report and its score are readable from the pull request. `[NEEDS CLARIFICATION: how the score counts a rule that does not apply, and where a badge reads the score from]` | Question 18, vision | not built |
-| RPT-6 | The report names each language in the project that dod cannot judge yet, and what that leaves unchecked. | Sample: a Rust project with a Python file. `[NEEDS CLARIFICATION: whether such a project can read as done]` | Question 3 | not built |
-| RPT-7 | The report gives the verdict: the project is done, or exactly what is left. A project is done when it meets every rule that applies to it and that a program can check. One that joined with older gaps is done once every change since then passed the gate, and the report lists the older gaps. | Sample: a project with no gap, one with a gap, and one with older gaps only. `[NEEDS CLARIFICATION: what the verdict says while the first version checks 12 of the rules, and how the report tells an older gap from a new one for a tool that keeps no list]` | Vision | not built |
+| RPT-4 | A result that rests only on an agent's line prints as stated, with the line. | Sample: a result that only a line in the rule file supports. `[NEEDS CLARIFICATION: which result of the first version that is. The first draft's sample was the line that says where secrets live, and control S3 is a rule for agents since Dec 22, 2026]` | Idea | not built |
+| RPT-5 | The report lives in the pull request and gives a score: the number of rules met, out of the rules that were checked. A rule that does not apply is left out of both numbers, and the report names it beside the score: a project that meets 13 rules, where the fourteenth does not apply, reads 13 of 13. The project keeps nothing of the report but a badge its owner may add. The badge shows the verdict only, as passing or failing, and reads it from the gate's status on the host. | Real run: the report and its score are readable from the pull request, and the badge follows the gate's status. Sample: a project where one rule does not apply. `[NEEDS CLARIFICATION: whether an item that is only listed leaves its rule unmet. The badge reads the gate's status, and that status is the verdict only if a listed item does not]` | Question 18, vision, question 7 in section 12 | not built |
+| RPT-6 | The report names each language in the project that dod cannot judge yet, and what that leaves unchecked. Such a project can still read as done: the verdict then says done for the languages checked, and names each unjudged language and its share of the code. | Sample: a Rust project with a Python file reads as done for Rust and names Python. | Question 3, question 6 in section 12 | not built |
+| RPT-7 | The report gives the verdict: the project is done, or exactly what is left. A project is done when it meets every rule that applies to it and that a program can check. One that joined with older gaps is done once every change since then passed the gate, and the report lists the older gaps. While the first version checks 14 rules, the verdict says done when the project meets each of them that applies, and the verdict's own line names no unchecked rule. | Sample: a project with no gap, one with a gap, and one with older gaps only. `[NEEDS CLARIFICATION: how the report tells an older gap from a new one for a tool that keeps no list]` | Vision, question 6 in section 12 | not built |
 
 ### The skill
 
 | ID | Requirement | Shown by | From | State |
 |---|---|---|---|---|
 | SKL-1 | One skill, `/dod`, takes an agent from the first report to one pull request the owner can approve. | Real run: one session each in Claude Code, Copilot and Codex closes a planted gap. | Idea | not built |
-| SKL-2 | It carries the rules no program can check, as rules the agent must follow and never as advice. The first four: a failing test before the code, evidence before a claim, the cause before the fix, and a lesson becomes a lint step or a test before a written rule. They are no part of the verdict, and done does not wait on them. | Reading. `[NEEDS CLARIFICATION: how the report and the hand-over show a rule for agents, a kind the standard still owes]` | Controls A1 to A4, vision | not built |
-| SKL-3 | It runs mutation testing on the changed code when asked. It never refuses a change. | Real run: one Rust change. | Question 7 | not built |
+| SKL-2 | It carries the rules no program can check, as rules the agent must follow and never as advice. The first four: a failing test before the code, evidence before a claim, the cause before the fix, and a lesson becomes a lint step or a test before a written rule. A fifth joined on Dec 22, 2026: secrets live in a named store, never in the project. They are no part of the verdict, and done does not wait on them. The report and the hand-over each show them in a section of their own, marked as not checked. | Reading. Sample: the full report and the full hand-over each hold that section. | Controls A1 to A4 and S3, vision, questions 8 and 9 in section 12 | not built |
+| SKL-3 | It runs mutation testing on the changed code when asked. In the first version it never refuses a change. A pass or fail of its own comes later, as section 8 says. | Real run: one Rust change. | Question 7, the owner's ask of Dec 22, 2026 | not built |
 
 ### The core
 
 | ID | Requirement | Shown by | From | State |
 |---|---|---|---|---|
 | OPN-1 | The standard, the program and the skill name no tool, person or address that only the owner has. A personal, a private and a work project answer to the same core. | Reading. Real run: a project by someone else is checked with no change to dod. | Question 1, vision | not built |
-| OPN-2 | dod passes its own standard before it judges another project. | Real run: dod's main. | Question 14 | not built |
+| OPN-2 | dod passes its own standard before it judges another project: its gate passes the 14 rules it checks, and a person reads dod against the other four. | Real run: dod's main. Reading: a dated reading of dod against the rules for documents, dependencies, workflow files and the agent guard. | Question 14, vision, question 6 in section 12 | not built |
 | OPN-3 | Each rule says in plain words what it checks and how to show it is met, for both of its readers: a person and a coding agent. | Reading: each rule's text in the standard, the report and the hand-over. | Vision | not built |
 
 ## 7. When the first version is done
 
 1. Every requirement in section 6 has its proof linked.
-2. dod's main passes all 12 rules.
-3. dod is then piloted on a real project and judged on whether it helps that project get ready to ship. PraiseLineup is planned first and roj follows it, and the owner may change which comes first. A rule does not leave the standard because a pilot found no fault with it.
-4. dod's repository and each pilot have the merge rule, and the host refused a planted fault in each. `[NEEDS CLARIFICATION: a pilot that is a private project. The host may offer no merge rule there, and the stored proof for private projects comes after the first version]`
-5. The project's owner says so.
+2. dod's main passes all 14 rules, and a person has read dod against the standard's other four rules and found each one met.
+3. dod is then piloted on a real project and judged on whether it helps that project get ready to ship. roj is the first pilot, as the owner chose on Dec 22, 2026, and PraiseLineup follows with Swift, after the first version. A rule does not leave the standard because a pilot found no fault with it.
+4. dod's repository and the pilot have the host's merge rule, and the host refused a planted fault in each. Both are public projects on GitHub, where the rule can be set. A private pilot waits for the stored proof, which comes after the first version.
+5. 30 real changes in a row got a right verdict.
+6. The pilot has no gap at all: every change since it joined passed the gate, and its older gaps are closed too.
+7. The project's owner says so.
 
-What must have passed through it first is question 21, still to come.
+Conditions 5 and 6 are the owner's answer to question 21, given on Dec 22, 2026. These meanings came with it:
+
+- A real change is a pull request on dod or on a pilot that changes code and goes through the gate before it merges.
+- A reviewer checks each verdict against the change. A wrong verdict is a pass that should have refused, or a refusal that should have passed.
+- After a wrong verdict, dod is fixed, a sample with that fault is added, and the count starts again.
+- After 30 right verdicts in a row, at most about 1 verdict in 10 is wrong, at 95% confidence. roj merged 31 changes in the 9 days to Dec 20, 2026, so 30 changes take about 10 days at that pace.
+- Condition 6 is stricter than RPT-7, which lets a project read as done while the report lists its older gaps. The pilot closes those too.
+- A missing layer is no older gap, because SET-6 makes it a fail at every change. On Dec 18, 2026 roj had no integration layer of its own, no property test and no model, as [research.md](research.md) records, so roj gets those before its first change can pass.
+
+Condition 2 holds a rule the first version does not build: the agent guard.
+dod's own repository cannot pass that rule until it has a guard, so it gets one before the first pilot, and the design settles how.
 
 ## 8. What comes later
 
 | What | What starts it |
 |---|---|
-| Four rules: documents (a decision log among them), dependencies, workflow files, and the agent guard | The first version is done |
+| Four rules: documents (a decision log among them), dependencies, workflow files, and the agent guard | The first version is done. A person reads dod itself against them before the first pilot, as OPN-2 says |
 | A change's new or changed tests run against main's code, control T15 | After the first version, because it adds a job to the program |
 | Private projects: the program stores a proof of each passed gate, and the agent's guard refuses a push without one | The first private project |
 | Packs: an owner's own tools, which may bring plug-ins | After the first version |
-| Swift, then Python, then other languages | Swift is next, unless it joins the first version. Each other language joins with the first project that uses it |
+| Swift, then Python, then other languages | Swift is next, with PraiseLineup as its first project. Each other language joins with the first project that uses it |
 | Windows | The first project that needs it |
+| Seven more kinds of test from the pre-production list: a pass or fail for mutation tests, benchmark tests, performance tests, UI/UX tests, threat modeling, usability tests and penetration tests | After the first version |
 | Projects move over from today's baseline | The owner, once the first version is done |
 
 A private project's report lists the three ways round its proof: a merge on the website, a push from another computer, and two changes that only fail together.
@@ -270,9 +308,19 @@ The idea proposes four limits for a plug-in, as its proposal 3, and the owner ha
 
 The owner answered on Dec 21, 2026 that a plug-in calls no model.
 
+The seven kinds of test come from the owner's ask of Dec 22, 2026, and [standard.md](standard.md) says how each was held before.
+
+- Mutation tests get a pass or fail of their own. In the first version they run on demand and refuse nothing, as SKL-3 says.
+- Benchmark and performance tests need a limit: each project states one, or dod proves that none applies.
+- UI/UX tests check the screen itself, where a project has one.
+- Threat modeling leaves a document. dod can check that it exists and is current, and no program can check that its threats are the right ones.
+- Usability tests and penetration tests need people. They join as rules outside the verdict, and done does not wait on them.
+
+Each kind names the condition under which it does not apply, as RUN-1 asks of every rule.
+
 ## 9. What the trials showed
 
-Both trials ran on Dec 16, 2026. [The coverage trial](prototype/coverage/README.md) has every number.
+The first two trials ran on Dec 16, 2026, and a third, small one on Dec 21, 2026. [The coverage trial](prototype/coverage/README.md) has every number.
 
 **The 95% gate would have refused 8 of roj's 10 merged code changes.**
 Every test of every change passed.
@@ -292,6 +340,12 @@ GitHub answers a read of the rulesets on roj's main with no sign-in.
 It refuses a read of classic branch protection, its older kind of merge rule, without one.
 On Dec 16, 2026, roj had no active rule and no required check on main, as [research.md](research.md) records.
 
+**Two systems' coverage files disagree, and diff-cover's own join hides an untested line.**
+The third trial gave diff-cover 12.0.0 one made-up change and a made-up coverage file for each of two systems.
+One file gave 33% and a refusal, and the other 100% and a pass.
+With both files, a line that never ran on the one system that built it read as covered.
+A change whose lines no coverage file held passed the 95% floor.
+
 ## 10. Risks
 
 | Risk | What limits it |
@@ -299,8 +353,10 @@ On Dec 16, 2026, roj had no active rule and no required check on main, as [resea
 | A covered line is not a checked line. One study found weak checks or none in [80.2% of agents' test changes](https://arxiv.org/abs/2606.18168). | Tests that check nothing are listed, and mutation testing runs on demand. |
 | In a change under 20 lines, one untested line is enough to refuse it, even a line with a good reason. | Nothing. The owner chose this in question 20. A pass then never rests on a line that a change excused for itself, as CHG-3 says. 13 of baseline's 47 code changes added fewer than 20 lines. |
 | A refactor that moves untested code is refused. | The agent adds the tests first, in a change of their own. |
+| A change that is mostly code for a system dod does not run on is refused, because such a line counts as untested. | Nothing, until dod runs on that system. The owner chose this on Dec 22, 2026, and Windows joins with the first project that needs it. |
 | The tool manager rests on one main author. | dod only reads its files, so another can replace it. |
 | The gate itself can be wrong. | A planted fault for every rule, and a clean twin beside it. |
+| Done reads as the whole standard while the first version checks 14 of its rules. | The report names the four rules it does not check, as RPT-1 says. The owner chose the plain word on Dec 22, 2026. |
 | An owner can merge past the host's rule. | Nothing in dod. The report shows when the rule itself is missing. |
 
 ## 11. Left to the design
@@ -313,39 +369,60 @@ On Dec 16, 2026, roj had no active rule and no required check on main, as [resea
 - How main is repaired when main itself fails the gate.
 - kcov or bashcov for Shell, and betterleaks or gitleaks for secrets.
 - The property tool for each first language, and how the model checker is pinned.
-- How a coverage tool's own exclusion mark, or code the coverage build leaves out, is kept from taking a line out of the count. diff_cover's method, which control C2 names, skips a line that is missing from the coverage file.
+- How a coverage tool's own exclusion mark, code the coverage build leaves out, or code that no build holds is kept from taking a line out of the count. diff_cover's method, which control C2 names, skips a line that is missing from the coverage file.
+- How a project names its systems, and how the coverage of each system's run is joined. In the trial of Dec 21, 2026, diff_cover's own join read a line as covered that never ran.
+- The controls for the two rules that joined on Dec 22, 2026: what each refuses and what it lists, how dod reads an issue on each host and with the network off, when a release is checked, and what a program can prove of a way to roll back and of crash reports.
+- The tool for fuzz, smoke and contract tests in each first language, what each check refuses, and how dod proves that a project reads no outside input, ships nothing or publishes no interface.
+- The condition under which each rule does not apply, and what counts as a project's own code.
+- How dod counts the lines of a Shell function. shfmt prints a script's syntax tree, and the count was not tried.
+- Which result of the first version can rest only on an agent's line, for RPT-4's sample.
+- How the verdict words done for the languages checked, and how it measures an unjudged language's share of the code.
+- How dod's own repository gets an agent guard before the first pilot, while the program's own guard comes later.
 - What the report shows for classic branch protection on GitHub when it has no sign-in.
 - How every computer and the host agree on the latest version of the standard.
 - How the report tells an older gap from a new one, for a tool that keeps no list.
+- Whether an item that is only listed leaves its rule unmet, and so whether the gate's status and the verdict can differ. The badge reads the gate's status.
 - The rule file's budget. This draft lists a file over 1,500 words. The standard names no number, and the article it follows gives 5,000 tokens as an example.
 - How the vision skill is installed, how projects move from baseline, Windows and Git Bash, backpass inside this repository, and when a private project's branch takes in main.
 
 The TLA+ model is extended there whenever the design changes the gate, the loop or the settings.
 
-## 12. Open for the owner
+## 12. What the owner answered
 
-This document stays a draft until the owner has answered the questions and approved it.
+The owner answered every question below on Dec 22, 2026, and approved this document with those answers.
+Nothing in this section is open.
 
-### Questions
+### The twelve questions
 
-1. **Question 21.** What must have passed through dod before its first version counts as done: how many real changes, and whether each pilot must pass all 12 rules.
-2. **The vision's coverage sentence.** [VISION.md](../VISION.md), approved on Dec 21, 2026, says a line no test should cover carries a marker with a reason. The owner answered question 20 on Dec 20, 2026: a change never says so, and up to 5% untested is the only allowance. This document and the standard follow the answer. The vision's sentence is unchanged, because only the owner changes an approved document. Does the vision's sentence change to match the answer to question 20?
-3. **Swift.** Whether Swift joins the first version, since the first planned pilot is a Swift app.
-4. **The first pilot.** Which project is first, and how the first version holds a pilot that is a private project.
-5. **The rules added on Dec 21, 2026.** Whether what was asked for and the release join the first version or come later.
-6. **The first version's verdict.** What the report says while it checks 12 of the standard's rules: done, or done for the rules it checks. And whether passing those 12 is what the vision and OPN-2 mean by dod meeting its own standard before it judges another project. And whether a project that holds a language dod cannot judge yet, which RPT-6 only names, can read as done.
-7. **The score and the badge.** How the score counts a rule that does not apply, and where a badge reads the score from.
-8. **Proof that a rule does not apply.** What counts as proof, which also settles a project with no code of its own and a check that no tool does for a language, such as function length in Shell. And whether control S3 gets a check a program can run or becomes a rule for agents.
-9. **Rules for agents.** How the report and the hand-over show a rule no program can check.
-10. **One verdict across systems.** Whether macOS and Linux must give the same verdict for the same commit and tools. RUN-3 asks for the same report only on computers with the same system.
-11. **Code that no build holds.** Whether a changed line counts as untested when no build that dod runs holds it: code for a system dod does not run on, such as Windows, or code behind a build option that is off. No coverage file measures such a line.
-12. **A lowered coverage floor.** Whether a project may lower the coverage floor in main's settings. SET-4 lists every looser setting in every report, and its sample is a lowered floor. The answer to question 20 says up to 5% untested is the only allowance, and it was asked about what a change says of its own lines.
+| # | Question | Answer | What it gives up |
+|---|---|---|---|
+| 1 | **Question 21.** What must have passed through dod before its first version counts as done? | 30 real changes in a row get a right verdict, and the pilot has no gap at all: its older gaps are closed too. Section 7 holds both conditions and their meanings. | About a week more than 10 changes take. The first version also waits until the pilot's older gaps are closed. |
+| 2 | **The vision's coverage sentence.** Does it change to match the answer to question 20? | Yes. [VISION.md](../VISION.md) now says that no line is marked as needing no test, and that up to 5% untested is the only allowance. | Nothing beyond what question 20 gave up. |
+| 3 | **Swift.** Does it join the first version? | No. Swift joins after the first version, with PraiseLineup as its first project. | The first version cannot judge a Swift app. |
+| 4 | **The first pilot.** Which project is first, and what holds its gate? | roj is first, held by GitHub's merge rule, and PraiseLineup follows with Swift. This reverses the choice of Dec 20, 2026. | The first version judges roj, and the owner's app only later. |
+| 5 | **The rules added on Dec 21, 2026.** Do what was asked for and the release join the first version? | Both join, and the first version has 14 rules. | The standard owes both rules' controls before the first version can be built. The gate runs on a change and not at a release, and no program check is known for a way to roll back or for crash reports. |
+| 6 | **The first version's verdict.** What does the report say while it checks part of the standard, what must dod itself pass, and can a project with an unjudged language read as done? | The report says done when every checked rule is met. dod itself passes all of the standard before it judges another project: its gate passes the 14 rules, and a person reads dod against the other four. That is 18 rules: the standard's 16 and the two that row 5 adds. A project with a language dod cannot judge reads as done for the languages checked, and the verdict names each unjudged one. | Done reads as the whole standard while four rules are unchecked. dod's own repository needs a person's reading, and it cannot pass the agent guard rule until it has a guard. Done no longer means that dod read every line. |
+| 7 | **The score and the badge.** How does the score count a rule that does not apply, and where does a badge read from? | Such a rule is left out of both numbers. The answer's own example was 11 of 11, from the 12 rules of the draft: with 14 rules, one that does not apply gives 13 of 13. The badge shows the verdict only, from the gate's status on GitHub. | Totals differ from project to project, and the badge shows no number. |
+| 8 | **Proof that a rule does not apply.** What counts as proof, and what becomes of a project with no code, of a check no tool does, and of control S3? | Each rule names its condition, dod tests it on the tracked files, a rule with no condition always applies, and a line the project writes about itself is never proof. A project with no code of its own is judged on the rules that still apply, such as secrets. Where no tool does a check for a language, such as function length in Shell, dod counts it itself. Control S3 becomes a rule for agents, outside the verdict. | A project of documents can read as done with no test at all. dod builds one small check of its own. dod never proves where secrets live. |
+| 9 | **Rules for agents.** How do the report and the hand-over show a rule no program can check? | In a section of their own in both, marked as not checked. | Unchecked rules appear in the same report as checked ones, under their own heading. |
+| 10 | **One verdict across systems.** Must macOS and Linux agree for one commit? | Yes. Every system the project names must pass on the host. | One more host run for each system, and dod joins their coverage itself. An agent's run before a push covers one system only. |
+| 11 | **Code that no build holds.** How does such a changed line count? | As untested, inside the 5% allowance. | A change that is mostly code for a system dod does not run on is refused until dod runs there. |
+| 12 | **A lowered coverage floor.** May a project lower the 95% floor in main's settings? | No. 95% is fixed, and no setting lowers it. | A project joins only when each of its changes can reach 95%. |
 
-### Proposals that stand unless the owner says no
+### The pre-production list
+
+On Dec 22, 2026 the owner also asked to add every kind of test on a pre-production list of 20 kinds, and said when the ten kinds that dod did not require join.
+Fuzz, smoke and contract tests join the first version, and section 5 holds them.
+The other seven come later, and section 8 holds them.
+This changes two earlier answers in [idea.md](idea.md): its question 7 kept mutation tests on demand with no pass or fail, and its question 11 kept contract tests optional.
+It gives up a smaller first version: three more checks are built and tried before the first pilot, and each can give a wrong verdict.
+
+### The ten proposals
 
 The first six went to the owner with the first draft on Dec 16, 2026.
-The other four are points where that draft settles something the idea leaves open, or differs from the standard without saying so. They are named here so that none passes unseen.
-None has had a yes or a no.
+The other four are points where that draft settles something the idea leaves open, or differs from the standard without saying so.
+The owner was asked on Dec 22, 2026 which of the ten to refuse, and refused none, so all ten stand.
+The list below is as it was put to the owner. Where it says what the standard says, it means the standard before Dec 22, 2026, and [standard.md](standard.md) now carries a dated note at each of those places.
 
 1. On a public project the gate refuses the merge, not the push, as MRG-2 says. The first version has no guard on the owner's computer, and the agent runs the same check before it pushes.
 2. The gate refuses only what a change adds and lists older gaps, as CHG-1 says. Tests, types and format still judge the whole project, because their tools cannot judge one line.
