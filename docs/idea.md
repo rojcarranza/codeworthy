@@ -49,7 +49,7 @@ The owner answered each of these. The full standard is in [standard.md](standard
 |---|---|---|---|
 | 1 | Who is it for? | A core any project can adopt, with the owner's own tools as a separate pack. | One single list. |
 | 2 | What does a 95 to 100% coverage floor bind? | A change is refused under 95% of its changed lines. 100% is printed as the target. **Dec 22, 2026:** the floor is fixed, and no setting lowers it. | Changes that were only listed before are now refused. A project joins only when each of its changes can reach 95%. |
-| 3 | Which languages come first? | Rust, Shell and dod's own language, which the design picks. **Changed Dec 19, 2026:** Swift joins next and Python follows it. **Changed Dec 20, 2026:** PraiseLineup is the first pilot and roj follows it, so the pilot needs Swift. **Dec 21, 2026:** the owner may change which project is first, and the pilot then needs that project's languages. **Changed Dec 22, 2026:** roj is the first pilot, and Swift joins after the first version, with PraiseLineup as its first project. Each other language joins with the first project that uses it. | Reach at the start. Python moves from next to third. The first version cannot judge a Swift app. |
+| 3 | Which languages come first? | Rust, Shell and dod's own language, which the design picks. **Changed Dec 19, 2026:** Swift joins next and Python follows it. **Changed Dec 20, 2026:** PraiseLineup is the first pilot and roj follows it, so the pilot needs Swift. **Dec 21, 2026:** the owner may change which project is first, and the pilot then needs that project's languages. **Changed Dec 22, 2026:** roj is the first pilot, and Swift joins after the first version, with PraiseLineup as its first project. Each other language joins with the first project that uses it. **Dec 25, 2026:** where the design picks Python for dod itself, Python joins with the first version, ahead of Swift. | Reach at the start. Python moves from next to third. The first version cannot judge a Swift app. |
 | 4 | Does a project need [backpass](https://github.com/kunchenguid/backpass)? | No. It is used only inside dod's own repository. | A project's rule file is not trained from its sessions by the standard. |
 | 5 | Does the standard carry a `.no-mistakes.yaml`? | No file, and the standard says nothing about AI review. A project may still use [no-mistakes](https://github.com/kunchenguid/no-mistakes). | The report cannot show a project whose changes no second agent reads. |
 | 6, 15 | Where does it live, and what is it called? | A new public repository named dod, short for definition of done. **Changed Dec 20, 2026:** it was first named codeworthy, after seaworthy: inspected, and found fit to ship. | Today's baseline is not evolved in place. |
@@ -124,6 +124,11 @@ The owner answered the twelve questions of the product requirements and approved
 - Questions 7 and 11: the owner asked for every kind of test on a pre-production list of 20 kinds. Fuzz, smoke and contract tests join the first version, and seven more kinds come later. [standard.md](standard.md) places all 20.
 - The ten proposals of the product requirements stand, because the owner refused none. One of them settles a point that was open for the design: whole-project coverage is printed and compared with nothing.
 
+### Changed on Dec 25, 2026
+
+- The changed lines count as run when a test in a layer the gate runs ran them: unit, integration or property. Coverage is judged after all three.
+- Question 3: where the design picks Python for dod itself, Python joins with the first version, ahead of Swift.
+
 ### Proposals that stand unless the owner says no
 
 These were put forward with the answers above and have had neither a yes nor a no.
@@ -181,4 +186,4 @@ The rule that holds until the build plan is approved is in [AGENTS.md](../AGENTS
 | When a private project's branch takes in main | The host does not hold it there on a free plan. |
 | A linter's own settings file | How main's copy is read, so that the stricter setting counts there too. |
 | Where slow tests run | The whole suite, and tests that need a network or a simulator, need a moment: the gate, or before a release. |
-| The six layers | `[NEEDS CLARIFICATION]` How a project declares where its end-to-end and model layers run, which each project's owner decides since Dec 21, 2026; how the program knows a test is a property test, the property-testing tool for Swift, how the model checker is pinned, and whether six program jobs still suffice. |
+| The six layers | `[NEEDS CLARIFICATION]` How a project declares where its end-to-end and model layers run, which each project's owner decides since Dec 21, 2026; whether dod checks that the property layer's tests are property tests, the property-testing tool for Swift, how the model checker is pinned, and whether six program jobs still suffice. |
