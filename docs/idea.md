@@ -49,7 +49,7 @@ The owner answered each of these. The full standard is in [standard.md](standard
 |---|---|---|---|
 | 1 | Who is it for? | A core any project can adopt, with the owner's own tools as a separate pack. | One single list. |
 | 2 | What does a 95 to 100% coverage floor bind? | A change is refused under 95% of its changed lines. 100% is printed as the target. **Dec 22, 2026:** the floor is fixed, and no setting lowers it. | Changes that were only listed before are now refused. A project joins only when each of its changes can reach 95%. |
-| 3 | Which languages come first? | Rust, Shell and dod's own language, which the design picks. **Changed Dec 19, 2026:** Swift joins next and Python follows it. **Changed Dec 20, 2026:** PraiseLineup is the first pilot and roj follows it, so the pilot needs Swift. **Dec 21, 2026:** the owner may change which project is first, and the pilot then needs that project's languages. **Changed Dec 22, 2026:** roj is the first pilot, and Swift joins after the first version, with PraiseLineup as its first project. Each other language joins with the first project that uses it. | Reach at the start. Python moves from next to third. The first version cannot judge a Swift app. |
+| 3 | Which languages come first? | Rust, Shell and dod's own language, which the design picks. **Changed Dec 19, 2026:** Swift joins next and Python follows it. **Changed Dec 20, 2026:** PraiseLineup is the first pilot and roj follows it, so the pilot needs Swift. **Dec 21, 2026:** the owner may change which project is first, and the pilot then needs that project's languages. **Changed Dec 22, 2026:** roj is the first pilot, and Swift joins after the first version, with PraiseLineup as its first project. Each other language joins with the first project that uses it. **Dec 25, 2026:** where the design picks Python for dod itself, Python joins with the first version, ahead of Swift. | Reach at the start. Python moves from next to third. The first version cannot judge a Swift app. |
 | 4 | Does a project need [backpass](https://github.com/kunchenguid/backpass)? | No. It is used only inside dod's own repository. | A project's rule file is not trained from its sessions by the standard. |
 | 5 | Does the standard carry a `.no-mistakes.yaml`? | No file, and the standard says nothing about AI review. A project may still use [no-mistakes](https://github.com/kunchenguid/no-mistakes). | The report cannot show a project whose changes no second agent reads. |
 | 6, 15 | Where does it live, and what is it called? | A new public repository named dod, short for definition of done. **Changed Dec 20, 2026:** it was first named codeworthy, after seaworthy: inspected, and found fit to ship. | Today's baseline is not evolved in place. |
@@ -63,7 +63,7 @@ The owner answered each of these. The full standard is in [standard.md](standard
 | 16 | What holds a private project? | A stored proof of each passed gate and the agent's guard, which refuses a push without one. This comes after the first version. | The host's own refusal. A merge on the website, a push from another computer and two changes that only fail together stay open. |
 | 17 | What may a pack hold? | It may bring plug-ins, code that runs inside dod. After the first version. **Dec 21, 2026:** a plug-in calls no model. | A smaller and safer pack of settings only. |
 | 18 | Where does a report live? | In the pull request. Nothing is kept in the project. **Dec 21, 2026:** the report gives a score, and the owner may add a badge to the project. **Dec 22, 2026:** a rule that does not apply is left out of both of the score's numbers, and the badge shows the verdict only, read from the gate's status on the host. | A report that can be read without the host. A badge that shows the score. |
-| 19 | Which documents must every project keep? | A decision log only, as control F8, after the first version. | A required product document and architecture file. |
+| 19 | Which documents must every project keep? | Of a decision log, a product document and an architecture file, a decision log only, as control F8, after the first version. Controls F4 to F6 ask for the README, the vision, and a licence and security contact. | A required product document and architecture file. |
 | 20 | When may a change say that one of its own lines needs no test? | Never. Up to 5% untested is the only allowance. Asked with the first draft of [PRD.md](PRD.md) and answered on Dec 20, 2026. **Dec 22, 2026:** the vision's sentence now says the same, and a changed line that no build holds counts as untested too. | A line with a good reason gets no way out, so one such line refuses a change under 20 lines. A short list of accepted reasons in main's settings, which was recommended and not chosen. |
 | 21 | What must have passed through dod before its first version counts as done? | 30 real changes in a row get a right verdict, and the pilot has no gap at all: its older gaps are closed too. Asked with the twelve questions of [PRD.md](PRD.md) and answered on Dec 22, 2026. | About a week more than 10 changes take, and the wait until the pilot's older gaps are closed. |
 
@@ -73,7 +73,7 @@ Also ruled: no rule asks for a nightly run on the main branch.
 
 The owner read Addy Osmani's article on testing for coding agents and chose a fixed rule. Two earlier answers changed, and the standard follows them in [standard.md](standard.md) (T9, T10, T13, T14).
 
-- Question 11: from declared layers plus one functional test, to all six layers required in every project. What the rule proves: each layer exists, runs and passes on every change. What it does not prove: that the important journeys are covered, because one passing test is enough for a layer. C2, a model run that fails on purpose (T14), the skill's end-to-end test for each key flow, and mutation testing on demand cover part of that.
+- Question 11: from declared layers plus one functional test, to all six layers required in every project. What the rule proves: each layer exists, runs and passes on every change. What it does not prove: that the important journeys are covered, because one passing test is enough for a layer. The coverage floor (C2), a model run that must fail on purpose (T14), the skill's end-to-end test for each key flow, and mutation testing on demand cover part of that.
 - Question 3: Swift joins next, and Python follows it.
 
 The same answer chose how a hook guards tests (G3): on end-to-end tests from the start, and on every test file once the project passes all six layers. The guard comes after the first version, as questions 14 and 16 ruled.
@@ -124,11 +124,16 @@ The owner answered the twelve questions of the product requirements and approved
 - Questions 7 and 11: the owner asked for every kind of test on a pre-production list of 20 kinds. Fuzz, smoke and contract tests join the first version, and seven more kinds come later. [standard.md](standard.md) places all 20.
 - The ten proposals of the product requirements stand, because the owner refused none. One of them settles a point that was open for the design: whole-project coverage is printed and compared with nothing.
 
+### Changed on Dec 25, 2026
+
+- The changed lines count as run when a test in a layer the gate runs ran them: unit, integration or property. Coverage is judged after all three.
+- Question 3: where the design picks Python for dod itself, Python joins with the first version, ahead of Swift.
+
 ### Proposals that stand unless the owner says no
 
 These were put forward with the answers above and have had neither a yes nor a no.
 
-1. "Review in backpass", part of the answer to question 4, means backpass's own review step inside dod.
+1. "Review in backpass" was part of the answer to question 4, which the table above gives only in short. It means backpass's own review step inside dod.
 2. A private project's report lists the three ways around the stored proof.
 3. Plug-ins have four limits: one may add a check and never loosen a core one; the project names the pack at an exact version with a checksum; a plug-in that fails to load reads as not run, and a gate then refuses; and the report prints its results under the pack's name.
 4. Decision records live in `docs/adr`.
@@ -181,4 +186,4 @@ The rule that holds until the build plan is approved is in [AGENTS.md](../AGENTS
 | When a private project's branch takes in main | The host does not hold it there on a free plan. |
 | A linter's own settings file | How main's copy is read, so that the stricter setting counts there too. |
 | Where slow tests run | The whole suite, and tests that need a network or a simulator, need a moment: the gate, or before a release. |
-| The six layers | `[NEEDS CLARIFICATION]` How a project declares where its end-to-end and model layers run, which each project's owner decides since Dec 21, 2026; how the program knows a test is a property test, the property-testing tool for Swift, how the model checker is pinned, and whether six program jobs still suffice. |
+| The six layers | `[NEEDS CLARIFICATION]` How a project declares where its end-to-end and model layers run, which each project's owner decides since Dec 21, 2026; whether dod checks that the property layer's tests are property tests, the property-testing tool for Swift, how the model checker is pinned, and whether six program jobs still suffice. |
