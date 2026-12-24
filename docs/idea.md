@@ -63,7 +63,7 @@ The owner answered each of these. The full standard is in [standard.md](standard
 | 16 | What holds a private project? | A stored proof of each passed gate and the agent's guard, which refuses a push without one. This comes after the first version. | The host's own refusal. A merge on the website, a push from another computer and two changes that only fail together stay open. |
 | 17 | What may a pack hold? | It may bring plug-ins, code that runs inside dod. After the first version. **Dec 21, 2026:** a plug-in calls no model. | A smaller and safer pack of settings only. |
 | 18 | Where does a report live? | In the pull request. Nothing is kept in the project. **Dec 21, 2026:** the report gives a score, and the owner may add a badge to the project. **Dec 22, 2026:** a rule that does not apply is left out of both of the score's numbers, and the badge shows the verdict only, read from the gate's status on the host. | A report that can be read without the host. A badge that shows the score. |
-| 19 | Which documents must every project keep? | A decision log only, as control F8, after the first version. | A required product document and architecture file. |
+| 19 | Which documents must every project keep? | Of a decision log, a product document and an architecture file, a decision log only, as control F8, after the first version. Controls F4 to F6 ask for the README, the vision, and a licence and security contact. | A required product document and architecture file. |
 | 20 | When may a change say that one of its own lines needs no test? | Never. Up to 5% untested is the only allowance. Asked with the first draft of [PRD.md](PRD.md) and answered on Dec 20, 2026. **Dec 22, 2026:** the vision's sentence now says the same, and a changed line that no build holds counts as untested too. | A line with a good reason gets no way out, so one such line refuses a change under 20 lines. A short list of accepted reasons in main's settings, which was recommended and not chosen. |
 | 21 | What must have passed through dod before its first version counts as done? | 30 real changes in a row get a right verdict, and the pilot has no gap at all: its older gaps are closed too. Asked with the twelve questions of [PRD.md](PRD.md) and answered on Dec 22, 2026. | About a week more than 10 changes take, and the wait until the pilot's older gaps are closed. |
 
@@ -73,7 +73,7 @@ Also ruled: no rule asks for a nightly run on the main branch.
 
 The owner read Addy Osmani's article on testing for coding agents and chose a fixed rule. Two earlier answers changed, and the standard follows them in [standard.md](standard.md) (T9, T10, T13, T14).
 
-- Question 11: from declared layers plus one functional test, to all six layers required in every project. What the rule proves: each layer exists, runs and passes on every change. What it does not prove: that the important journeys are covered, because one passing test is enough for a layer. C2, a model run that fails on purpose (T14), the skill's end-to-end test for each key flow, and mutation testing on demand cover part of that.
+- Question 11: from declared layers plus one functional test, to all six layers required in every project. What the rule proves: each layer exists, runs and passes on every change. What it does not prove: that the important journeys are covered, because one passing test is enough for a layer. The coverage floor (C2), a model run that must fail on purpose (T14), the skill's end-to-end test for each key flow, and mutation testing on demand cover part of that.
 - Question 3: Swift joins next, and Python follows it.
 
 The same answer chose how a hook guards tests (G3): on end-to-end tests from the start, and on every test file once the project passes all six layers. The guard comes after the first version, as questions 14 and 16 ruled.
@@ -128,7 +128,7 @@ The owner answered the twelve questions of the product requirements and approved
 
 These were put forward with the answers above and have had neither a yes nor a no.
 
-1. "Review in backpass", part of the answer to question 4, means backpass's own review step inside dod.
+1. "Review in backpass" was part of the answer to question 4, which the table above gives only in short. It means backpass's own review step inside dod.
 2. A private project's report lists the three ways around the stored proof.
 3. Plug-ins have four limits: one may add a check and never loosen a core one; the project names the pack at an exact version with a checksum; a plug-in that fails to load reads as not run, and a gate then refuses; and the report prints its results under the pack's name.
 4. Decision records live in `docs/adr`.

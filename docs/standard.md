@@ -4,7 +4,7 @@ Status: draft
 
 What each control asks, what holds it and which tool does the work. The decisions behind it are in [idea.md](idea.md).
 
-## Four ways a control is held
+## How a control is held
 
 | Way | What it does | Count |
 |---|---|---|
@@ -22,7 +22,7 @@ Who does the work: an existing tool alone 11, a tool with dod 9, dod alone 21, w
 40 of the 42 controls cite an outside standard or tool. S3 and G2 rest on the owner's words alone.
 T13 to T15, G3 and G4 joined on Dec 19, 2026, when the owner chose all six test layers. T9 became a gate control the same day, since a missing layer is a fail. T10 and T14 are held by the gate or by the host's check after the merge. The owner answered on Dec 21, 2026: every project has all six layers, the gate runs four of them, and each project's owner decides where and when the end-to-end and model layers run.
 
-OSPS IDs name requirements of the OpenSSF security baseline. A removed ID is not used again.
+OSPS IDs name requirements of the OpenSSF security baseline. A removed ID is not used again. No control has the ID T11, and none takes it.
 
 ### Files and instructions
 
@@ -32,7 +32,7 @@ OSPS IDs name requirements of the OpenSSF security baseline. A removed ID is not
 | F2 | The rule file stays within its budget, every path it names exists, and the standard's own block matches word for word. | report | [The article](https://blog.kunchenguid.com/p/your-agentsmd-is-a-neural-net); agentready: keep it concise and link out | dod counts words and paths |
 | F3 | removed: The rule file is trained from real sessions, and the report shows the last pass. | - | removed by the owner | backpass is not asked of a project |
 | F4 | The README says what the project is and gives the first command. Every path it names exists. | report | agentready tier 1, README structure; OSPS-DO-01.01 | dod reads the file |
-| F5 | The project's vision is written with the vision skill, and the owner approved it. | report | The owner's ruling; kunchenguid/vision; spec-kit's constitution file | the vision skill, which dod installs |
+| F5 | The project's vision is written with the vision skill, and the owner approved it. | report | The owner's ruling; kunchenguid/vision; spec-kit's constitution file | the vision skill, which dod does not install. `[NEEDS CLARIFICATION: how the vision skill is installed]` |
 | F6 | A public project has a licence file and a security contact. | report | OSPS-LE-03.01 and OSPS-VM-02.01, level 1; Scorecard License and Security-Policy | dod reads the files |
 | F7 | The rule file names the setup command, the gate and one fast check for a single file. | report | agentready tier 1, single-file verification; exadel's areas 2 and 10 | dod reads the rule file |
 | F8 | The project keeps a decision log. Each record has a date and a status, and a replaced record names the one that replaces it. | report | The answer to question 19; agentready: architecture decision records; Michael Nygard, 2011 | dod reads the records |
@@ -143,7 +143,7 @@ The owner changed that answer on Dec 19, 2026: all six layers of the article are
 | Functional tests | The pyramid asks for very few tests that run the product from end to end. They are the slowest and the first to flake. | in: T9 and T10. | Joined on the owner's answer, and since Dec 19 required as the end-to-end layer, with at least one passing test. |
 
 The gate runs the cheapest check first. It finishes the stage that fails, lists all of that stage's faults and runs no later stage, as the owner let stand on Dec 22, 2026: 1 static checks (format L1, linter L2, type check and build L3, limits and secrets), 2 small tests (unit and component, with coverage of the change), 3 medium tests (integration with any contract tests, and the property layer T13, while they cannot flake). Mutation testing and the scans stay outside the gate. The end-to-end layer (T10) and the model layer (T14) run where each project's owner decides, before the merge or on the host after it, as the owner answered on Dec 21, 2026. `[NEEDS CLARIFICATION: how a project declares where each layer runs, and what the gate prints for a layer that runs after the merge]`
-Layers are declared, not detected: the project names each of the six in the rule file with one command, and dod checks that the command runs, that at least one test ran and passed, and times it. A run that finds no tests is a fail. A project with no code of its own, such as a documents-only repository, is judged on the rules that still apply, such as secrets, as the owner answered on Dec 22, 2026. `[NEEDS CLARIFICATION: how the program knows a test is a property test. The proposal reads the layer's own command in the rule file, not a library's name]`
+Layers are declared, not detected: the project names each of the six in the rule file with one command, and dod checks that the command runs, that at least one test ran and passed, and times it. A run that finds no tests is a fail. A project with no code of its own, such as a documents-only repository, is judged on the rules that still apply, such as secrets, as the owner answered on Dec 22, 2026. `[NEEDS CLARIFICATION: whether dod checks that the tests in the property layer are property tests, and how. The proposal is that it does not: the command the rule file declares for that layer settles it, and dod looks for no library's name]`
 
 ## Kinds of test
 
@@ -237,7 +237,7 @@ The program's own jobs, 13 in the full design and 6 in the first version the own
 | Compare whole-project coverage with main | no | Cut. It mostly catches a deleted test, so the report lists deleted tests instead. |
 | Write files with a command named apply | no | Cut. The [model](prototype/model/README.md) shows the loop ends whoever writes, so the agent can write and the program can only check. |
 | Store a proof of each passed gate | no | Waits for the first private project, as chosen in question 16. A public project does not need it. |
-| Hold guard rules of its own | no | Waits. One rule of its own joins with the first private project: no push without a proof. cc-safety-net refuses the rest already. |
+| Hold guard rules of its own | no | Waits. cc-safety-net refuses destructive commands and secret reads already. The guard's other rules are dod's own: one that refuses a push without a proof joins with the first private project, and controls G2 to G4 wait with the Agent guard rule, which is later. |
 | Run a change's new or changed tests against main's code (T15) | no | Waits. It is a report, and adds a job after the first version. |
 | Load the owner's pack | no | Waits. The owner chose plug-ins in question 17, so this becomes the largest job: it loads code, and keeps a form stable for it. |
 
