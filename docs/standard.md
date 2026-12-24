@@ -300,3 +300,16 @@ The owner answered the twelve questions of the [product requirements](PRD.md) an
 - **Does not apply.** Each rule names the condition under which it does not apply, dod tests it on the tracked files, and a rule that names no condition always applies. `[NEEDS CLARIFICATION: the condition for each rule and for each control inside it. The tables above do not name them yet]`
 - **The pre-production list.** Fuzz, smoke and contract tests join the first version, and seven more kinds come later, as the section on the list says.
 - **The ten proposals of the product requirements stand.** Five change how a control is held in the first version: the three parts of T4 are listed and not refused, an .env file that git does not ignore is listed (S1), whole-project coverage is compared with nothing (C3), every change to code with no changed test is listed (T12), and the gate finishes the stage that fails. On a public project the gate refuses the merge and not the push.
+
+## Owed since the additions of Dec 25, 2026
+
+Seven parts of Rattle's checking process and fourteen ideas from blood joined the [product requirements](PRD.md), and section 13 there lists them. Some change a control above. Until the standard is next revised, the requirement named here counts where the two differ.
+
+- **F2:** the rule file's cap is in bytes and not in words, a `file:line` reference in it is listed, and a broken marker around the standard's block stops the run (SET-5).
+- **T2 and L4:** each skip, expected failure and silenced check names an issue and an end date, and refuses once that date has passed (CHG-7). L4 is then no longer a report only.
+- **T9 and T13:** a property test that ran no case is a fail (SET-6).
+- **L2:** a finding is new when main lacks it, on whichever line it stands (CHG-1). The program's job of judging only the changed lines then covers coverage and no longer lint.
+- **W1 and X5:** the host requires one check, and a skipped job in its scope fails it (MRG-1).
+- **The release:** its controls start from the five things that a program can check (REL-1).
+
+The other additions bind dod's own repository, its report or its skill, and change no control.

@@ -10,6 +10,8 @@ Nothing is built yet.
 The first draft was written on Dec 16, 2026.
 Since then the owner required all six test layers, changed the pilot and the name, answered question 20 and approved the vision.
 On Dec 22, 2026 the owner answered the twelve questions of section 12, asked for a whole pre-production list of tests, and approved this document.
+On Dec 25, 2026 seven parts of Rattle's checking process and fourteen ideas from blood joined it, and section 13 lists them.
+They came after that approval, so they needed a second one, and the owner gave it by merging the pull request that added them.
 On Dec 25, 2026 the owner settled which tests count for coverage and when Python joins if dod is written in it, and approved the wording of RUN-3, SET-5 and section 11.
 A `[NEEDS CLARIFICATION]` marker in this document now names a point the design settles, and section 11 lists each one.
 
@@ -114,18 +116,18 @@ Twelve are among the 16 rules the standard holds today, and the table below show
 
 | Rule | Refuses | Lists |
 |---|---|---|
-| Rule file | nothing | A second rule file, over 1,500 words, a path that does not exist, a changed standard's block, and a missing setup, gate or single-file command |
-| Tests run | A test that fails in a layer the gate runs, and a missing layer: one of the six with no command, or with no test that ran and passed | Unit tests over 60 seconds |
-| Honest tests | A focus marker, a skip with no condition or reason, a retry setting. An expected failure counts like a skip | Each skip that has both, a test that checks nothing, a fixed sleep, a unit test that starts a program |
+| Rule file | A broken marker around the standard's block | A second rule file, one over its cap in bytes, a path that does not exist, a `file:line` reference, a changed standard's block, and a missing setup, gate or single-file command |
+| Tests run | A test that fails in a layer the gate runs, a property test that ran no case, and a missing layer: one of the six with no command, or with no test that ran and passed | Unit tests over 60 seconds |
+| Honest tests | A focus marker, a retry setting, a skip with no condition or reason, a skip that main lacks and that names no issue or no end date, and any skip whose end date has passed. An expected failure counts like a skip | Each other skip, a test that checks nothing, a fixed sleep, a unit test that starts a program |
 | Fixes bring tests | nothing | A change to code that changes no test |
 | Coverage | Under 95% of the changed lines run by a test | Each changed line no test ran, and the whole project's figure |
 | Format | Anything the formatter would change | nothing |
-| Lint | A new finding on a changed line, function length included | The number of older findings |
+| Lint | A finding that main lacks, function length included | The number of older findings |
 | Types | A type error or a failed build, where the language has them | nothing |
 | Files | A change that takes a code file over 1,000 lines, or adds a built binary | A code file from 500 lines, and one already over 1,000 |
 | Secrets | A secret the scanner finds in the change | An `.env` file that git does not ignore |
-| Proven merge | A failed check, or a branch that lacks part of main | A host merge rule that is missing or weaker |
-| Exceptions | nothing | Skips, expected failures, silenced checks, deleted tests, looser settings and stated claims |
+| Proven merge | A failed check, a job in scope that was skipped, or a branch that lacks part of main | A host merge rule that is missing or weaker |
+| Exceptions | A silenced check that main lacks and that names no issue or no end date, and any whose end date has passed | Skips, expected failures, silenced checks, deleted tests, looser settings and stated claims |
 
 The other two are rules the owner added to done on Dec 21, 2026, and both joined the first version on the owner's answer of Dec 22, 2026.
 One is what was asked for: each change names its issue, and each acceptance line in that issue names a test that exists and passed. CHG-6 holds it.
@@ -173,7 +175,7 @@ Each requirement is shown to hold in one or more of five ways:
 
 | Way | What it is |
 |---|---|
-| Sample | A small sample project with one planted fault, beside the same project without it. The expected report is typed by hand. |
+| Sample | A small sample project with one planted fault, beside the same project without it. The expected report is typed by hand. TST-1 to TST-3 say more. |
 | Real run | A recorded run on a pull request of dod or of a project it is piloted on, or the recorded run that the requirement names. |
 | Host trial | A pull request on GitHub that GitHub must refuse to merge. |
 | Model | The [TLA+ model](prototype/model/README.md) of the gate, the fix loop and the settings. |
@@ -205,26 +207,27 @@ The pull request that builds one changes its state here and links the proof.
 | SET-2 | Each project pins the exact version of every tool, in the tool manager's files or the language's own lock file. dod reads them and never runs the tool manager. | Sample: each kind of pin file. | Question 12 | not built |
 | SET-3 | Where main and the change set a check differently, the stricter setting counts. | Sample: a change that lowers a limit and needs it, and one that raises a limit and fails it. Both are refused. Model: both promises hold. | Model | not built |
 | SET-4 | Every setting looser than the standard is listed in every report, until it is back. The coverage floor is no such setting: 95% is fixed, and no setting lowers it. | Sample: a lint rule turned off on main, which every report lists. A change at 94% is refused whatever the project's settings say. Model: a clean report is true only this way. | Model, question 12 in section 12 | not built |
-| SET-5 | The standard's block in the rule file matches word for word. A changed block is listed, with the right text beside it. | Sample: one word changed, and one line cut to save words. Model: the fix loop ends only this way. Those runs name a version of the standard in each project, which SET-1 replaced, and they were not run again. | Model | not built |
-| SET-6 | Each project names all six test layers in the rule file, with one command each, and each layer has at least one test that ran and passed. A missing layer is a fail. The gate runs four: the static checks and the unit, integration and property layers. The project's owner decides where and when the end-to-end tests and the model run. | Sample: a layer with no command, and a layer whose command runs no test. Both are refused. `[NEEDS CLARIFICATION: how a project declares where its end-to-end and model layers run, and what the gate prints for a layer that runs after the merge]` | Question 11, vision | not built |
+| SET-5 | The standard's block in the rule file matches word for word. A changed block is listed, with the right text beside it. A marker shows where the block starts and another where it ends. When one of the two is missing, doubled or out of order, dod cannot tell the standard's text from the project's, so the run stops: every check reads as not run, and the gate refuses. | Sample: one word changed, one line cut to save words, and each kind of broken marker. Model: the fix loop ends only this way. Those runs name a version of the standard in each project, which SET-1 replaced, and they were not run again. `[NEEDS CLARIFICATION: the form of the markers, and what a rule file with neither marker reads as, such as on a project's first run]` | Model, blood 2 in section 13 | not built |
+| SET-6 | Each project names all six test layers in the rule file, with one command each, and each layer has at least one test that ran and passed. A missing layer is a fail. So is a layer whose command runs no test, and a property test that ran no case. The gate runs four: the static checks and the unit, integration and property layers. The project's owner decides where and when the end-to-end tests and the model run. | Sample: a layer with no command, a layer whose command runs no test, and a property test that ran no case. All three are refused. `[NEEDS CLARIFICATION: how a project declares where its end-to-end and model layers run, and what the gate prints for a layer that runs after the merge]` | Question 11, vision, blood 3 in section 13 | not built |
 | SET-7 | A project that reads outside input has a fuzz test. One that ships an app or a package has a smoke test, which starts what ships. One that publishes an interface has a contract test. Each kind is set aside only where dod proves on the tracked files that the project has no such input, product or interface. | Sample: for each kind, a project that needs the test and lacks it, and one where the kind does not apply. `[NEEDS CLARIFICATION: the tool for each kind in each first language, what each check refuses, and how dod proves each condition]` | The owner's ask of Dec 22, 2026, in section 12 | not built |
 
 ### The change
 
 | ID | Requirement | Shown by | From | State |
 |---|---|---|---|---|
-| CHG-1 | The gate judges the change. An older gap is listed and never refuses, except that tests, types and format judge the whole project. | Sample: an old lint finding and an old long file beside a clean change. | Question 14, proposal 2 in section 12 | not built |
+| CHG-1 | The gate judges the change. An older gap is listed and never refuses, with two exceptions: tests, types and format judge the whole project, and a skip or a silenced check refuses once its end date has passed, as CHG-7 says. A lint finding is new when main lacks it, on whichever line it stands. One that main has too is an older gap, even when its line moved. | Sample: an old lint finding and an old long file beside a clean change, an old finding on a line that the change moved, and a new finding on a line that the change did not touch. `[NEEDS CLARIFICATION: how a finding is matched with main's when its line or its file moved]` | Question 14, proposal 2 in section 12, blood 6 in section 13 | not built |
 | CHG-2 | Under 95% of the changed lines run by a test refuses the change. The tests that count are those of the layers the gate runs: unit, integration and property. Coverage is judged after all three. The report prints 100% as the target and names each line no test ran. Where a project names more than one system, the lines are judged once, on the coverage of every system's run together. | Sample: a change just under, one at 95% and one at 100%, in each language, and a change with lines that only one system builds. Real run. | Question 2, question 10 in section 12 | not built |
 | CHG-3 | A change can never say that one of its own lines needs no test. dod reads no such mark. A changed line of code still counts as untested when it carries the coverage tool's own exclusion mark, when it is in the ordinary build but left out of the coverage build, as Rust code under `#[cfg(not(coverage))]` is, and when no build that dod runs holds it: code for a system dod does not run on, such as Windows, or code behind a build option that is off. Up to 5% of the changed lines may stay untested, and that is the only allowance. | Sample: an untested line that carries the coverage tool's own exclusion mark, in each language whose tool has one, a Rust line under `#[cfg(not(coverage))]`, a Rust line under `#[cfg(windows)]`, and a line behind a build option that is off. Each line is named and counts as untested. | Question 20, question 11 in section 12 | not built |
 | CHG-4 | A focus marker, a skip with no condition or reason, and a retry setting refuse the change. An expected failure counts like a skip. | Sample: one of each, in each language whose test runner has it. | Question 8, controls T2 and T3 | not built |
 | CHG-5 | A change to code with no change to a test is listed. So is each deleted test and each silenced check. | Sample: one of each. | Controls T12 and L4, proposal 3 in section 12 | not built |
 | CHG-6 | Each change names its issue, and each acceptance line in that issue names a test. dod checks that each named test exists and passed. | Sample: a change that names no issue, an acceptance line that names no test, and a named test that failed. `[NEEDS CLARIFICATION: how dod reads an issue on each host, what the check reads with the network off, where RUN-4's sample expects only the host's merge rule to read as not run, and what the rule refuses and what it lists]` | Vision, question 5 in section 12 | not built |
+| CHG-7 | Each skip, expected failure and silenced check names an issue and an end date, and the report lists each with both. One that main lacks refuses the change when either is missing. Any of them refuses once its end date has passed. An older one that names neither is listed, as CHG-1 says. The end date is compared with the commit date, in UTC, of the merge base, which is the newest commit of main that the branch holds. It is never compared with today, so one commit keeps one verdict, as RUN-3 asks. | Sample: one with no issue, one with no end date, one whose end date is the merge base's own date, one whose end date is the day before it, and an older one with neither. The same commit judged on two days gives the same report. `[NEEDS CLARIFICATION: how each language writes an issue and an end date beside a skip and beside a silenced check, how far ahead an end date may lie, and what the report says when a change moves one later]` | Blood 11 in section 13 | not built |
 
 ### The merge
 
 | ID | Requirement | Shown by | From | State |
 |---|---|---|---|---|
-| MRG-1 | One command is the gate. The agent runs it before a push, and the host runs the same one on the pull request, on each system the project names. | Real run: the agent's report and the host's report for the same system show the same results. Coverage is the one exception where a project names more than one system, because the host judges it on every system's run together, as CHG-2 says. | Control W1, question 10 in section 12 | not built |
+| MRG-1 | One command is the gate. The agent runs it before a push, and the host runs the same one on the pull request, on each system the project names. The host requires one check, which covers the gate's job on each of those systems. A skipped job in that scope fails the check, because [GitHub reports a skipped job as a success](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions). | Host trial: a pull request whose gate was skipped on one named system. Real run: the agent's report and the host's report for the same system show the same results. Coverage is the one exception where a project names more than one system, because the host judges it on every system's run together, as CHG-2 says. | Control W1, question 10 in section 12, blood 9 in section 13 | not built |
 | MRG-2 | On a public project the host refuses to merge a change that failed, or a branch that lacks part of main. | Host trial: a failing change, a branch behind main, and two changes that pass alone and fail together. Model: main always passes. | Model, question 14, proposal 1 in section 12 | not built |
 | MRG-3 | The report reads the host's merge rule and lists what is missing from it. On a public GitHub project it reads a ruleset with no sign-in. Classic branch protection, GitHub's older kind of merge rule, needs a sign-in. | Sample: recorded answers with a ruleset, with classic branch protection and with no rule. Real run. `[NEEDS CLARIFICATION: what the report shows for classic branch protection when it has no sign-in]` | Control X5, section 9 | not built |
 
@@ -232,7 +235,7 @@ The pull request that builds one changes its state here and links the proof.
 
 | ID | Requirement | Shown by | From | State |
 |---|---|---|---|---|
-| REL-1 | A release has a version and a tag, a changelog entry, release notes, a written way to roll back, and crash reports where the project needs them. | Sample: a release that lacks each part in turn. `[NEEDS CLARIFICATION: when dod checks a release, since the gate runs on a change and not at a release, what the rule refuses and what it lists, and what a program can prove of a way to roll back and of crash reports. A part no program can check stays a rule for agents, outside the verdict, as the owner answered on Dec 21, 2026]` | Vision, question 5 in section 12 | not built |
+| REL-1 | A release has a version and a tag, a changelog entry, release notes, a written way to roll back, and crash reports where the project needs them. A program can check five things: the tag names the version that the project's own files give, no earlier tag names it, a program that ships prints that version, the changelog and the release notes have an entry for it, and the way to roll back is written down. | Sample: a release that lacks each part in turn, a tag that differs from the version in the files, and a version that was released before. `[NEEDS CLARIFICATION: when dod checks a release, since the gate runs on a change and not at a release, what the rule refuses and what it lists, and what a program can prove of crash reports, and of a way to roll back beyond that it is written down. A part no program can check stays a rule for agents, outside the verdict, as the owner answered on Dec 21, 2026]` | Vision, question 5 in section 12, blood 14 in section 13 | not built |
 
 ### The report and the hand-over
 
@@ -245,22 +248,39 @@ The pull request that builds one changes its state here and links the proof.
 | RPT-5 | The report lives in the pull request and gives a score: the number of rules met, out of the rules that were checked. A rule that does not apply is left out of both numbers, and the report names it beside the score: a project that meets 13 rules, where the fourteenth does not apply, reads 13 of 13. The project keeps nothing of the report but a badge its owner may add. The badge shows the verdict only, as passing or failing, and reads it from the gate's status on the host. | Real run: the report and its score are readable from the pull request, and the badge follows the gate's status. Sample: a project where one rule does not apply. `[NEEDS CLARIFICATION: whether an item that is only listed leaves its rule unmet. The badge reads the gate's status, and that status is the verdict only if a listed item does not]` | Question 18, vision, question 7 in section 12 | not built |
 | RPT-6 | The report names each language in the project that dod cannot judge yet, and what that leaves unchecked. Such a project can still read as done: the verdict then says done for the languages checked, and names each unjudged language and its share of the code. | Sample: a Rust project with a Python file reads as done for Rust and names Python. | Question 3, question 6 in section 12 | not built |
 | RPT-7 | The report gives the verdict: the project is done, or exactly what is left. A project is done when it meets every rule that applies to it and that a program can check. One that joined with older gaps is done once every change since then passed the gate, and the report lists the older gaps. While the first version checks 14 rules, the verdict says done when the project meets each of them that applies, and the verdict's own line names no unchecked rule. | Sample: a project with no gap, one with a gap, and one with older gaps only. `[NEEDS CLARIFICATION: how the report tells an older gap from a new one for a tool that keeps no list]` | Vision, question 6 in section 12 | not built |
+| RPT-8 | Each refusal states its fix in three parts: what dod saw, the cause, and what to write. The words come from the rule's own text and the tool's output, because dod calls no model. | Sample: one refusal for each rule that refuses, typed by hand, with all three parts. | Rattle 4 in section 13 | not built |
+| RPT-9 | One page says what a pass leaves out, and every report links to it. It names the tools and the host that dod trusts, the rules it does not check, the rules for agents, what a covered line does not prove, and each wrong pass that dod does not refuse yet. | Reading. Sample: the full report holds the link. | Rattle 1 in section 13 | not built |
 
 ### The skill
 
 | ID | Requirement | Shown by | From | State |
 |---|---|---|---|---|
-| SKL-1 | One skill, `/dod`, takes an agent from the first report to one pull request the owner can approve. | Real run: one session each in Claude Code, Copilot and Codex closes a planted gap. | Idea | not built |
+| SKL-1 | One skill, `/dod`, takes an agent from the first report to one pull request the owner can approve. It is a numbered loop with the exact command at each step. It gives a reading budget: what to read once, and what only to search. It says honestly how many rounds to expect. Its rules, its commands and its never list are the same as dod's own. | Real run: one session each in Claude Code, Copilot and Codex closes a planted gap, and the rounds the skill tells an agent to expect come from these runs. Sample: a test of dod's own fails when a rule, a command or an item of the never list is in the skill and not in dod, or in dod and not in the skill. | Idea, Rattle 5 and blood 8 in section 13 | not built |
 | SKL-2 | It carries the rules no program can check, as rules the agent must follow and never as advice. The first four: a failing test before the code, evidence before a claim, the cause before the fix, and a lesson becomes a lint step or a test before a written rule. A fifth joined on Dec 22, 2026: secrets live in a named store, never in the project. They are no part of the verdict, and done does not wait on them. The report and the hand-over each show them in a section of their own, marked as not checked. | Reading. Sample: the full report and the full hand-over each hold that section. | Controls A1 to A4 and S3, vision, questions 8 and 9 in section 12 | not built |
 | SKL-3 | It runs mutation testing on the changed code when asked. In the first version it never refuses a change. A pass or fail of its own comes later, as section 8 says. | Real run: one Rust change. | Question 7, the owner's ask of Dec 22, 2026 | not built |
+| SKL-4 | For a test that fails at random, the skill says to replay the seed that failed and find the cause, and never to add a retry or a sleep. It is the rule that the cause comes before the fix, and CHG-4 already refuses a retry setting. | Reading. | Blood 4 in section 13 | not built |
 
 ### The core
 
 | ID | Requirement | Shown by | From | State |
 |---|---|---|---|---|
-| OPN-1 | The standard, the program and the skill name no tool, person or address that only the owner has. A personal, a private and a work project answer to the same core. | Reading. Real run: a project by someone else is checked with no change to dod. | Question 1, vision | not built |
-| OPN-2 | dod passes its own standard before it judges another project: its gate passes the 14 rules it checks, and a person reads dod against the other four. | Real run: dod's main. Reading: a dated reading of dod against the rules for documents, dependencies, workflow files and the agent guard. | Question 14, vision, question 6 in section 12 | not built |
+| OPN-1 | The standard, the program and the skill name no tool, person or address that only the owner has. A personal, a private and a work project answer to the same core. A scan of dod's own repository checks this against a list of the owner's names. The list stays outside the core, because it holds those names itself. | Sample: a listed name planted in the standard, in the program and in the skill. The scan finds each. Real run: a project by someone else is checked with no change to dod. `[NEEDS CLARIFICATION: where the list lives, how the host's run reads it without showing it, and what the scan reads as where the list is missing]` | Question 1, vision, blood 13 in section 13 | not built |
+| OPN-2 | dod passes its own standard before it judges another project: its gate passes the 14 rules it checks, and a person reads dod against the other four. From dod's first release on, the last release and the new build both judge each change to dod, so no build is the only judge of itself. | Real run: dod's main, and a change to dod with both verdicts in its pull request. Reading: a dated reading of dod against the rules for documents, dependencies, workflow files and the agent guard. `[NEEDS CLARIFICATION: what happens to a change that only the last release refuses, such as one that mends a wrong refusal, since no command lets a change past a refusing gate]` | Question 14, vision, question 6 in section 12, blood 7 in section 13 | not built |
 | OPN-3 | Each rule says in plain words what it checks and how to show it is met, for both of its readers: a person and a coding agent. | Reading: each rule's text in the standard, the report and the hand-over. | Vision | not built |
+
+### How dod itself is tested
+
+These rows bind dod's own repository.
+None of them is a rule that a project answers to, so the first version still has 14 rules.
+
+| ID | Requirement | Shown by | From | State |
+|---|---|---|---|---|
+| TST-1 | dod is tested on both sides of each limit, in throwaway Git repositories with a main, a branch and commits of their own. | Sample: for each limit in section 5, one project just inside it and one just past it. | Blood 1 in section 13 | not built |
+| TST-2 | Each sample names the rule and the result it expects. It fails when dod gives another result, or the same result for another reason. | Sample: one whose fault breaks another rule than the one it names. It must fail. | Blood 5 in section 13 | not built |
+| TST-3 | The easiest cheat for each rule is kept as a sample. One that dod does not refuse yet is named on the page of RPT-9. | Sample: one for each of the 14 rules. | Rattle 3 in section 13 | not built |
+| TST-4 | A record holds every wrong pass, one row each: the rule, what passed, how it was found, and the sample that now refuses it. | Sample: the one each row names. dod refuses it. Reading: no row lacks its sample, or the page of RPT-9 names it. | Rattle 2 in section 13 | not built |
+| TST-5 | Before each release, agents try to get a faulty change past the gate. They run on a different model from the one that wrote the code. A wrong pass counts once a sample shows it, and it then joins the record of TST-4. The agents are no part of the program, which calls no model. | Real run: one round, with the model that wrote, the model that attacked, what was tried and what passed. | Rattle 6 in section 13 | not built |
+| TST-6 | For each release, faults are planted in dod's own code, and a record says how many were planted and how many dod's tests caught. The number refuses nothing. | Real run: the record of the first release. | Rattle 7 in section 13 | not built |
 
 ## 7. When the first version is done
 
@@ -276,7 +296,7 @@ Conditions 5 and 6 are the owner's answer to question 21, given on Dec 22, 2026.
 
 - A real change is a pull request on dod or on a pilot that changes code and goes through the gate before it merges.
 - A reviewer checks each verdict against the change. A wrong verdict is a pass that should have refused, or a refusal that should have passed.
-- After a wrong verdict, dod is fixed, a sample with that fault is added, and the count starts again.
+- After a wrong verdict, dod is fixed, a sample with that fault is added, and the count starts again. A wrong pass also gets its row in the record of TST-4.
 - After 30 right verdicts in a row, at most about 1 verdict in 10 is wrong, at 95% confidence. roj merged 31 changes in the 9 days to Dec 20, 2026, so 30 changes take about 10 days at that pace.
 - Condition 6 is stricter than RPT-7, which lets a project read as done while the report lists its older gaps. The pilot closes those too.
 - A missing layer is no older gap, because SET-6 makes it a fail at every change. On Dec 18, 2026 roj had no integration layer of its own, no property test and no model, as [research.md](research.md) records, so roj gets those before its first change can pass.
@@ -295,6 +315,7 @@ dod's own repository cannot pass that rule until it has a guard, so it gets one 
 | Swift, then Python, then other languages | Swift is next, with PraiseLineup as its first project. Each other language joins with the first project that uses it. Where the design picks Python for dod itself, Python joins with the first version, ahead of Swift |
 | Windows | The first project that needs it |
 | Seven more kinds of test from the pre-production list: a pass or fail for mutation tests, benchmark tests, performance tests, UI/UX tests, threat modeling, usability tests and penetration tests | After the first version |
+| Agents attack dod's own gate as a repeating job, and not only before a release, as TST-5 says | The first version is done |
 | Projects move over from today's baseline | The owner, once the first version is done |
 
 A private project's report lists the three ways round its proof: a merge on the website, a push from another computer, and two changes that only fail together.
@@ -356,7 +377,8 @@ A change whose lines no coverage file held passed the 95% floor.
 | A refactor that moves untested code is refused. | The agent adds the tests first, in a change of their own. |
 | A change that is mostly code for a system dod does not run on is refused, because such a line counts as untested. | Nothing, until dod runs on that system. The owner chose this on Dec 22, 2026, and Windows joins with the first project that needs it. |
 | The tool manager rests on one main author. | dod only reads its files, so another can replace it. |
-| The gate itself can be wrong. | A planted fault for every rule, and a clean twin beside it. |
+| The gate itself can be wrong. | A planted fault for every rule, and a clean twin beside it. The easiest cheat for each rule, a round of attack before each release, and a record of every wrong pass. |
+| One end date that passes refuses every change to the project, an urgent fix among them. | The report lists each end date before it passes, and the refusal says what to write. |
 | Done reads as the whole standard while the first version checks 14 of its rules. | The report names the four rules it does not check, as RPT-1 says. The owner chose the plain word on Dec 22, 2026. |
 | An owner can merge past the host's rule. | Nothing in dod. The report shows when the rule itself is missing. |
 
@@ -364,7 +386,7 @@ A change whose lines no coverage file held passed the 95% floor.
 
 - The program's language and shape.
 - How a language is added, and how a plug-in is loaded.
-- The report's machine form, and how the host puts the report in the pull request.
+- The report's machine form, and how the host puts the report in the pull request. The form follows the fields of [blood's receipt](https://github.com/anomalyco/blood/blob/6698ea2baf022c3af5f9df4c945ed8de66fdfd9e/apps/bdev/release/receipt.blood): the commit, the check, its result, how many passed and failed, when it ran and for how long, where it ran, and the log with its checksum. RUN-3 lets two reports differ only in times, so where it ran can name the system and not the computer.
 - How main's copy of a linter's own settings file is read.
 - Where slow tests run, how a project declares where its end-to-end tests and its model run, and what the gate prints for a layer that runs after the merge.
 - How main is repaired when main itself fails the gate.
@@ -374,7 +396,7 @@ A change whose lines no coverage file held passed the 95% floor.
 - The folder of the decision log: `docs/adr`, as proposal 4 in [idea.md](idea.md) says, or another.
 - How a coverage tool's own exclusion mark, code the coverage build leaves out, or code that no build holds is kept from taking a line out of the count. diff_cover's method, which control C2 names, skips a line that is missing from the coverage file.
 - How a project names its systems, and how the coverage of each system's run is joined. In the trial of Dec 21, 2026, diff_cover's own join read a line as covered that never ran.
-- The controls for the two rules that joined on Dec 22, 2026: what each refuses and what it lists, how dod reads an issue on each host and with the network off, when a release is checked, and what a program can prove of a way to roll back and of crash reports.
+- The controls for the two rules that joined on Dec 22, 2026: what each refuses and what it lists, how dod reads an issue on each host and with the network off, when a release is checked, and what a program can prove of crash reports, and of a way to roll back beyond that it is written down.
 - The tool for fuzz, smoke and contract tests in each first language, what each check refuses, and how dod proves that a project reads no outside input, ships nothing or publishes no interface.
 - The condition under which each rule does not apply, and what counts as a project's own code.
 - How dod counts the lines of a Shell function. shfmt prints a script's syntax tree, and the count was not tried.
@@ -383,9 +405,14 @@ A change whose lines no coverage file held passed the 95% floor.
 - How dod's own repository gets an agent guard before the first pilot, while the program's own guard comes later.
 - What the report shows for classic branch protection on GitHub when it has no sign-in.
 - How every computer and the host agree on the latest version of the standard.
-- How the report tells an older gap from a new one, for a tool that keeps no list.
+- How the report tells an older gap from a new one, for a tool that keeps no list, and how a lint finding is matched with main's when its line or its file moved.
+- How each language writes an issue and an end date beside a skip and beside a silenced check, how far ahead an end date may lie, and what the report says when a change moves one later.
+- The form of the markers around the standard's block, and what a rule file with neither marker reads as.
+- What happens to a change to dod that only dod's last release refuses.
+- Where the list of the owner's names lives, how the host's run reads it without showing it, and what the scan reads as where the list is missing.
+- The tool that plants faults in dod's own code, once its language is picked.
 - Whether an item that is only listed leaves its rule unmet, and so whether the gate's status and the verdict can differ. The badge reads the gate's status.
-- The rule file's budget. This draft lists a file over 1,500 words. The standard names no number, and the article it follows gives 5,000 tokens as an example.
+- The rule file's cap in bytes. Until Dec 25, 2026 this document listed a file over 1,500 words. The standard names no number, the article it follows gives 5,000 tokens as an example, and blood holds its own rule file to 8,192 bytes.
 - How the vision skill is installed, how projects move from baseline, Windows and Git Bash, backpass inside this repository, and when a private project's branch takes in main.
 
 The TLA+ model is extended there whenever the design changes the gate, the loop or the settings.
@@ -437,3 +464,58 @@ The list below is as it was put to the owner. Where it says what the standard sa
 8. A unit test that starts a program is listed and not refused, as the Honest tests rule in section 5 says. It is the third part of control T4, and proposal 4 named only the other two.
 9. The gate finishes the stage that fails and lists all of that stage's faults, as RUN-7 says. The standard says the gate stops at the first failure.
 10. An `.env` file that git does not ignore is listed and not refused, as the Secrets rule in section 5 says. Control S1 holds both the scanner and the ignored `.env` files in the gate, so this loosens it for the first version. The first draft gave no reason.
+
+## 13. What joined on Dec 25, 2026
+
+The owner picked seven parts of the checking process of [Rattle](https://github.com/anthropics/rattle), a language whose programs are proven, and fourteen ideas from [blood](https://github.com/anomalyco/blood), a programming language.
+[Issue 14](https://github.com/rojcarranza/dod/issues/14) holds the pick, and each item is written here in dod's own words.
+No file and no text of either project was copied.
+Pages of both were read on Dec 25, 2026: Rattle at commit [3237c14](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56), and blood at commit [6698ea2](https://github.com/anomalyco/blood/tree/6698ea2baf022c3af5f9df4c945ed8de66fdfd9e).
+
+### From Rattle
+
+| # | Part | Where it is |
+|---|---|---|
+| 1 | A page on what a pass leaves out, linked from the report | RPT-9 |
+| 2 | A record of every wrong pass, with the sample that now refuses it | TST-4, section 7 |
+| 3 | The easiest cheat for each rule, kept as a sample | TST-3 |
+| 4 | Refusals that state the fix: what was seen, the cause and what to write | RPT-8 |
+| 5 | The skill as a numbered loop with exact commands, a reading budget and an honest line on effort | SKL-1 |
+| 6 | Agents that attack the gate before each release, on a different model from the author's, and later as a repeating job | TST-5, section 8 |
+| 7 | A count, for each release, of the planted faults that dod's own tests catch | TST-6 |
+
+### From blood
+
+| # | Idea | Where it is |
+|---|---|---|
+| 1 | Tests on both sides of each limit, in throwaway Git repositories | TST-1 |
+| 2 | A broken marker around the standard's block stops the run | SET-5, section 5 |
+| 3 | A layer or a property test that runs nothing is a fail | SET-6, section 5 |
+| 4 | Replay a flaky seed and find its cause, and never retry or sleep | SKL-4 |
+| 5 | Each sample names the rule and the result it expects, and fails for any other reason | TST-2 |
+| 6 | A lint finding is new when main lacks it, not when its line moved | CHG-1, section 5 |
+| 7 | dod's last release and the new build both judge each change to dod | OPN-2 |
+| 8 | Tests hold the skill to dod's rules, commands and never list | SKL-1 |
+| 9 | One required check, in which a skipped job in scope fails | MRG-1, section 5 |
+| 10 | The rule file names no `file:line`, and its cap is in bytes | Section 5 lists both, and section 11 leaves the number to the design |
+| 11 | Each skip or silenced check names an issue and an end date, and refuses after it | CHG-7, section 5 |
+| 12 | The report's machine form follows the fields of blood's receipt | Section 11, for the design |
+| 13 | A scan for the owner's own names, with the list outside the core | OPN-1 |
+| 14 | Release checks that a program can run | REL-1, because the release joined the first version on Dec 22, 2026 |
+
+### What this changes in earlier answers
+
+| Before | Now | What it gives up |
+|---|---|---|
+| Question 8 in [idea.md](idea.md): a skip with a condition and a reason is counted and never refuses. | It also names an issue and an end date, and it refuses once that date has passed. | A test that can only run on one system needs its end date moved on for as long as it lives. One passed date refuses every change to the project. |
+| Silenced checks were only listed. | They follow the same rule as a skip. | Each marker that silences a linter on one line now needs an issue and an end date. |
+| Lint refused a new finding on a changed line. | It refuses a finding that main lacks, on any line. | The linter judges main's code too. A change can be refused for a finding on a line it did not touch, when the change caused it. |
+| The rule file refused nothing. | A broken marker around the standard's block stops the run. | A slip in one marker hides every other result until it is mended. |
+| A rule file over 1,500 words was listed. | Its cap is in bytes. | The number is open until the design picks it. |
+| Someone read dod's core for names that only the owner has. | A scan looks for them. | The scan finds only a name that is on the list. |
+
+The first version is done later than it was: section 7 asks for a proof of every requirement, and these rows are among them.
+
+### Not picked
+
+Three parts were considered and not picked: generated projects as tests, a second program that rechecks the verdict, and proofs of dod's own code.
