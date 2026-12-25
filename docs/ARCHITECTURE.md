@@ -90,7 +90,7 @@ dod/
   skill/        the /dod skill
   samples/      small projects, each with one planted fault or none
   proofs/       the rules of section 10.1 in Lean and TLA+
-  scripts/      the planning and proof checks
+  scripts/      the planning, proof and name checks
   docs/         the planning documents
 ```
 
