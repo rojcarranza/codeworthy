@@ -12,18 +12,48 @@ pub struct Outcome {
     pub log: String,
 }
 
+/// The Rust release the rustfmt on the search path belongs to, such as `1.97.0`.
+///
+/// rustfmt numbers itself apart from Rust, so the release is that of the rustc beside it, and
+/// only when both name one commit. A rustup proxy with no rustfmt behind it exits 1, as a
+/// finding does, so this also has to succeed before rustfmt judges a file.
+pub fn release(root: &Path) -> Result<String, String> {
+    let (_, built) = version(root, "rustfmt")?;
+    let (release, beside) = version(root, "rustc")?;
+    // The two shorten the hash to different lengths.
+    if built.starts_with(&beside) || beside.starts_with(&built) {
+        Ok(release)
+    } else {
+        Err(format!(
+            "rustfmt was built from commit {built} and rustc from {beside}"
+        ))
+    }
+}
+
+/// The number and the commit that `<tool> --version` prints, as in `rustc 1.97.0 (8bab26f4f ...)`.
+fn version(root: &Path, tool: &str) -> Result<(String, String), String> {
+    let out = command(root, tool)
+        .arg("--version")
+        .output()
+        .map_err(|why| format!("{tool} did not start: {why}"))?;
+    if !out.status.success() {
+        return Err(text(&out).trim().to_string());
+    }
+    let printed = String::from_utf8_lossy(&out.stdout);
+    let mut words = printed.split_whitespace().skip(1);
+    let number = words.next();
+    let commit = words.next().and_then(|word| word.strip_prefix('('));
+    match (number, commit) {
+        (Some(number), Some(commit)) if !commit.is_empty() => Ok((number.into(), commit.into())),
+        _ => Err(format!("{tool} names no commit: {}", printed.trim())),
+    }
+}
+
 pub fn check(root: &Path, files: &[&String]) -> Outcome {
     let unavailable = |log: String| Outcome {
         run: ToolRun::Unavailable,
         log,
     };
-    // A rustup proxy with no rustfmt behind it exits 1, as a finding does, so ask first.
-    match rustfmt(root).arg("--version").output() {
-        Ok(out) if out.status.success() => {}
-        Ok(out) => return unavailable(text(&out)),
-        Err(why) => return unavailable(format!("rustfmt did not start: {why}")),
-    }
-
     let mut editions: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for file in files {
         match edition(root, Path::new(file)) {
@@ -43,7 +73,7 @@ pub fn check(root: &Path, files: &[&String]) -> Outcome {
     for (edition, files) in editions {
         // The project's own rustfmt.toml may turn every file off, and a check that read
         // nothing would pass.
-        let out = rustfmt(root)
+        let out = command(root, "rustfmt")
             .args(["--check", "--color", "never", "--edition", &edition])
             .args(["--config", "disable_all_formatting=false"])
             .args(files)
@@ -63,8 +93,8 @@ pub fn check(root: &Path, files: &[&String]) -> Outcome {
     outcome
 }
 
-fn rustfmt(root: &Path) -> Command {
-    let mut command = Command::new("rustfmt");
+fn command(root: &Path, tool: &str) -> Command {
+    let mut command = Command::new(tool);
     // dod installs nothing, and rustup would fetch a toolchain that the project pins.
     command
         .current_dir(root)

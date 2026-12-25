@@ -339,19 +339,135 @@ gate not-run not-run not-run pass
 gate not-run not-run not-run fail
 gate not-run not-run not-run does-not-apply
 gate not-run not-run not-run not-run
-format not-started
-format not-started src/lib.rs
-format not-started README.md
-format not-started README.md src/lib.rs
-format clean
-format clean src/lib.rs
-format clean README.md
-format clean README.md src/lib.rs
-format findings
-format findings src/lib.rs
-format findings README.md
-format findings README.md src/lib.rs
-format unavailable
-format unavailable src/lib.rs
-format unavailable README.md
-format unavailable README.md src/lib.rs
+format matches not-started
+format differs not-started
+format absent not-started
+format matches not-started src/lib.rs
+format differs not-started src/lib.rs
+format absent not-started src/lib.rs
+format matches not-started README.md
+format differs not-started README.md
+format absent not-started README.md
+format matches not-started README.md src/lib.rs
+format differs not-started README.md src/lib.rs
+format absent not-started README.md src/lib.rs
+format matches clean
+format differs clean
+format absent clean
+format matches clean src/lib.rs
+format differs clean src/lib.rs
+format absent clean src/lib.rs
+format matches clean README.md
+format differs clean README.md
+format absent clean README.md
+format matches clean README.md src/lib.rs
+format differs clean README.md src/lib.rs
+format absent clean README.md src/lib.rs
+format matches findings
+format differs findings
+format absent findings
+format matches findings src/lib.rs
+format differs findings src/lib.rs
+format absent findings src/lib.rs
+format matches findings README.md
+format differs findings README.md
+format absent findings README.md
+format matches findings README.md src/lib.rs
+format differs findings README.md src/lib.rs
+format absent findings README.md src/lib.rs
+format matches unavailable
+format differs unavailable
+format absent unavailable
+format matches unavailable src/lib.rs
+format differs unavailable src/lib.rs
+format absent unavailable src/lib.rs
+format matches unavailable README.md
+format differs unavailable README.md
+format absent unavailable README.md
+format matches unavailable README.md src/lib.rs
+format differs unavailable README.md src/lib.rs
+format absent unavailable README.md src/lib.rs
+pin - -
+pin - 1.96.0
+pin - 1.97.0
+pin - 1.96.0|1.97.0
+pin - 1.97.0,1.97.0
+pin - 1.96.0,1.97.0
+pin - 1.97.0,1.96.0
+pin - 1.96.0|1.97.0,1.97.0
+pin - 1.97.0,1.96.0|1.97.0
+pin - 1.96.0|1.97.0,1.96.0|1.97.0
+pin - 1.97.0-beta.1
+pin - 1.97
+pin - 1.97.0,1.97.0,1.96.0
+pin - nightly
+pin 1.96.0 -
+pin 1.96.0 1.96.0
+pin 1.96.0 1.97.0
+pin 1.96.0 1.96.0|1.97.0
+pin 1.96.0 1.97.0,1.97.0
+pin 1.96.0 1.96.0,1.97.0
+pin 1.96.0 1.97.0,1.96.0
+pin 1.96.0 1.96.0|1.97.0,1.97.0
+pin 1.96.0 1.97.0,1.96.0|1.97.0
+pin 1.96.0 1.96.0|1.97.0,1.96.0|1.97.0
+pin 1.96.0 1.97.0-beta.1
+pin 1.96.0 1.97
+pin 1.96.0 1.97.0,1.97.0,1.96.0
+pin 1.96.0 nightly
+pin 1.97.0 -
+pin 1.97.0 1.96.0
+pin 1.97.0 1.97.0
+pin 1.97.0 1.96.0|1.97.0
+pin 1.97.0 1.97.0,1.97.0
+pin 1.97.0 1.96.0,1.97.0
+pin 1.97.0 1.97.0,1.96.0
+pin 1.97.0 1.96.0|1.97.0,1.97.0
+pin 1.97.0 1.97.0,1.96.0|1.97.0
+pin 1.97.0 1.96.0|1.97.0,1.96.0|1.97.0
+pin 1.97.0 1.97.0-beta.1
+pin 1.97.0 1.97
+pin 1.97.0 1.97.0,1.97.0,1.96.0
+pin 1.97.0 nightly
+pin 1.97.1 -
+pin 1.97.1 1.96.0
+pin 1.97.1 1.97.0
+pin 1.97.1 1.96.0|1.97.0
+pin 1.97.1 1.97.0,1.97.0
+pin 1.97.1 1.96.0,1.97.0
+pin 1.97.1 1.97.0,1.96.0
+pin 1.97.1 1.96.0|1.97.0,1.97.0
+pin 1.97.1 1.97.0,1.96.0|1.97.0
+pin 1.97.1 1.96.0|1.97.0,1.96.0|1.97.0
+pin 1.97.1 1.97.0-beta.1
+pin 1.97.1 1.97
+pin 1.97.1 1.97.0,1.97.0,1.96.0
+pin 1.97.1 nightly
+pin 1.97 -
+pin 1.97 1.96.0
+pin 1.97 1.97.0
+pin 1.97 1.96.0|1.97.0
+pin 1.97 1.97.0,1.97.0
+pin 1.97 1.96.0,1.97.0
+pin 1.97 1.97.0,1.96.0
+pin 1.97 1.96.0|1.97.0,1.97.0
+pin 1.97 1.97.0,1.96.0|1.97.0
+pin 1.97 1.96.0|1.97.0,1.96.0|1.97.0
+pin 1.97 1.97.0-beta.1
+pin 1.97 1.97
+pin 1.97 1.97.0,1.97.0,1.96.0
+pin 1.97 nightly
+pin 1.97.0-beta.1 -
+pin 1.97.0-beta.1 1.96.0
+pin 1.97.0-beta.1 1.97.0
+pin 1.97.0-beta.1 1.96.0|1.97.0
+pin 1.97.0-beta.1 1.97.0,1.97.0
+pin 1.97.0-beta.1 1.96.0,1.97.0
+pin 1.97.0-beta.1 1.97.0,1.96.0
+pin 1.97.0-beta.1 1.96.0|1.97.0,1.97.0
+pin 1.97.0-beta.1 1.97.0,1.96.0|1.97.0
+pin 1.97.0-beta.1 1.96.0|1.97.0,1.96.0|1.97.0
+pin 1.97.0-beta.1 1.97.0-beta.1
+pin 1.97.0-beta.1 1.97
+pin 1.97.0-beta.1 1.97.0,1.97.0,1.96.0
+pin 1.97.0-beta.1 nightly

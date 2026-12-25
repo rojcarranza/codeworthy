@@ -4,7 +4,10 @@ One written standard for a project, a program that proves a project meets it, an
 
 dod is being built, one piece of the [build plan](docs/BUILD-PLAN.md) at a time. There is no release yet.
 
-So far `dod check` runs rustfmt on the tracked Rust files of a Git repository, and no other rule is checked. From a copy of this repository:
+So far `dod check` runs rustfmt on the tracked Rust files of a Git repository, and no other rule is checked.
+The project pins an exact Rust release in a tracked file, such as `channel = "1.97.0"` in `rust-toolchain.toml`; [the checks](docs/design/checks.md#pins) say which files count.
+Without a pin, or with a rustfmt of another release, the format check reads as not run and dod refuses.
+From a copy of this repository:
 
 ```sh
 cargo install --locked --path crates/dod
