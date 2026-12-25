@@ -1,0 +1,116 @@
+# The checks of the first version
+
+Part of [ARCHITECTURE.md](../ARCHITECTURE.md).
+What each rule refuses and lists is in section 5 of the [product requirements](../PRD.md).
+This page adds the tool, the condition under which the rule does not apply, and how dod decides.
+
+"Own code" is every tracked file that is code: by its extension, or by a `#!` first line.
+No line a project writes about itself, such as a mark for vendored code, takes a file out.
+
+## The 14 rules
+
+| Rule | Rust | Shell | Does not apply when |
+|---|---|---|---|
+| Rule file | dod | dod | Always applies |
+| Tests run | cargo-nextest, proptest, TLC | bats, `dod prop`, TLC | No own code is tracked |
+| Honest tests | dod reads the source and the test settings | the same | No own code is tracked |
+| Fixes bring tests | dod reads the change | the same | The change touches no own code |
+| Coverage | cargo-llvm-cov | bashcov | The change adds no line of executable code |
+| Format | rustfmt | shfmt | No tracked file in a language dod judges |
+| Lint | clippy | shellcheck, and dod's count of function lines | No tracked file in a language dod judges |
+| Types | `cargo check` | none | No Rust file is tracked |
+| Files | dod | dod | Always applies |
+| Secrets | betterleaks | betterleaks | Always applies |
+| Proven merge | dod and GitHub | the same | Always applies |
+| Exceptions | dod reads the source | the same | Always applies |
+| What was asked for | dod and the issue on GitHub | the same | Always applies |
+| Release | dod | dod | No version file is tracked |
+
+A missing tool, or one that differs from its pin, reads as not run and never as does not apply.
+
+## Rule file
+
+- The block's markers are `<!-- dod:standard start -->` and `<!-- dod:standard end -->`.
+- One marker missing, doubled or out of order stops the run (R8). A rule file with neither marker reads as a missing block: it is listed with the block to add, and the other checks run.
+- The cap is 8,192 bytes for the whole file.
+
+## Tests run
+
+- The layers and their commands are in the rule file's table, as section 7 of the design shows.
+- dod adds the flags that make each runner write its report: JUnit from cargo-nextest and bats, and TLC's own output.
+- A layer with no command, a command with another runner, or a report with no passed test is a fail.
+- **Property layer.** For Rust, dod sets proptest's number of cases and seed, and counts the cases in proptest's verbose output. For Shell, `dod prop` makes the inputs from a fixed seed and runs the test command once for each, so dod counts the cases itself. A property test with no counted case is a fail.
+- dod does not judge whether a test in the property layer is written as a property test, beyond that count.
+- **Model layer.** TLC comes from the tla2tools file that mise holds at a version and a checksum, run on a pinned Java. Each config declares the verdict it must give, and one must fail.
+- **A layer that runs after the merge.** Only end-to-end and model may, with `after merge: <workflow>` in the Runs column. dod reads that workflow's newest finished run on main from GitHub. It passes when the run passed and its JUnit artifact holds a passed test, and prints the commit it ran. The first change that adds the workflow has no run yet, so it runs the layer in the gate. With no network the layer reads as not run.
+
+### The three added kinds of test
+
+| Kind | Rust | Shell | Does not apply when |
+|---|---|---|---|
+| Fuzz | bolero tests run by cargo-nextest, a fixed number of inputs | `dod prop` with raw bytes | No own code is tracked |
+| Smoke | a named test command that starts what ships | the same | No crate builds a program or is published, and no tracked script starts with `#!` |
+| Contract | cargo-semver-checks for a published library. A named test command for a program | a named test command | No library is published and no program or script is tracked |
+
+dod cannot prove that a program reads no outside input, so fuzz applies wherever there is code.
+Their commands stand in the same table, under `fuzz`, `smoke` and `contract`.
+
+## Honest tests
+
+- Focus markers, retry settings and skips are read from the source and settings of each runner: `#[ignore]` and nextest's retries for Rust, `skip` and `BATS_TEST_RETRIES` for bats.
+- A check that asserts nothing, a fixed sleep and a unit test that starts a program are listed. The unit layer runs a second time with no program on the search path, and a test that fails only then is listed.
+
+## Coverage
+
+- dod reads each changed file's syntax itself and marks the lines that hold executable code: inside a function body for Rust, a statement for Shell from `shfmt --to-json`. Blank lines, comments and lines of braces alone are not code.
+- Such a line counts as run only when a coverage file holds a hit for it. A line that the file does not hold counts as untested (R3). So an exclusion mark, `cfg(not(coverage))` and code for a system dod does not run on take no line out of the count.
+- A line a coverage file reports counts too, even where dod's own reading did not mark it.
+- With several systems, a line is run when any system's run hit it.
+- Tests of the unit, integration and property layers count.
+
+## Format, lint, types and files
+
+- Lint runs on the change and on main, and also under main's settings files on the change. A finding is matched by its lint's name, its file after renames, and the text of the flagged line with spaces trimmed. Findings that match are paired one to one, and each unpaired finding of the change is new (R5).
+- Settings that a linter or formatter reads from a file are applied twice, main's and the change's, and the findings of both runs count (R2). For a number in dod's own settings, the stricter value counts.
+- A function over 100 lines is a lint finding: clippy's `too_many_lines` for Rust, and for Shell the lines of each function in shfmt's syntax tree.
+- A code file over 1,000 lines refuses and one from 500 is listed.
+
+## Exceptions
+
+- The line above a skip, expected failure or silenced check reads `// dod: #123 until 2027-03-01`, or `# dod: #123 until 2027-03-01` in Shell.
+- The date is compared with the commit date, in UTC, of the main commit judged against (R7).
+- A date may lie at most 180 days after that commit date. A later one refuses.
+- A change that moves an end date later is listed with both dates.
+
+## What was asked for
+
+- A commit message of the branch names the issue with `Closes #123`, `Fixes #123` or `Refs #123`.
+- dod reads the issue from GitHub. Each acceptance line is a task-list line that ends with `Test: <name>`.
+- It refuses a change that names no issue, an issue with no acceptance line, a line with no test, and a named test that did not run and pass.
+- With no network the check reads as not run.
+- The report records a checksum of the issue's text, since an issue can be edited after a commit.
+
+## Release
+
+- A change that raises the version in `Cargo.toml`, or in a `VERSION` file, is a release change.
+- It refuses a version that an earlier tag names, a missing heading in `CHANGELOG.md`, missing notes in `docs/releases/<version>.md` and missing text under `## Roll back` in those notes.
+- On a tag, the host runs `dod release <tag>`: the tag names the files' version, and a program that ships prints it.
+- Crash reports are a rule for agents. A line in the notes about them prints as stated.
+
+## Proven merge and Exceptions on the host
+
+- dod reads GitHub's rulesets on the main branch with no sign-in. A missing or weaker rule is listed, with the settings to add.
+- Where only classic branch protection could hold the branch and there is no sign-in, the report says that it could not be read and how to move to a ruleset.
+- A branch that lacks part of main's newest commit on GitHub refuses.
+
+## Rules for agents
+
+Outside the verdict, shown in their own section as not checked: a failing test before the code, evidence before a claim, the cause before a fix, a lesson as a lint step or test before a written rule, secrets in a named store, and crash reports.
+
+## Verdict and score
+
+- A listed item does not leave its rule unmet, so the gate's status and the verdict never differ.
+- The score is the rules with no refusal, out of the rules that applied and were checked.
+- The verdict is done when no applying rule failed or did not run (R6). Older gaps are listed beside it.
+- A language dod cannot judge is named with its share of the tracked code lines.
+- An older gap, for a tool that keeps no list, is a finding that the run on main has too.
