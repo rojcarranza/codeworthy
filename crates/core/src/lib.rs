@@ -7,6 +7,8 @@ pub enum Status {
     Fail,
     DoesNotApply,
     NotRun,
+    /// Only a line someone wrote says so.
+    Stated,
 }
 
 /// What running a tool on the files gave.
@@ -61,9 +63,29 @@ pub fn format_status<P: AsRef<str>>(tracked: &[P], pin: Pin, run: Option<ToolRun
     }
 }
 
-pub fn exit_code(results: &[Status]) -> u8 {
-    let passes = results
+/// Whether every rule that applies was met by a check that ran.
+pub fn done(results: &[Status]) -> bool {
+    results
         .iter()
-        .all(|status| matches!(status, Status::Pass | Status::DoesNotApply));
-    if passes { 0 } else { 1 }
+        .all(|status| matches!(status, Status::Pass | Status::DoesNotApply))
+}
+
+/// The rules met, out of the rules that apply. The caller leaves out the rules it did not check.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Score {
+    pub met: usize,
+    pub of: usize,
+}
+
+pub fn score(results: &[Status]) -> Score {
+    let count = |counts: fn(&Status) -> bool| results.iter().filter(|s| counts(s)).count();
+    Score {
+        met: count(|status| *status == Status::Pass),
+        of: count(|status| *status != Status::DoesNotApply),
+    }
+}
+
+/// The gate and the verdict read one answer, so they never differ.
+pub fn exit_code(results: &[Status]) -> u8 {
+    if done(results) { 0 } else { 1 }
 }

@@ -339,6 +339,77 @@ gate not-run not-run not-run pass
 gate not-run not-run not-run fail
 gate not-run not-run not-run does-not-apply
 gate not-run not-run not-run not-run
+gate stated
+gate pass stated
+gate fail stated
+gate does-not-apply stated
+gate not-run stated
+gate stated pass
+gate stated fail
+gate stated does-not-apply
+gate stated not-run
+gate stated stated
+gate pass pass stated
+gate pass fail stated
+gate pass does-not-apply stated
+gate pass not-run stated
+gate pass stated pass
+gate pass stated fail
+gate pass stated does-not-apply
+gate pass stated not-run
+gate pass stated stated
+gate fail pass stated
+gate fail fail stated
+gate fail does-not-apply stated
+gate fail not-run stated
+gate fail stated pass
+gate fail stated fail
+gate fail stated does-not-apply
+gate fail stated not-run
+gate fail stated stated
+gate does-not-apply pass stated
+gate does-not-apply fail stated
+gate does-not-apply does-not-apply stated
+gate does-not-apply not-run stated
+gate does-not-apply stated pass
+gate does-not-apply stated fail
+gate does-not-apply stated does-not-apply
+gate does-not-apply stated not-run
+gate does-not-apply stated stated
+gate not-run pass stated
+gate not-run fail stated
+gate not-run does-not-apply stated
+gate not-run not-run stated
+gate not-run stated pass
+gate not-run stated fail
+gate not-run stated does-not-apply
+gate not-run stated not-run
+gate not-run stated stated
+gate stated pass pass
+gate stated pass fail
+gate stated pass does-not-apply
+gate stated pass not-run
+gate stated pass stated
+gate stated fail pass
+gate stated fail fail
+gate stated fail does-not-apply
+gate stated fail not-run
+gate stated fail stated
+gate stated does-not-apply pass
+gate stated does-not-apply fail
+gate stated does-not-apply does-not-apply
+gate stated does-not-apply not-run
+gate stated does-not-apply stated
+gate stated not-run pass
+gate stated not-run fail
+gate stated not-run does-not-apply
+gate stated not-run not-run
+gate stated not-run stated
+gate stated stated pass
+gate stated stated fail
+gate stated stated does-not-apply
+gate stated stated not-run
+gate stated stated stated
 format matches not-started
 format differs not-started
 format absent not-started

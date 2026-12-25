@@ -9,6 +9,7 @@ def name : Status → String
   | .fail => "fail"
   | .doesNotApply => "does-not-apply"
   | .notRun => "not-run"
+  | .stated => "stated"
 
 def started : String → IO (Option ToolRun)
   | "not-started" => pure none

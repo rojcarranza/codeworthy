@@ -9,6 +9,8 @@ use dod_core::ToolRun;
 
 pub struct Outcome {
     pub run: ToolRun,
+    /// The files rustfmt would change, by the edition they were read in.
+    pub would_change: Vec<(String, Vec<String>)>,
     pub log: String,
 }
 
@@ -52,6 +54,7 @@ fn version(root: &Path, tool: &str) -> Result<(String, String), String> {
 pub fn check(root: &Path, files: &[&String]) -> Outcome {
     let unavailable = |log: String| Outcome {
         run: ToolRun::Unavailable,
+        would_change: Vec::new(),
         log,
     };
     let mut editions: BTreeMap<String, Vec<String>> = BTreeMap::new();
@@ -68,22 +71,21 @@ pub fn check(root: &Path, files: &[&String]) -> Outcome {
 
     let mut outcome = Outcome {
         run: ToolRun::Clean,
+        would_change: Vec::new(),
         log: String::new(),
     };
     for (edition, files) in editions {
-        // The project's own rustfmt.toml may turn every file off, and a check that read
-        // nothing would pass.
-        let out = command(root, "rustfmt")
-            .args(["--check", "--color", "never", "--edition", &edition])
-            .args(["--config", "disable_all_formatting=false"])
-            .args(files)
-            .output();
+        let out = run(root, &edition, &files, &[]);
         match out {
             Ok(out) => match out.status.code() {
                 Some(0) => {}
                 Some(1) => {
                     outcome.run = ToolRun::Findings;
                     outcome.log.push_str(&text(&out));
+                    let listed = listed(root, &edition, &files);
+                    if !listed.is_empty() {
+                        outcome.would_change.push((edition, listed));
+                    }
                 }
                 _ => return unavailable(text(&out)),
             },
@@ -91,6 +93,31 @@ pub fn check(root: &Path, files: &[&String]) -> Outcome {
         }
     }
     outcome
+}
+
+fn run(root: &Path, edition: &str, files: &[String], more: &[&str]) -> std::io::Result<Output> {
+    // The project's own rustfmt.toml may turn every file off, and a check that read nothing
+    // would pass.
+    command(root, "rustfmt")
+        .args(["--check", "--color", "never", "--edition", edition])
+        .args(["--config", "disable_all_formatting=false"])
+        .args(more)
+        .args(files)
+        .output()
+}
+
+/// The files rustfmt would change, from the root. One it cannot read is in no list.
+fn listed(root: &Path, edition: &str, files: &[String]) -> Vec<String> {
+    let prefix = format!("{}/", root.display());
+    run(root, edition, files, &["--files-with-diff"])
+        .map(|out| {
+            String::from_utf8_lossy(&out.stdout)
+                .lines()
+                .filter_map(|line| line.strip_prefix(&prefix))
+                .map(String::from)
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 fn command(root: &Path, tool: &str) -> Command {

@@ -1,0 +1,376 @@
+//! Piece 3 of the build plan: the report and the verdict (RPT-1, RPT-4 to RPT-9, RUN-1, RUN-3).
+//! Every sample names its rule and expects its result and reason (TST-1, TST-2).
+
+mod common;
+
+use common::*;
+use serde_json::{Value, json};
+
+/// A project of documents alone needs no tool, so its whole report can be typed by hand.
+/// `{commit}` and `{system}` differ between runs and computers.
+const DOCUMENTS_ONLY: &str = "\
+format: does not apply: no Rust file is tracked
+
+verdict: done
+score: 0 of 0 rules met
+does not apply, left out of the score: format
+not checked, left out of the verdict and the score (17 rules): rule file, tests run, \
+honest tests, fixes bring tests, coverage, lint, types, files, secrets, proven merge, \
+exceptions, what was asked for, release, documents, dependencies, workflow files, agent guard
+rules for agents, not checked:
+  - a failing test comes before the code
+  - evidence comes before a claim
+  - the cause comes before a fix
+  - a lesson becomes a lint step or a test before a written rule
+  - secrets live in a named store, never in the project
+  - a project that needs crash reports has them
+what a pass leaves out: https://github.com/rojcarranza/dod/blob/main/docs/pass-leaves-out.md
+dod 0.0.0 on {system}, commit {commit}
+pass
+";
+
+fn pinned(files: &[(&str, &str)]) -> Sample {
+    let pin = format!("rust {}\n", installed());
+    let mut all = vec![(".tool-versions", pin.as_str())];
+    all.extend_from_slice(files);
+    Sample::new(&all)
+}
+
+/// Runs a command and reads back the JSON it wrote outside the sample.
+fn with_json(sample: &Sample, command: &str) -> (Run, Value) {
+    let folder = Sample::new(&[]);
+    let file = folder.root.join("report.json");
+    let run = run(
+        &sample.root,
+        &[command, "--json", file.to_str().unwrap()],
+        &[],
+    );
+    let text = std::fs::read_to_string(&file).unwrap_or_else(|why| panic!("{why}: {}", run.out));
+    (run, serde_json::from_str(&text).unwrap())
+}
+
+#[test]
+fn r9_a_project_of_documents_alone_is_judged_on_what_applies() {
+    let sample = Sample::new(&[("notes.md", "Words only.\n")]);
+    let commit = sample.git(&["rev-parse", "HEAD"]);
+    let system = format!("{}-{}", std::env::consts::OS, std::env::consts::ARCH);
+    let expected = DOCUMENTS_ONLY
+        .replace("{system}", &system)
+        .replace("{commit}", commit.trim());
+    let run = sample.check();
+    assert_eq!((run.code, run.out), (0, expected));
+}
+
+#[test]
+fn r6_a_refused_rule_keeps_the_verdict_from_done_and_states_its_fix() {
+    let sample = pinned(&[("Cargo.toml", MANIFEST), ("src/lib.rs", UNFORMATTED)]);
+    let run = sample.check();
+    for line in [
+        "  saw: rustfmt would change src/lib.rs",
+        "  cause: the code is not laid out as the pinned rustfmt writes it, or rustfmt cannot read it",
+        "  write: run `rustfmt --edition 2024 ./src/lib.rs`",
+        "verdict: not done. Left: format",
+        "score: 0 of 1 rules met",
+        "refused",
+    ] {
+        run.expect(1, line);
+    }
+}
+
+#[test]
+fn r6_a_met_rule_reads_done_and_names_no_unchecked_rule_on_the_verdict_line() {
+    let run = pinned(&[("src/lib.rs", FORMATTED)]).check();
+    run.expect(0, "verdict: done");
+    run.expect(0, "score: 1 of 1 rules met");
+}
+
+// The fix has to work as written: the cheat it guards against is a command that reads nothing.
+#[test]
+fn r1_the_command_a_refusal_writes_mends_it() {
+    let sample = pinned(&[
+        ("rustfmt.toml", "disable_all_formatting = true\n"),
+        ("src/it's here.rs", UNFORMATTED),
+    ]);
+    let run = sample.check();
+    let command = run
+        .out
+        .lines()
+        .find_map(|line| line.strip_prefix("  write: run `")?.strip_suffix('`'))
+        .unwrap_or_else(|| panic!("{}", run.out));
+    let shell = std::process::Command::new("sh")
+        .current_dir(&sample.root)
+        .env_remove("RUSTUP_TOOLCHAIN")
+        .args(["-c", command])
+        .output()
+        .unwrap();
+    assert!(shell.status.success(), "{command}: {shell:?}");
+    sample.check().expect(0, "pass");
+}
+
+#[test]
+fn r1_code_rustfmt_cannot_read_states_a_fix_and_counts_nothing() {
+    let sample = pinned(&[("src/lib.rs", "fn one( {\n")]);
+    let (run, report) = with_json(&sample, "check");
+    run.expect(1, "  saw: rustfmt could not read the code");
+    run.expect(
+        1,
+        "  write: mend the error the log names, then run dod check again",
+    );
+    assert_eq!(report["checks"][0]["failed"], Value::Null);
+}
+
+// The edition of a file comes from its manifest, so one that cannot be read stops the check.
+#[test]
+fn r1_a_rustfmt_that_stops_states_its_own_cause() {
+    let run = pinned(&[("Cargo.toml", "[package\n"), ("src/lib.rs", FORMATTED)]).check();
+    for line in [
+        "format: not run: rustfmt did not do its work",
+        "  cause: rustfmt, or reading the edition it needs, stopped before the files were judged",
+        "  write: mend what the log names, then run dod check again",
+    ] {
+        run.expect(1, line);
+    }
+}
+
+#[test]
+fn r1_a_tool_that_is_not_pinned_states_its_fix_in_three_parts() {
+    let found = installed();
+    let run = Sample::new(&[("src/lib.rs", FORMATTED)]).check();
+    run.expect(
+        1,
+        &format!("  saw: no tracked pin file names an exact Rust version, found {found}"),
+    );
+    run.expect(
+        1,
+        "  cause: the format check counts only from the rustfmt of the Rust release that the project pins",
+    );
+    run.expect(
+        1,
+        &format!(
+            "  write: `channel = \"{found}\"` under `[toolchain]` in rust-toolchain.toml, and commit it"
+        ),
+    );
+    run.expect(1, "verdict: not done. Left: format");
+
+    let run = Sample::new(&[
+        (".tool-versions", "rust 1.0.0\n"),
+        ("src/lib.rs", FORMATTED),
+    ])
+    .check();
+    run.expect(
+        1,
+        "  write: install Rust 1.0.0 with its rustfmt, and have its rustc and rustfmt first on the search path",
+    );
+}
+
+/// Rust: 3 lines. Swift: 4. Shell, by a `#!` line with no extension: 2, and 1 in `.sh`.
+fn mixed(extra: &[(&str, &str)]) -> Sample {
+    let mut files = vec![
+        ("src/lib.rs", FORMATTED),
+        ("app/Main.swift", "func a() {\n}\n\nfunc b() {\n}\n"),
+        ("run", "#!/usr/bin/env -S bash\necho one\n"),
+        ("two.sh", "echo two\n"),
+    ];
+    files.extend_from_slice(extra);
+    pinned(&files)
+}
+
+#[test]
+fn r6_done_names_each_unjudged_language_and_its_share() {
+    let (run, report) = with_json(&mixed(&[]), "check");
+    run.expect(
+        0,
+        "verdict: done for the languages checked: Rust. Not judged: Shell (30% of the code), Swift (40% of the code)",
+    );
+    run.expect(
+        0,
+        "not judged: no rule was checked on the code in Shell, Swift",
+    );
+    assert_eq!(
+        report["unjudged"],
+        json!([
+            {"language": "Shell", "lines": 3, "share_percent": 30},
+            {"language": "Swift", "lines": 4, "share_percent": 40},
+        ])
+    );
+}
+
+// The cheat: keep every line in a language dod cannot judge, and mark it as someone else's.
+#[test]
+fn r6_a_project_of_unjudged_code_alone_names_what_done_leaves_out() {
+    let sample = Sample::new(&[
+        (".gitattributes", "*.swift linguist-vendored\n"),
+        ("Main.swift", "func a() {}\n"),
+        ("tool", "#!/opt/bin/tclsh\nputs hi\n"),
+    ]);
+    sample.check().expect(
+        0,
+        "verdict: done for the languages checked: none. Not judged: Swift (33% of the code), tclsh script (67% of the code)",
+    );
+}
+
+#[test]
+fn a_refusal_names_the_unjudged_languages_beside_what_is_left() {
+    let sample = pinned(&[("src/lib.rs", UNFORMATTED), ("Main.swift", "func a() {}\n")]);
+    sample.check().expect(
+        1,
+        "verdict: not done. Left: format. Not judged: Swift (50% of the code)",
+    );
+}
+
+#[test]
+fn report_prints_what_check_prints_and_does_not_refuse() {
+    let sample = pinned(&[("src/lib.rs", UNFORMATTED)]);
+    let check = sample.check();
+    let report = run(&sample.root, &["report"], &[]);
+    assert_eq!((check.code, report.code), (1, 0), "{}", report.out);
+    let steady = |out: &str| {
+        out.lines()
+            .filter(|line| !line.ends_with(" ms"))
+            .map(String::from)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(steady(&report.out), steady(&check.out));
+}
+
+#[test]
+fn the_json_holds_the_data_the_text_shows() {
+    let sample = pinned(&[("src/lib.rs", UNFORMATTED), ("src/two.rs", FORMATTED)]);
+    let commit = sample.git(&["rev-parse", "HEAD"]);
+    let (run, report) = with_json(&sample, "check");
+    assert_eq!(run.code, 1, "{}", run.out);
+    let check = &report["checks"][0];
+    let shown = |part: &str| run.out.contains(check["fix"][part].as_str().unwrap());
+    assert!(
+        shown("saw") && shown("cause") && shown("write"),
+        "{}",
+        run.out
+    );
+    assert_eq!(report["commit"], commit.trim());
+    assert_eq!(report["uncommitted"], false);
+    assert_eq!(report["verdict"], "not done");
+    assert_eq!(report["score"], json!({"met": 0, "of": 1}));
+    assert_eq!(report["left"], json!(["format"]));
+    assert_eq!(check["rule"], "format");
+    assert_eq!(check["result"], "fail");
+    assert_eq!(check["tool"], "rustfmt");
+    assert_eq!(check["tool_version"], installed());
+    assert_eq!(check["files"], json!(["src/lib.rs", "src/two.rs"]));
+    assert_eq!((&check["passed"], &check["failed"]), (&json!(1), &json!(1)));
+    assert!(check["started_ms"].as_u64().is_some_and(|at| at > 0));
+    assert!(check["duration_ms"].is_u64());
+    // The SHA-256 of the log as the JSON holds it.
+    let log = check["log"].as_str().unwrap();
+    assert!(log.starts_with("Diff in src/lib.rs:1:"), "{log}");
+    assert_eq!(check["log_sha256"], sha256sum(log));
+    let rules = report["rules"].as_array().unwrap();
+    assert_eq!(rules.len(), 18);
+    for rule in rules {
+        let result = if rule["rule"] == "format" {
+            "fail"
+        } else {
+            "unchecked"
+        };
+        assert_eq!(rule["result"], result, "{rule}");
+    }
+}
+
+fn sha256sum(text: &str) -> String {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    // macOS has `shasum`, and both systems' runners have it.
+    let mut child = Command::new("shasum")
+        .args(["-a", "256"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(text.as_bytes())
+        .unwrap();
+    let out = child.wait_with_output().unwrap();
+    assert!(out.status.success(), "{out:?}");
+    let printed = String::from_utf8(out.stdout).unwrap();
+    printed.split_whitespace().next().unwrap().to_string()
+}
+
+#[test]
+fn run_3_two_checkouts_of_one_commit_give_one_report() {
+    let sample = pinned(&[("src/lib.rs", UNFORMATTED)]);
+    let copy = Sample::new(&[]);
+    let there = copy.root.join("copy");
+    sample.git(&["clone", "--quiet", ".", there.to_str().unwrap()]);
+    let folder = Sample::new(&[]);
+    let report = |at: &std::path::Path, name: &str| {
+        let file = folder.root.join(name);
+        run(at, &["check", "--json", file.to_str().unwrap()], &[]);
+        let mut report: Value =
+            serde_json::from_str(&std::fs::read_to_string(file).unwrap()).unwrap();
+        for time in ["started_ms", "duration_ms"] {
+            report["checks"][0].as_object_mut().unwrap().remove(time);
+        }
+        report
+    };
+    assert_eq!(report(&sample.root, "one.json"), report(&there, "two.json"));
+}
+
+#[test]
+fn a_change_that_is_not_committed_is_named_in_the_report() {
+    let sample = pinned(&[("src/lib.rs", FORMATTED)]);
+    sample.write("src/lib.rs", UNFORMATTED);
+    let (run, report) = with_json(&sample, "report");
+    assert_eq!(report["uncommitted"], true, "{}", run.out);
+    assert!(
+        run.out.contains(" with uncommitted changes\n"),
+        "{}",
+        run.out
+    );
+}
+
+#[test]
+fn run_5_the_json_is_never_written_in_the_project() {
+    let sample = Sample::new(&[("notes.md", "Words only.\n")]);
+    let link = Sample::new(&[]);
+    let leads_in = link.root.join("leads-in");
+    std::os::unix::fs::symlink(sample.root.join("notes.md"), &leads_in).unwrap();
+    let inside = sample.root.join("report.json");
+    for file in [
+        "report.json",
+        inside.to_str().unwrap(),
+        leads_in.to_str().unwrap(),
+    ] {
+        let run = run(&sample.root, &["check", "--json", file], &[]);
+        assert_eq!(run.code, 2, "{}", run.out);
+        assert!(
+            run.out
+                .contains("is inside the project, where dod writes nothing"),
+            "{}",
+            run.out
+        );
+    }
+    assert_eq!(sample.git(&["status", "--porcelain"]), "");
+}
+
+// The page and the report must not drift apart: a rule the report leaves unchecked has to be on
+// the page it links to.
+#[test]
+fn rpt_9_the_linked_page_names_every_unchecked_rule_and_rule_for_agents() {
+    let (run, report) = with_json(&Sample::new(&[]), "report");
+    assert_eq!(run.code, 0, "{}", run.out);
+    let page = include_str!("../../../docs/pass-leaves-out.md").to_lowercase();
+    let link = report["leaves_out"].as_str().unwrap();
+    assert!(link.ends_with("/docs/pass-leaves-out.md"), "{link}");
+    let unchecked = report["rules"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|rule| rule["result"] == "unchecked")
+        .map(|rule| &rule["rule"]);
+    for name in unchecked.chain(report["rules_for_agents"].as_array().unwrap()) {
+        let name = name.as_str().unwrap();
+        assert!(page.contains(name), "the page does not name {name}");
+    }
+}
