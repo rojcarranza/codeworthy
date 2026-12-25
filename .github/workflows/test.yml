@@ -42,6 +42,3 @@ jobs:
 
       - name: Tests
         run: cargo nextest run --workspace --locked
-
-      - name: Names scan samples
-        run: sh scripts/names-test.sh

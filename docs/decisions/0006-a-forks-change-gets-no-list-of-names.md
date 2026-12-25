@@ -1,6 +1,6 @@
 # 0006 A fork's change is not given the list of the owner's names
 
-Status: accepted
+Status: superseded by [0007](0007-drop-the-scan-for-the-owners-names.md)
 Date: 2026-12-25
 
 ## Context
