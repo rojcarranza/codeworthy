@@ -1,5 +1,6 @@
 #!/bin/sh
-# Piece 21 of the build plan: scripts/names.sh and its host job, on throwaway repositories (OPN-1).
+# Pieces 21 and 27 of the build plan: scripts/names.sh and its host job, on throwaway
+# repositories (OPN-1).
 # Every name here is made up. Exit 0 means every sample read as expected.
 set -eu
 export LC_ALL=C
@@ -175,28 +176,55 @@ put "$work/host/skill/SKILL.md" "ask quilldev"
 commit "$work/host"
 head_sha=$(git -C "$work/host" rev-parse HEAD)
 git -C "$work/host" update-ref refs/pull/7/head "$head_sha"
+git -C "$work/host" switch -q --detach main
+git -C "$work/host" merge -q --no-ff -m sample change
+git -C "$work/host" update-ref refs/pull/7/merge HEAD
 git -C "$work/host" switch -q main
 git -C "$work/host" branch -q -D change
-awk 'on { sub(/^          /, ""); print } /^        run: \|$/ { on = 1 }' \
-  "$repo/.github/workflows/names.yml" >"$work/job.sh"
+
+# GitHub decides from the trigger what a job is given, so these are its documented rules: which
+# commit the checkout takes when its step names no ref, and what a fork's change gets as the secret.
+workflow="$repo/.github/workflows/names.yml"
+secret=$(printf 'Marta Quill\nquilldev')
+trigger=$(awk '/^[^ #]/ { on = /^on:/ } on && /^  [a-z_]+:/ { gsub(/[ :]/, ""); print }' "$workflow")
+case "$trigger" in
+  pull_request) checkout=refs/pull/7/merge fork_secret='' ;;
+  pull_request_target) checkout=main fork_secret=$secret ;;
+  *) say "host: no rule here for a job started by: $trigger"; exit 1 ;;
+esac
+ref=$(sed -n 's/^ *ref: *//p' "$workflow")
+case "$ref" in
+  '') ;;
+  "\${{ github.base_ref }}") checkout=main ;;
+  *) say "host: no rule here for a checkout of: $ref"; exit 1 ;;
+esac
+
+awk 'on { sub(/^          /, ""); print } /^        run: \|$/ { on = 1 }' "$workflow" >"$work/job.sh"
 job() { # the secret's value
   rm -rf "$work/runner" "$work/temp"
   mkdir "$work/temp"
-  git clone -q --depth=1 "file://$work/host" "$work/runner"
+  git init -q "$work/runner"
+  git -C "$work/runner" remote add origin "file://$work/host"
+  git -C "$work/runner" fetch -q --depth=1 origin "$checkout"
+  git -C "$work/runner" checkout -q --detach FETCH_HEAD
   code=0
   out=$(cd "$work/runner" && NAMES=$1 NUMBER=7 HEAD_SHA=$head_sha RUNNER_TEMP="$work/temp" \
     bash -e "$work/job.sh" 2>&1) || code=$?
 }
 
 rm "$list"
-job "$(printf 'Marta Quill\nquilldev')"
+job "$secret"
 expect host 1 "found: skill/SKILL.md: line 1"
 unsaid host
 [ ! -e "$work/ran" ] || say "host: the change's own script ran"
 [ -z "$(git -C "$work/runner" status --porcelain)" ] || say "host: the change reached the checkout"
-[ "$(git -C "$work/runner" rev-parse HEAD)" != "$head_sha" ] || say "host: the change was checked out"
+[ "$(git -C "$work/runner" rev-parse HEAD)" = "$(git -C "$work/host" rev-parse main)" ] ||
+  say "host: the checkout is not the base branch"
 job ""
 expect host-no-secret 2 "not run: the list holds no name"
+# A finding would tell a fork that its guess is listed (decision 0006).
+job "$fork_secret"
+expect fork 2 "not run: the list holds no name"
 
 [ "$failed" = 0 ] || exit 1
 echo "names-test: ok"

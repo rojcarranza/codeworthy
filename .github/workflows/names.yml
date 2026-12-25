@@ -1,10 +1,11 @@
 # The scan for the owner's names, on every pull request (OPN-1).
-# pull_request_target gives a fork's change the list too, which is the secret DOD_NAMES. So this
-# job runs the default branch's files alone: never check out or run anything of the change here.
+# A finding tells whoever wrote the change that a guess is listed. So the trigger is pull_request,
+# under which GitHub gives a fork's change no secret and its scan reads as not run. Never start this
+# with pull_request_target, which gives a fork the list (docs/decisions/0006).
 name: names
 
 on:
-  pull_request_target:
+  pull_request:
 
 permissions:
   contents: read
@@ -14,9 +15,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      # No ref, which leaves the default branch and its copy of the scan.
+      # Without a ref this would be the change itself, and an edit to the scan would judge itself.
       - uses: actions/checkout@v7
         with:
+          ref: ${{ github.base_ref }}
           persist-credentials: false
 
       - name: Scan the change for the owner's names

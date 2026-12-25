@@ -19,8 +19,17 @@ It exits 0 on a pass, 1 on a refusal and 2 when it could not judge.
 `sh scripts/names.sh` looks for names that only the owner has in dod's standard, program and skill, at the last commit.
 It reads them from `~/.config/dod/names`, one name a line, or from the file `DOD_NAMES_FILE` names.
 A name matches a whole word on one line. Letters outside ASCII match only as written, so list such a name in each of its spellings.
-On GitHub each pull request is scanned with the list in the repository's secret `DOD_NAMES`.
 With no list it reads as not run and exits 2.
+
+On GitHub a pull request from a branch of this repository is scanned with the list in the repository's secret `DOD_NAMES`.
+One from a fork is given no list, because each finding would tell its author that a guess is listed, so its names check fails as not run.
+A fork can also edit that check, so its result proves nothing.
+Before merging one, scan it on your own computer, from an up-to-date `main`:
+
+```sh
+git fetch origin pull/<number>/head
+sh scripts/names.sh FETCH_HEAD
+```
 
 | Document | What it holds |
 |---|---|
