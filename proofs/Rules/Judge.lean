@@ -17,15 +17,28 @@ inductive ToolRun where
   | unavailable
   deriving DecidableEq
 
+inductive Pin where
+  | matches
+  | differs
+  | absent
+  deriving DecidableEq
+
+def pinState (sources : List (List String)) (found : Option String) : Pin :=
+  if sources.isEmpty then .absent
+  else if sources.all (fun source => found.any (fun f => source.contains f)) then .matches
+  else .differs
+
 def isRust (path : String) : Bool := path.endsWith ".rs"
 
-def formatStatus (tracked : List String) (run : Option ToolRun) : Status :=
+def formatStatus (tracked : List String) (pin : Pin) (run : Option ToolRun) : Status :=
   if tracked.any isRust then
-    match run with
-    | some .clean => .pass
-    | some .findings => .fail
-    | some .unavailable => .notRun
-    | none => .notRun
+    if pin = .matches then
+      match run with
+      | some .clean => .pass
+      | some .findings => .fail
+      | some .unavailable => .notRun
+      | none => .notRun
+    else .notRun
   else .doesNotApply
 
 def passing : Status → Bool

@@ -8,13 +8,15 @@ Covers `format_status` in `crates/core/src/lib.rs`.
 open Judge
 
 theorem R9 :
-    ∀ (tracked : List String) (run : Option ToolRun),
-      formatStatus tracked run = Status.doesNotApply →
+    ∀ (tracked : List String) (pin : Pin) (run : Option ToolRun),
+      formatStatus tracked pin run = Status.doesNotApply →
         ∀ path ∈ tracked, isRust path = false := by
-  intro tracked run aside path member
+  intro tracked pin run aside path member
   unfold formatStatus at aside
   split at aside
-  · split at aside <;> contradiction
+  · split at aside
+    · split at aside <;> contradiction
+    · contradiction
   · rename_i none
     cases rust : isRust path
     · rfl

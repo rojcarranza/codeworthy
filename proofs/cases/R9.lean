@@ -1,6 +1,6 @@
 import Rules.R9
 /-
-One case a line: <run> <path>..., answered with the format result for these tracked files.
+One case a line: <pin> <run> <path>..., answered with the format result for these tracked files.
 -/
 open Judge
 
@@ -17,10 +17,17 @@ def started : String → IO (Option ToolRun)
   | "unavailable" => pure (some .unavailable)
   | word => throw <| IO.userError s!"no run is named {word}"
 
+def pin : String → IO Pin
+  | "matches" => pure .matches
+  | "differs" => pure .differs
+  | "absent" => pure .absent
+  | word => throw <| IO.userError s!"no pin state is named {word}"
+
 def answer (line : String) : IO String := do
   match (line.splitOn " ").filter (· ≠ "") with
-  | run :: tracked => return name (formatStatus tracked (← started run))
-  | [] => throw <| IO.userError "a case has at least a run"
+  | state :: run :: tracked =>
+    return name (formatStatus tracked (← pin state) (← started run))
+  | _ => throw <| IO.userError s!"no case reads {line}"
 
 partial def main : IO Unit := do
   let line ← (← IO.getStdin).getLine

@@ -3,7 +3,7 @@
 
 use std::io::BufRead;
 
-use dod_core::{Status, ToolRun, exit_code, format_status};
+use dod_core::{Pin, Status, ToolRun, exit_code, format_status, pin_state};
 
 fn status(word: &str) -> Status {
     match word {
@@ -34,6 +34,33 @@ fn run(word: &str) -> Option<ToolRun> {
     }
 }
 
+fn pin(word: &str) -> Pin {
+    match word {
+        "matches" => Pin::Matches,
+        "differs" => Pin::Differs,
+        "absent" => Pin::Absent,
+        _ => panic!("no pin state is named {word}"),
+    }
+}
+
+fn pin_name(pin: Pin) -> &'static str {
+    match pin {
+        Pin::Matches => "matches",
+        Pin::Differs => "differs",
+        Pin::Absent => "absent",
+    }
+}
+
+/// `-` is no pin file. Files are split by `,` and the versions of one file by `|`.
+fn sources(word: &str) -> Vec<Vec<&str>> {
+    if word == "-" {
+        return Vec::new();
+    }
+    word.split(',')
+        .map(|file| file.split('|').collect())
+        .collect()
+}
+
 fn answer(rule: &str, case: &str) -> String {
     let mut words = case.split_whitespace();
     let first = words.next().expect("a case has at least one word");
@@ -43,10 +70,25 @@ fn answer(rule: &str, case: &str) -> String {
             exit_code(&results).to_string()
         }
         "R1" if first == "format" => {
+            let state = pin(words.next().expect("a format case names its pin state"));
             let started = run(words.next().expect("a format case names its run"));
-            name(format_status(&words.collect::<Vec<_>>(), started)).to_string()
+            name(format_status(&words.collect::<Vec<_>>(), state, started)).to_string()
         }
-        "R9" => name(format_status(&words.collect::<Vec<_>>(), run(first))).to_string(),
+        "R1" if first == "pin" => {
+            let found = words.next().expect("a pin case names the version found");
+            let pins = sources(words.next().expect("a pin case names its pin files"));
+            let found = (found != "-").then_some(found);
+            pin_name(pin_state(&pins, found)).to_string()
+        }
+        "R9" => {
+            let started = run(words.next().expect("a case names its run"));
+            name(format_status(
+                &words.collect::<Vec<_>>(),
+                pin(first),
+                started,
+            ))
+            .to_string()
+        }
         _ => panic!("no case of rule {rule} starts with {first}"),
     }
 }
