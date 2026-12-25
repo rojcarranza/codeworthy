@@ -241,14 +241,14 @@ The samples of TST-1 to TST-3 are the end-to-end layer: each is a throwaway Git 
 | R7 | A skip or silenced check refuses once its end date is before the date of the main commit judged against, whatever day dod runs. | Lean |
 | R8 | A broken marker around the standard's block never lets the gate pass. | Lean |
 | R9 | A rule is set aside only when the condition it names holds on the tracked files or on the change. | Lean |
-| R10 | While GitHub requires the gate's check, no change the gate refused, or that lacks part of main, reaches main. | TLA+ |
+| R10 | While GitHub requires the gate's check and a branch that holds all of main, no change the gate refused, or that lacks part of main, reaches main. | TLA+ |
 | R11 | The one required check passes only when every named system ran the gate on that commit and passed. | TLA+ |
 | R12 | An old or offline dod never keeps fixing and checking again from coming to an end. | TLA+ |
 | R13 | A test layer with no command, or in which no test ran and passed, always fails. | Lean |
 | R14 | What was asked for passes only when every acceptance line of the change's issue names a test that ran and passed. | Lean |
 | R15 | A skip or silenced check that main lacks refuses when it names no issue or no end date. | Lean |
 
-R1 to R9 and R13 to R15 are proved for the code in `crates/core/`, and tied to the shipped program by the same cases run through both.
+R1 to R9 and R13 to R15 are to be proved in Lean on copies of the functions in `crates/core/`, and tied to the shipped program by the same cases run through both, which cannot show that they agree on every input.
 R10 to R12 are checked on the specs in [../proofs/tla/](../proofs/tla/), at the sizes their configs set.
 Each is tied to the program by a replay of the order its broken setup finds:
 
@@ -256,7 +256,7 @@ Each is tied to the program by a replay of the order its broken setup finds:
 - R11: refuse in `dod join` a system with no passing result for the commit.
 - R12: refuse to judge when it is older than the newest release, and list no block change when it cannot learn it.
 
-R10 also rests on GitHub's merge rule, which dod can read and cannot set.
+R10 also rests on two settings of GitHub's merge rule, the required check and the up-to-date branch, which dod can read and cannot set.
 Its replay shows what dod answers, not what GitHub then does.
 
 ## 11. Rollout and rollback
