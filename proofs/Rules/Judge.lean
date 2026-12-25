@@ -1,5 +1,5 @@
 /-
-A copy of the judging functions in `crates/core/src/lib.rs`, on which R1 and R9 are proved.
+A copy of the judging functions in `crates/core/src/lib.rs`, on which R1, R6 and R9 are proved.
 Change both together. The cases in `proofs/cases/` run through both and must agree.
 -/
 namespace Judge
@@ -9,6 +9,7 @@ inductive Status where
   | fail
   | doesNotApply
   | notRun
+  | stated
   deriving DecidableEq
 
 inductive ToolRun where
@@ -46,8 +47,15 @@ def passing : Status → Bool
   | .doesNotApply => true
   | .fail => false
   | .notRun => false
+  | .stated => false
+
+def done (results : List Status) : Bool := results.all passing
+
+/-- The rules met, out of the rules that apply. -/
+def score (results : List Status) : Nat × Nat :=
+  (results.countP (· == .pass), results.countP (· != .doesNotApply))
 
 def exitCode (results : List Status) : Nat :=
-  if results.all passing then 0 else 1
+  if done results then 0 else 1
 
 end Judge

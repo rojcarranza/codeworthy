@@ -12,6 +12,7 @@ def status : String → IO Status
   | "fail" => pure .fail
   | "does-not-apply" => pure .doesNotApply
   | "not-run" => pure .notRun
+  | "stated" => pure .stated
   | word => throw <| IO.userError s!"no status is named {word}"
 
 def name : Status → String
@@ -19,6 +20,7 @@ def name : Status → String
   | .fail => "fail"
   | .doesNotApply => "does-not-apply"
   | .notRun => "not-run"
+  | .stated => "stated"
 
 def started : String → IO (Option ToolRun)
   | "not-started" => pure none

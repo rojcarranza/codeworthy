@@ -21,7 +21,7 @@ theorem R1 :
           ∀ source ∈ sources, ∃ version, found = some version ∧ version ∈ source) := by
   refine ⟨?_, ?_, ?_⟩
   · intro results zero status member
-    unfold exitCode at zero
+    unfold exitCode done at zero
     split at zero
     · rename_i all
       have ok := List.all_eq_true.mp all status member

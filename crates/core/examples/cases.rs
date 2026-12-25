@@ -1,9 +1,9 @@
 //! Answers the proof cases with the shipped functions. It is no command of dod.
-//! The case formats are described in `proofs/cases/R1.lean` and `R9.lean`.
+//! The case formats are described in `proofs/cases/R1.lean`, `R6.lean` and `R9.lean`.
 
 use std::io::BufRead;
 
-use dod_core::{Pin, Status, ToolRun, exit_code, format_status, pin_state};
+use dod_core::{Pin, Status, ToolRun, done, exit_code, format_status, pin_state, score};
 
 fn status(word: &str) -> Status {
     match word {
@@ -11,6 +11,7 @@ fn status(word: &str) -> Status {
         "fail" => Status::Fail,
         "does-not-apply" => Status::DoesNotApply,
         "not-run" => Status::NotRun,
+        "stated" => Status::Stated,
         _ => panic!("no status is named {word}"),
     }
 }
@@ -21,6 +22,7 @@ fn name(status: Status) -> &'static str {
         Status::Fail => "fail",
         Status::DoesNotApply => "does-not-apply",
         Status::NotRun => "not-run",
+        Status::Stated => "stated",
     }
 }
 
@@ -79,6 +81,12 @@ fn answer(rule: &str, case: &str) -> String {
             let pins = sources(words.next().expect("a pin case names its pin files"));
             let found = (found != "-").then_some(found);
             pin_name(pin_state(&pins, found)).to_string()
+        }
+        "R6" if first == "verdict" => {
+            let results: Vec<Status> = words.map(status).collect();
+            let verdict = if done(&results) { "done" } else { "not-done" };
+            let score = score(&results);
+            format!("{verdict} {} {}", score.met, score.of)
         }
         "R9" => {
             let started = run(words.next().expect("a case names its run"));

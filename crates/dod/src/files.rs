@@ -14,6 +14,27 @@ impl Project {
         Ok(Self { root: root.into() })
     }
 
+    /// The checked-out commit, or `None` before the first.
+    pub fn commit(&self) -> Option<String> {
+        let out = git(
+            Some(&self.root),
+            &["rev-parse", "--verify", "--quiet", "HEAD"],
+        );
+        out.ok().map(|commit| commit.trim().to_string())
+    }
+
+    /// Whether a tracked file differs from the commit. `dod` judges the files as they are.
+    pub fn uncommitted(&self) -> Result<bool, String> {
+        // A plain status refreshes the index, which would write in the project.
+        let status = [
+            "--no-optional-locks",
+            "status",
+            "--porcelain",
+            "--untracked-files=no",
+        ];
+        Ok(!git(Some(&self.root), &status)?.is_empty())
+    }
+
     /// Every tracked file that is still there, relative to the root.
     pub fn tracked(&self) -> Result<Vec<String>, String> {
         let all = git(Some(&self.root), &["ls-files", "-z"])?;
