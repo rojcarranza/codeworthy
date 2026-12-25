@@ -13,6 +13,7 @@ dod is being planned. Nothing is built yet, so there is no command to run.
 | [docs/research.md](docs/research.md) | The tools and projects the idea was checked against |
 | [docs/prototype/model/](docs/prototype/model/README.md) | A TLA+ model of the gate, the fix loop and the settings |
 | [docs/prototype/coverage/](docs/prototype/coverage/README.md) | A trial of the 95% coverage gate on real changes |
+| [docs/prototype/layers/](docs/prototype/layers/README.md) | A trial of the six test layers on roj, done by hand |
 
 Each planning document carries a `Status:` line. Read the first one to start: `VISION.md`.
 
