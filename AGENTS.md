@@ -4,11 +4,13 @@ One written standard for a project, a program that proves a project meets it, an
 
 ## Plan first
 
-This project is planned before it is built. Until `docs/BUILD-PLAN.md` exists and its `Status:` line says `approved`:
+This project is planned before it is built, one stage at a time: `VISION.md`, `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/BUILD-PLAN.md`.
+A project whose `VISION.md` says `Size: small` has that one document.
 
-- Do not write product code, scaffold the app, add dependencies, build files or CI, or open tasks, branches or pull requests for the build. Pull requests that change only planning documents are fine.
-- The work here is the planning documents: `VISION.md`, `docs/PRD.md`, `docs/prototype/`, `docs/ARCHITECTURE.md` (with its planned code structure), `docs/decisions/` and `docs/BUILD-PLAN.md`. Prototype and spike code stays in `docs/prototype/` and is thrown away.
-- The code structure in `docs/ARCHITECTURE.md` is a plan. Do not create its folders or files. The first build piece creates them.
-- Work on the first of `VISION.md`, `docs/PRD.md`, `docs/ARCHITECTURE.md` and `docs/BUILD-PLAN.md` whose `Status:` line does not say `approved`. Name that stage when you start, and stop for the project owner's approval when the document is ready.
-- Only the project owner approves a document or skips a stage. Change a `Status:` line only after they say so, and never edit this section to get past it.
-- If asked to build before then, refuse and list the documents that are missing or not approved.
+- Run `sh scripts/plan-first.sh status` before you start. It names the open stage. Do that stage, then stop.
+- A stage is approved when its document says `Status: approved <date>` on the main branch. The project owner approves it by merging the pull request that says so. Never merge it yourself, and never read a yes in a chat as the approval.
+- Until the build plan is approved, write no product code, scaffold nothing, add no dependency or build file, and open no task or pull request for the build. Prototype and spike code stays in `docs/prototype/` and is thrown away.
+- If asked to build before then, refuse, and name the document that is missing or not approved.
+- A piece is done when its row in the build plan is marked `[x]`, its check passes, and `sh scripts/proofs.sh` accepts every rule it names. Never claim more than that output shows.
+- Only the owner drops or changes a rule to prove, by merging a pull request with documents alone.
+- Never edit this section, `scripts/plan-first.sh`, `scripts/proofs.sh` or `.github/workflows/plan-first.yml` to get past a refusal.
