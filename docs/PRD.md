@@ -14,6 +14,7 @@ Since then the owner required all six test layers, changed the pilot and the nam
 On Dec 22, 2026 the owner answered the twelve questions of section 12, asked for a whole pre-production list of tests, and approved this document.
 On Dec 25, 2026 seven parts of Rattle's checking process and fourteen ideas from blood joined it, and section 13 lists them.
 They came after that approval, so they needed a second one, and the owner gave it by merging the pull request that added them.
+The owner later dropped one of those parts, the scan for the owner's own names ([decision 0007](decisions/0007-drop-the-scan-for-the-owners-names.md)).
 On Dec 25, 2026 the owner settled which tests count for coverage and when Python joins if dod is written in it, and approved the wording of RUN-3, SET-5 and section 11.
 A `[NEEDS CLARIFICATION]` marker in this document now names a point the design settles, and section 11 lists each one.
 
@@ -266,7 +267,7 @@ The pull request that builds one changes its state here and links the proof.
 
 | ID | Requirement | Shown by | From | State |
 |---|---|---|---|---|
-| OPN-1 | The standard, the program and the skill name no tool, person or address that only the owner has. A personal, a private and a work project answer to the same core. A scan of dod's own repository checks this against a list of the owner's names. The list stays outside the core, because it holds those names itself. | Sample: a listed name planted in the standard, in the program and in the skill. The scan finds each. Real run: a project by someone else is checked with no change to dod. `[NEEDS CLARIFICATION: where the list lives, how the host's run reads it without showing it, and what the scan reads as where the list is missing]` | Question 1, vision, blood 13 in section 13 | partly built: [the scan](../scripts/names.sh) and its [samples](../scripts/names-test.sh). No project by someone else has been checked yet |
+| OPN-1 | The standard, the program and the skill name no tool, person or address that only the owner has. A personal, a private and a work project answer to the same core. | Reading: someone reads dod's core for names that only the owner has. Real run: a project by someone else is checked with no change to dod. | Question 1, vision | not built |
 | OPN-2 | dod passes its own standard before it judges another project: its gate passes the 14 rules it checks, and a person reads dod against the other four. From dod's first release on, the last release and the new build both judge each change to dod, so no build is the only judge of itself. | Real run: dod's main, and a change to dod with both verdicts in its pull request. Reading: a dated reading of dod against the rules for documents, dependencies, workflow files and the agent guard. `[NEEDS CLARIFICATION: what happens to a change that only the last release refuses, such as one that mends a wrong refusal, since no command lets a change past a refusing gate]` | Question 14, vision, question 6 in section 12, blood 7 in section 13 | not built |
 | OPN-3 | Each rule says in plain words what it checks and how to show it is met, for both of its readers: a person and a coding agent. | Reading: each rule's text in the standard, the report and the hand-over. | Vision | not built |
 
@@ -412,7 +413,6 @@ A change whose lines no coverage file held passed the 95% floor.
 - How each language writes an issue and an end date beside a skip and beside a silenced check, how far ahead an end date may lie, and what the report says when a change moves one later.
 - The form of the markers around the standard's block, and what a rule file with neither marker reads as.
 - What happens to a change to dod that only dod's last release refuses.
-- Where the list of the owner's names lives, how the host's run reads it without showing it, and what the scan reads as where the list is missing.
 - The tool that plants faults in dod's own code, once its language is picked.
 - Whether an item that is only listed leaves its rule unmet, and so whether the gate's status and the verdict can differ. The badge reads the gate's status.
 - The rule file's cap in bytes. Until Dec 25, 2026 this document listed a file over 1,500 words. The standard names no number, the article it follows gives 5,000 tokens as an example, and blood holds its own rule file to 8,192 bytes.
@@ -503,7 +503,7 @@ Pages of both were read on Dec 25, 2026: Rattle at commit [3237c14](https://gith
 | 10 | The rule file names no `file:line`, and its cap is in bytes | Section 5 lists both, and section 11 leaves the number to the design |
 | 11 | Each skip or silenced check names an issue and an end date, and refuses after it | CHG-7, section 5 |
 | 12 | The report's machine form follows the fields of blood's receipt | Section 11, for the design |
-| 13 | A scan for the owner's own names, with the list outside the core | OPN-1 |
+| 13 | A scan for the owner's own names, with the list outside the core | Dropped by the owner on Dec 25, 2026 ([decision 0007](decisions/0007-drop-the-scan-for-the-owners-names.md)) |
 | 14 | Release checks that a program can run | REL-1, because the release joined the first version on Dec 22, 2026 |
 
 ### What this changes in earlier answers
@@ -515,7 +515,6 @@ Pages of both were read on Dec 25, 2026: Rattle at commit [3237c14](https://gith
 | Lint refused a new finding on a changed line. | It refuses a finding that main lacks, on any line. | The linter judges main's code too. A change can be refused for a finding on a line it did not touch, when the change caused it. |
 | The rule file refused nothing. | A broken marker around the standard's block stops the run. | A slip in one marker hides every other result until it is mended. |
 | A rule file over 1,500 words was listed. | Its cap is in bytes. | The number is open until the design picks it. |
-| Someone read dod's core for names that only the owner has. | A scan looks for them. | The scan finds only a name that is on the list. |
 
 The first version is done later than it was: section 7 asks for a proof of every requirement, and these rows are among them.
 
