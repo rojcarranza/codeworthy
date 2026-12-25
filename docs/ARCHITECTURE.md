@@ -96,7 +96,7 @@ dod/
 
 | Folder | Building block | Rule its code keeps |
 |---|---|---|
-| `crates/core/` | Judge | R1 to R9: it reads no file, clock, environment or network |
+| `crates/core/` | Judge | R1 to R9 and R13 to R15: it reads no file, clock, environment or network |
 | `crates/dod/` | Commands, gather, adapters, report | R10 to R12 |
 | `standard/` | The standard's words | A release holds the words that match its program |
 | `skill/` | The skill | Its rules, commands and never list are dod's own (SKL-1) |
@@ -145,10 +145,11 @@ sequenceDiagram
   J-->>P: the one required check
 ```
 
-`dod join` passes only with a passing result file from each system the rule file names, on the head commit.
+`dod join` passes only with a passing result file from each system the rule file names, on main or in the change, on the head commit.
 A missing, skipped or cancelled job is a refusal (R11).
 The joining job always runs, because GitHub counts a skipped job as a success.
-It judges coverage once, over the lines every system's run hit.
+With several systems, each job leaves coverage unjudged and writes the executable and hit lines into its result file. `dod join` judges coverage once, over all of them.
+On a computer, such a project's coverage is listed and not refused, the one difference MRG-1 allows.
 A project with one system runs the same job, with one result file.
 
 ### Fixing
@@ -214,8 +215,8 @@ The host job installs the newest release of dod, which is the one tool a project
 ## 9. Security, privacy, accessibility and languages
 
 - **Untrusted changes.** The gate runs a project's own tests, so it runs the change's code. The workflow gives the gate jobs a read-only token and no secret. The job that comments runs no code of the change.
-- **Settings in a change.** A change cannot loosen its own verdict, because main's settings are applied too (R2).
-- **The host job.** It runs the workflow file of the change. A change to that file is listed in the report as a looser setting when it drops a system, a job or a step of the gate.
+- **Settings in a change.** A change cannot loosen its own verdict, because main's settings are applied too (R2). [design/checks.md](design/checks.md#settings) says how for each setting.
+- **The host job.** It runs the workflow file of the change. A change can therefore replace the gate's steps and keep the check's name, and dod cannot stop that from inside the run. dod lists a changed gate workflow in the report, and the project's owner reads that difference before merging.
 - **Secrets.** The scanner's findings are reported with file and line, never with the secret.
 - **Network.** dod only reads from the host: the merge rule, an issue, the newest release and the runs of a layer that runs after the merge. It sends no project content.
 - **Accessibility.** The report is plain text, and no result is shown by color alone.
@@ -235,18 +236,28 @@ The samples of TST-1 to TST-3 are the end-to-end layer: each is a throwaway Git 
 | R2 | A change is never judged more loosely than main's settings or its own would judge it. | Lean |
 | R3 | A changed line of code that no run reached counts as untested, even when it is marked or left out of the build. | Lean |
 | R4 | A change passes coverage only when at least 95% of its changed lines of code ran. | Lean |
-| R5 | A finding that main does not have is never counted as an old one, wherever it stands. | Lean |
-| R6 | The report says done exactly when no rule that applies failed or did not run. | Lean |
+| R5 | A change's finding counts as old only when it pairs one to one with a finding on main of the same check, file and line text. | Lean |
+| R6 | The report says done exactly when every rule that applies was met by a check that ran, and never by a stated line alone. | Lean |
 | R7 | A skip or silenced check refuses once its end date is before the date of the main commit judged against, whatever day dod runs. | Lean |
 | R8 | A broken marker around the standard's block never lets the gate pass. | Lean |
-| R9 | A rule is set aside only when the condition it names holds on the project's tracked files. | Lean |
-| R10 | No change reaches main that skipped the gate, lacked part of main, or failed under main's settings or its own. | TLA+ |
+| R9 | A rule is set aside only when the condition it names holds on the tracked files or on the change. | Lean |
+| R10 | While GitHub requires the gate's check, no change the gate refused, or that lacks part of main, reaches main. | TLA+ |
 | R11 | The one required check passes only when every named system ran the gate on that commit and passed. | TLA+ |
-| R12 | Fixing and checking again always comes to an end, even on computers with different versions of dod. | TLA+ |
+| R12 | An old or offline dod never keeps fixing and checking again from coming to an end. | TLA+ |
+| R13 | A test layer with no command, or in which no test ran and passed, always fails. | Lean |
+| R14 | What was asked for passes only when every acceptance line of the change's issue names a test that ran and passed. | Lean |
+| R15 | A skip or silenced check that main lacks refuses when it names no issue or no end date. | Lean |
 
-R1 to R9 are proved for the code in `crates/core/`, and tied to the shipped program by the same cases run through both.
+R1 to R9 and R13 to R15 are proved for the code in `crates/core/`, and tied to the shipped program by the same cases run through both.
 R10 to R12 are checked on the specs in [../proofs/tla/](../proofs/tla/), at the sizes their configs set.
-R10 also needs GitHub's merge rule, which dod can read and cannot set.
+Each is tied to the program by a replay of the order its broken setup finds:
+
+- R10: refuse a branch that lacks part of main, and a change that main's settings refuse.
+- R11: refuse in `dod join` a system with no passing result for the commit.
+- R12: refuse to judge when it is older than the newest release, and list no block change when it cannot learn it.
+
+R10 also rests on GitHub's merge rule, which dod can read and cannot set.
+Its replay shows what dod answers, not what GitHub then does.
 
 ## 11. Rollout and rollback
 
@@ -278,6 +289,7 @@ Deleting the bad release on GitHub makes the one before it the newest again.
 | A wrong list of executable lines refuses a good change, or passes a bad one | Samples on both sides for each kind of line, and the record of wrong verdicts |
 | GitHub's API limits requests with no sign-in | dod uses a token where one is given, and a refused request reads as not run |
 | The host can be changed or bypassed by its owner | The report shows a missing or weaker merge rule |
+| A change edits the gate's workflow so that dod never runs | Nothing on the host. The owner reads a changed workflow before merging. Running main's workflow on a change's code was rejected, because it gives that code a way into main's caches |
 
 ## 14. Glossary
 

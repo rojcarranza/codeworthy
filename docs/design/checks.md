@@ -24,9 +24,22 @@ No line a project writes about itself, such as a mark for vendored code, takes a
 | Proven merge | dod and GitHub | the same | Always applies |
 | Exceptions | dod reads the source | the same | Always applies |
 | What was asked for | dod and the issue on GitHub | the same | Always applies |
-| Release | dod | dod | No version file is tracked |
+| Release | dod | dod | No version file is tracked, on main or in the change |
 
 A missing tool, or one that differs from its pin, reads as not run and never as does not apply.
+
+## Settings
+
+A project sets no number: every limit is the standard's. What it can set is judged so:
+
+| Setting | How the stricter one counts |
+|---|---|
+| Linter, formatter and scanner settings files | The tool runs under main's and under the change's, and the findings of both count |
+| The `Systems:` line | The systems of main and of the change together |
+| A layer's command | Every test that main's command finds on the change must also run under the change's commands. A test the change deletes is listed |
+| A layer's Runs column | `gate` wins over `after merge` |
+| A test runner's settings | Retries and focus refuse wherever they stand |
+| The gate's workflow file | Listed when it differs from main's. No program check holds it |
 
 ## Rule file
 
@@ -37,12 +50,12 @@ A missing tool, or one that differs from its pin, reads as not run and never as 
 ## Tests run
 
 - The layers and their commands are in the rule file's table, as section 7 of the design shows.
-- dod adds the flags that make each runner write its report: JUnit from cargo-nextest and bats, and TLC's own output.
+- dod makes each runner write its report: a JUnit profile passed to cargo-nextest with `--tool-config-file`, the JUnit formatter for bats, and TLC's own output.
 - A layer with no command, a command with another runner, or a report with no passed test is a fail.
 - **Property layer.** For Rust, dod sets proptest's number of cases and seed, and counts the cases in proptest's verbose output. For Shell, `dod prop` makes the inputs from a fixed seed and runs the test command once for each, so dod counts the cases itself. A property test with no counted case is a fail.
 - dod does not judge whether a test in the property layer is written as a property test, beyond that count.
 - **Model layer.** TLC comes from the tla2tools file that mise holds at a version and a checksum, run on a pinned Java. Each config declares the verdict it must give, and one must fail.
-- **A layer that runs after the merge.** Only end-to-end and model may, with `after merge: <workflow>` in the Runs column. dod reads that workflow's newest finished run on main from GitHub. It passes when the run passed and its JUnit artifact holds a passed test, and prints the commit it ran. The first change that adds the workflow has no run yet, so it runs the layer in the gate. With no network the layer reads as not run.
+- **A layer that runs after the merge.** Only end-to-end and model may, with `after merge: <workflow>` in the Runs column. dod reads that workflow's newest finished run on main from GitHub. It passes when the run passed and its JUnit artifact holds a passed test, and prints the commit it ran. When that run failed, or there is none yet, the gate runs the layer itself on the change, so a repair can pass. GitHub gives an artifact only to a signed-in request, so this needs a token. With no token or no network the layer reads as not run.
 
 ### The three added kinds of test
 
@@ -110,7 +123,8 @@ Outside the verdict, shown in their own section as not checked: a failing test b
 ## Verdict and score
 
 - A listed item does not leave its rule unmet, so the gate's status and the verdict never differ.
-- The score is the rules with no refusal, out of the rules that applied and were checked.
-- The verdict is done when no applying rule failed or did not run (R6). Older gaps are listed beside it.
+- A stated line never counts. A rule is met when its program checks passed, and a rule with nothing but stated lines is not met.
+- The score is the rules met, out of the rules that applied and were checked.
+- The verdict is done when every applying rule is met (R6). Older gaps are listed beside it.
 - A language dod cannot judge is named with its share of the tracked code lines.
 - An older gap, for a tool that keeps no list, is a finding that the run on main has too.

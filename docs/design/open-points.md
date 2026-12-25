@@ -31,7 +31,7 @@ One row for each point of section 11 of the [product requirements](../PRD.md), i
 | Writing an issue and end date, how far ahead, a date moved later | Checks, Exceptions |
 | The block's markers, and a rule file with neither | Checks, Rule file |
 | A change that only dod's last release refuses | [Decision 0005](../decisions/0005-when-only-the-last-release-refuses.md) |
-| The list of the owner's names | A file outside the repository: `~/.config/dod/names` on a computer, a secret of the repository on the host. Missing, the scan reads as not run |
+| The list of the owner's names | A file outside the repository: `~/.config/dod/names` on a computer, a secret of the repository on the host. There the scan is a job of its own, started by `pull_request_target`, so that a fork's change is scanned too. It reads the change's files as text and runs nothing of them. Missing, the scan reads as not run |
 | The tool that plants faults | cargo-mutants, for dod's own code and for SKL-3 |
 | Whether a listed item leaves its rule unmet | No |
 | The rule file's cap | 8,192 bytes |

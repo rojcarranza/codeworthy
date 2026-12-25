@@ -2,11 +2,13 @@
 \* R12: report, fix, report again, on computers that may hold different releases of
 \* dod. The rule file holds the standard's block of one release. A newer release may
 \* come out at any time. Some computers update when they get to it, and the others never do.
+\* Some have no network, and cannot learn which release is the newest.
 EXTENDS Naturals
 
 CONSTANTS
   Computers,
   Updating,   \* the computers that do update in the end
+  Offline,    \* the computers that cannot ask for the newest release
   RefuseOld   \* TRUE is the design; FALSE lets an older dod ask for its own block
 
 VARIABLES latest, has, block, covered
@@ -19,9 +21,11 @@ Release == latest = 1 /\ latest' = 2 /\ UNCHANGED <<has, block, covered>>
 
 Update(c) == has[c] < latest /\ has' = [has EXCEPT ![c] = latest] /\ UNCHANGED <<latest, block, covered>>
 
-Current(c) == RefuseOld => has[c] = latest
+\* An offline dod still judges, so it may ask for tests, but never for a block.
+Current(c) == RefuseOld => (c \in Offline \/ has[c] = latest)
+Knows(c)   == RefuseOld => (c \notin Offline /\ has[c] = latest)
 
-WriteBlock(c) == Current(c) /\ block # has[c] /\ block' = has[c] /\ UNCHANGED <<latest, has, covered>>
+WriteBlock(c) == Knows(c) /\ block # has[c] /\ block' = has[c] /\ UNCHANGED <<latest, has, covered>>
 
 AddTests(c) == Current(c) /\ ~covered /\ covered' = TRUE /\ UNCHANGED <<latest, has, block>>
 

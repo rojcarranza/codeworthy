@@ -14,7 +14,7 @@ This changes what was approved, so the requirements change with it, and the owne
 
 | Option | Gets | Gives up |
 |---|---|---|
-| Prove the 12 rules of section 10.1 of the design | A verdict's logic holds for every input of the proved functions | Lean and TLA+ work in each piece that touches a rule, and a piece waits while a proof does not close |
+| Prove the 15 rules of section 10.1 of the design | A verdict's logic holds for every input of the proved functions | Lean and TLA+ work in each piece that touches a rule, and a piece waits while a proof does not close |
 | Keep tests, properties and samples alone | A first version sooner | A wrong pass in an input no test tries stays possible |
 
 ## Decision
