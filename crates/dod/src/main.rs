@@ -32,7 +32,7 @@ fn check() -> Result<u8, String> {
     let status = format_status(&tracked, outcome.as_ref().map(|o| o.run));
 
     let (word, detail) = match status {
-        Status::Pass => ("pass", format!("rustfmt read {} Rust files", rust.len())),
+        Status::Pass => ("pass", format!("Rust files read by rustfmt: {}", rust.len())),
         Status::Fail => (
             "fail",
             "rustfmt would change or cannot read the code".into(),

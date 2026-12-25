@@ -117,7 +117,7 @@ const DID_NOT_RUN: &str = "format: not run: rustfmt did not do its work";
 fn r1_a_formatted_project_passes() {
     let sample = Sample::new(&[("Cargo.toml", MANIFEST), ("src/lib.rs", FORMATTED)]);
     let run = sample.check();
-    run.expect(0, "format: pass: rustfmt read 1 Rust files");
+    run.expect(0, "format: pass: Rust files read by rustfmt: 1");
     run.expect(0, "pass");
 }
 
@@ -213,7 +213,7 @@ fn newer_syntax_is_read_in_the_edition_the_workspace_sets() {
     ]);
     sample
         .check()
-        .expect(0, "format: pass: rustfmt read 1 Rust files");
+        .expect(0, "format: pass: Rust files read by rustfmt: 1");
 }
 
 #[test]
