@@ -55,6 +55,7 @@ A Check is run from the root of the repository.
 | [ ] | 26 | The roj pilot begins | 25 | none | `dod check` in a clone of roj | normal | roj has its six layers, its gate runs dod, GitHub requires it and has refused a planted fault, and dod holds the record where each verdict is reviewed |
 | [x] | 27 | The names scan answers no fork, removed by piece 28 | 21 | none | none | independent | Nothing: the owner dropped the scan ([decision 0007](decisions/0007-drop-the-scan-for-the-owners-names.md)) |
 | [x] | 28 | Drop the scan for the owner's names | 27 | none | `cargo nextest run --workspace --locked`, and `git grep DOD_NAMES -- . ':!docs'` finds nothing | normal | No workflow, script or sample of the scan is left, and the requirements, design and README no longer ask for it |
+| [ ] | 29 | Someone else's project | 25 | none | `dod check` of the released dod in a clone of a public project by another person | independent | A dated reading of the standard, the program and the skill finds no tool, person or address that only the owner has. The released dod judges a Rust or Shell project by another person with no change to dod, whether it passes or refuses. dod's documents hold the record of both |
 
 Before piece 22, one pull request that is no piece formats `scripts/plan-first.sh` and `scripts/proofs.sh` as shfmt writes them.
 dod judges the format of a whole project, and shfmt would change both today.
@@ -63,7 +64,8 @@ Their behavior stays the same, and they then differ in layout from the copies in
 
 Piece 26 changes roj in pull requests of roj's own.
 dod's pull request for it holds the record.
-The pull requests of pieces 25 and 26 hold documents alone, because what they show exists only after a merge.
+Piece 29 changes nothing in the other person's project and posts nothing there.
+The pull requests of pieces 25, 26 and 29 hold documents alone, because what they show exists only after a release or a merge.
 A fault found on the way is a new piece here, added with documents alone before it is fixed.
 
 ## Order
@@ -108,6 +110,7 @@ flowchart TB
   p19 --> p22[22 dod passes dod]
   p20 --> p22
   p22 --> p23[23 Attack] --> p24[24 Release workflow] --> p25[25 First release] --> p26[26 roj pilot]
+  p25 --> p29[29 Someone else's project]
 ```
 
 ## Where each requirement is built
@@ -143,7 +146,7 @@ flowchart TB
 | RPT-5 | 3, 16 |
 | RPT-9 | 3, 23 |
 | SKL-1 to SKL-4 | 20 |
-| OPN-1 | No piece yet |
+| OPN-1 | 29 |
 | OPN-2 | 22, 24, 25 |
 | OPN-3 | 7 |
 | TST-1, TST-2 | 1, then every piece |
@@ -166,8 +169,6 @@ flowchart TB
 | Merge each piece's pull request | Every piece |
 | Allow a public trial repository on their account, or name one | Piece 16 |
 | Sign in to Claude Code, Copilot and Codex for the three skill sessions | Piece 20 |
-| Put the list of their names in `~/.config/dod/names` and in a secret of dod's repository | Piece 27 |
-| Scan a fork's pull request on their own computer before merging it | From piece 27 |
 | Allow the required check on dod's main, and the planted fault | Piece 22 |
 | Allow the first release to be published | Piece 25 |
 | Allow the required check on roj's main | Piece 26 |
