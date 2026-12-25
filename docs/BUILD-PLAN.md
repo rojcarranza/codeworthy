@@ -1,0 +1,169 @@
+# dod: build plan
+
+Status: approved 2026-12-25
+
+This plan cuts [the design](ARCHITECTURE.md) into pieces.
+Each piece is one pull request, and it starts once the pieces under Needs are merged.
+The order is that of the numbers wherever two pieces could run either way.
+
+## What every piece does
+
+- It adds the samples that show what it builds, on both sides of each limit, each naming the rule and result it expects (TST-1, TST-2).
+- It adds the easiest cheat for each rule it builds as a sample (TST-3).
+- It passes its Check, and `sh scripts/plan-first.sh guard origin/main`.
+- For each rule under Rules it adds or extends the proof, the cases and, for TLA+, the replay, until `sh scripts/proofs.sh` accepts it.
+- It marks its row `[x]` and updates the State column of the [requirements](PRD.md) it changes. A requirement built in several pieces reads as built at the last of them.
+
+A rule is named in each piece whose code could break it.
+Its proof runs on every pull request from the first of those pieces on.
+The cases for a Lean rule call the shipped functions in `crates/core/`, through an example program that is no command of dod.
+
+## Pieces
+
+A Check is run from the root of the repository.
+`e2e <name>` stands for `cargo nextest run -p dod --test e2e_<name>`, which runs the samples in `crates/dod/tests/e2e_<name>.rs`.
+`proofs` stands for `sh scripts/proofs.sh`.
+
+| Done | # | Piece | Needs | Rules | Check | Review | Done when |
+|---|---|---|---|---|---|---|---|
+| [ ] | 1 | Thin slice: `dod check` runs rustfmt on a throwaway repository and passes or refuses | - | R1, R9 | `e2e slice`, `proofs` | normal | The two crates of the design exist, with Lean set up in `proofs/`. A formatted sample exits 0, an unformatted one exits 1, a missing rustfmt reads as not run, and a sample with no Rust file reads as does not apply. The project is left as it was. dod's tests run on Linux and macOS on each pull request |
+| [ ] | 2 | Pinned tools | 1 | R1 | `e2e pins`, `proofs` | normal | dod reads each kind of pin file, a tool one version off reads as not run with both versions named, and dod installs nothing and asks nothing |
+| [ ] | 3 | Report and verdict | 2 | R1, R6, R9 | `e2e report`, `proofs` | normal | One run writes JSON and text from the same data, with all five results, the score, the verdict, the unchecked rules, the rules for agents, each unjudged language and a three-part fix for each refusal. A project of documents only is judged on what applies. The page on what a pass leaves out exists |
+| [ ] | 4 | Main beside the change: Rust lint, types and function length | 3 | R2, R5, R9 | `e2e lint`, `proofs` | normal | A lowered limit used by the same change is refused, and so is a raised limit it fails. A finding that main lacks refuses, an older one that only moved is listed, and every looser setting is listed |
+| [ ] | 5 | Shell format, lint and function length | 4 | R2, R5, R9 | `e2e shell`, `proofs` | normal | shfmt, shellcheck and dod's line count judge a Shell project as piece 4 judges a Rust one |
+| [ ] | 6 | Files and secrets | 4 | R2, R9 | `e2e files`, `proofs` | independent | A change that takes a code file past 1,000 lines or adds a binary is refused, one from 500 is listed, and a planted secret refuses without being printed |
+| [ ] | 7 | The rule file and the standard's words | 3 | R8 | `e2e block`, `proofs` | normal | `standard/` holds each rule's words, `dod block` prints the block, each broken marker stops the run, and a changed block, the 8,192-byte cap and the other listed faults show |
+| [ ] | 8 | Rust test layers: unit, integration and property | 4, 7 | R1, R2, R9, R13 | `e2e layers`, `proofs` | normal | The layer table is read, stages run cheapest first, a layer with no command or no passed test fails, and a property test that ran no case fails. This piece tries proptest's output first |
+| [ ] | 9 | Shell test layers: bats and `dod prop` | 5, 8 | R9, R13 | `e2e shell_layers`, `proofs` | normal | The same holds for Shell, and `dod prop` counts the cases it runs from a fixed seed |
+| [ ] | 10 | Skips, honest tests and exceptions | 9 | R2, R7, R9, R15 | `e2e exceptions`, `proofs` | normal | Focus, retries and bare skips refuse. Issue and end date are checked against main's commit date. Skips, silenced checks, deleted tests and code changed with no test are listed |
+| [ ] | 11 | Coverage of changed lines: Rust | 8 | R3, R4 | `e2e coverage`, `proofs` | normal | 94% refuses and 95% passes, and an excluded line, a `cfg(windows)` line and a line behind an unused feature each count as untested |
+| [ ] | 12 | Coverage of changed lines: Shell | 9, 11 | R3, R4 | `e2e shell_coverage`, `proofs` | normal | bashcov's hits are judged the same way, on Linux and on macOS |
+| [ ] | 13 | Facts from GitHub: newest release, merge rule, behind main | 4, 7 | R1, R10, R12 | `e2e host`, `proofs` | independent | Against recorded answers: an older dod refuses, an offline one says so and lists no block change, a branch behind main refuses, and a weak or unreadable merge rule is listed. With no release yet, none counts as newer |
+| [ ] | 14 | What was asked for | 8, 9, 13 | R9, R14 | `e2e asked`, `proofs` | normal | A change with no issue, an acceptance line with no test, and a named test that did not pass each refuse. With no network the check reads as not run |
+| [ ] | 15 | The release rule and `dod release` | 4, 7 | R9 | `e2e release`, `proofs` | normal | Each missing part of a release refuses, and `dod release <tag>` refuses a tag that differs from the files or a program that prints another version |
+| [ ] | 16 | The gate on GitHub, on several systems | 10, 12, 13 | R1, R2, R3, R4, R11 | `e2e join`, `proofs`, and a pull request on a trial repository | independent | A workflow a project can copy runs the gate on each named system, `dod join` judges coverage once and refuses a missing, skipped or cancelled job, the report and score show in the pull request, and GitHub refuses the merge of a failing change, of a branch behind main and of two changes that fail only together |
+| [ ] | 17 | End-to-end and model layers, before or after the merge | 9, 13 | R1, R2, R9, R13 | `e2e after_merge`, `proofs` | independent | TLC runs from its pin, each config gives its declared verdict and one must fail. A layer set to run after the merge is read from main's newest run, and runs in the gate when that run failed or is missing |
+| [ ] | 18 | Fuzz, smoke and contract tests | 9 | R9, R13 | `e2e kinds`, `proofs` | normal | Each kind is required where the design says and set aside only on its condition. This piece tries bolero on stable Rust first |
+| [ ] | 19 | The hand-over | 10, 12, 14, 15, 16, 17, 18 | none | `e2e handover` | normal | Each gap has a fix in order with a done-when command, the never list ends it, and a recorded run shows an agent with only the hand-over closing every gap of a sample |
+| [ ] | 20 | The `/dod` skill | 19 | none | `cargo nextest run -p dod --test int_skill` | normal | The skill's rules, commands and never list are held to dod's by a test, it covers random failures and mutation testing on demand, and one recorded session each in Claude Code, Copilot and Codex closes a planted gap |
+| [ ] | 21 | The scan for the owner's names | 1 | none | `sh scripts/names-test.sh` | independent | A planted name is found in the standard, the program and the skill, the list stays outside the repository, a fork's change is read and never run, and a missing list reads as not run |
+| [ ] | 22 | dod passes its own gate | 19, 20, 21 | R10, R11 | `cargo run -p dod -- check`, `proofs` | independent | dod's repository holds the block and all six layers, its gate passes the 14 rules on both systems, GitHub requires it and has refused a planted fault, cc-safety-net guards agents, and a dated reading of the other four rules finds each met |
+| [ ] | 23 | Attack dod before its first release | 22 | none | `cargo nextest run --workspace` | independent | Each rule has its cheat sample, every command and option still refuses a failing sample, agents on another model have tried to pass a faulty change, the record of wrong passes and the page on what a pass leaves out are current, and the count of planted faults caught is written |
+| [ ] | 24 | First release, judged by the last one from then on | 23 | R10, R12 | `proofs`, and the release's own workflow | independent | A tag gives the binaries, checksums and skill, mise installs them, the reports of two macOS and two Linux computers differ only in times, system and logs, and each later change to dod shows the verdicts of the last release and of the new build |
+| [ ] | 25 | The roj pilot begins | 24 | none | `dod check` in a clone of roj | normal | roj has its six layers, its gate runs dod, GitHub requires it and has refused a planted fault, and dod holds the record where each verdict is reviewed |
+
+Piece 25 changes roj in pull requests of roj's own.
+dod's pull request for it holds the record.
+A fault found on the way is a new piece here, added with documents alone before it is fixed.
+
+## Order
+
+```mermaid
+flowchart TB
+  p1[1 Thin slice] --> p2[2 Pins] --> p3[3 Report]
+  p1 --> p21[21 Names scan]
+  p3 --> p4[4 Main and change]
+  p3 --> p7[7 Rule file]
+  p4 --> p5[5 Shell static]
+  p4 --> p6[6 Files and secrets]
+  p4 --> p8[8 Rust layers]
+  p7 --> p8
+  p5 --> p9[9 Shell layers]
+  p8 --> p9
+  p9 --> p10[10 Exceptions]
+  p8 --> p11[11 Rust coverage]
+  p9 --> p12[12 Shell coverage]
+  p11 --> p12
+  p4 --> p13[13 GitHub facts]
+  p7 --> p13
+  p8 --> p14[14 Asked for]
+  p9 --> p14
+  p13 --> p14
+  p4 --> p15[15 Release rule]
+  p7 --> p15
+  p10 --> p16[16 Gate on GitHub]
+  p12 --> p16
+  p13 --> p16
+  p9 --> p17[17 E2E and model]
+  p13 --> p17
+  p9 --> p18[18 Fuzz, smoke, contract]
+  p10 --> p19[19 Hand-over]
+  p12 --> p19
+  p14 --> p19
+  p15 --> p19
+  p16 --> p19
+  p17 --> p19
+  p18 --> p19
+  p19 --> p20[20 Skill]
+  p6 --> p22[22 dod passes dod]
+  p19 --> p22
+  p20 --> p22
+  p21 --> p22
+  p22 --> p23[23 Attack] --> p24[24 Release] --> p25[25 roj pilot]
+```
+
+## Where each requirement is built
+
+| Requirements | Pieces |
+|---|---|
+| RUN-1, RUN-2 | 1, 3 |
+| RUN-3 | 3, 16, 24 |
+| RUN-4, RUN-5 | 1, 2, 13 |
+| RUN-6 | 2 |
+| RUN-7 | 8 |
+| RUN-8 | 1, 23 |
+| SET-1 | 13 |
+| SET-2 | 2 |
+| SET-3, SET-4 | 4, 5, 6, 10 |
+| SET-5 | 7 |
+| SET-6 | 8, 9, 17 |
+| SET-7 | 18 |
+| CHG-1 | 4, 5, 6, 10 |
+| CHG-2, CHG-3 | 11, 12, 16 |
+| CHG-4, CHG-5, CHG-7 | 10 |
+| CHG-6 | 14 |
+| MRG-1, MRG-2 | 16, 22 |
+| MRG-3 | 13 |
+| REL-1 | 15, 24 |
+| RPT-1, RPT-4, RPT-6, RPT-7, RPT-8 | 3. The sample of RPT-4 waits for 15 |
+| RPT-2, RPT-3 | 19 |
+| RPT-5 | 3, 16 |
+| RPT-9 | 3, 23 |
+| SKL-1 to SKL-4 | 20 |
+| OPN-1 | 21 |
+| OPN-2 | 22, 24 |
+| OPN-3 | 7 |
+| TST-1, TST-2 | 1, then every piece |
+| TST-3 | Every piece, checked whole in 23 |
+| TST-4, TST-5, TST-6 | 23, then before each release |
+| TST-7 | 1, then every piece that names a rule |
+
+## Milestones
+
+| Milestone | For | Reached when |
+|---|---|---|
+| Alpha | The owner, on dod itself | Piece 22 is done: dod's own gate holds its main |
+| Beta | The owner, on roj | Pieces 24 and 25 are done |
+| 1.0, the first version | Anyone | Every condition of section 7 of the [requirements](PRD.md) holds: each requirement's proof is linked, 30 real changes in a row got a right verdict, the roj pilot has no gap left and the owner says so |
+
+## Steps only the owner can do
+
+| Step | When |
+|---|---|
+| Merge each piece's pull request | Every piece |
+| Allow a public trial repository on their account, or name one | Piece 16 |
+| Sign in to Claude Code, Copilot and Codex for the three skill sessions | Piece 20 |
+| Put the list of their names in `~/.config/dod/names` and in a secret of dod's repository | Piece 21 |
+| Allow the required check on dod's main, and the planted fault | Piece 22 |
+| Allow the first release to be published | Piece 24 |
+| Allow the required check on roj's main | Piece 25 |
+| Merge past GitHub's rule, only where [decision 0005](decisions/0005-when-only-the-last-release-refuses.md) applies | After piece 24 |
+| Say that the first version is done | 1.0 |
+
+## Cut first
+
+Every requirement of section 6 is part of the first version, so none of them is marked.
+These two come from the design alone, and cutting one changes the design in a pull request with documents alone.
+
+- ~ The comment on the pull request that dod keeps up to date. The job's summary holds the same report.
+- ~ Binaries for systems that neither dod nor roj runs on. The design lists four.
