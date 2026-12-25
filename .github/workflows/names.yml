@@ -1,4 +1,4 @@
-# The scan for the owner's names, on every pull request (OPN-1).
+# The scan for the owner's names, on pull requests (OPN-1).
 # A finding tells whoever wrote the change that a guess is listed. So the trigger is pull_request,
 # under which GitHub gives a fork's change no secret and its scan reads as not run. Never start this
 # with pull_request_target, which gives a fork the list (docs/decisions/0006).

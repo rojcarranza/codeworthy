@@ -24,12 +24,14 @@ With no list it reads as not run and exits 2.
 On GitHub a pull request from a branch of this repository is scanned with the list in the repository's secret `DOD_NAMES`.
 One from a fork is given no list, because each finding would tell its author that a guess is listed, so its names check fails as not run.
 A fork can also edit that check, so its result proves nothing.
-Before merging one, scan it on your own computer, from an up-to-date `main`:
+Before merging one, or pushing its commits to a branch here, scan it on your own computer, from an up-to-date `main`:
 
 ```sh
 git fetch origin pull/<number>/head
 sh scripts/names.sh FETCH_HEAD
 ```
+
+The result holds for that commit alone, so scan again after each new push.
 
 | Document | What it holds |
 |---|---|
