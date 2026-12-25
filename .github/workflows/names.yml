@@ -1,0 +1,30 @@
+# The scan for the owner's names, on every pull request (OPN-1).
+# pull_request_target gives a fork's change the list too, which is the secret DOD_NAMES. So this
+# job runs the default branch's files alone: never check out or run anything of the change here.
+name: names
+
+on:
+  pull_request_target:
+
+permissions:
+  contents: read
+
+jobs:
+  names:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # No ref, which leaves the default branch and its copy of the scan.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Scan the change for the owner's names
+        env:
+          NAMES: ${{ secrets.DOD_NAMES }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git fetch --quiet --no-tags --depth=1 origin "refs/pull/$NUMBER/head"
+          printf '%s\n' "$NAMES" > "$RUNNER_TEMP/names"
+          DOD_NAMES_FILE="$RUNNER_TEMP/names" sh scripts/names.sh "$HEAD_SHA"
