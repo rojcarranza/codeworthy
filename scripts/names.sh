@@ -4,8 +4,9 @@
 #   names.sh [commit]     default HEAD
 #
 # The list is a file outside the repository, DOD_NAMES_FILE or else ~/.config/dod/names: one name
-# a line, and a line starting with # is a comment. A name matches in either case, where no ASCII
-# letter or digit runs on from it, so a short name does not match inside a longer word.
+# a line, and a line starting with # is a comment. A name matches on one line, where no ASCII
+# letter or digit runs on from it, so a short name does not match inside a longer word. ASCII
+# letters match in either case and others only as written, and any run of blanks counts as one.
 #
 # The commit is read as text from Git's objects and none of its files is checked out or run, so
 # it may come from a stranger. No line printed here quotes a name, because the host's log is public.
@@ -35,7 +36,10 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 trap 'exit 2' HUP INT TERM
 
-awk '{ gsub(/^[ \t\r]+|[ \t\r]+$/, "") } $0 != "" && !/^#/' "$list" >"$work/names"
+# Some editors start a file with a byte order mark, which would become part of the first name.
+awk 'NR == 1 { sub(/^\357\273\277/, "") }
+  { gsub(/[ \t\r]+/, " "); gsub(/^ | $/, "") }
+  $0 != "" && !/^#/' "$list" >"$work/names"
 [ -s "$work/names" ] || not_run "the list holds no name"
 
 git -c core.quotePath=false ls-tree -r "$commit" -- standard crates skill >"$work/tree" ||
@@ -44,10 +48,11 @@ git -c core.quotePath=false ls-tree -r "$commit" -- standard crates skill >"$wor
 
 # Prints the number of each line of standard input that holds a listed name.
 matches() {
-  tr '\000' ' ' | awk '
+  awk '
     FILENAME != "-" { name[++count] = tolower($0); next }
     {
       line = tolower($0)
+      gsub(/[ \t\r]+/, " ", line)
       for (i = 1; i <= count; i++) {
         for (from = 1; (at = index(substr(line, from), name[i])); from = at + 1) {
           at += from - 1
@@ -71,12 +76,19 @@ while IFS="$TAB" read -r entry path; do
     echo "names: found: the path of $shown"
     found=1
   fi
+  # Git quotes a control character as a letter, such as \t, which would run on into a name.
+  case "$path" in
+    '"'*) not_run "$shown has a name that Git has to quote" ;;
+  esac
   # A link or a submodule leads to text that is not read here, so it cannot pass.
   case "$entry" in
     "100644 blob "* | "100755 blob "*) ;;
     *) not_run "$shown is a link or a submodule" ;;
   esac
   git cat-file blob "${entry##* }" >"$work/blob" || not_run "$shown could not be read"
+  # UTF-16 and other binary files hold NUL bytes, and their names would be missed.
+  [ "$(tr -d '\000' <"$work/blob" | wc -c)" -eq "$(wc -c <"$work/blob")" ] ||
+    not_run "$shown is not a text file"
   matches <"$work/blob" >"$work/lines" || not_run "$shown could not be searched"
   while read -r line; do
     echo "names: found: $shown: line $line"

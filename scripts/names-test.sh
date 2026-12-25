@@ -45,16 +45,19 @@ unsaid() { # sample
 }
 
 list="$HOME/.config/dod/names"
-printf '# made up\n\n  Marta Quill \r\nquill\n' >"$list"
+# A byte order mark, capitals, stray blanks and a Windows line end, as an editor may leave them.
+printf '\357\273\277  Marta  Quill \r\n# made up\n\nQuillDev\n' >"$list"
 
 sample clean
+chmod +x "$work/clean/crates/dod/src/main.rs"
+commit "$work/clean"
 scan clean
 expect clean 0 "no listed name in 3 files"
 
 for place in standard/rules.md crates/dod/src/main.rs skill/SKILL.md; do
   name=planted-$(echo "$place" | tr / -)
   sample "$name"
-  printf 'first\nby MARTA QUILL\n' >>"$work/$name/$place"
+  printf 'first\nby MARTA \t QUILL\n' >>"$work/$name/$place"
   commit "$work/$name"
   scan "$name"
   expect "$name" 1 "found: $place: line 3"
@@ -62,7 +65,7 @@ for place in standard/rules.md crates/dod/src/main.rs skill/SKILL.md; do
 done
 
 sample path
-put "$work/path/skill/quill/notes.md" "for quill"
+put "$work/path/skill/quilldev/notes.md" "for quilldev"
 commit "$work/path"
 scan path
 expect path 1 "found: the path of file 3 of git ls-tree"
@@ -71,14 +74,14 @@ unsaid path
 
 # The scan reads the commit it is given, not the files on disk.
 sample older
-put "$work/older/skill/SKILL.md" "quill"
+put "$work/older/skill/SKILL.md" "quilldev"
 commit "$work/older"
 git -C "$work/older" checkout -q HEAD~1
 scan older main
 expect older 1 "found: skill/SKILL.md: line 1"
 
 sample outside
-put "$work/outside/docs/idea.md" "quill"
+put "$work/outside/docs/idea.md" "quilldev"
 commit "$work/outside"
 scan outside
 expect outside 0 "no listed name"
@@ -88,6 +91,22 @@ ln -s ../docs "$work/link/skill/more"
 commit "$work/link"
 scan link
 expect link 2 "not run: skill/more is a link or a submodule"
+
+scan clean no-such-commit
+expect no-commit 2 "not run: there is no such commit"
+
+sample binary
+printf 'q\000u\000' >"$work/binary/skill/wide.txt"
+commit "$work/binary"
+scan binary
+expect binary 2 "not run: skill/wide.txt is not a text file"
+
+sample quoted
+put "$work/quoted/skill/x$(printf '\t')quilldev" "nothing"
+commit "$work/quoted"
+scan quoted
+expect quoted 2 "has a name that Git has to quote"
+unsaid quoted
 
 git init -q -b main "$work/empty"
 put "$work/empty/README.md" "nothing to scan"
@@ -152,7 +171,7 @@ cp "$repo/scripts/names.sh" "$work/host/scripts/names.sh"
 commit "$work/host"
 git -C "$work/host" switch -q -c change
 printf 'touch "%s"\n' "$work/ran" >"$work/host/scripts/names.sh"
-put "$work/host/skill/SKILL.md" "ask quill"
+put "$work/host/skill/SKILL.md" "ask quilldev"
 commit "$work/host"
 head_sha=$(git -C "$work/host" rev-parse HEAD)
 git -C "$work/host" update-ref refs/pull/7/head "$head_sha"
@@ -170,7 +189,7 @@ job() { # the secret's value
 }
 
 rm "$list"
-job "$(printf 'Marta Quill\nquill')"
+job "$(printf 'Marta Quill\nquilldev')"
 expect host 1 "found: skill/SKILL.md: line 1"
 unsaid host
 [ ! -e "$work/ran" ] || say "host: the change's own script ran"
