@@ -28,6 +28,16 @@ No line a project writes about itself, such as a mark for vendored code, takes a
 
 A missing tool, or one that differs from its pin, reads as not run and never as does not apply.
 
+## Pins
+
+A tool runs only when its version is the one the project pins. Otherwise its check reads as not run, with the pinned and the found version named, and dod installs nothing.
+
+- Only tracked files pin. Each file that names an exact version has to allow the version found, so no file overrules another.
+- A version is exact when it is three numbers, such as `1.97.0`. `stable`, `1.97` or a dated nightly pins nothing, and a tool with no exact pin reads as not run.
+- A pin file that cannot be read leaves the tool not run.
+- Rust is pinned in `rust-toolchain.toml`, `rust-toolchain`, `mise.toml`, `.mise.toml`, `mise.lock` or `.tool-versions`, at the root.
+- rustfmt numbers itself apart from Rust. Its release is that of the `rustc` on the same search path, and only when both name one commit.
+
 ## Settings
 
 A project sets no number: every limit is the standard's. What it can set is judged so:
