@@ -1,0 +1,10 @@
+[package]
+name = "dod-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# No dependency that reads files, the clock, the environment or the network (decision 0001).
+[dependencies]

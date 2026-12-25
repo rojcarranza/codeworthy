@@ -5,7 +5,7 @@ Status: approved 2026-12-25
 This document says how dod delivers what [PRD.md](PRD.md) asks.
 Each check is in [design/checks.md](design/checks.md), and each point the PRD left to the design is answered in [design/open-points.md](design/open-points.md).
 The decisions and what they give up are in [decisions/](decisions/).
-Nothing is built yet.
+The [build plan](BUILD-PLAN.md) marks what is built so far.
 
 ## 1. Context and scope
 

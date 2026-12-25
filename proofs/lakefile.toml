@@ -1,0 +1,5 @@
+name = "dod-proofs"
+
+[[lean_lib]]
+name = "Rules"
+globs = ["Rules.+"]

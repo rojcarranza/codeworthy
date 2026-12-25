@@ -1,0 +1,44 @@
+name: test
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            sha256: a098eed56f2dd88c7fdca1e554a6b99fa1ffbd2a7a1c41b865700112981f6f52
+          - os: macos-latest
+            target: universal-apple-darwin
+            sha256: 905fa8b5150caa012b182f6e1b9234c62aed8290883f848e7416f974faada4ce
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install cargo-nextest
+        env:
+          VERSION: 0.9.136
+          TARGET: ${{ matrix.target }}
+          SHA256: ${{ matrix.sha256 }}
+        run: |
+          file=cargo-nextest-$VERSION-$TARGET.tar.gz
+          curl -fsSL --retry 2 -o "$RUNNER_TEMP/$file" \
+            "https://github.com/nextest-rs/nextest/releases/download/cargo-nextest-$VERSION/$file"
+          echo "$SHA256  $RUNNER_TEMP/$file" | shasum -a 256 -c -
+          # Cargo finds its subcommands on the search path, and a runner may have no ~/.cargo/bin.
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar -xzf "$RUNNER_TEMP/$file" -C "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Tests
+        run: cargo nextest run --workspace --locked

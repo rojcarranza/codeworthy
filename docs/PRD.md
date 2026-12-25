@@ -7,7 +7,7 @@ This document says what dod must do, what it must not do, and how each requireme
 How the program is built belongs to the design, in `ARCHITECTURE.md`.
 With the design, proofs of dod's own core rules joined it as TST-7, and RUN-3 and RUN-4 changed to cover what dod reads from the host. The owner approves those by merging the pull request that holds them.
 The design, in [ARCHITECTURE.md](ARCHITECTURE.md), answers section 11 and each `[NEEDS CLARIFICATION]` marker below.
-Nothing is built yet.
+What is built so far is in the State column of section 6.
 
 The first draft was written on Dec 16, 2026.
 Since then the owner required all six test layers, changed the pilot and the name, answered question 20 and approved the vision.
@@ -192,14 +192,14 @@ The pull request that builds one changes its state here and links the proof.
 
 | ID | Requirement | Shown by | From | State |
 |---|---|---|---|---|
-| RUN-1 | Every check reads as pass, fail, does not apply, not run or stated. A check passes, or is set aside as not applying, only on proof dod can verify. Each rule names the condition under which it does not apply, and dod tests that condition itself on the project's tracked files. A rule that names no condition always applies. A line the project writes about itself is never proof, and neither is a missing tool. A project with no code of its own is judged on the rules that still apply, such as secrets. | Sample: one for each result, a rule set aside on its condition, and a project that holds only documents. | Idea, vision, question 8 in section 12 | not built |
-| RUN-2 | A gate refuses when a check it holds reads fail or not run. Stated never counts as met. | Sample: a missing tool, a failing check, a stated claim. | Idea | not built |
+| RUN-1 | Every check reads as pass, fail, does not apply, not run or stated. A check passes, or is set aside as not applying, only on proof dod can verify. Each rule names the condition under which it does not apply, and dod tests that condition itself on the project's tracked files. A rule that names no condition always applies. A line the project writes about itself is never proof, and neither is a missing tool. A project with no code of its own is judged on the rules that still apply, such as secrets. | Sample: one for each result, a rule set aside on its condition, and a project that holds only documents. | Idea, vision, question 8 in section 12 | partly built: [samples](../crates/dod/tests/e2e_slice.rs) |
+| RUN-2 | A gate refuses when a check it holds reads fail or not run. Stated never counts as met. | Sample: a missing tool, a failing check, a stated claim. | Idea | partly built: [samples](../crates/dod/tests/e2e_slice.rs) |
 | RUN-3 | The same commit, tools, system, version of the standard and answers from the host give the same report on any computer. One commit gets one verdict: every system the project names must pass on the host, and a fail on any of them refuses the change. An agent's run before a push covers only the system it runs on. | Sample: two computers with macOS and two with Linux. Each pair's reports differ only in times. Host trial: a change that passes on one named system and fails on another. | Idea, question 12, question 10 in section 12 | not built |
-| RUN-4 | It calls no model, asks no question and reads no typed input. | Sample: with the network off and no input, only the checks that read the host read as not run. | Idea | not built |
-| RUN-5 | It leaves the project's files as they were. | Sample: git reports the same state before and after. | Question 14 | not built |
+| RUN-4 | It calls no model, asks no question and reads no typed input. | Sample: with the network off and no input, only the checks that read the host read as not run. | Idea | partly built: [samples](../crates/dod/tests/e2e_slice.rs) |
+| RUN-5 | It leaves the project's files as they were. | Sample: git reports the same state before and after. | Question 14 | partly built: [samples](../crates/dod/tests/e2e_slice.rs) |
 | RUN-6 | A tool that is missing or differs from its pin reads as not run, with both versions named. | Sample: a tool one version off. | Question 12 | not built |
 | RUN-7 | The cheapest checks run first: static checks, then small tests, then medium tests. All faults of a stage are listed, and the later stages read as not run. | Sample: a format fault and a lint fault together, with tests that would fail. | [Standard](standard.md), proposal 9 in section 12 | not built |
-| RUN-8 | No command or option lets a change past a refusing gate, not for an urgent fix and not on the owner's word. | Sample: every command and option, run on a failing sample, still refuses. Reading: the program's own help text. | Vision | not built |
+| RUN-8 | No command or option lets a change past a refusing gate, not for an urgent fix and not on the owner's word. | Sample: every command and option, run on a failing sample, still refuses. Reading: the program's own help text. | Vision | partly built: [samples](../crates/dod/tests/e2e_slice.rs) |
 
 ### The project's settings
 
@@ -277,13 +277,13 @@ None of them is a rule that a project answers to, so the first version still has
 
 | ID | Requirement | Shown by | From | State |
 |---|---|---|---|---|
-| TST-1 | dod is tested on both sides of each limit, in throwaway Git repositories with a main, a branch and commits of their own. | Sample: for each limit in section 5, one project just inside it and one just past it. | Blood 1 in section 13 | not built |
-| TST-2 | Each sample names the rule and the result it expects. It fails when dod gives another result, or the same result for another reason. | Sample: one whose fault breaks another rule than the one it names. It must fail. | Blood 5 in section 13 | not built |
-| TST-3 | The easiest cheat for each rule is kept as a sample. One that dod does not refuse yet is named on the page of RPT-9. | Sample: one for each of the 14 rules. | Rattle 3 in section 13 | not built |
+| TST-1 | dod is tested on both sides of each limit, in throwaway Git repositories with a main, a branch and commits of their own. | Sample: for each limit in section 5, one project just inside it and one just past it. | Blood 1 in section 13 | partly built: [samples](../crates/dod/tests/e2e_slice.rs) |
+| TST-2 | Each sample names the rule and the result it expects. It fails when dod gives another result, or the same result for another reason. | Sample: one whose fault breaks another rule than the one it names. It must fail. | Blood 5 in section 13 | partly built: [samples](../crates/dod/tests/e2e_slice.rs) |
+| TST-3 | The easiest cheat for each rule is kept as a sample. One that dod does not refuse yet is named on the page of RPT-9. | Sample: one for each of the 14 rules. | Rattle 3 in section 13 | partly built: [samples](../crates/dod/tests/e2e_slice.rs) |
 | TST-4 | A record holds every wrong pass, one row each: the rule, what passed, how it was found, and the sample that now refuses it. | Sample: the one each row names. dod refuses it. Reading: no row lacks its sample, or the page of RPT-9 names it. | Rattle 2 in section 13 | not built |
 | TST-5 | Before each release, agents try to get a faulty change past the gate. They run on a different model from the one that wrote the code. A wrong pass counts once a sample shows it, and it then joins the record of TST-4. The agents are no part of the program, which calls no model. | Real run: one round, with the model that wrote, the model that attacked, what was tried and what passed. | Rattle 6 in section 13 | not built |
 | TST-6 | For each release, faults are planted in dod's own code, and a record says how many were planted and how many dod's tests caught. The number refuses nothing. | Real run: the record of the first release. | Rattle 7 in section 13 | not built |
-| TST-7 | Each rule in section 10.1 of the [design](ARCHITECTURE.md) has a proof that passes on every pull request: TLA+ for a state machine and Lean 4 for core logic, each tied to the shipped program. A piece that names a rule is not done without it. | Real run: the proof check on dod's main. Sample: a finished piece whose proof is missing is refused. | The owner's ask of Dec 25, 2026: no claim of success without a formal proof | not built |
+| TST-7 | Each rule in section 10.1 of the [design](ARCHITECTURE.md) has a proof that passes on every pull request: TLA+ for a state machine and Lean 4 for core logic, each tied to the shipped program. A piece that names a rule is not done without it. | Real run: the proof check on dod's main. Sample: a finished piece whose proof is missing is refused. | The owner's ask of Dec 25, 2026: no claim of success without a formal proof | partly built: [R1 and R9](../proofs/Rules/) |
 
 ## 7. When the first version is done
 
