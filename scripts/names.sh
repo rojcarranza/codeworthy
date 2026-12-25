@@ -71,14 +71,16 @@ found=0
 while IFS="$TAB" read -r entry path; do
   files=$((files + 1))
   shown=$path
+  # Stands for a path that the public log must not quote.
+  numbered="file $files of git ls-tree -r --name-only $commit -- standard crates skill"
   if [ -n "$(printf '%s\n' "$path" | matches)" ]; then
-    shown="file $files of git ls-tree -r --name-only $commit -- standard crates skill"
+    shown=$numbered
     echo "names: found: the path of $shown"
     found=1
   fi
   # Git quotes a control character as a letter, such as \t, which would run on into a name.
   case "$path" in
-    '"'*) not_run "$shown has a name that Git has to quote" ;;
+    '"'*) not_run "$numbered has a name that Git has to quote" ;;
   esac
   # A link or a submodule leads to text that is not read here, so it cannot pass.
   case "$entry" in
