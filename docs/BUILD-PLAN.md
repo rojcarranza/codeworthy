@@ -48,11 +48,12 @@ A Check is run from the root of the repository.
 | [ ] | 19 | The hand-over | 6, 10, 12, 14, 15, 16, 17, 18 | none | `e2e handover` | normal | Each gap has a fix in order with a done-when command, the never list ends it, and a recorded run shows an agent with only the hand-over closing every gap of a sample |
 | [ ] | 20 | The `/dod` skill | 19 | none | `cargo nextest run -p dod --test int_skill` | normal | The skill's rules, commands and never list are held to dod's by a test, it covers random failures and mutation testing on demand, and one recorded session each in Claude Code, Copilot and Codex closes a planted gap |
 | [x] | 21 | The scan for the owner's names | 1 | none | `sh scripts/names-test.sh` | independent | A planted name is found in the standard, the program and the skill, the list stays outside the repository, a fork's change is read and never run, and a missing list reads as not run |
-| [ ] | 22 | dod passes its own gate | 19, 20, 21 | R10, R11 | `cargo run -p dod -- check`, `proofs` | independent | dod's repository holds the block and all six layers, its gate passes the 14 rules on both systems, GitHub requires it and has refused a planted fault, cc-safety-net guards agents, and a dated reading of the other four rules finds each met |
+| [ ] | 22 | dod passes its own gate | 19, 20, 27 | R10, R11 | `cargo run -p dod -- check`, `proofs` | independent | dod's repository holds the block and all six layers, its gate passes the 14 rules on both systems, GitHub requires it and has refused a planted fault, cc-safety-net guards agents, and a dated reading of the other four rules finds each met |
 | [ ] | 23 | Attack dod before its first release | 22 | none | `cargo nextest run --workspace` | independent | Each rule has its cheat sample, every command and option still refuses a failing sample, agents on another model have tried to pass a faulty change, the record of wrong passes and the page on what a pass leaves out are current, and the count of planted faults caught is written |
 | [ ] | 24 | The release workflow, and the last release's second verdict | 23 | R10, R12 | `proofs`, and the release workflow's dry run on the pull request | independent | The dry run gives the binaries, checksums and skill, the workflow a project copies installs the newest release, and a job judges each change to dod with the last release and the new build, saying so where there is no release yet |
 | [ ] | 25 | The first release | 24 | none | `mise install` of the tag in an empty project | normal | The tag is published, mise installs it, the reports of two macOS and two Linux computers differ only in times, system and logs, a change to dod shows both verdicts, and the record of all this is in dod's documents |
 | [ ] | 26 | The roj pilot begins | 25 | none | `dod check` in a clone of roj | normal | roj has its six layers, its gate runs dod, GitHub requires it and has refused a planted fault, and dod holds the record where each verdict is reviewed |
+| [ ] | 27 | The names scan answers no fork | 21 | none | `sh scripts/names-test.sh` | independent | The names job starts with `pull_request` and runs the base branch's copy of the scan, the repository's own branches are scanned with the list, a fork's change is given none and reads as not run, and the README says how to scan one by hand ([decision 0006](decisions/0006-a-forks-change-gets-no-list-of-names.md)) |
 
 Before piece 22, one pull request that is no piece formats `scripts/plan-first.sh` and `scripts/proofs.sh` as shfmt writes them.
 dod judges the format of a whole project, and shfmt would change both today.
@@ -106,7 +107,7 @@ flowchart TB
   p6 --> p19
   p19 --> p22[22 dod passes dod]
   p20 --> p22
-  p21 --> p22
+  p21 --> p27[27 No answers to forks] --> p22
   p22 --> p23[23 Attack] --> p24[24 Release workflow] --> p25[25 First release] --> p26[26 roj pilot]
 ```
 
@@ -143,7 +144,7 @@ flowchart TB
 | RPT-5 | 3, 16 |
 | RPT-9 | 3, 23 |
 | SKL-1 to SKL-4 | 20 |
-| OPN-1 | 21 |
+| OPN-1 | 21, 27 |
 | OPN-2 | 22, 24, 25 |
 | OPN-3 | 7 |
 | TST-1, TST-2 | 1, then every piece |
@@ -166,7 +167,8 @@ flowchart TB
 | Merge each piece's pull request | Every piece |
 | Allow a public trial repository on their account, or name one | Piece 16 |
 | Sign in to Claude Code, Copilot and Codex for the three skill sessions | Piece 20 |
-| Put the list of their names in `~/.config/dod/names` and in a secret of dod's repository | Piece 21 |
+| Put the list of their names in `~/.config/dod/names` and in a secret of dod's repository | Piece 27 |
+| Scan a fork's pull request on their own computer before merging it | From piece 27 |
 | Allow the required check on dod's main, and the planted fault | Piece 22 |
 | Allow the first release to be published | Piece 25 |
 | Allow the required check on roj's main | Piece 26 |

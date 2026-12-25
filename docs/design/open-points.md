@@ -31,7 +31,7 @@ One row for each point of section 11 of the [product requirements](../PRD.md), i
 | Writing an issue and end date, how far ahead, a date moved later | Checks, Exceptions |
 | The block's markers, and a rule file with neither | Checks, Rule file |
 | A change that only dod's last release refuses | [Decision 0005](../decisions/0005-when-only-the-last-release-refuses.md) |
-| The list of the owner's names | A file outside the repository: `~/.config/dod/names` on a computer, a secret of the repository on the host. There the scan is a job of its own, started by `pull_request_target`, so that a fork's change is scanned too. It reads the change's files as text and runs nothing of them. Missing, the scan reads as not run |
+| The list of the owner's names | A file outside the repository: `~/.config/dod/names` on a computer, a secret of the repository on the host. There the scan is a job of its own, started by `pull_request`, so that GitHub gives a fork's change no list and its scan reads as not run ([decision 0006](../decisions/0006-a-forks-change-gets-no-list-of-names.md)). It reads the change's files as text and runs nothing of them. Missing, the scan reads as not run |
 | The tool that plants faults | cargo-mutants, for dod's own code and for SKL-3 |
 | Whether a listed item leaves its rule unmet | No |
 | The rule file's cap | 8,192 bytes |
@@ -45,4 +45,4 @@ Every `[NEEDS CLARIFICATION]` in section 5 and 6 of the requirements is one of t
 |---|---|
 | RUN-4 and CHG-6, the network off | The checks that read the host read as not run |
 | SET-6, what the gate prints for a layer after the merge | The result and commit of that workflow's newest run on main |
-| OPN-1, how the host's run reads the list without showing it | From the secret. A finding prints the file and line, never the name |
+| OPN-1, how the host's run reads the list without showing it | From the secret. A finding prints the file and line, never the name. A fork's change is given no secret, because each finding would answer a guess |
