@@ -130,6 +130,10 @@ for name in quill QuIlL @quill marta.; do
       [ "$found" = no ] || echo "names: found: skill/SKILL.md: line $line" >>"$work/wanted"
     done
   done
+  # A name bound up in a word does not hide the same name later on its line.
+  line=$((line + 1))
+  printf '%s\n' "a${name}a $name" >>"$work/bounds/skill/SKILL.md"
+  echo "names: found: skill/SKILL.md: line $line" >>"$work/wanted"
 done
 commit "$work/bounds"
 DOD_NAMES_FILE="$list.bounds"
