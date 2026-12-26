@@ -3,9 +3,11 @@
 
 mod common;
 mod json;
+mod refused;
 
 use common::*;
 use json::{check_of, with_json};
+use refused::Refused;
 use serde_json::json;
 
 const BEFORE: &str = "# Changelog\n\n## 1.0.0\n\nThe first release.\n";
@@ -47,7 +49,7 @@ fn rel_1_a_release_with_every_part_passes() {
         "release: pass: no earlier tag names 1.1.0 in Cargo.toml [package], which has its \
          changelog entry, notes and way to roll back",
     );
-    run.expect(0, "score: 5 of 5 rules met");
+    run.expect(0, "done  5 of 5 rules met");
     assert!(!run.out.contains("nothing shows whether"), "{}", run.out);
     let read = &check_of(&report, "release", "dod")["files"];
     assert_eq!(read, &json!([CHANGELOG.0, "Cargo.toml", NOTES.0]));
@@ -118,7 +120,7 @@ fn rel_1_each_missing_part_refuses_by_its_own_name() {
     ] {
         let run = raise(&change).check();
         run.expect(1, &format!("release: fail: {saw}"));
-        run.expect(1, "verdict: not done. Left: release");
+        run.refuses(1, &["release"]);
     }
 }
 
@@ -144,10 +146,11 @@ fn rpt_8_a_release_with_nothing_states_its_fix_in_three_parts() {
     let run = raise(&[]).check();
     for line in [
         "  asks: A new version tells its users what changed and how to go back.",
-        "  saw: no heading in CHANGELOG.md names 1.1.0; no docs/releases/1.1.0.md is tracked",
+        "  saw: no heading in CHANGELOG.md names 1.1.0",
+        "  saw: no docs/releases/1.1.0.md is tracked",
         "  cause: the change raises the version to 1.1.0 in Cargo.toml [package], so it is a release",
-        "  write: put what changed for users under a heading `## 1.1.0` in CHANGELOG.md; tell \
-         users what the release brings them, and write how to go back to the version before under \
+        "  write: put what changed for users under a heading `## 1.1.0` in CHANGELOG.md",
+        "  write: tell users what the release brings them, and write how to go back to the version before under \
          `## Roll back`, in docs/releases/1.1.0.md",
     ] {
         run.expect(1, line);
@@ -281,7 +284,7 @@ fn rpt_4_a_line_about_crash_reports_prints_as_stated_and_never_counts() {
         &["check", "--static"],
     );
     run.expect(0, CRASH_LINE);
-    run.expect(0, "score: 5 of 5 rules met");
+    run.expect(0, "done  5 of 5 rules met");
     let checks = report["checks"].as_array().unwrap();
     let results: Vec<_> = checks
         .iter()
@@ -292,7 +295,7 @@ fn rpt_4_a_line_about_crash_reports_prints_as_stated_and_never_counts() {
 
     let run = raise(&[(NOTES.0, CRASHES)]).check();
     run.expect(1, CRASH_LINE);
-    run.expect(1, "score: 4 of 5 rules met");
+    run.expect(1, "not done  1 to fix, 4 of 5 rules met");
 
     let headed = format!("{}\n## Crash reports\n\nNone since 1.0.0.\n", NOTES.1);
     raise(&[CHANGELOG, (NOTES.0, &headed)]).check().expect(
@@ -307,7 +310,7 @@ fn rel_1_a_copy_without_tags_says_what_it_cannot_show() {
     sample.git(&["tag", "--delete", "v1.0.0"]);
     sample.check().expect(
         0,
-        "  listed: this copy has no tag, so nothing shows whether the version was released before",
+        "  ·   this copy has no tag, so nothing shows whether the version was released before",
     );
 }
 
@@ -340,7 +343,7 @@ fn rel_1_a_tag_that_names_the_files_version_passes() {
     );
     run.expect(
         0,
-        "  listed: dod runs no script, so nothing shows which version a Shell program prints",
+        "  ·   dod runs no script, so nothing shows which version a Shell program prints",
     );
     run.expect(0, "pass");
     assert!(!run.out.contains("has no tag"), "{}", run.out);
@@ -401,7 +404,7 @@ fn rel_1_a_tag_that_is_not_here_yet_is_named() {
     sample.git(&["tag", "--delete", "v1.1.0"]);
     release(&sample, "v1.1.0").expect(
         0,
-        "  listed: this copy has no tag v1.1.0, so dod judged the commit checked out here",
+        "  ·   this copy has no tag v1.1.0, so dod judged the commit checked out here",
     );
 }
 
@@ -488,7 +491,7 @@ fn rel_1_a_program_that_no_build_makes_by_itself_is_listed() {
                  required-features = [\"extra\"]\n";
     package_with(&[("extra.rs", source)], lines).expect(
         0,
-        "  listed: extra needs a feature that is off by default, so it was not built",
+        "  ·   extra needs a feature that is off by default, so it was not built",
     );
 }
 
@@ -543,7 +546,7 @@ fn rel_1_a_tag_that_names_a_package_judges_that_package() {
     run.expect(0, "release: pass: one prints 1.1.0");
     run.expect(
         0,
-        "  listed: two has version 0.3.0 from two/Cargo.toml, so it was not asked",
+        "  ·   two has version 0.3.0 from two/Cargo.toml, so it was not asked",
     );
     release(&sample, "two-v1.1.0").expect(
         1,

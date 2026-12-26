@@ -1,20 +1,21 @@
-//! One run's data, written as JSON for a machine and as text for a person.
+//! One run's data, written as JSON for a machine. `view` writes it as text for a person.
 
 use std::collections::BTreeMap;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use dod_core::{Age, Status, done, exit_code, rule_status, score};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use crate::github::Answer;
-use crate::proven_merge::{self, Standing};
+use crate::issues::{self, Issue, Wait};
+use crate::proven_merge::Standing;
 use crate::standard;
 
 const LEAVES_OUT: &str = "https://github.com/rojcarranza/dod/blob/main/docs/pass-leaves-out.md";
 
 /// Why a rule refuses, and what mends it.
-#[derive(Clone, PartialEq, Eq, Serialize)]
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Fix {
     pub saw: String,
     pub cause: String,
@@ -22,7 +23,7 @@ pub struct Fix {
 }
 
 /// Named in the report, and no reason to refuse.
-#[derive(Serialize)]
+#[derive(Serialize, Deserialize)]
 pub struct Listed {
     pub saw: String,
     pub write: String,
@@ -47,6 +48,10 @@ pub struct Check {
     pub ran: Option<(u64, u64)>,
     pub log: String,
     pub fix: Option<Fix>,
+    /// What there is to fix, where the check tells one thing from another.
+    pub issues: Vec<Issue>,
+    /// Why there is nothing to fix here, though the check refuses.
+    pub waits: Option<Wait>,
     pub listed: Vec<Listed>,
     /// Findings that main has too, each with its place in the change.
     pub older_findings: Vec<String>,
@@ -68,13 +73,28 @@ impl Check {
             ran: None,
             log: String::new(),
             fix: None,
+            issues: Vec::new(),
+            waits: None,
             listed: Vec::new(),
             older_findings: Vec::new(),
         }
     }
 
-    /// A check that was not started, because something stopped the run.
+    /// A check that was not started, because something stopped the run before it.
     pub fn stopped(
+        rule: &'static str,
+        language: Option<&'static str>,
+        tool: &'static str,
+        why: &Fix,
+    ) -> Self {
+        Self {
+            waits: Some(Wait::Stopped),
+            ..Self::refused(rule, language, tool, why)
+        }
+    }
+
+    /// The one that says what stopped the run.
+    pub fn refused(
         rule: &'static str,
         language: Option<&'static str>,
         tool: &'static str,
@@ -136,82 +156,89 @@ pub struct Run {
     pub code: u8,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Deserialize)]
 pub struct Report {
-    dod: &'static str,
-    newest_release: NewestRelease,
-    system: String,
-    commit: Option<String>,
-    main: Option<String>,
-    uncommitted: bool,
+    pub dod: String,
+    pub newest_release: NewestRelease,
+    pub system: String,
+    pub commit: Option<String>,
+    pub main: Option<String>,
+    pub uncommitted: bool,
     /// `static` for a run of the first stage alone, which is no gate.
-    stages: &'static str,
-    checks: Vec<CheckEntry>,
-    rules: Vec<Rule>,
-    verdict: &'static str,
-    left: Vec<&'static str>,
-    score: ScoreEntry,
-    does_not_apply: Vec<&'static str>,
-    languages_judged: Vec<&'static str>,
-    unjudged: Vec<Unjudged>,
-    rules_for_agents: Vec<String>,
-    leaves_out: &'static str,
+    pub stages: String,
+    pub checks: Vec<CheckEntry>,
+    pub rules: Vec<Rule>,
+    pub verdict: String,
+    pub left: Vec<String>,
+    pub score: ScoreEntry,
+    pub does_not_apply: Vec<String>,
+    pub languages_judged: Vec<String>,
+    pub unjudged: Vec<Unjudged>,
+    pub rules_for_agents: Vec<String>,
+    pub leaves_out: String,
     /// What the host answered, by the checksum of each answer.
-    answers: Vec<Answer>,
+    pub answers: Vec<Answer>,
+    /// Each thing to fix, once.
+    pub issues: Vec<Issue>,
+    /// What the rules wait for that are not met and have nothing to fix yet.
+    pub waiting: Vec<String>,
+    /// The tag that `dod release` judged, which judges one rule and gives no verdict on the rest.
     #[serde(skip)]
-    last_line: &'static str,
+    pub tag: Option<String>,
+    #[serde(skip)]
+    pub last_line: String,
 }
 
-#[derive(Serialize)]
-struct NewestRelease {
+#[derive(Serialize, Deserialize)]
+pub struct NewestRelease {
     /// `newest`, `older` or `unknown`, for the dod that wrote this report.
-    this_dod: &'static str,
+    pub this_dod: String,
     /// `None` when no release is known.
-    tag: Option<String>,
+    pub tag: Option<String>,
 }
 
-#[derive(Serialize)]
-struct CheckEntry {
-    rule: &'static str,
-    layer: Option<&'static str>,
-    language: Option<&'static str>,
-    result: &'static str,
-    detail: String,
-    tool: &'static str,
-    tool_version: Option<String>,
-    files: Vec<String>,
-    passed: Option<usize>,
-    failed: Option<usize>,
-    started_ms: Option<u64>,
-    duration_ms: Option<u64>,
-    log: String,
-    log_sha256: String,
-    fix: Option<Fix>,
-    listed: Vec<Listed>,
-    older_findings: Vec<String>,
+#[derive(Serialize, Deserialize)]
+pub struct CheckEntry {
+    pub rule: String,
+    pub layer: Option<String>,
+    pub language: Option<String>,
+    pub result: String,
+    pub detail: String,
+    pub tool: String,
+    pub tool_version: Option<String>,
+    pub files: Vec<String>,
+    pub passed: Option<usize>,
+    pub failed: Option<usize>,
+    pub started_ms: Option<u64>,
+    pub duration_ms: Option<u64>,
+    pub log: String,
+    pub log_sha256: String,
+    pub fix: Option<Fix>,
+    pub listed: Vec<Listed>,
+    pub older_findings: Vec<String>,
 }
 
-#[derive(Serialize)]
-struct Rule {
-    rule: String,
+#[derive(Serialize, Deserialize)]
+pub struct Rule {
+    pub rule: String,
     /// `unchecked` for a rule this dod does not check, which the verdict and score leave out.
-    result: &'static str,
-    asks: &'static str,
-    met_when: &'static str,
+    pub result: String,
+    pub asks: String,
+    pub met_when: String,
 }
 
-#[derive(Serialize)]
-struct ScoreEntry {
-    met: usize,
-    of: usize,
+#[derive(Serialize, Deserialize)]
+pub struct ScoreEntry {
+    pub met: usize,
+    pub of: usize,
 }
 
-#[derive(Serialize)]
-struct Unjudged {
-    language: String,
-    lines: u64,
+#[derive(Serialize, Deserialize)]
+pub struct Unjudged {
+    pub language: String,
+    pub lines: u64,
     /// Of the non-blank lines of all tracked code.
-    share_percent: u64,
+    pub share_percent: u64,
 }
 
 fn word(status: Status) -> &'static str {
@@ -225,23 +252,23 @@ fn word(status: Status) -> &'static str {
 }
 
 impl Report {
-    pub fn new(run: Run, checks: Vec<Check>) -> Self {
+    pub fn new(run: Run, checks: Vec<Check>, tag: Option<&str>) -> Self {
         let judged = results(&checks);
         let results: Vec<Status> = judged.iter().map(|(_, status)| *status).collect();
         let named = |keep: fn(Status) -> bool| {
             judged
                 .iter()
                 .filter(|(_, status)| keep(*status))
-                .map(|(rule, _)| *rule)
+                .map(|(rule, _)| rule.to_string())
                 .collect::<Vec<_>>()
         };
         let score = score(&results);
 
         let total: u64 = run.lines.values().sum();
-        let mut judged_languages: Vec<&'static str> = checks
+        let mut judged_languages: Vec<String> = checks
             .iter()
             .filter(|c| !c.files.is_empty())
-            .filter_map(|c| c.language)
+            .filter_map(|c| c.language.map(String::from))
             .collect();
         judged_languages.sort_unstable();
         judged_languages.dedup();
@@ -264,29 +291,31 @@ impl Report {
                 result: judged
                     .iter()
                     .find(|(judged, _)| *judged == rule.name)
-                    .map_or("unchecked", |(_, status)| word(*status)),
+                    .map_or("unchecked", |(_, status)| word(*status))
+                    .into(),
                 rule: rule.name,
-                asks: rule.asks,
-                met_when: rule.met_when,
+                asks: rule.asks.into(),
+                met_when: rule.met_when.into(),
             })
             .collect();
 
         Self {
-            dod: env!("CARGO_PKG_VERSION"),
+            dod: env!("CARGO_PKG_VERSION").into(),
             newest_release: NewestRelease {
                 this_dod: match run.standing.age {
                     Age::Newest => "newest",
                     Age::Older => "older",
                     Age::Unknown => "unknown",
-                },
+                }
+                .into(),
                 tag: run.standing.newest,
             },
             system: system(),
             commit: run.commit,
             main: run.main,
             uncommitted: run.uncommitted,
-            stages: if run.only_static { "static" } else { "all" },
-            verdict: if done(&results) { "done" } else { "not done" },
+            stages: if run.only_static { "static" } else { "all" }.into(),
+            verdict: if done(&results) { "done" } else { "not done" }.into(),
             left: named(|status| !done(&[status])),
             score: ScoreEntry {
                 met: score.met,
@@ -296,18 +325,22 @@ impl Report {
             languages_judged: judged_languages,
             unjudged,
             rules,
+            issues: issues::all(&checks),
+            waiting: issues::waiting(&checks),
             checks: checks.into_iter().map(entry).collect(),
             rules_for_agents: standard::rules_for_agents()
                 .into_iter()
                 .map(|rule| rule.name)
                 .collect(),
-            leaves_out: LEAVES_OUT,
+            leaves_out: LEAVES_OUT.into(),
             answers: run.answers,
-            last_line: if run.only_static && run.code == 0 {
-                "the first stage passes. The gate is `dod check`"
-            } else {
-                last_line(run.code == 0)
-            },
+            tag: tag.map(String::from),
+            last_line: match run.code {
+                0 if run.only_static => "the first stage passes. The gate is `dod check`",
+                0 => "pass",
+                _ => "refused",
+            }
+            .into(),
         }
     }
 
@@ -316,245 +349,10 @@ impl Report {
         json.push('\n');
         json
     }
-
-    pub fn text(&self) -> String {
-        let mut out = Vec::new();
-        for (at, check) in self.checks.iter().enumerate() {
-            if check.result == word(Status::DoesNotApply) {
-                out.extend(self.set_aside(check));
-                continue;
-            }
-            let before = || self.checks[..at].iter().filter(|c| c.rule == check.rule);
-            // One reason, such as a broken marker, may keep every tool of a rule from running.
-            let is_said = |c: &CheckEntry| c.detail == check.detail && c.layer == check.layer;
-            if check.duration_ms.is_none() && before().any(is_said) {
-                continue;
-            }
-            let words = self.rules.iter().find(|r| r.rule == check.rule);
-            let is_first = !before().any(|c| c.fix.is_some());
-            let words = words.filter(|_| is_first).map(|r| (r.asks, r.met_when));
-            // One reason keeps every layer of the later stages from running.
-            let is_new = !before().any(|c| c.fix == check.fix);
-            let fix = check.fix.as_ref().filter(|_| is_new);
-            let answers = self.answers.iter().filter(|a| a.status.is_some()).count();
-            let answers = (check.rule == proven_merge::RULE).then_some(answers);
-            out.extend(check.lines(words, fix, answers));
-        }
-        out.push(String::new());
-        out.push(self.verdict_line());
-        out.push(format!(
-            "score: {} of {} rules met",
-            self.score.met, self.score.of
-        ));
-        if !self.does_not_apply.is_empty() {
-            out.push(format!(
-                "does not apply, left out of the score: {}",
-                self.does_not_apply.join(", ")
-            ));
-        }
-        let unchecked: Vec<&str> = self
-            .rules
-            .iter()
-            .filter(|r| r.result == "unchecked")
-            .map(|r| r.rule.as_str())
-            .collect();
-        out.push(format!(
-            "not checked, left out of the verdict and the score ({} rules): {}",
-            unchecked.len(),
-            unchecked.join(", ")
-        ));
-        if !self.unjudged.is_empty() {
-            let names: Vec<&str> = self.unjudged.iter().map(|u| u.language.as_str()).collect();
-            out.push(format!(
-                "not judged: no rule but files and secrets was checked on the code in {}",
-                names.join(", ")
-            ));
-        }
-        out.push("rules for agents, not checked:".into());
-        out.extend(self.rules_for_agents.iter().map(|r| format!("  - {r}")));
-        out.push(format!("what a pass leaves out: {}", self.leaves_out));
-        out.push(self.release_line());
-        let commit = judged_commit(self.commit.as_deref(), self.uncommitted);
-        let main = match &self.main {
-            Some(main) => format!("main {main}"),
-            None => "no main found".into(),
-        };
-        out.push(format!(
-            "dod {} on {}, {commit}, {main}",
-            self.dod, self.system
-        ));
-        out.push(self.last_line.into());
-        out.push(String::new());
-        out.join("\n")
-    }
-
-    /// One line for a rule whose every check is set aside, at the first of them. In a rule that
-    /// applies, a check for a language the project does not hold says nothing.
-    fn set_aside(&self, check: &CheckEntry) -> Option<String> {
-        let checks = || self.checks.iter().filter(|other| other.rule == check.rule);
-        if !self.does_not_apply.contains(&check.rule) || !std::ptr::eq(checks().next()?, check) {
-            return None;
-        }
-        let mut languages: Vec<&str> = checks().filter_map(|other| other.language).collect();
-        languages.dedup();
-        let why = if languages.is_empty() {
-            check.detail.clone()
-        } else {
-            format!("no {} file is tracked", languages.join(" or "))
-        };
-        Some(format!("{}: {}: {why}", check.rule, check.result))
-    }
-
-    fn release_line(&self) -> String {
-        let newest = match (self.newest_release.this_dod, &self.newest_release.tag) {
-            ("unknown", _) => {
-                "not known, so no change to the standard's block in AGENTS.md is listed"
-            }
-            (_, Some(tag)) => tag,
-            (_, None) => "none yet",
-        };
-        format!("newest release of dod: {newest}")
-    }
-
-    /// Done, or exactly what is left. It names no unchecked rule.
-    fn verdict_line(&self) -> String {
-        let unjudged: Vec<String> = self
-            .unjudged
-            .iter()
-            .map(|u| {
-                let share = match u.share_percent {
-                    0 => "under 1".into(),
-                    share => share.to_string(),
-                };
-                format!("{} ({share}% of the code)", u.language)
-            })
-            .collect();
-        let unjudged = unjudged.join(", ");
-        let mut line = format!("verdict: {}", self.verdict);
-        if !self.left.is_empty() {
-            line.push_str(&format!(". Left: {}", self.left.join(", ")));
-        } else if !unjudged.is_empty() {
-            let checked = match self.languages_judged.join(", ") {
-                none if none.is_empty() => "none".into(),
-                checked => checked,
-            };
-            line.push_str(&format!(" for the languages checked: {checked}"));
-        }
-        if !unjudged.is_empty() {
-            line.push_str(&format!(". Not judged: {unjudged}"));
-        }
-        line
-    }
-}
-
-/// What `dod release` prints: the checks of the one rule it judges, with no verdict on the others.
-pub fn release_text(checks: Vec<Check>, commit: Option<&str>, uncommitted: bool) -> String {
-    let passed = code(&checks) == 0;
-    let rules = standard::rules();
-    let mut out = Vec::new();
-    let mut has_fix = false;
-    for check in checks {
-        let words = rules
-            .iter()
-            .find(|rule| rule.name == check.rule && !has_fix);
-        has_fix |= check.fix.is_some();
-        let check = entry(check);
-        let words = words.map(|rule| (rule.asks, rule.met_when));
-        out.extend(check.lines(words, check.fix.as_ref(), None));
-    }
-    out.push(String::new());
-    out.push(format!(
-        "dod {} on {}, {}",
-        env!("CARGO_PKG_VERSION"),
-        system(),
-        judged_commit(commit, uncommitted)
-    ));
-    out.push(last_line(passed).into());
-    out.push(String::new());
-    out.join("\n")
 }
 
 fn system() -> String {
     format!("{}-{}", std::env::consts::OS, std::env::consts::ARCH)
-}
-
-fn judged_commit(commit: Option<&str>, uncommitted: bool) -> String {
-    match commit {
-        Some(commit) if uncommitted => format!("commit {commit} with uncommitted changes"),
-        Some(commit) => format!("commit {commit}"),
-        None => "no commit yet".into(),
-    }
-}
-
-fn last_line(passed: bool) -> &'static str {
-    if passed { "pass" } else { "refused" }
-}
-
-impl CheckEntry {
-    /// `words` are what the check's rule asks, and when it is met. They stand above the `fix`,
-    /// which is `None` where a check before this one said it already. `answers` is how many GitHub
-    /// gave a check that reads those and no files.
-    fn lines(
-        &self,
-        words: Option<(&str, &str)>,
-        fix: Option<&Fix>,
-        answers: Option<usize>,
-    ) -> Vec<String> {
-        let layer = self.layer.map(|layer| format!(", {layer}"));
-        let mut out = vec![format!(
-            "{}{}: {}: {}",
-            self.rule,
-            layer.unwrap_or_default(),
-            self.result,
-            self.detail
-        )];
-        if let Some(took) = self.duration_ms {
-            let version = self
-                .tool_version
-                .as_deref()
-                .unwrap_or("of no known version");
-            let read = match answers {
-                None => count(self.files.len(), "file"),
-                Some(answers) => format!("{} from GitHub", count(answers, "answer")),
-            };
-            out.push(format!(
-                "  {} {version} read {read} in {took} ms",
-                self.tool
-            ));
-        }
-        if let Some(fix) = fix {
-            if let Some((asks, met_when)) = words {
-                out.push(format!("  asks: {asks}"));
-                out.push(format!("  met when: {met_when}"));
-            }
-            out.push(format!("  saw: {}", fix.saw));
-            out.push(format!("  cause: {}", fix.cause));
-            out.push(format!("  write: {}", fix.write.replace('\n', "\n    ")));
-        }
-        for listed in &self.listed {
-            out.push(format!("  listed: {}", listed.saw.replace('\n', "\n    ")));
-            let write = listed.write.replace('\n', "\n      ");
-            out.push(format!("    write: {write}"));
-        }
-        if !self.older_findings.is_empty() {
-            out.push(format!(
-                "  older findings, which main has too: {}",
-                self.older_findings.len()
-            ));
-        }
-        if !self.log.trim().is_empty() {
-            out.push("  log:".into());
-            out.extend(self.log.trim_end().lines().map(|l| format!("    {l}")));
-        }
-        out
-    }
-}
-
-fn count(count: usize, what: &str) -> String {
-    match count {
-        1 => format!("1 {what}"),
-        count => format!("{count} {what}s"),
-    }
 }
 
 /// The SHA-256 of some bytes, in hexadecimal.
@@ -566,12 +364,12 @@ pub fn checksum(bytes: &[u8]) -> String {
 fn entry(check: Check) -> CheckEntry {
     let log_sha256 = checksum(check.log.as_bytes());
     CheckEntry {
-        rule: check.rule,
-        layer: check.layer,
-        language: check.language,
-        result: word(check.status),
+        rule: check.rule.into(),
+        layer: check.layer.map(String::from),
+        language: check.language.map(String::from),
+        result: word(check.status).into(),
         detail: check.detail,
-        tool: check.tool,
+        tool: check.tool.into(),
         tool_version: check.tool_version,
         files: check.files,
         passed: check.counts.map(|(passed, _)| passed),

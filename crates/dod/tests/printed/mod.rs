@@ -2,16 +2,34 @@
 
 use crate::common::*;
 use crate::json::{check_of, with_json};
+use crate::opened::Opened;
 use crate::shell_tools::shell_pins;
 use crate::{aws_key, other_token, token};
 
-/// Runs dod, and looks for the texts in all that it prints and in the JSON.
+/// Runs dod, and looks for the texts in all that it prints, in the JSON, in the report that it
+/// keeps and in each part that `dod show` opens of it (RPT-1).
 fn printed_nowhere(sample: &Sample, texts: &[&str]) -> (Run, serde_json::Value) {
     let (run, report) = with_json(sample, &["check"]);
     let json = report.to_string();
     for text in texts {
         assert!(!run.out.contains(text), "{}", run.out);
         assert!(!json.contains(text), "{json}");
+    }
+
+    let kept = sample.root.with_extension("github").join("cache/dod");
+    let kept = std::fs::read_dir(kept).unwrap().next().unwrap().unwrap();
+    let kept = std::fs::read_to_string(kept.path()).unwrap();
+    let numbers = 1..=report["issues"].as_array().unwrap().len();
+    let parts = numbers.map(|number| number.to_string());
+    let parts = parts.chain(["all", "noted", "rules"].map(String::from));
+    let mut shown = vec![crate::common::run(&sample.root, &["show"], &[])];
+    shown.extend(parts.map(|part| crate::common::run(&sample.root, &["show", &part], &[])));
+    for text in texts {
+        assert!(!kept.contains(text), "{kept}");
+        for shown in &shown {
+            shown.ended(0);
+            assert!(!shown.out.contains(text), "{}", shown.out);
+        }
     }
     (run, report)
 }
@@ -45,10 +63,10 @@ fn a_planted_secret_refuses_and_is_printed_nowhere() {
     sample.commit(&[("src/lib.rs", &code), ("AGENTS.md", &block)]);
     let texts = [token(), other_token(), key_line, encoded];
     let (run, report) = printed_nowhere(&sample, &texts.each_ref().map(String::as_str));
-    run.expect(1, "    [left out, since AGENTS.md holds a secret]");
+    run.expect(1, "      [left out, since AGENTS.md holds a secret]");
     run.expect(1, "    [left out, since src/lib.rs holds a secret]");
-    let kind = "src/lib.rs:3 (private-key): Identified a Private Key, which may compromise";
-    assert!(run.out.contains(kind), "{}", run.out);
+    let says = "Identified a Private Key, which may compromise";
+    run.opens_as(1, "src/lib.rs:3", "private-key", says);
     let secrets = check_of(&report, "secrets", "betterleaks");
     assert_eq!(secrets["result"], "fail", "{}", run.out);
     let saw = secrets["fix"]["saw"].as_str().unwrap();
@@ -70,7 +88,7 @@ fn a_half_of_a_key_that_the_scanner_passes_over_is_not_printed() {
     let code = format!("pub const  KEY:(&str,&str)=(\"{name}\",\"{proof}\");\n");
     let sample = Sample::package(&[("src/lib.rs", &code)]);
     let (run, _) = printed_nowhere(&sample, &[&name, &proof]);
-    run.expect(1, "  saw: src/lib.rs:1 (aws-access-token)");
+    run.opens(1, "src/lib.rs:1", "aws-access-token");
     run.expect(1, "    [left out, since src/lib.rs holds a secret]");
 }
 
@@ -109,7 +127,7 @@ fn a_piece_of_a_secret_is_not_printed() {
     );
     let sample = Sample::package(&[("src/lib.rs", &code)]);
     let (run, _) = printed_nowhere(&sample, &[&signature[signature.len() - 12..]]);
-    run.expect(1, "  saw: clippy::needless_return at src/lib.rs:2");
+    run.opens(1, "src/lib.rs:2", "clippy::needless_return");
     run.expect(1, "    [left out, since src/lib.rs holds a secret]");
 }
 
@@ -167,7 +185,7 @@ fn a_secret_behind_a_link_is_not_printed() {
     std::os::unix::fs::symlink("../shared/keys.txt", sample.root.join("src/lib.rs")).unwrap();
     sample.commit(&[]);
     let (run, _) = printed_nowhere(&sample, &[&name, &proof]);
-    run.expect(1, "  saw: clippy::needless_return at src/lib.rs:1");
+    run.opens(1, "src/lib.rs:1", "clippy::needless_return");
     for file in ["src/lib.rs", "shared/keys.txt"] {
         run.expect(1, &format!("    [left out, since {file} holds a secret]"));
     }
@@ -210,7 +228,7 @@ fn a_secret_that_an_error_quotes_is_not_printed() {
     let code = format!("pub const KEY: &str = \"{name}\";\npub const PROOF: u8 = 1{proof};\n");
     let sample = Sample::package(&[("src/lib.rs", &code)]);
     let (run, _) = printed_nowhere(&sample, &[&name, &proof]);
-    run.expect(1, "  saw: an error with no code at src/lib.rs:2");
+    run.opens(1, "src/lib.rs:2", "");
 }
 
 // What a build script prints names no file that it read, and cargo sets each line in from the left.
@@ -244,7 +262,7 @@ fn a_secret_that_reads_as_a_path_is_not_printed() {
     let (run, _) = printed_nowhere(&sample, &[&name, &proof]);
     run.expect(
         1,
-        "  listed: line 1 of AGENTS.md names `[secret]`, which Git does not track",
+        "  ·   line 1 of AGENTS.md names `[secret]`, which Git does not track",
     );
 }
 
@@ -259,7 +277,7 @@ fn a_key_that_reads_as_a_version_is_not_printed() {
     let version = format!("v1.0-{key}\n");
     let sample = Sample::beside(&[("VERSION", "0.1.0\n")], &[("VERSION", &version)]);
     let (run, _) = printed_nowhere(&sample, &[&key, &key[..12], &key[key.len() - 12..]]);
-    run.expect(1, "  saw: VERSION:1 (cloudflare-origin-ca-key)");
+    run.opens(1, "VERSION:1", "cloudflare-origin-ca-key");
     run.expect(
         1,
         "  cause: the change raises the version to [secret] in VERSION, so it is a release",
@@ -296,7 +314,7 @@ fn a_secret_that_stands_as_a_setting_is_not_printed() {
         "clippy.toml sets doc-valid-idents = [\"[secret]\"], which may be looser than clippy's own",
         "rustfmt.toml sets license_template_path = \"[secret]\", which may be looser than rustfmt's own",
     ] {
-        run.expect(1, &format!("  listed: {line}"));
+        run.expect(1, &format!("  ·   {line}"));
     }
     assert_eq!(report["unjudged"][0]["language"], "[secret] script");
 }
@@ -314,8 +332,8 @@ fn a_piece_of_a_passphrase_is_not_printed() {
     ]);
     let pieces = ["orbit velvet", "canyon7 maple", "maple Tundra", words];
     let (run, _) = printed_nowhere(&sample, &pieces);
-    run.expect(1, "  saw: app.yml:1 (generic-password)");
-    let sets = "  listed: .shellcheckrc sets source-path = [secret], which may be looser";
+    run.opens(1, "app.yml:1", "generic-password");
+    let sets = "  ·   .shellcheckrc sets source-path = [secret], which may be looser";
     assert!(run.out.contains(sets), "{}", run.out);
 }
 
@@ -338,16 +356,12 @@ fn the_name_of_a_file_is_printed_whole() {
         ],
     );
     let (run, _) = printed_nowhere(&sample, &[&token(), "infrastructure-k9Vr2pLx7"]);
-    let listed = format!("  listed: code files from 500 lines: {name} has 600 lines");
+    let listed = format!("  ·   code files from 500 lines: {name} has 600 lines");
     run.expect(1, &listed);
-    run.expect(
-        1,
-        "  saw: app.yml:1 (generic-password), deploy.env:1 (github-pat)",
-    );
-    run.expect(
-        1,
-        "  saw: no CHANGELOG.md is tracked; no docs/releases/1.1.0.md is tracked",
-    );
+    run.opens(1, "app.yml:1", "generic-password");
+    run.opens(1, "deploy.env:1", "github-pat");
+    run.opens(1, "CHANGELOG.md", "");
+    run.opens(1, "docs/releases/1.1.0.md", "");
 }
 
 // The same for the project's own page on GitHub, which such a file may link to.
@@ -358,7 +372,7 @@ fn the_page_of_the_merge_rule_is_printed_whole() {
     let rules = github(&sample.root).join("sample_sample_rules_branches_main");
     std::fs::write(rules, "200\n[]").unwrap();
     let (run, _) = printed_nowhere(&sample, &[&token()]);
-    let write = "    write: set in an active ruleset for main at https://github.com/sample/sample/settings/rules: ";
+    let write = "      write: set in an active ruleset for main at https://github.com/sample/sample/settings/rules: ";
     assert!(run.out.contains(write), "{}", run.out);
 }
 
@@ -386,7 +400,7 @@ fn a_page_on_the_web_is_no_file_with_a_secret() {
     let code = "pub fn one() -> u32 {\n    return 1;\n}\n";
     let sample = Sample::package(&[("web/index.html", &page), ("src/lib.rs", code)]);
     let run = sample.check();
-    run.expect(1, "  saw: web/index.html:1 (github-pat)");
+    run.opens(1, "web/index.html:1", "github-pat");
     assert!(
         run.out.contains("unneeded `return` statement"),
         "{}",
@@ -401,7 +415,8 @@ fn a_secret_in_a_name_is_not_printed() {
         (&format!("{}.env", token()), &format!("TOKEN={}\n", token())),
     ]);
     let (run, report) = printed_nowhere(&sample, &[&token()]);
-    run.expect(1, "  saw: [secret].env:1 (github-pat), run:1 (github-pat)");
+    run.opens(1, "[secret].env:1", "github-pat");
+    run.opens(1, "run:1", "github-pat");
     assert_eq!(report["unjudged"][0]["language"], "[secret] script");
 }
 

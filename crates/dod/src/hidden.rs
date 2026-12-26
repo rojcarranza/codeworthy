@@ -9,7 +9,9 @@ use std::collections::{BTreeMap, BTreeSet, HashSet};
 use dod_core::Status;
 
 use crate::github::Answer;
+use crate::issues::Issue;
 use crate::report::Check;
+use crate::{lint, types};
 
 #[derive(Default)]
 pub struct Hidden {
@@ -24,6 +26,9 @@ pub struct Hidden {
 }
 
 const MASK: &str = "[secret]";
+
+/// The rules whose tools may quote the code in the words of a finding.
+const QUOTES: [&str; 2] = [lint::RULE, types::RULE.name];
 
 /// A shorter run may stand in any text, and gives little of a secret away.
 const RUN: usize = 12;
@@ -72,7 +77,24 @@ impl Hidden {
 
     /// Takes from a check what its tool quotes of a file with a secret.
     pub fn take_quotes(&self, check: &mut Check) {
-        if let Some(note) = self.note(&check.log) {
+        let note = self.note(&check.log);
+        for issue in &mut check.issues {
+            // An excerpt no longer names the file that it is from, and the output of a test may
+            // quote any file that the rest of the log names.
+            let place = issue.file.clone().unwrap_or_default();
+            let quoted = format!("{place}\n{}\n{}", issue.words, issue.code);
+            let of_log = note.clone().filter(|_| check.layer.is_some());
+            if let Some(note) = self.note(&quoted).or(of_log) {
+                if QUOTES.contains(&check.rule) {
+                    issue.words.clone_from(&note);
+                    issue.saw.clone_from(&note);
+                }
+                if !issue.code.is_empty() {
+                    issue.code = note;
+                }
+            }
+        }
+        if let Some(note) = note {
             check.log = note;
         }
         // What the project states is its own words.
@@ -110,8 +132,9 @@ impl Hidden {
         let listed = check.listed.iter_mut();
         let listed = listed.flat_map(|listed| [&mut listed.saw, &mut listed.write]);
         let texts = [&mut check.detail, &mut check.log].into_iter().chain(fix);
+        let issues = check.issues.iter_mut().flat_map(Issue::texts);
         let names = check.files.iter_mut().chain(&mut check.older_findings);
-        for text in texts.chain(listed).chain(names) {
+        for text in texts.chain(listed).chain(names).chain(issues) {
             *text = self.plain(text);
         }
     }

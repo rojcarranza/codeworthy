@@ -90,6 +90,7 @@ fn measure(shell: &Shell, batch: &Batch) -> (Linted, usize) {
             }
             let line = source.split(|byte| *byte == b'\n').nth(at - 1);
             let line = String::from_utf8_lossy(line.unwrap_or_default().trim_ascii());
+            let code = format!("{at} | {line}");
             linted.found.push(Found {
                 shown: format!(
                     "{name}:{at}: {CHECK}: {lines} lines, over the standard's {FUNCTION_LINES}\n    \
@@ -102,6 +103,9 @@ fn measure(shell: &Shell, batch: &Batch) -> (Linted, usize) {
                 },
                 is_named: true,
                 at,
+                column: None,
+                words: format!("{lines} lines, and the limit is {FUNCTION_LINES}"),
+                code,
             });
         }
     }

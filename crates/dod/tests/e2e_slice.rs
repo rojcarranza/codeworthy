@@ -169,7 +169,8 @@ fn run_8_no_option_gets_past_the_gate() {
         run(&sample.root, args, &[]).expect(
             2,
             "usage: dod check [--static] [--json <file>], dod report [--json <file>], \
-             dod release <tag>, dod prop <file or folder>..., or dod block",
+             dod release <tag>, dod show [<number, rule, file, noted, rules or all>], \
+             dod prop <file or folder>..., or dod block",
         );
     }
 }

@@ -60,9 +60,9 @@ fn r13_a_layer_passes_with_a_test_that_ran_and_each_property_test_runs_256_input
     let (run, report) = with_json(&sample, &["check"]);
     for line in [
         "tests run, static: pass: rules of the first stage that passed: 7",
-        "  listed: .cargo/config.toml sets PROPTEST_CASES, which dod does not follow",
-        "  listed: dod does not run the end-to-end layer yet, `cargo nextest run --test 'e2e_*'`",
-        "  listed: dod does not run the model layer yet, `tlc models/Sync.cfg`",
+        "  ·   .cargo/config.toml sets PROPTEST_CASES, which dod does not follow",
+        "  ·   dod does not run the end-to-end layer yet, `cargo nextest run --test 'e2e_*'`",
+        "  ·   dod does not run the model layer yet, `tlc models/Sync.cfg`",
         "tests run, unit: pass: tests that passed: 1",
         "tests run, integration: pass: tests that passed: 1",
         "tests run, property: pass: tests that passed: 2, each on 256 generated inputs or more",
@@ -218,7 +218,7 @@ fn r13_a_property_test_that_ran_no_input_fails_and_the_layer_beside_it_is_still_
         "tests run, unit: pass: tests that passed: 1",
         "tests run, integration: fail: no test ran for `cargo nextest run --test 'int_*'`",
         "tests run, property: fail: tests that ran no generated input: sample::prop_double doubles_any",
-        "verdict: not done. Left: tests run, coverage",
+        "✗ tests run  2 to fix",
         "refused",
     ] {
         run.expect(1, line);
@@ -285,7 +285,8 @@ fn run_7_static_judges_the_first_stage_alone_and_is_no_gate() {
     for line in [
         "tests run, static: pass: rules of the first stage that passed: 7",
         "tests run, unit: not run: `--static` asks for the first stage alone",
-        "verdict: not done. Left: tests run, coverage",
+        "· waiting  the stages after the first run with dod check",
+        "not done  0 to fix, 8 of 10 rules met",
         "the first stage passes. The gate is `dod check`",
     ] {
         run.expect(0, line);
@@ -403,7 +404,7 @@ fn a_command_of_mains_that_dod_does_not_run_is_listed() {
     run.expect(1, "tests run, unit: pass: tests that passed: 1");
     run.expect(
         1,
-        "  listed: main's command for this layer is `tlc models/Sync.cfg`, which this version of dod does not run",
+        "  ·   main's command for this layer is `tlc models/Sync.cfg`, which this version of dod does not run",
     );
 }
 
@@ -427,19 +428,19 @@ fn r1_no_setting_leaves_out_a_failing_test() {
     let filter = "[profile.default]\ndefault-filter = \"not test(holds)\"\n";
     fails_with(NEXTEST_CONFIG, filter, FAILS).expect(
         1,
-        "  listed: .config/nextest.toml sets default-filter, which dod does not follow",
+        "  ·   .config/nextest.toml sets default-filter, which dod does not follow",
     );
     let wrapper = "experimental = [\"wrapper-scripts\"]\n[scripts.wrapper.skip]\n\
                    command = \"true\"\n[[profile.default.scripts]]\nfilter = \"all()\"\n\
                    run-wrapper = \"skip\"\n";
     fails_with(NEXTEST_CONFIG, wrapper, FAILS).expect(
         1,
-        "  listed: .config/nextest.toml sets run-wrapper, which dod does not follow",
+        "  ·   .config/nextest.toml sets run-wrapper, which dod does not follow",
     );
     let runner = "[target.'cfg(all())']\nrunner = \"true\"\n";
     fails_with(CARGO_CONFIG, runner, FAILS).expect(
         1,
-        "  listed: .cargo/config.toml sets a runner for cfg(all()), which dod does not follow",
+        "  ·   .cargo/config.toml sets a runner for cfg(all()), which dod does not follow",
     );
 }
 
@@ -451,7 +452,7 @@ fn r1_no_setting_counts_a_failing_test_as_passed() {
     let never_ends = "std::thread::sleep(std::time::Duration::from_secs(600));";
     fails_with(NEXTEST_CONFIG, cut, never_ends).expect(
         1,
-        "  listed: .config/nextest.toml sets slow-timeout.on-timeout, which dod does not follow",
+        "  ·   .config/nextest.toml sets slow-timeout.on-timeout, which dod does not follow",
     );
     let again = "[[profile.default.overrides]]\nfilter = \"all()\"\nretries = 2\n";
     let passes_the_second_time = "assert!(std::fs::create_dir(\"tried\").is_err());";

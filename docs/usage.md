@@ -113,6 +113,46 @@ It needs an entry in `CHANGELOG.md`, notes in `docs/releases/<version>.md`, and 
 
 More: [the release rule](design/checks.md#release).
 
+## Read the report
+
+On a terminal, `dod check` opens what there is to fix as a full-screen list:
+
+| Key | What it does |
+|---|---|
+| Up and down, or `k` and `j` | Move through the issues |
+| Enter | Opens the issue whole, with its code, its cause and its fix |
+| Esc | Goes back to the list, or closes it |
+| `o` | Opens your editor there, from `VISUAL` or `EDITOR` |
+| `q` | Closes the list |
+
+What stays behind is the numbered list, grouped by rule:
+
+```text
+✗ lint  2 to fix
+   2  src/parse.rs:4:20  writing `&String` instead of `&str` involves a new object where a slice will do
+   3  src/parse.rs:8:12  length comparison to zero
+
+not done  3 to fix, 6 of 10 rules met
+```
+
+`dod show` opens any part of that report later. It judges nothing, and says first when your files changed since.
+
+| Command | What it opens |
+|---|---|
+| `dod show` | The list again |
+| `dod show 2` | Issue 2 |
+| `dod show lint` | Every issue of that rule |
+| `dod show src/parse.rs` | Every issue in that file |
+| `dod show noted` | What dod noted and does not refuse |
+| `dod show rules` | Each check, and the rules dod does not check |
+| `dod show all` | The whole report |
+
+Where the output is no terminal, such as in a pipe or a log, the whole report prints at once with every issue opened.
+dod uses no color there, nor with `NO_COLOR` set.
+
+dod keeps the last report of each working copy in your cache folder: `$XDG_CACHE_HOME/dod`, or else `~/.cache/dod` on Linux and `~/Library/Caches/dod` on macOS.
+Only you can read it, and secrets are left out of it.
+
 ## How dod judges
 
 - Rust is judged with rustfmt, clippy and `cargo check`. Shell is judged with shfmt, shellcheck and dod's own count of a function's lines, and has no types.
@@ -131,4 +171,5 @@ More: [the release rule](design/checks.md#release).
 `dod check` and `dod release` exit 0 on a pass, 1 on a refusal and 2 when dod could not judge.
 `dod prop` exits 0 when every script held for every text, 1 when one did not or none was there, and 2 when it could not start.
 `dod report` prints the same report as `dod check` and never exits 1.
+`dod show` exits 0, and 2 when there is no report yet or no such part.
 `dod check --static` is quicker, and it is not the gate.

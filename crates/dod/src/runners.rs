@@ -1,6 +1,7 @@
 //! The programs that run a project's tests: which tests a command chooses, whether the program is
 //! the pinned one, and what each of its tests gave.
 
+use std::collections::BTreeMap;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
@@ -62,6 +63,8 @@ impl Selection {
 pub struct Ran {
     /// Each test by the name of its file or target, and its own.
     pub tests: Vec<(String, Test)>,
+    /// What each failed test said, by the same name.
+    pub said: BTreeMap<String, String>,
     pub milliseconds: u64,
 }
 
@@ -69,6 +72,7 @@ impl Ran {
     pub fn none() -> Self {
         Self {
             tests: Vec::new(),
+            said: BTreeMap::new(),
             milliseconds: 0,
         }
     }
@@ -129,6 +133,7 @@ impl<'a> Runners<'a> {
                 pin: Pin::Matches,
                 version: Some(env!("CARGO_PKG_VERSION").into()),
                 fix: None,
+                issue: None,
                 log: String::new(),
             },
         }

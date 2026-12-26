@@ -11,8 +11,9 @@ use dod_core::{
 
 use crate::changed_lines::{self, Edited};
 use crate::check::Outcome;
+use crate::files::text;
 use crate::included::Included;
-use crate::languages;
+use crate::issues::{Issue, Wait};
 use crate::llvm_cov::LlvmCov;
 use crate::nextest::Selection;
 use crate::pins::{self, State};
@@ -21,6 +22,7 @@ use crate::rust_lines::{self, Lines};
 use crate::sides::Sides;
 use crate::tests_run::Judged;
 use crate::toolchain::Toolchain;
+use crate::{languages, progress};
 
 pub const RULE: &str = "coverage";
 pub const LLVM_COV: &str = "cargo-llvm-cov";
@@ -119,7 +121,7 @@ impl<'a> Coverage<'a> {
 
     pub fn check(&self, layers: &Judged) -> Vec<Check> {
         let mut checks: Vec<Check> = self.rust(layers).into_iter().collect();
-        checks.extend(self.shell());
+        checks.extend(self.shell(layers));
         if checks.is_empty() {
             let status = coverage_status(Pin::Matches, Some(&[]), false);
             let detail = "the change adds no line of code in Rust or Shell";
@@ -152,13 +154,24 @@ impl<'a> Coverage<'a> {
             Outcome::refused(status, fix.clone(), log.into())
         };
         let mut ran = None;
+        let mut waits = None;
         let outcome = match (state.and_then(|state| state.fix.as_ref()), &layers.waits) {
-            (Some(fix), _) => not_run(fix, state.map_or("", |state| &state.log)),
-            (None, Some(fix)) => not_run(fix, ""),
+            (Some(fix), _) => Outcome {
+                issues: state
+                    .and_then(|state| state.issue.clone())
+                    .into_iter()
+                    .collect(),
+                ..not_run(fix, state.map_or("", |state| &state.log))
+            },
+            (None, Some((wait, fix))) => {
+                waits = Some(wait.clone());
+                not_run(fix, "")
+            }
             (None, None) => {
                 let (notes, _) = self.tool.as_ref()?;
                 let selections: Vec<Selection> =
                     layers.ran.iter().map(|(of, _)| of.clone()).collect();
+                progress::on(RULE, LLVM_COV);
                 let (hits, took) = timed(|| notes.hits(&selections));
                 ran = Some(took);
                 match hits {
@@ -172,6 +185,7 @@ impl<'a> Coverage<'a> {
         // The report says of a language set aside that no file of it is tracked.
         check.language = (!is_aside).then(|| languages::name(Language::Rust));
         check.log = self.sides?.plain(&check.log);
+        check.waits = waits;
         Some(check)
     }
 
@@ -225,11 +239,16 @@ impl<'a> Coverage<'a> {
         let mut outcome = if status == Status::Pass {
             Outcome::new(status, format!("{}. {whole}", told(lines)))
         } else {
-            Outcome::refused(
-                status,
-                too_few(lines, &whole, &untested, &left_out),
-                "".into(),
-            )
+            let fix = too_few(lines, &whole, &untested, &left_out);
+            let issues = names.iter().zip(&covered).filter_map(|(name, file)| {
+                let lines = file.changed.iter();
+                let lines = lines.filter(|line| is_untested(line, &file.hits));
+                self.issue(name, &lines.map(|line| line.line).collect::<Vec<_>>(), &fix)
+            });
+            Outcome {
+                issues: issues.collect(),
+                ..Outcome::refused(status, fix.clone(), "".into())
+            }
         };
         outcome.counts = Some((lines.ran, lines.of - lines.ran));
         if status == Status::Pass && !untested.is_empty() {
@@ -246,6 +265,28 @@ impl<'a> Coverage<'a> {
             });
         }
         outcome
+    }
+
+    /// One line of the list for each file, at the first line that no test ran.
+    fn issue(&self, name: &str, lines: &[usize], fix: &Fix) -> Option<Issue> {
+        /// A new file may hold hundreds of them.
+        const QUOTED: usize = 10;
+        let first = *lines.first()?;
+        let of = if lines.len() == 1 { "line" } else { "lines" };
+        let tree = &self.sides?.change.tree;
+        let text = text(&tree.root, &tree.tracked, name).ok().flatten();
+        let text: Vec<&str> = text.as_deref().unwrap_or_default().lines().collect();
+        let quoted = lines.iter().take(QUOTED);
+        let quoted = quoted.filter_map(|line| Some(format!("{line} | {}", text.get(line - 1)?)));
+        let words = format!("no test runs {of} {}", ranges(lines.iter().copied()));
+        Some(Issue {
+            line: Some(first),
+            saw: words.clone(),
+            code: quoted.collect::<Vec<_>>().join("\n"),
+            fix: fix.write.clone(),
+            cause: fix.cause.clone(),
+            ..Issue::default().at(name).says(words)
+        })
     }
 
     /// How much of the whole project ran, which is compared with nothing.
@@ -266,7 +307,7 @@ impl<'a> Coverage<'a> {
     }
 
     /// `None` when the change edits no Shell.
-    fn shell(&self) -> Option<Check> {
+    fn shell(&self, layers: &Judged) -> Option<Check> {
         if self.shell.is_empty() {
             return None;
         }
@@ -280,8 +321,11 @@ impl<'a> Coverage<'a> {
         };
         let status = coverage_status(Pin::Absent, None, false);
         let outcome = Outcome::refused(status, fix, String::new());
+        // The first stage alone refuses on no coverage, so its list holds none either.
+        let gate = layers.waits.as_ref().map(|(wait, _)| wait.clone());
         Some(Check {
             language: Some(languages::name(Language::Shell)),
+            waits: gate.filter(|wait| matches!(wait, Wait::Gate)),
             ..outcome.check(RULE, (BASHCOV, None), self.shell.clone(), None)
         })
     }

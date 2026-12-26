@@ -51,17 +51,19 @@ fn judge(rust: &Code<Toolchain>, pin: Pin) -> Outcome {
         }
         Status::Fail => {
             let places: Vec<String> = ran.errors.iter().map(Found::place).collect();
+            let cause = "the whole project has to build, whichever change broke it";
             let fix = Fix {
                 saw: if places.is_empty() {
                     "cargo check could not build the project".into()
                 } else {
                     places.join(", ")
                 },
-                cause: "the whole project has to build, whichever change broke it".into(),
+                cause: cause.into(),
                 write: "mend each error that the log names, then run dod check again".into(),
             };
             Outcome {
                 fix: Some(fix),
+                issues: ran.errors.iter().map(|error| error.issue(cause)).collect(),
                 log: ran.log,
                 ..Outcome::new(status, "the project does not build".into())
             }

@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 use dod_core::{Finding, Pin, Status, lint_status, new_findings};
 
 use crate::check::{Code, Outcome, counts};
+use crate::issues::Issue;
 use crate::report::{Fix, Listed};
 
 pub const RULE: &str = "lint";
@@ -17,6 +18,11 @@ pub struct Found {
     /// error stand there, which may quote the code.
     pub is_named: bool,
     pub at: usize,
+    pub column: Option<usize>,
+    /// What the linter says of it, on one line.
+    pub words: String,
+    /// The code as the linter shows it.
+    pub code: String,
     pub shown: String,
 }
 
@@ -39,10 +45,28 @@ impl Found {
         format!("{check} at {file}:{}", self.at)
     }
 
+    pub fn issue(&self, cause: &str) -> Issue {
+        let Finding { check, file, .. } = &self.finding;
+        Issue {
+            file: (!file.is_empty()).then(|| file.clone()),
+            line: (self.at > 0).then_some(self.at),
+            column: self.column,
+            name: self.is_named.then(|| check.clone()),
+            words: self.words.clone(),
+            saw: self.words.clone(),
+            code: self.code.clone(),
+            cause: cause.into(),
+            fix: MEND.into(),
+            ..Issue::default()
+        }
+    }
+
     fn is(&self, other: &Self) -> bool {
         self.at == other.at && self.finding == other.finding
     }
 }
+
+const MEND: &str = "mend it, then run `dod check` again";
 
 /// What a linter gave on one side.
 pub struct Linted {
@@ -153,17 +177,29 @@ fn fail(status: Status, new: &[&Found], only_mains: &[&Found]) -> Outcome {
         .map(|found| format!("{} (under main's settings)", found.place()));
     let places: Vec<String> = own.chain(mains).collect();
     let mut write = "mend each finding that the log names, then run dod check again".to_string();
+    const LOOSER: &str = ". A setting that the change loosens does not count for the change itself";
     if !only_mains.is_empty() {
-        write.push_str(". A setting that the change loosens does not count for the change itself");
+        write.push_str(LOOSER);
     }
+    let cause = "main does not have these findings, so the change brings them";
+    let own = new.iter().map(|found| found.issue(cause));
+    let mains = only_mains.iter().map(|found| {
+        let mut issue = found.issue(cause);
+        issue.words.push_str(" (under main's settings)");
+        issue.saw.clone_from(&issue.words);
+        issue.fix.push_str(LOOSER);
+        issue
+    });
+    let issues = own.chain(mains).collect();
     let shown = new.iter().chain(only_mains);
     Outcome {
         log: shown.map(|found| found.shown.as_str()).collect(),
         fix: Some(Fix {
             saw: places.join(", "),
-            cause: "main does not have these findings, so the change brings them".into(),
+            cause: cause.into(),
             write,
         }),
+        issues,
         ..Outcome::new(
             status,
             format!("findings that main lacks: {}", places.len()),

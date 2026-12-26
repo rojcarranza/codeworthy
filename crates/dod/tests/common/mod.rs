@@ -210,28 +210,37 @@ impl Run {
 }
 
 pub fn run(at: &Path, args: &[&str], env: &[(&str, &str)]) -> Run {
-    let github = github(at);
-    answer_main(at, &github);
-    let path = std::env::var_os("PATH").unwrap();
-    let path = std::env::join_paths([github].into_iter().chain(std::env::split_paths(&path)));
-    let out = Command::new(env!("CARGO_BIN_EXE_dod"))
-        .current_dir(at)
-        .args(args)
-        .env("PATH", path.unwrap())
-        // Whoever runs the tests may have a token, and a sample names its own.
-        .env_remove("GH_TOKEN")
-        .env_remove("GITHUB_TOKEN")
-        // Cargo sets this for its tests, and it overrides a project's toolchain file.
-        .env_remove("RUSTUP_TOOLCHAIN")
-        .envs(env.iter().copied())
-        .output()
-        .unwrap();
+    let out = dod(at, args).envs(env.iter().copied()).output().unwrap();
     let mut text = String::from_utf8(out.stdout).unwrap();
     text.push_str(&String::from_utf8(out.stderr).unwrap());
     Run {
         code: out.status.code().unwrap(),
         out: text,
     }
+}
+
+/// dod as a sample starts it, where nothing of whoever runs the tests reaches it.
+pub fn dod(at: &Path, args: &[&str]) -> Command {
+    let github = github(at);
+    answer_main(at, &github);
+    let path = std::env::var_os("PATH").unwrap();
+    let path = std::env::join_paths(
+        [github.clone()]
+            .into_iter()
+            .chain(std::env::split_paths(&path)),
+    );
+    let mut dod = Command::new(env!("CARGO_BIN_EXE_dod"));
+    dod.current_dir(at)
+        .args(args)
+        .env("PATH", path.unwrap())
+        // dod keeps its last report there, and a sample's is not for whoever runs the tests.
+        .env("XDG_CACHE_HOME", github.join("cache"))
+        // Whoever runs the tests may have a token, and a sample names its own.
+        .env_remove("GH_TOKEN")
+        .env_remove("GITHUB_TOKEN")
+        // Cargo sets this for its tests, and it overrides a project's toolchain file.
+        .env_remove("RUSTUP_TOOLCHAIN");
+    dod
 }
 
 /// The release of the betterleaks here, such as `2.0.3`.

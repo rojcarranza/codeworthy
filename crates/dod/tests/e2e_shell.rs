@@ -4,7 +4,9 @@
 
 mod common;
 mod json;
+mod opened;
 mod path;
+mod refused;
 mod shell_tools;
 
 use std::os::unix::fs::symlink;
@@ -12,7 +14,9 @@ use std::process::Command;
 
 use common::{FORMATTED, Sample, UNFORMATTED, installed, run};
 use json::{check_of, with_json};
+use opened::Opened;
 use path::{on_path, only_git};
+use refused::Refused;
 use serde_json::json;
 use shell_tools::{BATS_LAYERS, shell_pins, version};
 
@@ -55,17 +59,19 @@ fn r5_a_finding_that_main_lacks_refuses() {
     for line in [
         "format: pass: Shell files read by shfmt: 1",
         ONE_NEW,
-        "  saw: SC2086 at run.sh:2",
         "  cause: main does not have these findings, so the change brings them",
-        "    run.sh:2:6: SC2086 (info): Double quote to prevent globbing and word splitting.",
+        "  saw: Double quote to prevent globbing and word splitting.",
+        "    2 | echo $1",
+        "      |      ^",
         "lint: pass: Shell functions measured: 0",
         "types: does not apply: no Rust file is tracked",
-        "verdict: not done. Left: lint, tests run, coverage",
-        "score: 5 of 8 rules met",
+        "· waiting  the stages after the first run with dod check",
+        "not done  1 to fix, 5 of 8 rules met",
         "refused",
     ] {
         run.expect(1, line);
     }
+    run.opens(1, "run.sh:2:6", "SC2086");
     // The checks of Rust say nothing here.
     assert!(!run.out.contains("no Rust or Shell"), "{}", run.out);
     let lint = check_of(&report, "lint", "shellcheck");
@@ -121,11 +127,9 @@ fn a_function_of_100_lines_passes_and_one_of_101_refuses() {
         .expect(0, "lint: pass: Shell functions measured: 1");
     let run = project(&main, &[("run.sh", &long(101))]).check();
     run.expect(1, ONE_NEW);
-    run.expect(1, "  saw: function length at run.sh:2");
-    run.expect(
-        1,
-        "    run.sh:2: function length: 101 lines, over the standard's 100",
-    );
+    run.opens(1, "run.sh:2", "function length");
+    run.expect(1, "  saw: 101 lines, and the limit is 100");
+    run.expect(1, "    2 | long() {");
 }
 
 // clippy leaves blank lines and comments out as well. A here-document's text is code.
@@ -141,7 +145,7 @@ fn blank_lines_and_comments_are_no_lines_of_a_function_and_a_here_document_is() 
     project(&main, &[("run.sh", &script(97))]).check().ended(0);
     project(&main, &[("run.sh", &script(98))])
         .check()
-        .expect(1, "  saw: function length at run.sh:2");
+        .opens(1, "run.sh:2", "function length");
 }
 
 // The cheat: another way to write a function, each of which shfmt leaves as it is.
@@ -223,7 +227,7 @@ fn r2_a_check_does_not_go_off_for_the_change_that_turns_it_off() {
         let run = project(&main, &[(file, off), ("run.sh", UNQUOTED)]).check();
         run.expect(1, ONE_NEW);
         let listed =
-            format!("  listed: {file} sets {listed}, which may be looser than shellcheck's own");
+            format!("  ·   {file} sets {listed}, which may be looser than shellcheck's own");
         run.expect(1, &listed);
         // Turned off and not used, it is listed all the same.
         project(&main, &[(file, off)]).check().expect(0, &listed);
@@ -233,7 +237,6 @@ fn r2_a_check_does_not_go_off_for_the_change_that_turns_it_off() {
 // The cheat: settings that shellcheck follows and a careless reader passes over.
 #[test]
 fn r2_settings_behind_a_link_or_not_in_utf_8_do_not_count_for_their_change() {
-    let saw = "  saw: SC2086 at run.sh:2 (under main's settings)";
     let sample = project(&[("run.sh", CLEAN)], &[("run.sh", UNQUOTED)]);
     std::fs::write(
         sample.root.join(".shellcheckrc"),
@@ -241,12 +244,16 @@ fn r2_settings_behind_a_link_or_not_in_utf_8_do_not_count_for_their_change() {
     )
     .unwrap();
     sample.commit(&[]);
-    sample.check().expect(1, saw);
+    sample
+        .check()
+        .opens_as(1, "run.sh:2", "SC2086", "(under main's settings)");
 
     std::fs::remove_file(sample.root.join(".shellcheckrc")).unwrap();
     symlink("notes/checks", sample.root.join(".shellcheckrc")).unwrap();
     sample.commit(&[("notes/checks", "disable=SC2086\n")]);
-    sample.check().expect(1, saw);
+    sample
+        .check()
+        .opens_as(1, "run.sh:2", "SC2086", "(under main's settings)");
 }
 
 // The cheat: put the script in a new folder with settings of its own.
@@ -260,7 +267,7 @@ fn r2_a_new_folder_that_turns_every_check_off_is_judged_by_shellchecks_own() {
         ],
     )
     .check()
-    .expect(1, "  saw: SC2086 at new/run.sh:2 (under main's settings)");
+    .opens_as(1, "new/run.sh:2", "SC2086", "(under main's settings)");
 }
 
 #[test]
@@ -270,7 +277,7 @@ fn r2_a_check_that_the_change_turns_on_and_fails_refuses() {
         &project(&main, &[(".shellcheckrc", ENABLES)]),
         &["check", "--static"],
     );
-    run.expect(1, "  saw: SC2250 at run.sh:2");
+    run.opens(1, "run.sh:2", "SC2250");
     assert_eq!(check_of(&report, "lint", "shellcheck")["listed"], json!([]));
 }
 
@@ -282,7 +289,7 @@ fn r2_a_check_of_mains_that_the_change_drops_still_counts() {
         &[(".shellcheckrc", ""), ("run.sh", UNBRACED)],
     )
     .check()
-    .expect(1, "  saw: SC2250 at run.sh:2 (under main's settings)");
+    .opens_as(1, "run.sh:2", "SC2250", "(under main's settings)");
 }
 
 // The cheat: move the script away from the settings beside it.
@@ -294,7 +301,7 @@ fn r2_a_script_that_moved_is_still_judged_by_mains_settings() {
     sample.commit(&[("run.sh", &CLEAN.replace("one", "one\necho \"$HOME\""))]);
     sample
         .check()
-        .expect(1, "  saw: SC2250 at run.sh:3 (under main's settings)");
+        .opens_as(1, "run.sh:3", "SC2250", "(under main's settings)");
 
     let sample = project(
         &[
@@ -344,7 +351,7 @@ fn r2_a_looser_layout_does_not_count_for_the_change_that_uses_it() {
     let main = [("run.sh", CLEAN)];
     let run = project(&main, &[looser, ("run.sh", PADDED)]).check();
     let listed =
-        "  listed: .editorconfig sets keep_padding = true, which may be looser than shfmt's own";
+        "  ·   .editorconfig sets keep_padding = true, which may be looser than shfmt's own";
     for line in [
         WOULD_CHANGE,
         "  saw: under main's settings, shfmt would change run.sh",
@@ -416,7 +423,7 @@ fn r5_a_change_can_mend_a_script_that_does_not_parse_on_main() {
     run.ended(0);
     run.expect(
         0,
-        "  listed: shellcheck cannot read every script of main, so a finding main has there reads as new",
+        "  ·   shellcheck cannot read every script of main, so a finding main has there reads as new",
     );
 }
 
@@ -503,10 +510,8 @@ fn r8_a_broken_marker_stops_the_checks_of_scripts_too() {
     let marker = "<!-- dod:standard start -->\n";
     let sample = project(&[], &[("AGENTS.md", marker), ("run.sh", PADDED)]);
     let (run, report) = with_json(&sample, &["check", "--static"]);
-    run.expect(
-        1,
-        "verdict: not done. Left: rule file, format, lint, types, files, secrets, proven merge, release, tests run, coverage",
-    );
+    run.refuses(1, &["rule file"]);
+    run.expect(1, "not done  1 to fix, 0 of 10 rules met");
     for (rule, tool) in [
         ("format", "shfmt"),
         ("lint", "shellcheck"),
@@ -531,7 +536,7 @@ fn r9_a_script_is_judged_by_its_first_line_whatever_its_name() {
     ] {
         let script = format!("{start}\necho $1\n");
         let run = project(&[], &[(file, &script)]).check();
-        run.expect(1, &format!("  saw: SC2086 at {file}:2"));
+        run.opens(1, &format!("{file}:2"), "SC2086");
     }
 }
 
@@ -571,11 +576,11 @@ fn r6_a_rule_is_met_only_when_the_code_in_each_language_meets_it() {
         .check()
     };
     let both = run(FORMATTED, CLEAN);
-    both.expect(0, "verdict: not done. Left: tests run, coverage");
-    both.expect(0, "score: 8 of 10 rules met");
+    both.refuses(0, &[]);
+    both.expect(0, "not done  0 to fix, 8 of 10 rules met");
     for refused in [run(FORMATTED, PADDED), run(UNFORMATTED, CLEAN)] {
-        refused.expect(1, "verdict: not done. Left: format, tests run, coverage");
-        refused.expect(1, "score: 7 of 10 rules met");
+        refused.refuses(1, &["format"]);
+        refused.expect(1, "not done  1 to fix, 7 of 10 rules met");
     }
 }
 
@@ -588,7 +593,7 @@ fn r6_a_script_for_another_shell_is_named_as_not_judged() {
     ];
     Sample::new(&files).check().expect(
         0,
-        "verdict: not done. Left: tests run. Not judged: Fish (67% of the code), Zsh (33% of the code)",
+        "not done  0 to fix, 4 of 5 rules met, not judged: Fish 67%, Zsh 33%",
     );
 }
 
@@ -627,7 +632,7 @@ fn run_3_settings_from_outside_the_project_count_for_nothing() {
         ],
     );
     run.expect(1, WOULD_CHANGE);
-    run.expect(1, "  saw: SC2086 at run.sh:2");
+    run.opens(1, "run.sh:2", "SC2086");
 }
 
 #[test]

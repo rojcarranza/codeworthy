@@ -4,7 +4,7 @@
 use dod_core::{Language, Pin, ToolRun};
 
 use crate::check::{Code, Outcome, Rule};
-use crate::format::{self, Formatted, quoted};
+use crate::format::{self, Change, Formatted, Part, quoted};
 use crate::pins;
 use crate::shell::{Batch, Shell, named};
 use crate::shell_settings::Tool;
@@ -41,6 +41,7 @@ fn check(shell: &Shell, batches: &[Batch]) -> Formatted {
         would_change: Vec::new(),
         is_complete: true,
         commands: Vec::new(),
+        changes: Vec::new(),
         log: String::new(),
     };
     for batch in batches {
@@ -72,10 +73,22 @@ fn check(shell: &Shell, batches: &[Batch]) -> Formatted {
             let name = batch.files.get(place);
             name.map_or(place, String::as_str).to_string()
         };
-        formatted.would_change.extend(listed.lines().map(in_change));
         // The names alone are in the list. This prints what would change, and the errors again.
         match run("-d") {
-            Ok(out) => formatted.log.push_str(&text(&out)),
+            Ok(out) => {
+                let parts = parts(&String::from_utf8_lossy(&out.stdout));
+                formatted.log.push_str(&text(&out));
+                for place in listed.lines() {
+                    let file = in_change(place);
+                    let own = parts.iter().filter(|(named, _)| in_change(named) == file);
+                    formatted.changes.push(Change {
+                        parts: own.map(|(_, part)| part.clone()).collect(),
+                        command: format!("`shfmt -w {}`", quoted(std::slice::from_ref(&file))),
+                        file: file.clone(),
+                    });
+                    formatted.would_change.push(file);
+                }
+            }
             Err(why) => return Formatted::unavailable(why),
         }
     }
@@ -84,4 +97,29 @@ fn check(shell: &Shell, batches: &[Batch]) -> Formatted {
         formatted.commands.push(format!("`shfmt -w {files}`"));
     }
     formatted
+}
+
+/// What would change in each file, as `shfmt -d` prints it. Every line of a script stands behind
+/// a space, a `+` or a `-`, so one that starts with `diff` is the title of the next file.
+fn parts(diff: &str) -> Vec<(String, Part)> {
+    let mut parts: Vec<(String, Part)> = Vec::new();
+    let mut file = String::new();
+    let mut lines = diff.lines();
+    while let Some(line) = lines.next() {
+        if line.starts_with("diff ") {
+            let names = [lines.next(), lines.next()];
+            let name = names[1].and_then(|name| name.strip_prefix("+++ "));
+            file = name.unwrap_or_default().into();
+        } else if let Some(at) = line.strip_prefix("@@ -") {
+            let start = at.split([',', ' ']).next().and_then(|at| at.parse().ok());
+            let part = Part {
+                start: start.unwrap_or(1),
+                lines: Vec::new(),
+            };
+            parts.push((file.clone(), part));
+        } else if let Some((_, part)) = parts.last_mut() {
+            part.lines.push(line.into());
+        }
+    }
+    parts
 }

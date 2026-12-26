@@ -8,6 +8,7 @@ use std::process::{Command, Stdio};
 
 use crate::cargo_config;
 use crate::files::{At, Project};
+use crate::issues::Issue;
 use crate::nextest_config;
 use crate::settings::{Mains, Settings};
 
@@ -132,6 +133,12 @@ impl Sides {
             log = log.replace(&format!("{}/", self.folder.0.join(side).display()), "");
         }
         log.replace(&format!("{}/", self.folder.0.display()), "")
+    }
+
+    pub fn plain_issues(&self, issues: &mut [Issue]) {
+        for text in issues.iter_mut().flat_map(Issue::texts) {
+            *text = self.plain(text);
+        }
     }
 }
 

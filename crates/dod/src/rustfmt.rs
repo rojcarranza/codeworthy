@@ -8,7 +8,7 @@ use std::process::Output;
 use dod_core::{Language, Pin, ToolRun};
 
 use crate::check::{Code, Outcome, Rule};
-use crate::format::{self, Formatted, quoted};
+use crate::format::{self, Change, Formatted, Part, quoted};
 use crate::pins;
 use crate::sides::Tree;
 use crate::toml_text::table;
@@ -72,6 +72,7 @@ fn check(toolchain: &Toolchain, tree: &Tree, files: &[String]) -> Formatted {
         would_change: Vec::new(),
         is_complete: true,
         commands: Vec::new(),
+        changes: Vec::new(),
         log: String::new(),
     };
     for (edition, files) in editions {
@@ -82,6 +83,7 @@ fn check(toolchain: &Toolchain, tree: &Tree, files: &[String]) -> Formatted {
                     let log = text(&out);
                     formatted.run = ToolRun::Findings;
                     formatted.is_complete &= !log.contains("error");
+                    let (log, parts) = once(&log);
                     formatted.log.push_str(&log);
                     let listed = listed(toolchain, root, &edition, &files);
                     if !listed.is_empty() {
@@ -89,6 +91,14 @@ fn check(toolchain: &Toolchain, tree: &Tree, files: &[String]) -> Formatted {
                             "`rustfmt --edition {edition}{config} {}`",
                             quoted(&listed)
                         ));
+                        formatted.changes.extend(listed.iter().map(|file| Change {
+                            file: file.clone(),
+                            parts: of_file(root, file, &parts),
+                            command: format!(
+                                "`rustfmt --edition {edition}{config} {}`",
+                                quoted(std::slice::from_ref(file))
+                            ),
+                        }));
                         formatted.would_change.extend(listed);
                     }
                 }
@@ -118,16 +128,62 @@ fn run(
         .output()
 }
 
-/// The files rustfmt would change, from the root. One it cannot read is in no list.
+/// The log with each difference once, and what would change in each file as rustfmt names it. It
+/// follows a `mod` line to a file that it was given by name too, and then prints that one twice.
+fn once(log: &str) -> (String, Vec<(String, Part)>) {
+    let mut kept = String::new();
+    let mut parts: Vec<(String, Part)> = Vec::new();
+    let mut open: Option<(String, Part)> = None;
+    let mut close = |open: &mut Option<(String, Part)>, kept: &mut String| {
+        let Some((file, part)) = open.take() else {
+            return;
+        };
+        if !parts.contains(&(file.clone(), part.clone())) {
+            let lines = part.lines.join("\n");
+            kept.push_str(&format!("Diff in {file}:{}:\n{lines}\n", part.start));
+            parts.push((file, part));
+        }
+    };
+    for line in log.lines() {
+        if let Some((file, start)) = titled(line) {
+            close(&mut open, &mut kept);
+            let lines = Vec::new();
+            open = Some((file.into(), Part { start, lines }));
+        } else if let (Some((_, part)), true) = (&mut open, line.starts_with([' ', '+', '-'])) {
+            part.lines.push(line.into());
+        } else {
+            close(&mut open, &mut kept);
+            kept.push_str(&format!("{line}\n"));
+        }
+    }
+    close(&mut open, &mut kept);
+    (kept, parts)
+}
+
+/// The file and the line in `Diff in <file>:<line>:`.
+fn titled(line: &str) -> Option<(&str, usize)> {
+    let place = line.strip_prefix("Diff in ")?.strip_suffix(':')?;
+    let (file, start) = place.rsplit_once(':')?;
+    Some((file, start.parse().ok()?))
+}
+
+fn of_file(root: &Path, file: &str, parts: &[(String, Part)]) -> Vec<Part> {
+    let path = root.join(file);
+    let own = parts.iter().filter(|(named, _)| Path::new(named) == path);
+    own.map(|(_, part)| part.clone()).collect()
+}
+
+/// The files rustfmt would change, each once and from the root. One it cannot read is in no list.
 fn listed(toolchain: &Toolchain, root: &Path, edition: &str, files: &[String]) -> Vec<String> {
     let prefix = format!("{}/", root.display());
     run(toolchain, root, edition, files, &["--files-with-diff"])
         .map(|out| {
-            String::from_utf8_lossy(&out.stdout)
-                .lines()
-                .filter_map(|line| line.strip_prefix(&prefix))
-                .map(String::from)
-                .collect()
+            let mut files: Vec<String> = Vec::new();
+            for line in String::from_utf8_lossy(&out.stdout).lines() {
+                let file = line.strip_prefix(&prefix).map(String::from);
+                files.extend(file.filter(|file| !files.contains(file)));
+            }
+            files
         })
         .unwrap_or_default()
 }

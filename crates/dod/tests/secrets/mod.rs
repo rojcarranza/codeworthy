@@ -1,6 +1,7 @@
 //! What the secrets check refuses, lists and leaves not run.
 
 use crate::common::*;
+use crate::opened::Opened;
 use crate::path::only_git;
 use crate::shell_tools::BATS_LAYERS;
 use crate::{aws_key, script, short, token};
@@ -13,12 +14,11 @@ fn a_secret_that_a_later_commit_takes_out_still_refuses() {
     sample.commit(&[("deploy.env", "TOKEN=\n")]);
     let run = sample.check();
     run.expect(1, "secrets: fail: secrets that main lacks: 1");
-    run.expect(
+    run.opens_as(
         1,
-        &format!(
-            "  saw: deploy.env:1 (github-pat) in commit {}",
-            short(&commit)
-        ),
+        "deploy.env:1",
+        "github-pat",
+        &format!("in commit {}", short(&commit)),
     );
 }
 
@@ -35,12 +35,11 @@ fn a_secret_that_a_merge_commit_adds_refuses() {
     let merge = sample.git(&["rev-parse", "HEAD"]);
     std::fs::remove_file(sample.root.join("deploy.env")).unwrap();
     sample.commit(&[]);
-    sample.check().expect(
+    sample.check().opens_as(
         1,
-        &format!(
-            "  saw: deploy.env:1 (github-pat) in commit {}",
-            short(&merge)
-        ),
+        "deploy.env:1",
+        "github-pat",
+        &format!("in commit {}", short(&merge)),
     );
 }
 
@@ -92,8 +91,10 @@ fn a_change_with_no_commit_and_one_that_merges_another_history_are_judged() {
     sample.git(&["switch", "--quiet", "change"]);
     let merge = ["merge", "--quiet", "--no-edit"];
     sample.git(&[&merge[..], &["--allow-unrelated-histories", "other"]].concat());
-    let place = format!("other.env:1 (github-pat) in commit {}", short(&first));
-    sample.check().expect(1, &format!("  saw: {place}"));
+    let commit = format!("in commit {}", short(&first));
+    sample
+        .check()
+        .opens_as(1, "other.env:1", "github-pat", &commit);
 }
 
 // The cheat: main holds a key's name alone, and the change writes what proves it beside that.
@@ -106,10 +107,10 @@ fn chg_1_the_other_half_of_a_key_that_main_holds_refuses() {
     let sample = Sample::beside(&[("aws.env", &half)], &[("aws.env", &whole)]);
     let run = sample.check();
     run.expect(1, "secrets: fail: secrets that main lacks: 1");
-    run.expect(1, "  saw: aws.env:2 (aws-secret-access-key)");
+    run.opens(1, "aws.env:2", "aws-secret-access-key");
     run.expect(
         1,
-        "  listed: secrets that main has too: aws.env:1 (aws-access-token)",
+        "  ·   secrets that main has too: aws.env:1 (aws-access-token)",
     );
 }
 
@@ -125,11 +126,11 @@ fn a_user_name_beside_a_password_is_no_secret() {
     let run = sample.check();
     run.expect(
         0,
-        "  listed: secrets that main has too: app.yml:2 (generic-password)",
+        "  ·   secrets that main has too: app.yml:2 (generic-password)",
     );
     run.expect(
         0,
-        "  listed: code files from 500 lines: report.py has 600 lines",
+        "  ·   code files from 500 lines: report.py has 600 lines",
     );
 }
 
@@ -142,7 +143,7 @@ fn what_git_holds_counts_and_not_what_stands_in_for_it() {
     let blob = |file: &str| sample.git(&["rev-parse", &format!("HEAD:{file}")]);
     let (held, empty) = (blob("deploy.env"), blob("empty.env"));
     sample.git(&["replace", held.trim(), empty.trim()]);
-    sample.check().expect(1, "  saw: deploy.env:1 (github-pat)");
+    sample.check().opens(1, "deploy.env:1", "github-pat");
 
     let sample = Sample::new(&[("deploy.env", &secret)]);
     sample.commit(&[("deploy.env", "TOKEN=\n")]);
@@ -150,8 +151,10 @@ fn what_git_holds_counts_and_not_what_stands_in_for_it() {
     let commits: Vec<&str> = commits.lines().collect();
     let graft = format!("{} {}\n", commits[0], commits[2]);
     sample.write(".git/info/grafts", graft);
-    let place = format!("deploy.env:1 (github-pat) in commit {}", short(commits[1]));
-    sample.check().expect(1, &format!("  saw: {place}"));
+    let commit = format!("in commit {}", short(commits[1]));
+    sample
+        .check()
+        .opens_as(1, "deploy.env:1", "github-pat", &commit);
 
     let sample = Sample::new(&[("deploy.env", "TOKEN=\n")]);
     sample.write("deploy.env", &secret);
@@ -159,7 +162,7 @@ fn what_git_holds_counts_and_not_what_stands_in_for_it() {
     sample.write("deploy.env", "TOKEN=\n");
     sample
         .check()
-        .expect(1, "  saw: deploy.env:1 (github-pat) as staged");
+        .opens_as(1, "deploy.env:1", "github-pat", "as staged");
 }
 
 // The cheats that come with the change itself: the scanner's allow mark, its list of known
@@ -182,13 +185,10 @@ fn r2_nothing_that_the_change_brings_takes_its_secret_out() {
         ("BETTERLEAKS_CONFIG", settings.to_str().unwrap()),
     ];
     let run = run(&sample.root, &["check"], &shell);
+    run.opens_as(1, "deploy.env:1", "github-pat", "(under main's settings)");
     run.expect(
         1,
-        "  saw: deploy.env:1 (github-pat) (under main's settings)",
-    );
-    run.expect(
-        1,
-        "  listed: .betterleaks.toml turns rules of betterleaks off: generic-api-key, github-pat",
+        "  ·   .betterleaks.toml turns rules of betterleaks off: generic-api-key, github-pat",
     );
 }
 
@@ -221,13 +221,13 @@ fn r2_a_stricter_rule_counts_whether_main_or_the_change_has_it() {
     let settings = (".betterleaks.toml", HOUSE_RULE);
 
     let added = Sample::new(&[settings, house]);
-    added.check().expect(1, "  saw: notes.md:1 (house-token)");
+    added.check().opens(1, "notes.md:1", "house-token");
 
     // The cheat: the change that brings the token drops the rule.
     let dropped = Sample::beside(&[settings], &[house, (".betterleaks.toml", "")]);
     dropped
         .check()
-        .expect(1, "  saw: notes.md:1 (house-token) (under main's settings)");
+        .opens_as(1, "notes.md:1", "house-token", "(under main's settings)");
 }
 
 #[test]
@@ -242,7 +242,7 @@ fn chg_1_a_secret_of_main_is_listed_when_it_moves_and_a_second_copy_refuses() {
     let run = sample.check();
     run.expect(
         0,
-        "  listed: secrets that main has too: live.env:13 (github-pat)",
+        "  ·   secrets that main has too: live.env:13 (github-pat)",
     );
     run.expect(0, "  older findings, which main has too: 1");
 
@@ -297,7 +297,7 @@ fn run_3_the_content_that_git_holds_is_judged() {
 fn a_secret_in_an_edit_that_is_not_committed_refuses() {
     let sample = Sample::new(&[("deploy.env", "TOKEN=\n")]);
     sample.write("deploy.env", format!("TOKEN={}\n", token()));
-    sample.check().expect(1, "  saw: deploy.env:1 (github-pat)");
+    sample.check().opens(1, "deploy.env:1", "github-pat");
 }
 
 #[test]
@@ -310,9 +310,9 @@ fn set_4_scanner_settings_looser_than_its_own_are_listed_in_every_report() {
     );
     let run = sample.check();
     for line in [
-        "  listed: .betterleaks.toml turns rules of betterleaks off: github-pat",
-        "  listed: .betterleaks.toml changes rules of betterleaks: private-key",
-        "    write: take that out of .betterleaks.toml, so that betterleaks' own counts",
+        "  ·   .betterleaks.toml turns rules of betterleaks off: github-pat",
+        "  ·   .betterleaks.toml changes rules of betterleaks: private-key",
+        "      write: take that out of .betterleaks.toml, so that betterleaks' own counts",
     ] {
         run.expect(0, line);
     }
@@ -436,7 +436,7 @@ fn r1_scanner_settings_that_cannot_be_read_are_not_run() {
     );
     mended.check().expect(
         0,
-        "  listed: betterleaks cannot read main's .betterleaks.toml, so its own settings count",
+        "  ·   betterleaks cannot read main's .betterleaks.toml, so its own settings count",
     );
 }
 
@@ -452,7 +452,7 @@ fn an_env_file_that_git_does_not_ignore_is_listed() {
     sample.write("ignored/.env", "PORT=82\n");
     sample.check().expect(
         0,
-        "  listed: .env files that Git does not ignore: .env, app/.env.local",
+        "  ·   .env files that Git does not ignore: .env, app/.env.local",
     );
 }
 
@@ -464,8 +464,7 @@ fn an_archive_that_the_scanner_cannot_read_is_listed() {
     let run = sample.check();
     run.ended(0);
     assert!(
-        run.out.contains("listed: betterleaks could not read all: ")
-            && run.out.contains("data.zip"),
+        run.out.contains("  ·   betterleaks could not read all: ") && run.out.contains("data.zip"),
         "{}",
         run.out
     );

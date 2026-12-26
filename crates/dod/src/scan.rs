@@ -34,6 +34,15 @@ impl Secret {
         format!("{file}{} ({check})", self.at)
     }
 
+    /// Its file, with its name in an archive, and its line. A file may be the secret as a whole.
+    pub fn at(&self) -> (String, Option<usize>) {
+        let (within, line) = match self.at.rsplit_once(':') {
+            Some((within, line)) if line.parse::<usize>().is_ok() => (within, line.parse().ok()),
+            _ => (self.at.as_str(), None),
+        };
+        (format!("{}{within}", self.finding.file), line)
+    }
+
     /// The file it stands in, the secret, and all that the file holds.
     fn of(raw: &Raw, folder: &ScanFolder) -> Result<(File, Self, Vec<u8>), String> {
         let path = &raw.location.path;

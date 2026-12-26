@@ -35,14 +35,14 @@ dod check
 ```
 
 It builds the project and runs its tests, so use it only on code you trust.
-The first run usually refuses and says how to fix each gap, as in this excerpt:
+The first run usually refuses and lists what to fix, as in this excerpt.
+The arrow keys move through the list:
 
 ```text
-format: fail: rustfmt would change or cannot read the code
-  saw: rustfmt would change src/lib.rs
-  write: run `rustfmt --edition 2024 ./src/lib.rs`
+✗ format  1 to fix
+   1  src/lib.rs:1  rustfmt would lay this out differently
 
-verdict: not done. Left: format, tests run
+not done  1 to fix, 7 of 10 rules met
 ```
 
 [Set up a project](docs/usage.md) takes you from there to a pass.
@@ -55,6 +55,7 @@ verdict: not done. Left: format, tests run
 | `dod check --static` | Gives a quicker answer without the tests, which is not enough to merge |
 | `dod report` | Prints the same report and never refuses |
 | `dod release <tag>` | Judges the checked-out commit as the release of that tag |
+| `dod show [<part>]` | Opens an issue, a rule or a file of the last report |
 | `dod prop <file or folder>...` | Runs Shell property tests, each on 256 generated texts |
 | `dod block` | Prints the standard's text for your `AGENTS.md` |
 

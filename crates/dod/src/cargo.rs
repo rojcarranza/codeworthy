@@ -87,6 +87,7 @@ struct Span {
     byte_start: usize,
     byte_end: usize,
     line_start: usize,
+    column_start: usize,
     is_primary: bool,
     text: Vec<Text>,
     expansion: Option<Box<Expansion>>,
@@ -342,7 +343,8 @@ fn read(
         }
         let span = span.map(|span| outermost(span, workspace, tree));
         let is_named = message.code.is_some();
-        let check = message.code.map_or(message.message, |code| code.code);
+        let words = message.message;
+        let check = message.code.map_or_else(|| words.clone(), |code| code.code);
         let file = span.as_ref().map_or(String::new(), |span| {
             named(&span.file_name, workspace, tree)
         });
@@ -351,6 +353,7 @@ fn read(
             continue;
         }
         let text = span.as_ref().and_then(|span| span.text.first());
+        let shown = message.rendered.unwrap_or_default();
         let found = Found {
             finding: Finding {
                 check,
@@ -359,7 +362,11 @@ fn read(
             },
             is_named,
             at: span.as_ref().map_or(0, |span| span.line_start),
-            shown: message.rendered.unwrap_or_default(),
+            column: span.as_ref().map(|span| span.column_start),
+            // An error of cargo's own may have more than one line.
+            words: words.lines().next().unwrap_or_default().into(),
+            code: excerpt(&shown),
+            shown,
         };
         if is_error {
             failed.push_str(&found.shown);
@@ -382,6 +389,34 @@ fn read(
     } else {
         failed
     });
+}
+
+/// The code that the compiler shows and what it says beside it, without the lines that the issue
+/// gives by itself and those on where a lint was turned on.
+fn excerpt(rendered: &str) -> String {
+    const LEFT_OUT: [&str; 4] = [
+        "= help: for further information visit",
+        "= note: `#[",
+        "= note: `-",
+        "= note: requested on the command line",
+    ];
+    let lines = rendered.trim_end().lines().skip(1);
+    let is_kept = |line: &&str| {
+        let line = line.trim_start();
+        !LEFT_OUT.iter().any(|start| line.starts_with(start))
+    };
+    let mut lines: Vec<&str> = lines.filter(is_kept).collect();
+    if lines
+        .first()
+        .is_some_and(|line| line.trim_start().starts_with("--> "))
+    {
+        lines.remove(0);
+    }
+    let is_empty = |line: &&str| matches!(line.trim(), "" | "|");
+    let start = lines.iter().take_while(|line| is_empty(line)).count();
+    let end = lines.iter().rev().take_while(|line| is_empty(line)).count();
+    let last = lines.len() - end;
+    lines.get(start..last).unwrap_or_default().join("\n")
 }
 
 /// Clippy takes its flags from variables of its own, which a build script can set for its package

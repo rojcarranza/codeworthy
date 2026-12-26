@@ -16,6 +16,7 @@ mod function_lines;
 mod github;
 mod hidden;
 mod included;
+mod issues;
 mod languages;
 mod layer_table;
 mod levels;
@@ -27,6 +28,7 @@ mod nextest_config;
 mod notes;
 mod pins;
 mod programs;
+mod progress;
 mod prop;
 mod proptest;
 mod proven_merge;
@@ -36,9 +38,11 @@ mod rule_file;
 mod runners;
 mod rust_lines;
 mod rustfmt;
+mod saved;
 mod scan;
 mod scan_folders;
 mod scanner_settings;
+mod screen;
 mod secrets;
 mod settings;
 mod shell;
@@ -47,11 +51,13 @@ mod shellcheck;
 mod shfmt;
 mod sides;
 mod standard;
+mod terminal;
 mod tests_run;
 mod toml_text;
 mod toolchain;
 mod types;
 mod versions;
+mod view;
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -61,13 +67,18 @@ use dod_core::{File, Language};
 
 use check::Code;
 use hidden::Hidden;
+use progress::Progress;
 use proven_merge::Standing;
-use report::{Check, Fix};
+use report::{Check, Fix, Report};
+use saved::State;
 use shell::Shell;
+use terminal::{Line, Look, Paper};
 use toolchain::Toolchain;
+use view::View;
 
 const USAGE: &str = "usage: dod check [--static] [--json <file>], dod report [--json <file>], \
-                     dod release <tag>, dod prop <file or folder>..., or dod block";
+                     dod release <tag>, \
+                     dod show [<number, rule, file, noted, rules or all>], dod prop <file or folder>..., or dod block";
 /// The run could not judge, which is neither a pass nor a refusal.
 const COULD_NOT_JUDGE: u8 = 2;
 
@@ -76,6 +87,14 @@ fn main() -> ExitCode {
     if args == ["block"] {
         print!("{}", standard::BLOCK);
         return ExitCode::SUCCESS;
+    }
+    if let Some((command, part)) = args.split_first()
+        && command == "show"
+        && !part
+            .iter()
+            .any(|word| word.to_string_lossy().starts_with("--"))
+    {
+        return show(part);
     }
     let code = if let Some(tag) = tag(&args) {
         judge_tag(tag)
@@ -102,6 +121,63 @@ fn tag(args: &[OsString]) -> Option<&str> {
     match args {
         [command, tag] if command == "release" => tag.to_str().filter(|tag| !tag.starts_with('-')),
         _ => None,
+    }
+}
+
+/// Opens a part of the last report, and judges nothing.
+fn show(part: &[OsString]) -> ExitCode {
+    // A rule's name may be two words, such as `tests run`.
+    let part: Vec<_> = part.iter().map(|word| word.to_string_lossy()).collect();
+    let part = part.join(" ");
+    let last = files::Project::open().and_then(|project| Ok((saved::last(&project)?, project)));
+    let ((report, changed), project) = match last {
+        Ok(last) => last,
+        Err(why) => {
+            eprintln!("{why}");
+            return ExitCode::from(COULD_NOT_JUDGE);
+        }
+    };
+    let paper = Paper::of_output();
+    let view = View {
+        report: &report,
+        width: paper.width,
+    };
+    let mut lines = Vec::new();
+    if let Some(changed) = &changed {
+        lines.extend([Line::new(changed, Look::Yellow), Line::default()]);
+    }
+    let has_screen = part.is_empty()
+        && paper.has_keys
+        && screen::open(&report, changed.as_deref(), &project.root, paper.color).is_ok();
+    match view.show(&part) {
+        Ok(_) if has_screen => lines.extend(view.short()),
+        Ok(shown) => lines.extend(shown),
+        Err(unknown) => {
+            eprintln!("{}", unknown.0);
+            return ExitCode::from(COULD_NOT_JUDGE);
+        }
+    }
+    paper.print(&lines);
+    ExitCode::SUCCESS
+}
+
+/// Keeps the report for `dod show`, and prints as much of it as the output takes.
+fn tell(project: &files::Project, report: Report, state: State) {
+    let paper = Paper::of_output();
+    let (report, kept) = saved::save(project, report, state);
+    let view = View {
+        report: &report,
+        width: paper.width,
+    };
+    if let Err(why) = kept {
+        paper.print(&view.whole());
+        eprintln!("dod show cannot open this report, so all of it is above: {why}");
+    } else if paper.width.is_none() {
+        paper.print(&view.whole());
+    } else if paper.has_keys && screen::open(&report, None, &project.root, paper.color).is_ok() {
+        paper.print(&view.short());
+    } else {
+        paper.print(&view.numbered());
     }
 }
 
@@ -148,12 +224,15 @@ fn parse(args: &[OsString]) -> Option<Asked<'_>> {
 }
 
 fn judge(asked: &Asked) -> Result<u8, String> {
+    let progress = Progress::start();
     let project = files::Project::open()?;
+    let state = State::of(&project)?;
     let json = asked
         .json
         .map(|file| outside(&project.root, file))
         .transpose()?;
     let tracked = project.tracked()?;
+    progress::on(proven_merge::RULE, "GitHub");
     let mut host = github::ask(&project);
     let standing = Standing::of(&host.releases);
     let holds = proven_merge::holds(&project, &host);
@@ -163,12 +242,14 @@ fn judge(asked: &Asked) -> Result<u8, String> {
         _ => project.main(host.branch.as_deref()),
     };
     let files = languages::read(&project.root, &tracked);
+    progress::expect(at_most(&files, asked));
     let (rule_file, stop) = match standing.stop() {
         Some(why) => (
-            Check::stopped(rule_file::RULE, None, "dod", &why),
+            Check::refused(rule_file::RULE, None, "dod", &why),
             Some(why),
         ),
         None => {
+            progress::on(rule_file::RULE, "dod");
             let (check, broken) = rule_file::check(&project.root, &tracked, standing.age);
             (check, broken.then(rule_file::stop))
         }
@@ -201,30 +282,54 @@ fn judge(asked: &Asked) -> Result<u8, String> {
         only_static: asked.only_static,
         code,
     };
-    let report = report::Report::new(run, checks);
+    let report = report::Report::new(run, checks, None);
     if let Some(file) = json {
         std::fs::write(&file, report.json())
             .map_err(|why| format!("{} cannot be written: {why}", file.display()))?;
     }
-    print!("{}", report.text());
+    drop(progress);
+    tell(&project, report, state);
     Ok(code)
 }
 
 fn judge_tag(tag: &str) -> Result<u8, String> {
+    let progress = Progress::start();
     let project = files::Project::open()?;
+    let state = State::of(&project)?;
     let tracked = project.tracked()?;
     let standing = Standing::of(&github::releases(&mut Vec::new()));
     let checks = match standing.stop().or_else(|| standing.unknown()) {
-        Some(why) => vec![Check::stopped(release::RULE, None, "dod", &why)],
+        Some(why) => vec![Check::refused(release::RULE, None, "dod", &why)],
         None => release::tag(&project, &tracked, tag)?,
     };
     let code = report::code(&checks);
-    let uncommitted = project.uncommitted()?;
-    print!(
-        "{}",
-        report::release_text(checks, project.commit().as_deref(), uncommitted)
-    );
+    let run = report::Run {
+        commit: project.commit(),
+        main: None,
+        uncommitted: project.uncommitted()?,
+        lines: std::collections::BTreeMap::new(),
+        standing,
+        answers: Vec::new(),
+        only_static: false,
+        code,
+    };
+    let report = Report::new(run, checks, Some(tag));
+    drop(progress);
+    tell(&project, report, state);
     Ok(code)
+}
+
+/// How many checks this run may start.
+fn at_most(files: &[File], asked: &Asked) -> usize {
+    let holds = |language: Language| usize::from(files.iter().any(|file| language.holds(file)));
+    // Proven merge, the rule file, files, secrets and release are about no language.
+    let first = 5 + 3 * holds(Language::Rust) + 3 * holds(Language::Shell);
+    // The layers of the tests, and the coverage of Rust.
+    let layers = match asked.only_static {
+        true => 0,
+        false => 3 + holds(Language::Rust),
+    };
+    first + layers
 }
 
 struct Judged {
@@ -304,10 +409,13 @@ fn judged(
         ));
     } else {
         let contents = contents::Contents::read(project, main)?;
+        progress::on(limits::RULE.0, limits::RULE.1);
         checks.push(limits::check(project, &contents)?);
+        progress::on(secrets::RULE.0, secrets::RULE.1);
         let (secrets, seen) = secrets::check(project, &contents, files)?;
         checks.push(secrets);
         hidden = seen;
+        progress::on(release::RULE, "dod");
         checks.extend(release::check(project, tracked, main)?);
         let coverage = coverage::Coverage::gather(&coverage::Project {
             root: &project.root,
