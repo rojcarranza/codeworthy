@@ -14,3 +14,12 @@ A project whose `VISION.md` says `Size: small` has that one document.
 - A piece is done when its row in the build plan is marked `[x]`, its check passes, and `sh scripts/proofs.sh` accepts every rule it names. Never claim more than that output shows.
 - Only the owner drops or changes a rule to prove, by merging a pull request with documents alone.
 - Never edit this section, `scripts/plan-first.sh`, `scripts/proofs.sh` or `.github/workflows/plan-first.yml` to get past a refusal.
+
+## README
+
+`README.md` tells a first-time reader what dod is, why it exists and how to start.
+It is no record of what was built.
+
+- Put a new detail in its own document: how to use dod in `docs/usage.md`, what a pass misses in `docs/pass-leaves-out.md`, how a check decides in `docs/design/checks.md`. List a new document in `docs/README.md`.
+- Change `README.md` only when a line in it is no longer true, or when a command is added, changed or removed. Correct that line, and add no paragraph.
+- Keep it to 500 words, as `wc -w README.md` counts them.
