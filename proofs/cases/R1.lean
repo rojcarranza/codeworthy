@@ -2,8 +2,10 @@ import Rules.R1
 /-
 One case a line:
   gate <status>...            the exit code for these results
-  format <pin> <run> <path>...  the format result for these tracked files
+  tool <pin> <run> <path>...  the result of Format or Types for these tracked files
+  lint <pin> <own findings> <main's findings> <main> <path>...  the result of Lint
   pin <found> <sources>       how the version found stands against the pin files
+A finding is <check>:<file>:<line text>, and a list of them is split by `,`.
 -/
 open Judge
 
@@ -35,6 +37,17 @@ def pin : String → IO Pin
   | "absent" => pure .absent
   | word => throw <| IO.userError s!"no pin state is named {word}"
 
+def finding (word : String) : IO Finding :=
+  match word.splitOn ":" with
+  | [check, file, line] => pure { check, file, line }
+  | _ => throw <| IO.userError s!"no finding reads {word}"
+
+/-- `?` is a side whose findings are not known, and `-` one with none. -/
+def findings : String → IO (Option (List Finding))
+  | "?" => pure none
+  | "-" => pure (some [])
+  | word => return some (← (word.splitOn ",").mapM finding)
+
 /-- `-` is no version. -/
 def found (word : String) : Option String := if word = "-" then none else some word
 
@@ -50,8 +63,10 @@ def pinName : Pin → String
 def answer (line : String) : IO String := do
   match (line.splitOn " ").filter (· ≠ "") with
   | "gate" :: words => return toString (exitCode (← words.mapM status))
-  | "format" :: state :: run :: tracked =>
-    return name (formatStatus tracked (← pin state) (← started run))
+  | "lint" :: state :: own :: mains :: main :: tracked =>
+    return name (lintStatus tracked (← pin state) (← findings own) (← findings mains) (← findings main))
+  | "tool" :: state :: run :: tracked =>
+    return name (toolStatus tracked (← pin state) (← started run))
   | ["pin", version, pins] => return pinName (pinState (sources pins) (found version))
   | _ => throw <| IO.userError s!"no case reads {line}"
 

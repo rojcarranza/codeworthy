@@ -3,7 +3,7 @@ import Rules.Judge
 /-
 R6: the report says done exactly when every rule that applies was met by a check that ran, and
 never by a stated line alone.
-Covers `done`, `score` and `format_status` in `crates/core/src/lib.rs`: the verdict is done exactly
+Covers `done`, `score` and `tool_status` in `crates/core/src/lib.rs`: the verdict is done exactly
 when every result is a pass or a rule set aside, so never with a stated one; the score is full
 exactly then; and the format check reads as pass only after a clean run.
 -/
@@ -15,7 +15,7 @@ theorem R6 :
     (∀ results : List Status, done results = true → Status.stated ∉ results) ∧
     (∀ results : List Status, done results = true ↔ (score results).1 = (score results).2) ∧
     (∀ (tracked : List String) (pin : Pin) (run : Option ToolRun),
-      formatStatus tracked pin run = Status.pass → run = some ToolRun.clean) := by
+      toolStatus tracked pin run = Status.pass → run = some ToolRun.clean) := by
   have exact : ∀ results : List Status,
       done results = true ↔ ∀ status ∈ results, status = Status.pass ∨ status = Status.doesNotApply := by
     intro results
@@ -48,7 +48,7 @@ theorem R6 :
     have met := (exact results).mp finished _ member
     simp at met
   · intro tracked pin run passed
-    unfold formatStatus at passed
+    unfold toolStatus at passed
     split at passed
     · split at passed
       · split at passed <;> first | rfl | contradiction

@@ -1,9 +1,18 @@
+mod cargo;
+mod cargo_config;
 mod files;
 mod format;
 mod languages;
+mod levels;
+mod lint;
 mod pins;
 mod report;
+mod rust;
 mod rustfmt;
+mod settings;
+mod sides;
+mod toolchain;
+mod types;
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -50,10 +59,16 @@ fn judge(json: Option<&Path>) -> Result<u8, String> {
     let project = files::Project::open()?;
     let json = json.map(|file| outside(&project.root, file)).transpose()?;
     let tracked = project.tracked()?;
-    let checks = vec![format::rust(&project.root, &tracked)];
+    let main = project.main();
+    let rust = gather(&project, &tracked, &main)?;
+    let checks: Vec<_> = [format::RULE, lint::RULE, types::RULE]
+        .iter()
+        .map(|rule| rule.check(&tracked, rust.as_ref()))
+        .collect();
     let results: Vec<_> = checks.iter().map(|check| check.status).collect();
     let run = report::Run {
         commit: project.commit(),
+        main: main.ok(),
         uncommitted: project.uncommitted()?,
         lines: languages::lines(&project.root, &tracked),
     };
@@ -64,6 +79,24 @@ fn judge(json: Option<&Path>) -> Result<u8, String> {
     }
     print!("{}", report.text());
     Ok(exit_code(&results))
+}
+
+/// The two sides of a project with Rust files. One without needs no copy and no tool.
+fn gather(
+    project: &files::Project,
+    tracked: &[String],
+    main: &Result<String, String>,
+) -> Result<Option<rust::Rust>, String> {
+    let files = rust::only_rust(tracked.iter().cloned());
+    if files.is_empty() {
+        return Ok(None);
+    }
+    Ok(Some(rust::Rust {
+        tracked: tracked.to_vec(),
+        files,
+        sides: sides::Sides::open(project, tracked, main)?,
+        toolchain: toolchain::Toolchain::of(&project.root),
+    }))
 }
 
 /// dod writes none of the project's files, so the JSON has to go elsewhere.

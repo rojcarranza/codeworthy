@@ -1,0 +1,669 @@
+new - -
+new - k:a.rs:x
+new - k:a.rs:y
+new - k:b.rs:x
+new - j:a.rs:x
+new - k:a.rs:x,k:a.rs:x
+new - k:a.rs:x,k:a.rs:y
+new - k:a.rs:x,k:b.rs:x
+new - k:a.rs:x,j:a.rs:x
+new - k:a.rs:y,k:a.rs:x
+new - k:a.rs:y,k:a.rs:y
+new - k:a.rs:y,k:b.rs:x
+new - k:a.rs:y,j:a.rs:x
+new - k:b.rs:x,k:a.rs:x
+new - k:b.rs:x,k:a.rs:y
+new - k:b.rs:x,k:b.rs:x
+new - k:b.rs:x,j:a.rs:x
+new - j:a.rs:x,k:a.rs:x
+new - j:a.rs:x,k:a.rs:y
+new - j:a.rs:x,k:b.rs:x
+new - j:a.rs:x,j:a.rs:x
+new k:a.rs:x -
+new k:a.rs:x k:a.rs:x
+new k:a.rs:x k:a.rs:y
+new k:a.rs:x k:b.rs:x
+new k:a.rs:x j:a.rs:x
+new k:a.rs:x k:a.rs:x,k:a.rs:x
+new k:a.rs:x k:a.rs:x,k:a.rs:y
+new k:a.rs:x k:a.rs:x,k:b.rs:x
+new k:a.rs:x k:a.rs:x,j:a.rs:x
+new k:a.rs:x k:a.rs:y,k:a.rs:x
+new k:a.rs:x k:a.rs:y,k:a.rs:y
+new k:a.rs:x k:a.rs:y,k:b.rs:x
+new k:a.rs:x k:a.rs:y,j:a.rs:x
+new k:a.rs:x k:b.rs:x,k:a.rs:x
+new k:a.rs:x k:b.rs:x,k:a.rs:y
+new k:a.rs:x k:b.rs:x,k:b.rs:x
+new k:a.rs:x k:b.rs:x,j:a.rs:x
+new k:a.rs:x j:a.rs:x,k:a.rs:x
+new k:a.rs:x j:a.rs:x,k:a.rs:y
+new k:a.rs:x j:a.rs:x,k:b.rs:x
+new k:a.rs:x j:a.rs:x,j:a.rs:x
+new k:a.rs:y -
+new k:a.rs:y k:a.rs:x
+new k:a.rs:y k:a.rs:y
+new k:a.rs:y k:b.rs:x
+new k:a.rs:y j:a.rs:x
+new k:a.rs:y k:a.rs:x,k:a.rs:x
+new k:a.rs:y k:a.rs:x,k:a.rs:y
+new k:a.rs:y k:a.rs:x,k:b.rs:x
+new k:a.rs:y k:a.rs:x,j:a.rs:x
+new k:a.rs:y k:a.rs:y,k:a.rs:x
+new k:a.rs:y k:a.rs:y,k:a.rs:y
+new k:a.rs:y k:a.rs:y,k:b.rs:x
+new k:a.rs:y k:a.rs:y,j:a.rs:x
+new k:a.rs:y k:b.rs:x,k:a.rs:x
+new k:a.rs:y k:b.rs:x,k:a.rs:y
+new k:a.rs:y k:b.rs:x,k:b.rs:x
+new k:a.rs:y k:b.rs:x,j:a.rs:x
+new k:a.rs:y j:a.rs:x,k:a.rs:x
+new k:a.rs:y j:a.rs:x,k:a.rs:y
+new k:a.rs:y j:a.rs:x,k:b.rs:x
+new k:a.rs:y j:a.rs:x,j:a.rs:x
+new k:b.rs:x -
+new k:b.rs:x k:a.rs:x
+new k:b.rs:x k:a.rs:y
+new k:b.rs:x k:b.rs:x
+new k:b.rs:x j:a.rs:x
+new k:b.rs:x k:a.rs:x,k:a.rs:x
+new k:b.rs:x k:a.rs:x,k:a.rs:y
+new k:b.rs:x k:a.rs:x,k:b.rs:x
+new k:b.rs:x k:a.rs:x,j:a.rs:x
+new k:b.rs:x k:a.rs:y,k:a.rs:x
+new k:b.rs:x k:a.rs:y,k:a.rs:y
+new k:b.rs:x k:a.rs:y,k:b.rs:x
+new k:b.rs:x k:a.rs:y,j:a.rs:x
+new k:b.rs:x k:b.rs:x,k:a.rs:x
+new k:b.rs:x k:b.rs:x,k:a.rs:y
+new k:b.rs:x k:b.rs:x,k:b.rs:x
+new k:b.rs:x k:b.rs:x,j:a.rs:x
+new k:b.rs:x j:a.rs:x,k:a.rs:x
+new k:b.rs:x j:a.rs:x,k:a.rs:y
+new k:b.rs:x j:a.rs:x,k:b.rs:x
+new k:b.rs:x j:a.rs:x,j:a.rs:x
+new j:a.rs:x -
+new j:a.rs:x k:a.rs:x
+new j:a.rs:x k:a.rs:y
+new j:a.rs:x k:b.rs:x
+new j:a.rs:x j:a.rs:x
+new j:a.rs:x k:a.rs:x,k:a.rs:x
+new j:a.rs:x k:a.rs:x,k:a.rs:y
+new j:a.rs:x k:a.rs:x,k:b.rs:x
+new j:a.rs:x k:a.rs:x,j:a.rs:x
+new j:a.rs:x k:a.rs:y,k:a.rs:x
+new j:a.rs:x k:a.rs:y,k:a.rs:y
+new j:a.rs:x k:a.rs:y,k:b.rs:x
+new j:a.rs:x k:a.rs:y,j:a.rs:x
+new j:a.rs:x k:b.rs:x,k:a.rs:x
+new j:a.rs:x k:b.rs:x,k:a.rs:y
+new j:a.rs:x k:b.rs:x,k:b.rs:x
+new j:a.rs:x k:b.rs:x,j:a.rs:x
+new j:a.rs:x j:a.rs:x,k:a.rs:x
+new j:a.rs:x j:a.rs:x,k:a.rs:y
+new j:a.rs:x j:a.rs:x,k:b.rs:x
+new j:a.rs:x j:a.rs:x,j:a.rs:x
+new k:a.rs:x,k:a.rs:x -
+new k:a.rs:x,k:a.rs:x k:a.rs:x
+new k:a.rs:x,k:a.rs:x k:a.rs:y
+new k:a.rs:x,k:a.rs:x k:b.rs:x
+new k:a.rs:x,k:a.rs:x j:a.rs:x
+new k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x
+new k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y
+new k:a.rs:x,k:a.rs:x k:a.rs:x,k:b.rs:x
+new k:a.rs:x,k:a.rs:x k:a.rs:x,j:a.rs:x
+new k:a.rs:x,k:a.rs:x k:a.rs:y,k:a.rs:x
+new k:a.rs:x,k:a.rs:x k:a.rs:y,k:a.rs:y
+new k:a.rs:x,k:a.rs:x k:a.rs:y,k:b.rs:x
+new k:a.rs:x,k:a.rs:x k:a.rs:y,j:a.rs:x
+new k:a.rs:x,k:a.rs:x k:b.rs:x,k:a.rs:x
+new k:a.rs:x,k:a.rs:x k:b.rs:x,k:a.rs:y
+new k:a.rs:x,k:a.rs:x k:b.rs:x,k:b.rs:x
+new k:a.rs:x,k:a.rs:x k:b.rs:x,j:a.rs:x
+new k:a.rs:x,k:a.rs:x j:a.rs:x,k:a.rs:x
+new k:a.rs:x,k:a.rs:x j:a.rs:x,k:a.rs:y
+new k:a.rs:x,k:a.rs:x j:a.rs:x,k:b.rs:x
+new k:a.rs:x,k:a.rs:x j:a.rs:x,j:a.rs:x
+new k:a.rs:x,k:a.rs:y -
+new k:a.rs:x,k:a.rs:y k:a.rs:x
+new k:a.rs:x,k:a.rs:y k:a.rs:y
+new k:a.rs:x,k:a.rs:y k:b.rs:x
+new k:a.rs:x,k:a.rs:y j:a.rs:x
+new k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x
+new k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y
+new k:a.rs:x,k:a.rs:y k:a.rs:x,k:b.rs:x
+new k:a.rs:x,k:a.rs:y k:a.rs:x,j:a.rs:x
+new k:a.rs:x,k:a.rs:y k:a.rs:y,k:a.rs:x
+new k:a.rs:x,k:a.rs:y k:a.rs:y,k:a.rs:y
+new k:a.rs:x,k:a.rs:y k:a.rs:y,k:b.rs:x
+new k:a.rs:x,k:a.rs:y k:a.rs:y,j:a.rs:x
+new k:a.rs:x,k:a.rs:y k:b.rs:x,k:a.rs:x
+new k:a.rs:x,k:a.rs:y k:b.rs:x,k:a.rs:y
+new k:a.rs:x,k:a.rs:y k:b.rs:x,k:b.rs:x
+new k:a.rs:x,k:a.rs:y k:b.rs:x,j:a.rs:x
+new k:a.rs:x,k:a.rs:y j:a.rs:x,k:a.rs:x
+new k:a.rs:x,k:a.rs:y j:a.rs:x,k:a.rs:y
+new k:a.rs:x,k:a.rs:y j:a.rs:x,k:b.rs:x
+new k:a.rs:x,k:a.rs:y j:a.rs:x,j:a.rs:x
+new k:a.rs:x,k:b.rs:x -
+new k:a.rs:x,k:b.rs:x k:a.rs:x
+new k:a.rs:x,k:b.rs:x k:a.rs:y
+new k:a.rs:x,k:b.rs:x k:b.rs:x
+new k:a.rs:x,k:b.rs:x j:a.rs:x
+new k:a.rs:x,k:b.rs:x k:a.rs:x,k:a.rs:x
+new k:a.rs:x,k:b.rs:x k:a.rs:x,k:a.rs:y
+new k:a.rs:x,k:b.rs:x k:a.rs:x,k:b.rs:x
+new k:a.rs:x,k:b.rs:x k:a.rs:x,j:a.rs:x
+new k:a.rs:x,k:b.rs:x k:a.rs:y,k:a.rs:x
+new k:a.rs:x,k:b.rs:x k:a.rs:y,k:a.rs:y
+new k:a.rs:x,k:b.rs:x k:a.rs:y,k:b.rs:x
+new k:a.rs:x,k:b.rs:x k:a.rs:y,j:a.rs:x
+new k:a.rs:x,k:b.rs:x k:b.rs:x,k:a.rs:x
+new k:a.rs:x,k:b.rs:x k:b.rs:x,k:a.rs:y
+new k:a.rs:x,k:b.rs:x k:b.rs:x,k:b.rs:x
+new k:a.rs:x,k:b.rs:x k:b.rs:x,j:a.rs:x
+new k:a.rs:x,k:b.rs:x j:a.rs:x,k:a.rs:x
+new k:a.rs:x,k:b.rs:x j:a.rs:x,k:a.rs:y
+new k:a.rs:x,k:b.rs:x j:a.rs:x,k:b.rs:x
+new k:a.rs:x,k:b.rs:x j:a.rs:x,j:a.rs:x
+new k:a.rs:x,j:a.rs:x -
+new k:a.rs:x,j:a.rs:x k:a.rs:x
+new k:a.rs:x,j:a.rs:x k:a.rs:y
+new k:a.rs:x,j:a.rs:x k:b.rs:x
+new k:a.rs:x,j:a.rs:x j:a.rs:x
+new k:a.rs:x,j:a.rs:x k:a.rs:x,k:a.rs:x
+new k:a.rs:x,j:a.rs:x k:a.rs:x,k:a.rs:y
+new k:a.rs:x,j:a.rs:x k:a.rs:x,k:b.rs:x
+new k:a.rs:x,j:a.rs:x k:a.rs:x,j:a.rs:x
+new k:a.rs:x,j:a.rs:x k:a.rs:y,k:a.rs:x
+new k:a.rs:x,j:a.rs:x k:a.rs:y,k:a.rs:y
+new k:a.rs:x,j:a.rs:x k:a.rs:y,k:b.rs:x
+new k:a.rs:x,j:a.rs:x k:a.rs:y,j:a.rs:x
+new k:a.rs:x,j:a.rs:x k:b.rs:x,k:a.rs:x
+new k:a.rs:x,j:a.rs:x k:b.rs:x,k:a.rs:y
+new k:a.rs:x,j:a.rs:x k:b.rs:x,k:b.rs:x
+new k:a.rs:x,j:a.rs:x k:b.rs:x,j:a.rs:x
+new k:a.rs:x,j:a.rs:x j:a.rs:x,k:a.rs:x
+new k:a.rs:x,j:a.rs:x j:a.rs:x,k:a.rs:y
+new k:a.rs:x,j:a.rs:x j:a.rs:x,k:b.rs:x
+new k:a.rs:x,j:a.rs:x j:a.rs:x,j:a.rs:x
+new k:a.rs:y,k:a.rs:x -
+new k:a.rs:y,k:a.rs:x k:a.rs:x
+new k:a.rs:y,k:a.rs:x k:a.rs:y
+new k:a.rs:y,k:a.rs:x k:b.rs:x
+new k:a.rs:y,k:a.rs:x j:a.rs:x
+new k:a.rs:y,k:a.rs:x k:a.rs:x,k:a.rs:x
+new k:a.rs:y,k:a.rs:x k:a.rs:x,k:a.rs:y
+new k:a.rs:y,k:a.rs:x k:a.rs:x,k:b.rs:x
+new k:a.rs:y,k:a.rs:x k:a.rs:x,j:a.rs:x
+new k:a.rs:y,k:a.rs:x k:a.rs:y,k:a.rs:x
+new k:a.rs:y,k:a.rs:x k:a.rs:y,k:a.rs:y
+new k:a.rs:y,k:a.rs:x k:a.rs:y,k:b.rs:x
+new k:a.rs:y,k:a.rs:x k:a.rs:y,j:a.rs:x
+new k:a.rs:y,k:a.rs:x k:b.rs:x,k:a.rs:x
+new k:a.rs:y,k:a.rs:x k:b.rs:x,k:a.rs:y
+new k:a.rs:y,k:a.rs:x k:b.rs:x,k:b.rs:x
+new k:a.rs:y,k:a.rs:x k:b.rs:x,j:a.rs:x
+new k:a.rs:y,k:a.rs:x j:a.rs:x,k:a.rs:x
+new k:a.rs:y,k:a.rs:x j:a.rs:x,k:a.rs:y
+new k:a.rs:y,k:a.rs:x j:a.rs:x,k:b.rs:x
+new k:a.rs:y,k:a.rs:x j:a.rs:x,j:a.rs:x
+new k:a.rs:y,k:a.rs:y -
+new k:a.rs:y,k:a.rs:y k:a.rs:x
+new k:a.rs:y,k:a.rs:y k:a.rs:y
+new k:a.rs:y,k:a.rs:y k:b.rs:x
+new k:a.rs:y,k:a.rs:y j:a.rs:x
+new k:a.rs:y,k:a.rs:y k:a.rs:x,k:a.rs:x
+new k:a.rs:y,k:a.rs:y k:a.rs:x,k:a.rs:y
+new k:a.rs:y,k:a.rs:y k:a.rs:x,k:b.rs:x
+new k:a.rs:y,k:a.rs:y k:a.rs:x,j:a.rs:x
+new k:a.rs:y,k:a.rs:y k:a.rs:y,k:a.rs:x
+new k:a.rs:y,k:a.rs:y k:a.rs:y,k:a.rs:y
+new k:a.rs:y,k:a.rs:y k:a.rs:y,k:b.rs:x
+new k:a.rs:y,k:a.rs:y k:a.rs:y,j:a.rs:x
+new k:a.rs:y,k:a.rs:y k:b.rs:x,k:a.rs:x
+new k:a.rs:y,k:a.rs:y k:b.rs:x,k:a.rs:y
+new k:a.rs:y,k:a.rs:y k:b.rs:x,k:b.rs:x
+new k:a.rs:y,k:a.rs:y k:b.rs:x,j:a.rs:x
+new k:a.rs:y,k:a.rs:y j:a.rs:x,k:a.rs:x
+new k:a.rs:y,k:a.rs:y j:a.rs:x,k:a.rs:y
+new k:a.rs:y,k:a.rs:y j:a.rs:x,k:b.rs:x
+new k:a.rs:y,k:a.rs:y j:a.rs:x,j:a.rs:x
+new k:a.rs:y,k:b.rs:x -
+new k:a.rs:y,k:b.rs:x k:a.rs:x
+new k:a.rs:y,k:b.rs:x k:a.rs:y
+new k:a.rs:y,k:b.rs:x k:b.rs:x
+new k:a.rs:y,k:b.rs:x j:a.rs:x
+new k:a.rs:y,k:b.rs:x k:a.rs:x,k:a.rs:x
+new k:a.rs:y,k:b.rs:x k:a.rs:x,k:a.rs:y
+new k:a.rs:y,k:b.rs:x k:a.rs:x,k:b.rs:x
+new k:a.rs:y,k:b.rs:x k:a.rs:x,j:a.rs:x
+new k:a.rs:y,k:b.rs:x k:a.rs:y,k:a.rs:x
+new k:a.rs:y,k:b.rs:x k:a.rs:y,k:a.rs:y
+new k:a.rs:y,k:b.rs:x k:a.rs:y,k:b.rs:x
+new k:a.rs:y,k:b.rs:x k:a.rs:y,j:a.rs:x
+new k:a.rs:y,k:b.rs:x k:b.rs:x,k:a.rs:x
+new k:a.rs:y,k:b.rs:x k:b.rs:x,k:a.rs:y
+new k:a.rs:y,k:b.rs:x k:b.rs:x,k:b.rs:x
+new k:a.rs:y,k:b.rs:x k:b.rs:x,j:a.rs:x
+new k:a.rs:y,k:b.rs:x j:a.rs:x,k:a.rs:x
+new k:a.rs:y,k:b.rs:x j:a.rs:x,k:a.rs:y
+new k:a.rs:y,k:b.rs:x j:a.rs:x,k:b.rs:x
+new k:a.rs:y,k:b.rs:x j:a.rs:x,j:a.rs:x
+new k:a.rs:y,j:a.rs:x -
+new k:a.rs:y,j:a.rs:x k:a.rs:x
+new k:a.rs:y,j:a.rs:x k:a.rs:y
+new k:a.rs:y,j:a.rs:x k:b.rs:x
+new k:a.rs:y,j:a.rs:x j:a.rs:x
+new k:a.rs:y,j:a.rs:x k:a.rs:x,k:a.rs:x
+new k:a.rs:y,j:a.rs:x k:a.rs:x,k:a.rs:y
+new k:a.rs:y,j:a.rs:x k:a.rs:x,k:b.rs:x
+new k:a.rs:y,j:a.rs:x k:a.rs:x,j:a.rs:x
+new k:a.rs:y,j:a.rs:x k:a.rs:y,k:a.rs:x
+new k:a.rs:y,j:a.rs:x k:a.rs:y,k:a.rs:y
+new k:a.rs:y,j:a.rs:x k:a.rs:y,k:b.rs:x
+new k:a.rs:y,j:a.rs:x k:a.rs:y,j:a.rs:x
+new k:a.rs:y,j:a.rs:x k:b.rs:x,k:a.rs:x
+new k:a.rs:y,j:a.rs:x k:b.rs:x,k:a.rs:y
+new k:a.rs:y,j:a.rs:x k:b.rs:x,k:b.rs:x
+new k:a.rs:y,j:a.rs:x k:b.rs:x,j:a.rs:x
+new k:a.rs:y,j:a.rs:x j:a.rs:x,k:a.rs:x
+new k:a.rs:y,j:a.rs:x j:a.rs:x,k:a.rs:y
+new k:a.rs:y,j:a.rs:x j:a.rs:x,k:b.rs:x
+new k:a.rs:y,j:a.rs:x j:a.rs:x,j:a.rs:x
+new k:b.rs:x,k:a.rs:x -
+new k:b.rs:x,k:a.rs:x k:a.rs:x
+new k:b.rs:x,k:a.rs:x k:a.rs:y
+new k:b.rs:x,k:a.rs:x k:b.rs:x
+new k:b.rs:x,k:a.rs:x j:a.rs:x
+new k:b.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x
+new k:b.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y
+new k:b.rs:x,k:a.rs:x k:a.rs:x,k:b.rs:x
+new k:b.rs:x,k:a.rs:x k:a.rs:x,j:a.rs:x
+new k:b.rs:x,k:a.rs:x k:a.rs:y,k:a.rs:x
+new k:b.rs:x,k:a.rs:x k:a.rs:y,k:a.rs:y
+new k:b.rs:x,k:a.rs:x k:a.rs:y,k:b.rs:x
+new k:b.rs:x,k:a.rs:x k:a.rs:y,j:a.rs:x
+new k:b.rs:x,k:a.rs:x k:b.rs:x,k:a.rs:x
+new k:b.rs:x,k:a.rs:x k:b.rs:x,k:a.rs:y
+new k:b.rs:x,k:a.rs:x k:b.rs:x,k:b.rs:x
+new k:b.rs:x,k:a.rs:x k:b.rs:x,j:a.rs:x
+new k:b.rs:x,k:a.rs:x j:a.rs:x,k:a.rs:x
+new k:b.rs:x,k:a.rs:x j:a.rs:x,k:a.rs:y
+new k:b.rs:x,k:a.rs:x j:a.rs:x,k:b.rs:x
+new k:b.rs:x,k:a.rs:x j:a.rs:x,j:a.rs:x
+new k:b.rs:x,k:a.rs:y -
+new k:b.rs:x,k:a.rs:y k:a.rs:x
+new k:b.rs:x,k:a.rs:y k:a.rs:y
+new k:b.rs:x,k:a.rs:y k:b.rs:x
+new k:b.rs:x,k:a.rs:y j:a.rs:x
+new k:b.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x
+new k:b.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y
+new k:b.rs:x,k:a.rs:y k:a.rs:x,k:b.rs:x
+new k:b.rs:x,k:a.rs:y k:a.rs:x,j:a.rs:x
+new k:b.rs:x,k:a.rs:y k:a.rs:y,k:a.rs:x
+new k:b.rs:x,k:a.rs:y k:a.rs:y,k:a.rs:y
+new k:b.rs:x,k:a.rs:y k:a.rs:y,k:b.rs:x
+new k:b.rs:x,k:a.rs:y k:a.rs:y,j:a.rs:x
+new k:b.rs:x,k:a.rs:y k:b.rs:x,k:a.rs:x
+new k:b.rs:x,k:a.rs:y k:b.rs:x,k:a.rs:y
+new k:b.rs:x,k:a.rs:y k:b.rs:x,k:b.rs:x
+new k:b.rs:x,k:a.rs:y k:b.rs:x,j:a.rs:x
+new k:b.rs:x,k:a.rs:y j:a.rs:x,k:a.rs:x
+new k:b.rs:x,k:a.rs:y j:a.rs:x,k:a.rs:y
+new k:b.rs:x,k:a.rs:y j:a.rs:x,k:b.rs:x
+new k:b.rs:x,k:a.rs:y j:a.rs:x,j:a.rs:x
+new k:b.rs:x,k:b.rs:x -
+new k:b.rs:x,k:b.rs:x k:a.rs:x
+new k:b.rs:x,k:b.rs:x k:a.rs:y
+new k:b.rs:x,k:b.rs:x k:b.rs:x
+new k:b.rs:x,k:b.rs:x j:a.rs:x
+new k:b.rs:x,k:b.rs:x k:a.rs:x,k:a.rs:x
+new k:b.rs:x,k:b.rs:x k:a.rs:x,k:a.rs:y
+new k:b.rs:x,k:b.rs:x k:a.rs:x,k:b.rs:x
+new k:b.rs:x,k:b.rs:x k:a.rs:x,j:a.rs:x
+new k:b.rs:x,k:b.rs:x k:a.rs:y,k:a.rs:x
+new k:b.rs:x,k:b.rs:x k:a.rs:y,k:a.rs:y
+new k:b.rs:x,k:b.rs:x k:a.rs:y,k:b.rs:x
+new k:b.rs:x,k:b.rs:x k:a.rs:y,j:a.rs:x
+new k:b.rs:x,k:b.rs:x k:b.rs:x,k:a.rs:x
+new k:b.rs:x,k:b.rs:x k:b.rs:x,k:a.rs:y
+new k:b.rs:x,k:b.rs:x k:b.rs:x,k:b.rs:x
+new k:b.rs:x,k:b.rs:x k:b.rs:x,j:a.rs:x
+new k:b.rs:x,k:b.rs:x j:a.rs:x,k:a.rs:x
+new k:b.rs:x,k:b.rs:x j:a.rs:x,k:a.rs:y
+new k:b.rs:x,k:b.rs:x j:a.rs:x,k:b.rs:x
+new k:b.rs:x,k:b.rs:x j:a.rs:x,j:a.rs:x
+new k:b.rs:x,j:a.rs:x -
+new k:b.rs:x,j:a.rs:x k:a.rs:x
+new k:b.rs:x,j:a.rs:x k:a.rs:y
+new k:b.rs:x,j:a.rs:x k:b.rs:x
+new k:b.rs:x,j:a.rs:x j:a.rs:x
+new k:b.rs:x,j:a.rs:x k:a.rs:x,k:a.rs:x
+new k:b.rs:x,j:a.rs:x k:a.rs:x,k:a.rs:y
+new k:b.rs:x,j:a.rs:x k:a.rs:x,k:b.rs:x
+new k:b.rs:x,j:a.rs:x k:a.rs:x,j:a.rs:x
+new k:b.rs:x,j:a.rs:x k:a.rs:y,k:a.rs:x
+new k:b.rs:x,j:a.rs:x k:a.rs:y,k:a.rs:y
+new k:b.rs:x,j:a.rs:x k:a.rs:y,k:b.rs:x
+new k:b.rs:x,j:a.rs:x k:a.rs:y,j:a.rs:x
+new k:b.rs:x,j:a.rs:x k:b.rs:x,k:a.rs:x
+new k:b.rs:x,j:a.rs:x k:b.rs:x,k:a.rs:y
+new k:b.rs:x,j:a.rs:x k:b.rs:x,k:b.rs:x
+new k:b.rs:x,j:a.rs:x k:b.rs:x,j:a.rs:x
+new k:b.rs:x,j:a.rs:x j:a.rs:x,k:a.rs:x
+new k:b.rs:x,j:a.rs:x j:a.rs:x,k:a.rs:y
+new k:b.rs:x,j:a.rs:x j:a.rs:x,k:b.rs:x
+new k:b.rs:x,j:a.rs:x j:a.rs:x,j:a.rs:x
+new j:a.rs:x,k:a.rs:x -
+new j:a.rs:x,k:a.rs:x k:a.rs:x
+new j:a.rs:x,k:a.rs:x k:a.rs:y
+new j:a.rs:x,k:a.rs:x k:b.rs:x
+new j:a.rs:x,k:a.rs:x j:a.rs:x
+new j:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x
+new j:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y
+new j:a.rs:x,k:a.rs:x k:a.rs:x,k:b.rs:x
+new j:a.rs:x,k:a.rs:x k:a.rs:x,j:a.rs:x
+new j:a.rs:x,k:a.rs:x k:a.rs:y,k:a.rs:x
+new j:a.rs:x,k:a.rs:x k:a.rs:y,k:a.rs:y
+new j:a.rs:x,k:a.rs:x k:a.rs:y,k:b.rs:x
+new j:a.rs:x,k:a.rs:x k:a.rs:y,j:a.rs:x
+new j:a.rs:x,k:a.rs:x k:b.rs:x,k:a.rs:x
+new j:a.rs:x,k:a.rs:x k:b.rs:x,k:a.rs:y
+new j:a.rs:x,k:a.rs:x k:b.rs:x,k:b.rs:x
+new j:a.rs:x,k:a.rs:x k:b.rs:x,j:a.rs:x
+new j:a.rs:x,k:a.rs:x j:a.rs:x,k:a.rs:x
+new j:a.rs:x,k:a.rs:x j:a.rs:x,k:a.rs:y
+new j:a.rs:x,k:a.rs:x j:a.rs:x,k:b.rs:x
+new j:a.rs:x,k:a.rs:x j:a.rs:x,j:a.rs:x
+new j:a.rs:x,k:a.rs:y -
+new j:a.rs:x,k:a.rs:y k:a.rs:x
+new j:a.rs:x,k:a.rs:y k:a.rs:y
+new j:a.rs:x,k:a.rs:y k:b.rs:x
+new j:a.rs:x,k:a.rs:y j:a.rs:x
+new j:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x
+new j:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y
+new j:a.rs:x,k:a.rs:y k:a.rs:x,k:b.rs:x
+new j:a.rs:x,k:a.rs:y k:a.rs:x,j:a.rs:x
+new j:a.rs:x,k:a.rs:y k:a.rs:y,k:a.rs:x
+new j:a.rs:x,k:a.rs:y k:a.rs:y,k:a.rs:y
+new j:a.rs:x,k:a.rs:y k:a.rs:y,k:b.rs:x
+new j:a.rs:x,k:a.rs:y k:a.rs:y,j:a.rs:x
+new j:a.rs:x,k:a.rs:y k:b.rs:x,k:a.rs:x
+new j:a.rs:x,k:a.rs:y k:b.rs:x,k:a.rs:y
+new j:a.rs:x,k:a.rs:y k:b.rs:x,k:b.rs:x
+new j:a.rs:x,k:a.rs:y k:b.rs:x,j:a.rs:x
+new j:a.rs:x,k:a.rs:y j:a.rs:x,k:a.rs:x
+new j:a.rs:x,k:a.rs:y j:a.rs:x,k:a.rs:y
+new j:a.rs:x,k:a.rs:y j:a.rs:x,k:b.rs:x
+new j:a.rs:x,k:a.rs:y j:a.rs:x,j:a.rs:x
+new j:a.rs:x,k:b.rs:x -
+new j:a.rs:x,k:b.rs:x k:a.rs:x
+new j:a.rs:x,k:b.rs:x k:a.rs:y
+new j:a.rs:x,k:b.rs:x k:b.rs:x
+new j:a.rs:x,k:b.rs:x j:a.rs:x
+new j:a.rs:x,k:b.rs:x k:a.rs:x,k:a.rs:x
+new j:a.rs:x,k:b.rs:x k:a.rs:x,k:a.rs:y
+new j:a.rs:x,k:b.rs:x k:a.rs:x,k:b.rs:x
+new j:a.rs:x,k:b.rs:x k:a.rs:x,j:a.rs:x
+new j:a.rs:x,k:b.rs:x k:a.rs:y,k:a.rs:x
+new j:a.rs:x,k:b.rs:x k:a.rs:y,k:a.rs:y
+new j:a.rs:x,k:b.rs:x k:a.rs:y,k:b.rs:x
+new j:a.rs:x,k:b.rs:x k:a.rs:y,j:a.rs:x
+new j:a.rs:x,k:b.rs:x k:b.rs:x,k:a.rs:x
+new j:a.rs:x,k:b.rs:x k:b.rs:x,k:a.rs:y
+new j:a.rs:x,k:b.rs:x k:b.rs:x,k:b.rs:x
+new j:a.rs:x,k:b.rs:x k:b.rs:x,j:a.rs:x
+new j:a.rs:x,k:b.rs:x j:a.rs:x,k:a.rs:x
+new j:a.rs:x,k:b.rs:x j:a.rs:x,k:a.rs:y
+new j:a.rs:x,k:b.rs:x j:a.rs:x,k:b.rs:x
+new j:a.rs:x,k:b.rs:x j:a.rs:x,j:a.rs:x
+new j:a.rs:x,j:a.rs:x -
+new j:a.rs:x,j:a.rs:x k:a.rs:x
+new j:a.rs:x,j:a.rs:x k:a.rs:y
+new j:a.rs:x,j:a.rs:x k:b.rs:x
+new j:a.rs:x,j:a.rs:x j:a.rs:x
+new j:a.rs:x,j:a.rs:x k:a.rs:x,k:a.rs:x
+new j:a.rs:x,j:a.rs:x k:a.rs:x,k:a.rs:y
+new j:a.rs:x,j:a.rs:x k:a.rs:x,k:b.rs:x
+new j:a.rs:x,j:a.rs:x k:a.rs:x,j:a.rs:x
+new j:a.rs:x,j:a.rs:x k:a.rs:y,k:a.rs:x
+new j:a.rs:x,j:a.rs:x k:a.rs:y,k:a.rs:y
+new j:a.rs:x,j:a.rs:x k:a.rs:y,k:b.rs:x
+new j:a.rs:x,j:a.rs:x k:a.rs:y,j:a.rs:x
+new j:a.rs:x,j:a.rs:x k:b.rs:x,k:a.rs:x
+new j:a.rs:x,j:a.rs:x k:b.rs:x,k:a.rs:y
+new j:a.rs:x,j:a.rs:x k:b.rs:x,k:b.rs:x
+new j:a.rs:x,j:a.rs:x k:b.rs:x,j:a.rs:x
+new j:a.rs:x,j:a.rs:x j:a.rs:x,k:a.rs:x
+new j:a.rs:x,j:a.rs:x j:a.rs:x,k:a.rs:y
+new j:a.rs:x,j:a.rs:x j:a.rs:x,k:b.rs:x
+new j:a.rs:x,j:a.rs:x j:a.rs:x,j:a.rs:x
+new k:a.rs:x,k:a.rs:x,k:a.rs:x -
+new k:a.rs:x,k:a.rs:x,k:a.rs:x k:a.rs:x
+new k:a.rs:x,k:a.rs:x,k:a.rs:x k:a.rs:y
+new k:a.rs:x,k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x
+new k:a.rs:x,k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y
+new k:a.rs:x,k:a.rs:x,k:a.rs:x k:a.rs:y,k:a.rs:x
+new k:a.rs:x,k:a.rs:x,k:a.rs:x k:a.rs:y,k:a.rs:y
+new k:a.rs:x,k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x,k:a.rs:x
+new k:a.rs:x,k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x,k:a.rs:y
+new k:a.rs:x,k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y,k:a.rs:x
+new k:a.rs:x,k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y,k:a.rs:y
+new k:a.rs:x,k:a.rs:x,k:a.rs:x k:a.rs:y,k:a.rs:x,k:a.rs:x
+new k:a.rs:x,k:a.rs:x,k:a.rs:x k:a.rs:y,k:a.rs:x,k:a.rs:y
+new k:a.rs:x,k:a.rs:x,k:a.rs:x k:a.rs:y,k:a.rs:y,k:a.rs:x
+new k:a.rs:x,k:a.rs:x,k:a.rs:x k:a.rs:y,k:a.rs:y,k:a.rs:y
+new k:a.rs:x,k:a.rs:x,k:a.rs:y -
+new k:a.rs:x,k:a.rs:x,k:a.rs:y k:a.rs:x
+new k:a.rs:x,k:a.rs:x,k:a.rs:y k:a.rs:y
+new k:a.rs:x,k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x
+new k:a.rs:x,k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y
+new k:a.rs:x,k:a.rs:x,k:a.rs:y k:a.rs:y,k:a.rs:x
+new k:a.rs:x,k:a.rs:x,k:a.rs:y k:a.rs:y,k:a.rs:y
+new k:a.rs:x,k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x,k:a.rs:x
+new k:a.rs:x,k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x,k:a.rs:y
+new k:a.rs:x,k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y,k:a.rs:x
+new k:a.rs:x,k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y,k:a.rs:y
+new k:a.rs:x,k:a.rs:x,k:a.rs:y k:a.rs:y,k:a.rs:x,k:a.rs:x
+new k:a.rs:x,k:a.rs:x,k:a.rs:y k:a.rs:y,k:a.rs:x,k:a.rs:y
+new k:a.rs:x,k:a.rs:x,k:a.rs:y k:a.rs:y,k:a.rs:y,k:a.rs:x
+new k:a.rs:x,k:a.rs:x,k:a.rs:y k:a.rs:y,k:a.rs:y,k:a.rs:y
+new k:a.rs:x,k:a.rs:y,k:a.rs:x -
+new k:a.rs:x,k:a.rs:y,k:a.rs:x k:a.rs:x
+new k:a.rs:x,k:a.rs:y,k:a.rs:x k:a.rs:y
+new k:a.rs:x,k:a.rs:y,k:a.rs:x k:a.rs:x,k:a.rs:x
+new k:a.rs:x,k:a.rs:y,k:a.rs:x k:a.rs:x,k:a.rs:y
+new k:a.rs:x,k:a.rs:y,k:a.rs:x k:a.rs:y,k:a.rs:x
+new k:a.rs:x,k:a.rs:y,k:a.rs:x k:a.rs:y,k:a.rs:y
+new k:a.rs:x,k:a.rs:y,k:a.rs:x k:a.rs:x,k:a.rs:x,k:a.rs:x
+new k:a.rs:x,k:a.rs:y,k:a.rs:x k:a.rs:x,k:a.rs:x,k:a.rs:y
+new k:a.rs:x,k:a.rs:y,k:a.rs:x k:a.rs:x,k:a.rs:y,k:a.rs:x
+new k:a.rs:x,k:a.rs:y,k:a.rs:x k:a.rs:x,k:a.rs:y,k:a.rs:y
+new k:a.rs:x,k:a.rs:y,k:a.rs:x k:a.rs:y,k:a.rs:x,k:a.rs:x
+new k:a.rs:x,k:a.rs:y,k:a.rs:x k:a.rs:y,k:a.rs:x,k:a.rs:y
+new k:a.rs:x,k:a.rs:y,k:a.rs:x k:a.rs:y,k:a.rs:y,k:a.rs:x
+new k:a.rs:x,k:a.rs:y,k:a.rs:x k:a.rs:y,k:a.rs:y,k:a.rs:y
+new k:a.rs:x,k:a.rs:y,k:a.rs:y -
+new k:a.rs:x,k:a.rs:y,k:a.rs:y k:a.rs:x
+new k:a.rs:x,k:a.rs:y,k:a.rs:y k:a.rs:y
+new k:a.rs:x,k:a.rs:y,k:a.rs:y k:a.rs:x,k:a.rs:x
+new k:a.rs:x,k:a.rs:y,k:a.rs:y k:a.rs:x,k:a.rs:y
+new k:a.rs:x,k:a.rs:y,k:a.rs:y k:a.rs:y,k:a.rs:x
+new k:a.rs:x,k:a.rs:y,k:a.rs:y k:a.rs:y,k:a.rs:y
+new k:a.rs:x,k:a.rs:y,k:a.rs:y k:a.rs:x,k:a.rs:x,k:a.rs:x
+new k:a.rs:x,k:a.rs:y,k:a.rs:y k:a.rs:x,k:a.rs:x,k:a.rs:y
+new k:a.rs:x,k:a.rs:y,k:a.rs:y k:a.rs:x,k:a.rs:y,k:a.rs:x
+new k:a.rs:x,k:a.rs:y,k:a.rs:y k:a.rs:x,k:a.rs:y,k:a.rs:y
+new k:a.rs:x,k:a.rs:y,k:a.rs:y k:a.rs:y,k:a.rs:x,k:a.rs:x
+new k:a.rs:x,k:a.rs:y,k:a.rs:y k:a.rs:y,k:a.rs:x,k:a.rs:y
+new k:a.rs:x,k:a.rs:y,k:a.rs:y k:a.rs:y,k:a.rs:y,k:a.rs:x
+new k:a.rs:x,k:a.rs:y,k:a.rs:y k:a.rs:y,k:a.rs:y,k:a.rs:y
+new k:a.rs:y,k:a.rs:x,k:a.rs:x -
+new k:a.rs:y,k:a.rs:x,k:a.rs:x k:a.rs:x
+new k:a.rs:y,k:a.rs:x,k:a.rs:x k:a.rs:y
+new k:a.rs:y,k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x
+new k:a.rs:y,k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y
+new k:a.rs:y,k:a.rs:x,k:a.rs:x k:a.rs:y,k:a.rs:x
+new k:a.rs:y,k:a.rs:x,k:a.rs:x k:a.rs:y,k:a.rs:y
+new k:a.rs:y,k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x,k:a.rs:x
+new k:a.rs:y,k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x,k:a.rs:y
+new k:a.rs:y,k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y,k:a.rs:x
+new k:a.rs:y,k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y,k:a.rs:y
+new k:a.rs:y,k:a.rs:x,k:a.rs:x k:a.rs:y,k:a.rs:x,k:a.rs:x
+new k:a.rs:y,k:a.rs:x,k:a.rs:x k:a.rs:y,k:a.rs:x,k:a.rs:y
+new k:a.rs:y,k:a.rs:x,k:a.rs:x k:a.rs:y,k:a.rs:y,k:a.rs:x
+new k:a.rs:y,k:a.rs:x,k:a.rs:x k:a.rs:y,k:a.rs:y,k:a.rs:y
+new k:a.rs:y,k:a.rs:x,k:a.rs:y -
+new k:a.rs:y,k:a.rs:x,k:a.rs:y k:a.rs:x
+new k:a.rs:y,k:a.rs:x,k:a.rs:y k:a.rs:y
+new k:a.rs:y,k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x
+new k:a.rs:y,k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y
+new k:a.rs:y,k:a.rs:x,k:a.rs:y k:a.rs:y,k:a.rs:x
+new k:a.rs:y,k:a.rs:x,k:a.rs:y k:a.rs:y,k:a.rs:y
+new k:a.rs:y,k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x,k:a.rs:x
+new k:a.rs:y,k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x,k:a.rs:y
+new k:a.rs:y,k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y,k:a.rs:x
+new k:a.rs:y,k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y,k:a.rs:y
+new k:a.rs:y,k:a.rs:x,k:a.rs:y k:a.rs:y,k:a.rs:x,k:a.rs:x
+new k:a.rs:y,k:a.rs:x,k:a.rs:y k:a.rs:y,k:a.rs:x,k:a.rs:y
+new k:a.rs:y,k:a.rs:x,k:a.rs:y k:a.rs:y,k:a.rs:y,k:a.rs:x
+new k:a.rs:y,k:a.rs:x,k:a.rs:y k:a.rs:y,k:a.rs:y,k:a.rs:y
+new k:a.rs:y,k:a.rs:y,k:a.rs:x -
+new k:a.rs:y,k:a.rs:y,k:a.rs:x k:a.rs:x
+new k:a.rs:y,k:a.rs:y,k:a.rs:x k:a.rs:y
+new k:a.rs:y,k:a.rs:y,k:a.rs:x k:a.rs:x,k:a.rs:x
+new k:a.rs:y,k:a.rs:y,k:a.rs:x k:a.rs:x,k:a.rs:y
+new k:a.rs:y,k:a.rs:y,k:a.rs:x k:a.rs:y,k:a.rs:x
+new k:a.rs:y,k:a.rs:y,k:a.rs:x k:a.rs:y,k:a.rs:y
+new k:a.rs:y,k:a.rs:y,k:a.rs:x k:a.rs:x,k:a.rs:x,k:a.rs:x
+new k:a.rs:y,k:a.rs:y,k:a.rs:x k:a.rs:x,k:a.rs:x,k:a.rs:y
+new k:a.rs:y,k:a.rs:y,k:a.rs:x k:a.rs:x,k:a.rs:y,k:a.rs:x
+new k:a.rs:y,k:a.rs:y,k:a.rs:x k:a.rs:x,k:a.rs:y,k:a.rs:y
+new k:a.rs:y,k:a.rs:y,k:a.rs:x k:a.rs:y,k:a.rs:x,k:a.rs:x
+new k:a.rs:y,k:a.rs:y,k:a.rs:x k:a.rs:y,k:a.rs:x,k:a.rs:y
+new k:a.rs:y,k:a.rs:y,k:a.rs:x k:a.rs:y,k:a.rs:y,k:a.rs:x
+new k:a.rs:y,k:a.rs:y,k:a.rs:x k:a.rs:y,k:a.rs:y,k:a.rs:y
+new k:a.rs:y,k:a.rs:y,k:a.rs:y -
+new k:a.rs:y,k:a.rs:y,k:a.rs:y k:a.rs:x
+new k:a.rs:y,k:a.rs:y,k:a.rs:y k:a.rs:y
+new k:a.rs:y,k:a.rs:y,k:a.rs:y k:a.rs:x,k:a.rs:x
+new k:a.rs:y,k:a.rs:y,k:a.rs:y k:a.rs:x,k:a.rs:y
+new k:a.rs:y,k:a.rs:y,k:a.rs:y k:a.rs:y,k:a.rs:x
+new k:a.rs:y,k:a.rs:y,k:a.rs:y k:a.rs:y,k:a.rs:y
+new k:a.rs:y,k:a.rs:y,k:a.rs:y k:a.rs:x,k:a.rs:x,k:a.rs:x
+new k:a.rs:y,k:a.rs:y,k:a.rs:y k:a.rs:x,k:a.rs:x,k:a.rs:y
+new k:a.rs:y,k:a.rs:y,k:a.rs:y k:a.rs:x,k:a.rs:y,k:a.rs:x
+new k:a.rs:y,k:a.rs:y,k:a.rs:y k:a.rs:x,k:a.rs:y,k:a.rs:y
+new k:a.rs:y,k:a.rs:y,k:a.rs:y k:a.rs:y,k:a.rs:x,k:a.rs:x
+new k:a.rs:y,k:a.rs:y,k:a.rs:y k:a.rs:y,k:a.rs:x,k:a.rs:y
+new k:a.rs:y,k:a.rs:y,k:a.rs:y k:a.rs:y,k:a.rs:y,k:a.rs:x
+new k:a.rs:y,k:a.rs:y,k:a.rs:y k:a.rs:y,k:a.rs:y,k:a.rs:y
+lint matches ? ? - a.rs
+lint matches ? ? k:a.rs:x a.rs
+lint matches ? ? k:a.rs:x,k:a.rs:y a.rs
+lint matches ? - - a.rs
+lint matches ? - k:a.rs:x a.rs
+lint matches ? - k:a.rs:x,k:a.rs:y a.rs
+lint matches ? k:a.rs:x - a.rs
+lint matches ? k:a.rs:x k:a.rs:x a.rs
+lint matches ? k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint matches ? k:a.rs:y - a.rs
+lint matches ? k:a.rs:y k:a.rs:x a.rs
+lint matches ? k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint matches ? k:a.rs:x,k:a.rs:x - a.rs
+lint matches ? k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
+lint matches ? k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint matches ? k:a.rs:x,k:a.rs:y - a.rs
+lint matches ? k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
+lint matches ? k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint matches - ? - a.rs
+lint matches - ? k:a.rs:x a.rs
+lint matches - ? k:a.rs:x,k:a.rs:y a.rs
+lint matches - - - a.rs
+lint matches - - k:a.rs:x a.rs
+lint matches - - k:a.rs:x,k:a.rs:y a.rs
+lint matches - k:a.rs:x - a.rs
+lint matches - k:a.rs:x k:a.rs:x a.rs
+lint matches - k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint matches - k:a.rs:y - a.rs
+lint matches - k:a.rs:y k:a.rs:x a.rs
+lint matches - k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint matches - k:a.rs:x,k:a.rs:x - a.rs
+lint matches - k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
+lint matches - k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint matches - k:a.rs:x,k:a.rs:y - a.rs
+lint matches - k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
+lint matches - k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint matches k:a.rs:x ? - a.rs
+lint matches k:a.rs:x ? k:a.rs:x a.rs
+lint matches k:a.rs:x ? k:a.rs:x,k:a.rs:y a.rs
+lint matches k:a.rs:x - - a.rs
+lint matches k:a.rs:x - k:a.rs:x a.rs
+lint matches k:a.rs:x - k:a.rs:x,k:a.rs:y a.rs
+lint matches k:a.rs:x k:a.rs:x - a.rs
+lint matches k:a.rs:x k:a.rs:x k:a.rs:x a.rs
+lint matches k:a.rs:x k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint matches k:a.rs:x k:a.rs:y - a.rs
+lint matches k:a.rs:x k:a.rs:y k:a.rs:x a.rs
+lint matches k:a.rs:x k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint matches k:a.rs:x k:a.rs:x,k:a.rs:x - a.rs
+lint matches k:a.rs:x k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
+lint matches k:a.rs:x k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint matches k:a.rs:x k:a.rs:x,k:a.rs:y - a.rs
+lint matches k:a.rs:x k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
+lint matches k:a.rs:x k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint matches k:a.rs:y ? - a.rs
+lint matches k:a.rs:y ? k:a.rs:x a.rs
+lint matches k:a.rs:y ? k:a.rs:x,k:a.rs:y a.rs
+lint matches k:a.rs:y - - a.rs
+lint matches k:a.rs:y - k:a.rs:x a.rs
+lint matches k:a.rs:y - k:a.rs:x,k:a.rs:y a.rs
+lint matches k:a.rs:y k:a.rs:x - a.rs
+lint matches k:a.rs:y k:a.rs:x k:a.rs:x a.rs
+lint matches k:a.rs:y k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint matches k:a.rs:y k:a.rs:y - a.rs
+lint matches k:a.rs:y k:a.rs:y k:a.rs:x a.rs
+lint matches k:a.rs:y k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint matches k:a.rs:y k:a.rs:x,k:a.rs:x - a.rs
+lint matches k:a.rs:y k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
+lint matches k:a.rs:y k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint matches k:a.rs:y k:a.rs:x,k:a.rs:y - a.rs
+lint matches k:a.rs:y k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
+lint matches k:a.rs:y k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint matches k:a.rs:x,k:a.rs:x ? - a.rs
+lint matches k:a.rs:x,k:a.rs:x ? k:a.rs:x a.rs
+lint matches k:a.rs:x,k:a.rs:x ? k:a.rs:x,k:a.rs:y a.rs
+lint matches k:a.rs:x,k:a.rs:x - - a.rs
+lint matches k:a.rs:x,k:a.rs:x - k:a.rs:x a.rs
+lint matches k:a.rs:x,k:a.rs:x - k:a.rs:x,k:a.rs:y a.rs
+lint matches k:a.rs:x,k:a.rs:x k:a.rs:x - a.rs
+lint matches k:a.rs:x,k:a.rs:x k:a.rs:x k:a.rs:x a.rs
+lint matches k:a.rs:x,k:a.rs:x k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint matches k:a.rs:x,k:a.rs:x k:a.rs:y - a.rs
+lint matches k:a.rs:x,k:a.rs:x k:a.rs:y k:a.rs:x a.rs
+lint matches k:a.rs:x,k:a.rs:x k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x - a.rs
+lint matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
+lint matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y - a.rs
+lint matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
+lint matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint matches k:a.rs:x,k:a.rs:y ? - a.rs
+lint matches k:a.rs:x,k:a.rs:y ? k:a.rs:x a.rs
+lint matches k:a.rs:x,k:a.rs:y ? k:a.rs:x,k:a.rs:y a.rs
+lint matches k:a.rs:x,k:a.rs:y - - a.rs
+lint matches k:a.rs:x,k:a.rs:y - k:a.rs:x a.rs
+lint matches k:a.rs:x,k:a.rs:y - k:a.rs:x,k:a.rs:y a.rs
+lint matches k:a.rs:x,k:a.rs:y k:a.rs:x - a.rs
+lint matches k:a.rs:x,k:a.rs:y k:a.rs:x k:a.rs:x a.rs
+lint matches k:a.rs:x,k:a.rs:y k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint matches k:a.rs:x,k:a.rs:y k:a.rs:y - a.rs
+lint matches k:a.rs:x,k:a.rs:y k:a.rs:y k:a.rs:x a.rs
+lint matches k:a.rs:x,k:a.rs:y k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x - a.rs
+lint matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
+lint matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y - a.rs
+lint matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
+lint matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs

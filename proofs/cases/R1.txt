@@ -410,54 +410,54 @@ gate stated stated fail
 gate stated stated does-not-apply
 gate stated stated not-run
 gate stated stated stated
-format matches not-started
-format differs not-started
-format absent not-started
-format matches not-started src/lib.rs
-format differs not-started src/lib.rs
-format absent not-started src/lib.rs
-format matches not-started README.md
-format differs not-started README.md
-format absent not-started README.md
-format matches not-started README.md src/lib.rs
-format differs not-started README.md src/lib.rs
-format absent not-started README.md src/lib.rs
-format matches clean
-format differs clean
-format absent clean
-format matches clean src/lib.rs
-format differs clean src/lib.rs
-format absent clean src/lib.rs
-format matches clean README.md
-format differs clean README.md
-format absent clean README.md
-format matches clean README.md src/lib.rs
-format differs clean README.md src/lib.rs
-format absent clean README.md src/lib.rs
-format matches findings
-format differs findings
-format absent findings
-format matches findings src/lib.rs
-format differs findings src/lib.rs
-format absent findings src/lib.rs
-format matches findings README.md
-format differs findings README.md
-format absent findings README.md
-format matches findings README.md src/lib.rs
-format differs findings README.md src/lib.rs
-format absent findings README.md src/lib.rs
-format matches unavailable
-format differs unavailable
-format absent unavailable
-format matches unavailable src/lib.rs
-format differs unavailable src/lib.rs
-format absent unavailable src/lib.rs
-format matches unavailable README.md
-format differs unavailable README.md
-format absent unavailable README.md
-format matches unavailable README.md src/lib.rs
-format differs unavailable README.md src/lib.rs
-format absent unavailable README.md src/lib.rs
+tool matches not-started
+tool differs not-started
+tool absent not-started
+tool matches not-started src/lib.rs
+tool differs not-started src/lib.rs
+tool absent not-started src/lib.rs
+tool matches not-started README.md
+tool differs not-started README.md
+tool absent not-started README.md
+tool matches not-started README.md src/lib.rs
+tool differs not-started README.md src/lib.rs
+tool absent not-started README.md src/lib.rs
+tool matches clean
+tool differs clean
+tool absent clean
+tool matches clean src/lib.rs
+tool differs clean src/lib.rs
+tool absent clean src/lib.rs
+tool matches clean README.md
+tool differs clean README.md
+tool absent clean README.md
+tool matches clean README.md src/lib.rs
+tool differs clean README.md src/lib.rs
+tool absent clean README.md src/lib.rs
+tool matches findings
+tool differs findings
+tool absent findings
+tool matches findings src/lib.rs
+tool differs findings src/lib.rs
+tool absent findings src/lib.rs
+tool matches findings README.md
+tool differs findings README.md
+tool absent findings README.md
+tool matches findings README.md src/lib.rs
+tool differs findings README.md src/lib.rs
+tool absent findings README.md src/lib.rs
+tool matches unavailable
+tool differs unavailable
+tool absent unavailable
+tool matches unavailable src/lib.rs
+tool differs unavailable src/lib.rs
+tool absent unavailable src/lib.rs
+tool matches unavailable README.md
+tool differs unavailable README.md
+tool absent unavailable README.md
+tool matches unavailable README.md src/lib.rs
+tool differs unavailable README.md src/lib.rs
+tool absent unavailable README.md src/lib.rs
 pin - -
 pin - 1.96.0
 pin - 1.97.0
@@ -542,3 +542,75 @@ pin 1.97.0-beta.1 1.97.0-beta.1
 pin 1.97.0-beta.1 1.97
 pin 1.97.0-beta.1 1.97.0,1.97.0,1.96.0
 pin 1.97.0-beta.1 nightly
+lint matches - - -
+lint matches - - - a.rs
+lint matches - - - notes.md
+lint matches - - - notes.md a.rs
+lint matches k:a.rs:x - -
+lint matches k:a.rs:x - - a.rs
+lint matches k:a.rs:x - - notes.md
+lint matches k:a.rs:x - - notes.md a.rs
+lint matches - k:a.rs:x -
+lint matches - k:a.rs:x - a.rs
+lint matches - k:a.rs:x - notes.md
+lint matches - k:a.rs:x - notes.md a.rs
+lint matches k:a.rs:x k:a.rs:x k:a.rs:x
+lint matches k:a.rs:x k:a.rs:x k:a.rs:x a.rs
+lint matches k:a.rs:x k:a.rs:x k:a.rs:x notes.md
+lint matches k:a.rs:x k:a.rs:x k:a.rs:x notes.md a.rs
+lint matches ? - -
+lint matches ? - - a.rs
+lint matches ? - - notes.md
+lint matches ? - - notes.md a.rs
+lint matches - - ?
+lint matches - - ? a.rs
+lint matches - - ? notes.md
+lint matches - - ? notes.md a.rs
+lint differs - - -
+lint differs - - - a.rs
+lint differs - - - notes.md
+lint differs - - - notes.md a.rs
+lint differs k:a.rs:x - -
+lint differs k:a.rs:x - - a.rs
+lint differs k:a.rs:x - - notes.md
+lint differs k:a.rs:x - - notes.md a.rs
+lint differs - k:a.rs:x -
+lint differs - k:a.rs:x - a.rs
+lint differs - k:a.rs:x - notes.md
+lint differs - k:a.rs:x - notes.md a.rs
+lint differs k:a.rs:x k:a.rs:x k:a.rs:x
+lint differs k:a.rs:x k:a.rs:x k:a.rs:x a.rs
+lint differs k:a.rs:x k:a.rs:x k:a.rs:x notes.md
+lint differs k:a.rs:x k:a.rs:x k:a.rs:x notes.md a.rs
+lint differs ? - -
+lint differs ? - - a.rs
+lint differs ? - - notes.md
+lint differs ? - - notes.md a.rs
+lint differs - - ?
+lint differs - - ? a.rs
+lint differs - - ? notes.md
+lint differs - - ? notes.md a.rs
+lint absent - - -
+lint absent - - - a.rs
+lint absent - - - notes.md
+lint absent - - - notes.md a.rs
+lint absent k:a.rs:x - -
+lint absent k:a.rs:x - - a.rs
+lint absent k:a.rs:x - - notes.md
+lint absent k:a.rs:x - - notes.md a.rs
+lint absent - k:a.rs:x -
+lint absent - k:a.rs:x - a.rs
+lint absent - k:a.rs:x - notes.md
+lint absent - k:a.rs:x - notes.md a.rs
+lint absent k:a.rs:x k:a.rs:x k:a.rs:x
+lint absent k:a.rs:x k:a.rs:x k:a.rs:x a.rs
+lint absent k:a.rs:x k:a.rs:x k:a.rs:x notes.md
+lint absent k:a.rs:x k:a.rs:x k:a.rs:x notes.md a.rs
+lint absent ? - -
+lint absent ? - - a.rs
+lint absent ? - - notes.md
+lint absent ? - - notes.md a.rs
+lint absent - - ?
+lint absent - - ? a.rs
+lint absent - - ? notes.md
+lint absent - - ? notes.md a.rs

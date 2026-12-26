@@ -1,0 +1,230 @@
+//! The two sides dod compares: a copy of the change and one of main, in a temporary folder. A
+//! tool that builds would write in the project, and settings Git does not track would count.
+
+use std::os::unix::fs::{DirBuilderExt, symlink};
+use std::os::unix::process::CommandExt;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+
+use crate::cargo_config;
+use crate::files::Project;
+use crate::settings::{Mains, Settings};
+
+/// A copy of the project as it is on one side.
+pub struct Tree {
+    pub root: PathBuf,
+    /// The files it holds, which are the tracked ones but for links that lead out of it.
+    pub tracked: Vec<String>,
+}
+
+impl Tree {
+    /// Where its builds go. Each side needs a folder of its own: cargo knows a package by its
+    /// place in the workspace, not by where the workspace is, so it would take the other side's
+    /// finished build for this one's.
+    pub fn target(&self) -> PathBuf {
+        self.root.with_extension("target")
+    }
+}
+
+/// A side and what its settings files say.
+pub struct Side {
+    pub tree: Tree,
+    pub settings: Settings,
+}
+
+pub struct Main {
+    pub side: Side,
+    /// The files that moved: the name on main, then the one in the change.
+    pub renames: std::collections::BTreeMap<String, String>,
+}
+
+/// The change with main's settings in place of its own.
+pub struct UnderMain {
+    pub tree: Tree,
+    pub settings: Mains,
+    /// Whether the settings of each tool differ at all. Where they do not, one run counts twice.
+    pub lint: bool,
+    pub format: bool,
+}
+
+pub struct Sides {
+    pub change: Side,
+    /// Or why main could not be found.
+    pub main: Result<Main, String>,
+    pub under_main: Option<UnderMain>,
+    folder: Folder,
+}
+
+impl Sides {
+    pub fn open(
+        project: &Project,
+        tracked: &[String],
+        main: &Result<String, String>,
+    ) -> Result<Self, String> {
+        let folder = Folder::new().map_err(|why| format!("no temporary folder: {why}"))?;
+        let tree = Tree {
+            root: folder.0.join("change"),
+            tracked: tracked.to_vec(),
+        };
+        copy(&project.root, &tree)?;
+        let change = Side::read(tree)?;
+        let main = match main {
+            Ok(commit) => {
+                let root = folder.0.join("main");
+                let tracked = project.export(commit, &root)?;
+                Ok(Main {
+                    side: Side::read(Tree { root, tracked })?,
+                    renames: project.renames(commit)?,
+                })
+            }
+            Err(why) => Err(why.clone()),
+        };
+        let under_main = match &main {
+            Ok(main) => under_main(&folder, &change, main)?,
+            Err(_) => None,
+        };
+        Ok(Self {
+            change,
+            main,
+            under_main,
+            folder,
+        })
+    }
+
+    /// Names files from the project's root, so that a log reads the same from any run.
+    pub fn plain(&self, log: &str) -> String {
+        let mut log = log.to_string();
+        for side in ["under-main", "change", "main"] {
+            log = log.replace(&format!("{}/", self.folder.0.join(side).display()), "");
+        }
+        log.replace(&format!("{}/", self.folder.0.display()), "")
+    }
+}
+
+impl Side {
+    fn read(mut tree: Tree) -> Result<Self, String> {
+        keep_inside(&mut tree)?;
+        let sealed = cargo_config::seal(&tree)?;
+        let settings = Settings::read(&tree, sealed);
+        Ok(Self { tree, settings })
+    }
+}
+
+fn under_main(folder: &Folder, change: &Side, main: &Main) -> Result<Option<UnderMain>, String> {
+    let settings = main
+        .side
+        .settings
+        .for_change(&change.settings, &main.renames);
+    let lint = !settings.lint_as(&change.settings);
+    let format = !settings.format_as(&change.settings);
+    if !lint && !format {
+        return Ok(None);
+    }
+    let tree = Tree {
+        root: folder.0.join("under-main"),
+        tracked: change.tree.tracked.clone(),
+    };
+    copy(&change.tree.root, &tree)?;
+    settings.put(&tree.root, &change.settings)?;
+    Ok(Some(UnderMain {
+        tree,
+        settings,
+        lint,
+        format,
+    }))
+}
+
+fn copy(from: &Path, to: &Tree) -> Result<(), String> {
+    std::fs::create_dir_all(&to.root).map_err(|why| why.to_string())?;
+    for name in &to.tracked {
+        let failed = |why: std::io::Error| format!("{name} cannot be copied: {why}");
+        let (old, new) = (from.join(name), to.root.join(name));
+        if let Some(folder) = new.parent() {
+            std::fs::create_dir_all(folder).map_err(failed)?;
+        }
+        let kind = old.symlink_metadata().map_err(failed)?.file_type();
+        if kind.is_symlink() {
+            let leads = std::fs::read_link(&old).map_err(failed)?;
+            symlink(leads, &new).map_err(failed)?;
+        } else if kind.is_dir() {
+            // A submodule, whose files Git does not track here.
+            std::fs::create_dir_all(&new).map_err(failed)?;
+        } else {
+            std::fs::copy(&old, &new).map_err(failed)?;
+        }
+    }
+    Ok(())
+}
+
+/// Takes the links that lead out of a copy away. What they lead to is not the project's, and a
+/// file written through one would land there.
+fn keep_inside(tree: &mut Tree) -> Result<(), String> {
+    let leads_out = |name: &String| {
+        let path = tree.root.join(name);
+        let leads = path.canonicalize();
+        path.is_symlink() && leads.is_ok_and(|leads| !leads.starts_with(&tree.root))
+    };
+    let (out, inside): (Vec<String>, _) = tree.tracked.iter().cloned().partition(leads_out);
+    tree.tracked = inside;
+    for name in out {
+        std::fs::remove_file(tree.root.join(&name)).map_err(|why| format!("{name}: {why}"))?;
+    }
+    Ok(())
+}
+
+/// Writes one file of a copy. A link is replaced and never followed, and a folder that is a link
+/// or is not there takes no file.
+pub fn put(root: &Path, name: &str, text: &str) -> Result<(), String> {
+    let path = root.join(name);
+    let folder = path.parent().unwrap_or(root);
+    if folder.canonicalize().ok().as_deref() != Some(folder) {
+        return Ok(());
+    }
+    if path.symlink_metadata().is_ok() {
+        std::fs::remove_file(&path).map_err(|why| format!("{name}: {why}"))?;
+    }
+    std::fs::write(&path, text).map_err(|why| format!("{name}: {why}"))
+}
+
+struct Folder(PathBuf);
+
+impl Folder {
+    fn new() -> std::io::Result<Self> {
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |since| since.as_nanos());
+        // Cargo names files by their real path, and macOS keeps this folder behind a link.
+        let folder = std::env::temp_dir()
+            .canonicalize()?
+            .join(format!("dod-{}-{now}", std::process::id()));
+        std::fs::DirBuilder::new().mode(0o700).create(&folder)?;
+        remove_when_killed(&folder);
+        Ok(Self(folder))
+    }
+}
+
+/// Ctrl+C or a kill ends dod before it can remove the folder. This shell reads a pipe that closes
+/// with dod, however dod ends. It stands in a process group of its own, since Ctrl+C reaches the
+/// whole group of dod, and it looks again because a cargo that still runs makes the folder anew.
+fn remove_when_killed(folder: &Path) {
+    const WATCH: &str = "read _; for _ in 1 2 3 4 5 6 7 8 9 10; do \
+        [ -e \"$0\" ] || exit; rm -rf \"$0\"; sleep 1; done";
+    let watch = Command::new("/bin/sh")
+        .args(["-c", WATCH])
+        .arg(folder)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .process_group(0)
+        .spawn();
+    // Without a shell a run that ends by itself still removes the folder.
+    if let Ok(mut watch) = watch {
+        std::mem::forget(watch.stdin.take());
+    }
+}
+
+impl Drop for Folder {
+    fn drop(&mut self) {
+        std::fs::remove_dir_all(&self.0).ok();
+    }
+}

@@ -1,6 +1,7 @@
 //! One run's data, written as JSON for a machine and as text for a person.
 
 use std::collections::BTreeMap;
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use dod_core::{Status, done, score};
 use serde::Serialize;
@@ -44,10 +45,18 @@ pub struct Fix {
     pub write: String,
 }
 
+/// Named in the report, and no reason to refuse.
+#[derive(Serialize)]
+pub struct Listed {
+    pub saw: String,
+    pub write: String,
+}
+
 /// One check as it was gathered and judged.
 pub struct Check {
     pub rule: &'static str,
-    pub language: &'static str,
+    /// `None` for a rule that is about no language.
+    pub language: Option<&'static str>,
     pub status: Status,
     pub detail: String,
     pub tool: &'static str,
@@ -60,11 +69,26 @@ pub struct Check {
     pub ran: Option<(u64, u64)>,
     pub log: String,
     pub fix: Option<Fix>,
+    pub listed: Vec<Listed>,
+    /// Findings that main has too, each with its place in the change.
+    pub older_findings: Vec<String>,
+}
+
+/// Does the work, and says when it began, in Unix milliseconds, and for how long it ran.
+pub fn timed<T>(work: impl FnOnce() -> T) -> (T, (u64, u64)) {
+    let started = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |since| since.as_millis() as u64);
+    let timer = Instant::now();
+    let done = work();
+    (done, (started, timer.elapsed().as_millis() as u64))
 }
 
 /// What a run knows beside its checks.
 pub struct Run {
     pub commit: Option<String>,
+    /// The commit of main that the change is judged beside.
+    pub main: Option<String>,
     pub uncommitted: bool,
     pub lines: BTreeMap<String, u64>,
 }
@@ -74,6 +98,7 @@ pub struct Report {
     dod: &'static str,
     system: String,
     commit: Option<String>,
+    main: Option<String>,
     uncommitted: bool,
     checks: Vec<CheckEntry>,
     rules: Vec<Rule>,
@@ -90,7 +115,7 @@ pub struct Report {
 #[derive(Serialize)]
 struct CheckEntry {
     rule: &'static str,
-    language: &'static str,
+    language: Option<&'static str>,
     result: &'static str,
     detail: String,
     tool: &'static str,
@@ -103,6 +128,8 @@ struct CheckEntry {
     log: String,
     log_sha256: String,
     fix: Option<Fix>,
+    listed: Vec<Listed>,
+    older_findings: Vec<String>,
 }
 
 #[derive(Serialize)]
@@ -151,15 +178,17 @@ impl Report {
         let score = score(&results);
 
         let total: u64 = run.lines.values().sum();
-        let judged_languages: Vec<&'static str> = checks
+        let mut judged_languages: Vec<&'static str> = checks
             .iter()
             .filter(|c| !c.files.is_empty())
-            .map(|c| c.language)
+            .filter_map(|c| c.language)
             .collect();
+        judged_languages.sort_unstable();
+        judged_languages.dedup();
         let unjudged = run
             .lines
             .iter()
-            .filter(|(language, _)| !checks.iter().any(|c| c.language == *language))
+            .filter(|(language, _)| !checks.iter().any(|c| c.language == Some(language)))
             .map(|(language, lines)| Unjudged {
                 language: language.clone(),
                 lines: *lines,
@@ -188,6 +217,7 @@ impl Report {
             dod: env!("CARGO_PKG_VERSION"),
             system: format!("{}-{}", std::env::consts::OS, std::env::consts::ARCH),
             commit: run.commit,
+            main: run.main,
             uncommitted: run.uncommitted,
             verdict: if done(&results) { "done" } else { "not done" },
             left: named(|status| !done(&[status])),
@@ -234,6 +264,17 @@ impl Report {
                 out.push(format!("  cause: {}", fix.cause));
                 out.push(format!("  write: {}", fix.write));
             }
+            for listed in &check.listed {
+                out.push(format!("  listed: {}", listed.saw.replace('\n', "\n    ")));
+                let write = listed.write.replace('\n', "\n      ");
+                out.push(format!("    write: {write}"));
+            }
+            if !check.older_findings.is_empty() {
+                out.push(format!(
+                    "  older findings, which main has too: {}",
+                    check.older_findings.len()
+                ));
+            }
             if !check.log.trim().is_empty() {
                 out.push("  log:".into());
                 out.extend(check.log.trim_end().lines().map(|l| format!("    {l}")));
@@ -277,7 +318,14 @@ impl Report {
             Some(commit) => format!("commit {commit}"),
             None => "no commit yet".into(),
         };
-        out.push(format!("dod {} on {}, {commit}", self.dod, self.system));
+        let main = match &self.main {
+            Some(main) => format!("main {main}"),
+            None => "no main found".into(),
+        };
+        out.push(format!(
+            "dod {} on {}, {commit}, {main}",
+            self.dod, self.system
+        ));
         out.push(
             if self.verdict == "done" {
                 "pass"
@@ -348,5 +396,7 @@ fn entry(check: Check) -> CheckEntry {
         log: check.log,
         log_sha256,
         fix: check.fix,
+        listed: check.listed,
+        older_findings: check.older_findings,
     }
 }

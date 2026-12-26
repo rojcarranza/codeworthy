@@ -145,8 +145,7 @@ fn r1_a_pin_file_git_does_not_track_pins_nothing() {
 
 #[test]
 fn r1_a_pin_file_that_cannot_be_read_is_not_run() {
-    let good = format!("rust {}\n", installed());
-    let run = check_with(&[(".tool-versions", &good), ("mise.toml", "[tools\n")]);
+    let run = Sample::package(&[("src/lib.rs", FORMATTED), ("mise.toml", "[tools\n")]).check();
     assert_eq!(run.code, 1, "{}", run.out);
     assert!(
         run.out
