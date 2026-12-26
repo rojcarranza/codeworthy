@@ -14,12 +14,13 @@ const COMMANDS: &str = "- Setup: `mise install`\n- Single file: `rustfmt --check
 
 /// A rule file with no fault, and then more of the project's own text.
 fn rules(own: &str) -> String {
-    format!("# Sample\n\n{COMMANDS}\n{BLOCK}{own}")
+    format!("# Sample\n\n{COMMANDS}\n{BLOCK}{own}\n{LAYERS}")
 }
 
 /// A package whose code passes its checks, so that only the rule file is in question.
 fn project(files: &[(&str, &str)]) -> Sample {
-    let mut all = vec![("src/lib.rs", FORMATTED)];
+    // The table of the layers names the second file.
+    let mut all = vec![("src/lib.rs", FORMATTED), ("models/Sync.cfg", "")];
     all.extend_from_slice(files);
     Sample::package(&all)
 }
@@ -30,8 +31,8 @@ fn check_rules(text: &str) -> Run {
 
 /// The lines that list something of the rule file, without what to write.
 fn listed(run: &Run) -> Vec<&str> {
-    run.out
-        .lines()
+    let of_rule_file = run.out.lines().take_while(|l| !l.starts_with("format: "));
+    of_rule_file
         .filter_map(|line| line.strip_prefix("  listed: "))
         .collect()
 }
@@ -41,12 +42,12 @@ fn block_prints_the_standards_block_and_a_project_that_adds_it_has_nothing_liste
     let sample = project(&[]);
     let printed = run(&sample.root, &["block"], &[]);
     assert_eq!((printed.code, printed.out.as_str()), (0, BLOCK));
-    let run = check_rules(&format!("{COMMANDS}\n{}", printed.out));
+    let run = check_rules(&format!("{COMMANDS}\n{}\n{LAYERS}", printed.out));
     run.expect(
         0,
         "rule file: pass: both markers of the standard's block stand in order in AGENTS.md",
     );
-    run.expect(0, "score: 6 of 6 rules met");
+    run.expect(0, "score: 6 of 7 rules met");
     assert_eq!(listed(&run), [""; 0], "{}", run.out);
 }
 
@@ -93,8 +94,9 @@ fn r8_each_kind_of_broken_marker_stops_the_run() {
             "types: not run: the run stopped at the rule file",
             "proven merge: not run: the run stopped at the rule file",
             "release: not run: the run stopped at the rule file",
-            "verdict: not done. Left: rule file, format, lint, types, proven merge, release",
-            "score: 0 of 6 rules met",
+            "tests run: not run: the run stopped at the rule file",
+            "verdict: not done. Left: rule file, format, lint, types, proven merge, release, tests run",
+            "score: 0 of 7 rules met",
             "refused",
         ] {
             run.expect(1, line);
@@ -118,6 +120,7 @@ fn r8_a_rule_file_that_cannot_be_read_refuses() {
 
     let sample = project(&[]);
     sample.write("local.md", START);
+    std::fs::remove_file(sample.root.join("AGENTS.md")).unwrap();
     std::os::unix::fs::symlink("local.md", sample.root.join("AGENTS.md")).unwrap();
     sample.git(&["add", "AGENTS.md"]);
     sample.check().expect(
@@ -146,7 +149,7 @@ fn set_5_a_changed_block_is_listed_with_the_right_text_beside_it() {
         "{}",
         run.out
     );
-    run.expect(0, "pass");
+    run.ended(0);
 
     // One line cut to save words. It is the gate's, so the file no longer names the gate.
     let run = check_rules(&rules("").replace(gate, ""));
@@ -165,7 +168,7 @@ fn set_5_a_changed_block_is_listed_with_the_right_text_beside_it() {
 
 #[test]
 fn set_5_a_rule_file_with_neither_marker_is_listed_with_the_block_to_add() {
-    let run = check_rules(&format!("{COMMANDS}- Gate: `dod check`\n"));
+    let run = check_rules(&format!("{COMMANDS}- Gate: `dod check`\n\n{LAYERS}"));
     run.expect(
         0,
         "rule file: pass: AGENTS.md holds no marker, so none is broken",
@@ -179,12 +182,15 @@ fn set_5_a_rule_file_with_neither_marker_is_listed_with_the_block_to_add() {
     assert!(run.out.contains(&write), "{}", run.out);
     run.expect(0, "format: pass: Rust files read by rustfmt: 1");
 
-    let run = project(&[]).check();
+    let sample = project(&[]);
+    sample.git(&["rm", "--quiet", "AGENTS.md"]);
+    let run = sample.check();
+    // The rule file itself refuses nothing. The layers it would name do.
     run.expect(
-        0,
+        1,
         "rule file: pass: no AGENTS.md is tracked, so no marker is broken",
     );
-    run.expect(0, "  listed: no AGENTS.md is tracked");
+    run.expect(1, "  listed: no AGENTS.md is tracked");
 }
 
 #[test]
@@ -197,7 +203,7 @@ fn a_rule_file_is_listed_from_one_byte_over_8192() {
         listed(&run),
         ["AGENTS.md has 8193 bytes, over the cap of 8192"]
     );
-    run.expect(0, "pass");
+    run.ended(0);
 }
 
 #[test]
@@ -228,7 +234,7 @@ fn a_second_rule_file_is_listed_and_one_that_only_leads_to_the_first_is_not() {
             "part/AGENTS.md is a second rule file",
         ]
     );
-    run.expect(0, "pass");
+    run.ended(0);
 }
 
 #[test]
@@ -252,7 +258,7 @@ fn a_path_that_git_does_not_track_is_listed_once_with_its_line() {
             "line 43 of AGENTS.md names `src/old/run`, which Git does not track",
         ]
     );
-    run.expect(0, "pass");
+    run.ended(0);
 }
 
 #[test]
@@ -269,12 +275,12 @@ fn a_line_number_of_a_file_is_listed() {
             "line 42 of AGENTS.md names a line of a file, `src/lib.rs#L1`",
         ]
     );
-    run.expect(0, "pass");
+    run.ended(0);
 }
 
 #[test]
 fn a_missing_setup_gate_or_single_file_command_is_listed() {
-    let with = |commands: &str| check_rules(&format!("{commands}\n{BLOCK}"));
+    let with = |commands: &str| check_rules(&format!("{commands}\n{BLOCK}\n{LAYERS}"));
     let run = with("| Setup | `mise install` |\n| **Single-file** | `rustfmt --check` |\n");
     assert_eq!(listed(&run), [""; 0], "{}", run.out);
 
@@ -292,7 +298,7 @@ fn a_missing_setup_gate_or_single_file_command_is_listed() {
         "    write: add a line to AGENTS.md: - Setup: `<command>`",
     );
 
-    let run = check_rules(&format!("{COMMANDS}- Gate: `make check`\n"));
+    let run = check_rules(&format!("{COMMANDS}- Gate: `make check`\n\n{LAYERS}"));
     run.expect(0, "  listed: AGENTS.md names no gate");
     run.expect(0, "    write: add a line to AGENTS.md: - Gate: `dod check`");
 }

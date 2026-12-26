@@ -1,10 +1,12 @@
 import Rules.R9
+import Rules.LayerCase
 /-
 One case a line:
   tool <language> <pin> <run> <file>...  the result of one tool's check for these tracked files
   lint <language> <pin> <own findings> <main's findings> <main> <file>...  the same, for Lint
   rule <checks>          the result of a rule with these checks, split by `,`
   release <tracked> <main's tracked> <releases> <main's versions>   the result of Release
+  layer cases, as `Rules/LayerCase.lean` describes them
 A tracked file is <path>, or <path>@<program> for one whose `#!` line names a program.
 A finding is <check>:<file>:<line text>, and a list of them is split by `,`.
 A version is <place>=<version>, and a release has its parts after a second `=`, one letter each:
@@ -99,7 +101,9 @@ def answer (line : String) : IO String := do
     let main ← ((list main).getD []).mapM version
     return name (releaseStatus ((list tracked).getD []) (list mains) change main)
   | ["rule", word] => return name (ruleStatus (← checks word))
-  | _ => throw <| IO.userError s!"no case reads {line}"
+  | words =>
+    let some answer ← LayerCase.answer words | throw <| IO.userError s!"no case reads {line}"
+    return answer
 
 partial def main : IO Unit := do
   let line ← (← IO.getStdin).getLine

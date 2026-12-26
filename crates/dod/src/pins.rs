@@ -47,6 +47,18 @@ pub const SHELLCHECK: Pinned = Pinned {
     is_rust: false,
 };
 
+pub const NEXTEST: Pinned = Pinned {
+    name: "cargo-nextest",
+    names: &[
+        "cargo-nextest",
+        "aqua:nextest-rs/nextest/cargo-nextest",
+        "github:nextest-rs/nextest",
+        "ubi:nextest-rs/nextest",
+        "cargo:cargo-nextest",
+    ],
+    is_rust: false,
+};
+
 /// What one pin file says.
 struct Source {
     file: &'static str,

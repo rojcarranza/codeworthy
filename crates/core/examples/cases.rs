@@ -1,13 +1,14 @@
 //! Answers the proof cases with the shipped functions. It is no command of dod.
-//! The case formats are described in the `.lean` file beside each rule's cases in `proofs/cases/`.
+//! The case formats are described in the `.lean` file beside each rule's cases in `proofs/cases/`,
+//! and those about test layers in `proofs/Rules/LayerCase.lean`.
 
 use std::io::BufRead;
 
 use dod_core::{
-    Age, Block, File, Finding, Given, Language, Part, Pin, Release, Status, ToolRun, age,
-    block_state, done, exit_code, is_lower, lint_status, new_findings, pin_state,
-    proven_merge_status, release_status, rule_file_status, rule_status, score, stricter,
-    tool_status,
+    Age, Block, File, Finding, Given, Language, Layer, LayerFacts, Part, Pin, Release, Status,
+    Test, ToolRun, age, block_state, done, exit_code, is_lower, layer_status, lint_status,
+    new_findings, pin_state, proven_merge_status, release_status, rule_file_status, rule_status,
+    score, stage_tests, stricter, tool_status,
 };
 
 fn status(word: &str) -> Status {
@@ -267,6 +268,69 @@ fn release<'a>(words: impl Iterator<Item = &'a str>) -> &'static str {
     ))
 }
 
+fn layer(word: &str) -> Layer {
+    match word {
+        "static" => Layer::Static,
+        "unit" => Layer::Unit,
+        "integration" => Layer::Integration,
+        "property" => Layer::Property,
+        "end-to-end" => Layer::EndToEnd,
+        "model" => Layer::Model,
+        _ => panic!("no layer is named {word}"),
+    }
+}
+
+fn test(word: &str) -> Test {
+    let (result, cases) = word.split_at(1);
+    Test {
+        passed: match result {
+            "p" => true,
+            "f" => false,
+            _ => panic!("no test reads {word}"),
+        },
+        cases: cases.parse().expect("the inputs a test tried"),
+    }
+}
+
+/// The result of one test layer, and the exit code of a gate that holds it alone.
+fn layer_case<'a>(mut words: impl Iterator<Item = &'a str>) -> String {
+    let mut next = || {
+        words
+            .next()
+            .expect("a layer case has six words and a command")
+    };
+    let in_layer = layer(next());
+    let code: Vec<bool> = next().trim_matches('-').chars().map(|c| c == 'c').collect();
+    let pin = pin(next());
+    let (ran, mains, change) = (next(), next(), next());
+    let tests: Option<Vec<Test>> = list(ran).map(|tests| tests.into_iter().map(test).collect());
+    let mains = list(mains);
+    let change = list(change).unwrap_or_default().into_iter().map(|entry| {
+        let (in_layer, name) = entry.split_once(':').expect("an entry names its layer");
+        (layer(in_layer), name)
+    });
+    let facts = LayerFacts {
+        layer: in_layer,
+        command: &words.collect::<Vec<_>>(),
+        pin,
+        tests: tests.as_deref(),
+        mains: mains.as_deref(),
+        change: &change.collect::<Vec<_>>(),
+    };
+    let result = layer_status(&code, &facts);
+    format!("{} {}", name(result), exit_code(&[result]))
+}
+
+fn stage<'a>(words: impl Iterator<Item = &'a str>) -> String {
+    let results: Vec<Status> = words.map(status).collect();
+    let word = |test: &Test| format!("{}{}", if test.passed { "p" } else { "f" }, test.cases);
+    match stage_tests(&results) {
+        None => "?".into(),
+        Some(tests) if tests.is_empty() => "-".into(),
+        Some(tests) => tests.iter().map(word).collect::<Vec<_>>().join(","),
+    }
+}
+
 fn answer(rule: &str, case: &str) -> String {
     let mut words = case.split_whitespace();
     let first = words.next().expect("a case has at least one word");
@@ -274,6 +338,8 @@ fn answer(rule: &str, case: &str) -> String {
         words.map(|word| rule_status(&checks(word))).collect()
     };
     match (rule, first) {
+        ("R1" | "R2" | "R9" | "R13", "layer") => layer_case(words),
+        ("R1" | "R13", "stage") => stage(words),
         ("R1", "gate") => exit_code(&words.map(status).collect::<Vec<_>>()).to_string(),
         ("R1", "rules") => exit_code(&rules(words)).to_string(),
         ("R1" | "R9", "tool") => tool(words).to_string(),

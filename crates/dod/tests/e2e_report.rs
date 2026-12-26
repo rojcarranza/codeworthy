@@ -3,10 +3,12 @@
 
 mod common;
 mod json;
+mod tested;
 
 use common::*;
 use json::{check_of, with_json};
 use serde_json::{Value, json};
+use tested::{gate, tested};
 
 /// A project of documents alone needs no tool, so its whole report can be typed by hand.
 /// `{took}`, `{asked}`, `{commit}`, `{main}` and `{system}` differ between runs and computers.
@@ -20,11 +22,12 @@ proven merge: pass: the checked-out commit holds main's newest commit on GitHub,
 needs the check plan-first
   dod 0.0.0 read 4 answers from GitHub in {asked} ms
 release: does not apply: no Cargo.toml or VERSION file is tracked, on main or in the change
+tests run: does not apply: no code is tracked
 
 verdict: done
 score: 2 of 2 rules met
-does not apply, left out of the score: format, lint, types, release
-not checked, left out of the verdict and the score (12 rules): tests run, \
+does not apply, left out of the score: format, lint, types, release, tests run
+not checked, left out of the verdict and the score (11 rules): \
 honest tests, fixes bring tests, coverage, files, secrets, exceptions, what was asked for, documents, dependencies, workflow files, agent guard
 rules for agents, not checked:
   - a failing test comes before the code
@@ -56,7 +59,7 @@ fn r9_a_project_of_documents_alone_is_judged_on_what_applies() {
         .replace("{system}", &system)
         .replace("{commit}", commit.trim())
         .replace("{main}", main.trim());
-    let run = sample.check();
+    let run = gate(&sample);
     let mut times = run.out.lines().filter_map(|line| {
         let (_, took) = line.strip_suffix(" ms")?.rsplit_once(' ')?;
         took.parse::<u64>().ok()
@@ -76,8 +79,8 @@ fn r6_a_refused_rule_keeps_the_verdict_from_done_and_states_its_fix() {
         "  saw: rustfmt would change src/lib.rs",
         "  cause: the code is not laid out as the pinned rustfmt writes it, or rustfmt cannot read it",
         "  write: run `rustfmt --edition 2024 ./src/lib.rs`",
-        "verdict: not done. Left: format",
-        "score: 5 of 6 rules met",
+        "verdict: not done. Left: format, tests run",
+        "score: 5 of 7 rules met",
         "refused",
     ] {
         run.expect(1, line);
@@ -86,9 +89,9 @@ fn r6_a_refused_rule_keeps_the_verdict_from_done_and_states_its_fix() {
 
 #[test]
 fn r6_a_met_rule_reads_done_and_names_no_unchecked_rule_on_the_verdict_line() {
-    let run = Sample::package(&[("src/lib.rs", FORMATTED)]).check();
+    let run = gate(&tested(&[]));
     run.expect(0, "verdict: done");
-    run.expect(0, "score: 6 of 6 rules met");
+    run.expect(0, "score: 7 of 7 rules met");
 }
 
 // The fix has to work as written: the cheat it guards against is a command that reads nothing.
@@ -112,13 +115,13 @@ fn r1_the_command_a_refusal_writes_mends_it() {
         .output()
         .unwrap();
     assert!(shell.status.success(), "{command}: {shell:?}");
-    sample.check().expect(0, "pass");
+    sample.check().ended(0);
 }
 
 #[test]
 fn r1_code_rustfmt_cannot_read_states_a_fix_and_counts_nothing() {
     let sample = Sample::package(&[("src/lib.rs", "fn one( {\n")]);
-    let (run, report) = with_json(&sample, "check");
+    let (run, report) = with_json(&sample, &["check", "--static"]);
     run.expect(1, "  saw: rustfmt could not read the code");
     run.expect(
         1,
@@ -161,7 +164,7 @@ fn r1_a_tool_that_is_not_pinned_states_its_fix_in_three_parts() {
             "  write: `channel = \"{found}\"` under `[toolchain]` in rust-toolchain.toml, and commit it"
         ),
     );
-    run.expect(1, "verdict: not done. Left: format, lint, types");
+    run.expect(1, "verdict: not done. Left: format, lint, types, tests run");
 
     let run = Sample::new(&[
         (".tool-versions", "rust 1.0.0\n"),
@@ -174,24 +177,18 @@ fn r1_a_tool_that_is_not_pinned_states_its_fix_in_three_parts() {
     );
 }
 
-/// Rust: 3 lines. Swift: 4. Ruby, by a `#!` line with no extension: 2, and 1 in `.rb`.
-fn mixed(extra: &[(&str, &str)]) -> Sample {
-    let mut files = vec![
-        ("src/lib.rs", FORMATTED),
+// Rust: 21 lines. Swift: 4. Ruby, by a `#!` line with no extension: 2, and 1 in `.rb`.
+#[test]
+fn r6_done_names_each_unjudged_language_and_its_share() {
+    let sample = tested(&[
         ("app/Main.swift", "func a() {\n}\n\nfunc b() {\n}\n"),
         ("run", "#!/usr/bin/env -S ruby\nputs 1\n"),
         ("two.rb", "puts 2\n"),
-    ];
-    files.extend_from_slice(extra);
-    Sample::package(&files)
-}
-
-#[test]
-fn r6_done_names_each_unjudged_language_and_its_share() {
-    let (run, report) = with_json(&mixed(&[]), "check");
+    ]);
+    let (run, report) = with_json(&sample, &["check"]);
     run.expect(
         0,
-        "verdict: done for the languages checked: Rust. Not judged: Ruby (30% of the code), Swift (40% of the code)",
+        "verdict: done for the languages checked: Rust. Not judged: Ruby (11% of the code), Swift (14% of the code)",
     );
     run.expect(
         0,
@@ -200,23 +197,28 @@ fn r6_done_names_each_unjudged_language_and_its_share() {
     assert_eq!(
         report["unjudged"],
         json!([
-            {"language": "Ruby", "lines": 3, "share_percent": 30},
-            {"language": "Swift", "lines": 4, "share_percent": 40},
+            {"language": "Ruby", "lines": 3, "share_percent": 11},
+            {"language": "Swift", "lines": 4, "share_percent": 14},
         ])
     );
 }
 
 // The cheat: keep every line in a language dod cannot judge, and mark it as someone else's.
 #[test]
-fn r6_a_project_of_unjudged_code_alone_names_what_done_leaves_out() {
+fn r9_a_project_of_unjudged_code_alone_still_needs_tests() {
     let sample = Sample::new(&[
         (".gitattributes", "*.swift linguist-vendored\n"),
         ("Main.swift", "func a() {}\n"),
         ("tool", "#!/opt/bin/tclsh\nputs hi\n"),
     ]);
-    sample.check().expect(
-        0,
-        "verdict: done for the languages checked: none. Not judged: Swift (33% of the code), tclsh script (67% of the code)",
+    let run = sample.check();
+    run.expect(
+        1,
+        "tests run, unit: fail: `cargo nextest run --lib --bins` of the unit layer runs Rust tests, and no Rust file is tracked",
+    );
+    run.expect(
+        1,
+        "verdict: not done. Left: tests run. Not judged: Swift (33% of the code), tclsh script (67% of the code)",
     );
 }
 
@@ -225,14 +227,14 @@ fn a_refusal_names_the_unjudged_languages_beside_what_is_left() {
     let sample = Sample::package(&[("src/lib.rs", UNFORMATTED), ("Main.swift", "func a() {}\n")]);
     sample.check().expect(
         1,
-        "verdict: not done. Left: format. Not judged: Swift (50% of the code)",
+        "verdict: not done. Left: format, tests run. Not judged: Swift (50% of the code)",
     );
 }
 
 #[test]
 fn report_prints_what_check_prints_and_does_not_refuse() {
     let sample = Sample::package(&[("src/lib.rs", UNFORMATTED)]);
-    let check = sample.check();
+    let check = run(&sample.root, &["check"], &[]);
     let report = run(&sample.root, &["report"], &[]);
     assert_eq!((check.code, report.code), (1, 0), "{}", report.out);
     let steady = |out: &str| {
@@ -248,7 +250,7 @@ fn report_prints_what_check_prints_and_does_not_refuse() {
 fn the_json_holds_the_data_the_text_shows() {
     let sample = Sample::package(&[("src/lib.rs", UNFORMATTED), ("src/two.rs", FORMATTED)]);
     let commit = sample.git(&["rev-parse", "HEAD"]);
-    let (run, report) = with_json(&sample, "check");
+    let (run, report) = with_json(&sample, &["check", "--static"]);
     assert_eq!(run.code, 1, "{}", run.out);
     let check = check_of(&report, "format", "rustfmt");
     let shown = |part: &str| run.out.contains(check["fix"][part].as_str().unwrap());
@@ -260,8 +262,8 @@ fn the_json_holds_the_data_the_text_shows() {
     assert_eq!(report["commit"], commit.trim());
     assert_eq!(report["uncommitted"], false);
     assert_eq!(report["verdict"], "not done");
-    assert_eq!(report["score"], json!({"met": 5, "of": 6}));
-    assert_eq!(report["left"], json!(["format"]));
+    assert_eq!(report["score"], json!({"met": 5, "of": 7}));
+    assert_eq!(report["left"], json!(["format", "tests run"]));
     assert_eq!(check["rule"], "format");
     assert_eq!(check["result"], "fail");
     assert_eq!(check["tool"], "rustfmt");
@@ -278,7 +280,7 @@ fn the_json_holds_the_data_the_text_shows() {
     assert_eq!(rules.len(), 18);
     for rule in rules {
         let result = match rule["rule"].as_str().unwrap() {
-            "format" => "fail",
+            "format" | "tests run" => "fail",
             "rule file" | "lint" | "types" | "proven merge" | "release" => "pass",
             _ => "unchecked",
         };
@@ -339,7 +341,7 @@ fn run_3_two_checkouts_of_one_commit_give_one_report() {
 fn a_change_that_is_not_committed_is_named_in_the_report() {
     let sample = Sample::package(&[("src/lib.rs", FORMATTED)]);
     sample.write("src/lib.rs", UNFORMATTED);
-    let (run, report) = with_json(&sample, "report");
+    let (run, report) = with_json(&sample, &["report"]);
     assert_eq!(report["uncommitted"], true, "{}", run.out);
     assert!(
         run.out.contains(" with uncommitted changes, main "),
@@ -376,7 +378,7 @@ fn run_5_the_json_is_never_written_in_the_project() {
 // the page it links to.
 #[test]
 fn rpt_9_the_linked_page_names_every_unchecked_rule_and_rule_for_agents() {
-    let (run, report) = with_json(&Sample::new(&[]), "report");
+    let (run, report) = with_json(&Sample::new(&[]), &["report"]);
     assert_eq!(run.code, 0, "{}", run.out);
     let page = include_str!("../../../docs/pass-leaves-out.md").to_lowercase();
     let link = report["leaves_out"].as_str().unwrap();
@@ -398,7 +400,7 @@ fn rpt_9_the_linked_page_names_every_unchecked_rule_and_rule_for_agents() {
 #[test]
 fn opn_3_each_rule_has_its_words_in_the_block_and_in_the_report() {
     let sample = Sample::new(&[("AGENTS.md", "<!-- dod:standard end -->\n")]);
-    let (run, report) = with_json(&sample, "report");
+    let (run, report) = with_json(&sample, &["report"]);
     let rules = report["rules"].as_array().unwrap();
     let agents = report["rules_for_agents"].as_array().unwrap();
     assert_eq!((rules.len(), agents.len()), (18, 6));

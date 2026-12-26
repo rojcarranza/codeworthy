@@ -41,7 +41,7 @@ fn raise(change: &[(&str, &str)]) -> Sample {
 
 #[test]
 fn rel_1_a_release_with_every_part_passes() {
-    let (run, report) = with_json(&raise(&[CHANGELOG, NOTES]), "check");
+    let (run, report) = with_json(&raise(&[CHANGELOG, NOTES]), &["check", "--static"]);
     run.expect(
         0,
         "release: pass: no earlier tag names 1.1.0 in Cargo.toml [package], which has its \
@@ -136,7 +136,7 @@ fn rel_1_a_version_that_an_earlier_tag_names_refuses() {
         sample.git(&["tag", tag, "main"]);
     }
     sample.git(&["tag", "v1.1.0"]);
-    sample.check().expect(0, "pass");
+    sample.check().ended(0);
 }
 
 #[test]
@@ -276,7 +276,10 @@ const CRASH_LINE: &str = "release: stated: line 4 of docs/releases/1.1.0.md says
 // The cheat: a claim about crash reports, to have the release read as met or the score go up.
 #[test]
 fn rpt_4_a_line_about_crash_reports_prints_as_stated_and_never_counts() {
-    let (run, report) = with_json(&raise(&[CHANGELOG, (NOTES.0, CRASHES)]), "check");
+    let (run, report) = with_json(
+        &raise(&[CHANGELOG, (NOTES.0, CRASHES)]),
+        &["check", "--static"],
+    );
     run.expect(0, CRASH_LINE);
     run.expect(0, "score: 3 of 3 rules met");
     let checks = report["checks"].as_array().unwrap();

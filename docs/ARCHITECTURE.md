@@ -200,7 +200,7 @@ Those report how many tests ran, so dod never takes a command's exit code as pro
 ### The report
 
 One run gives one JSON file and one text report from the same data.
-The JSON holds the commit, the main commit, dod's version, the system, and for each check its rule, tool, tool version, result, passed and failed counts, start, duration, log, the log's checksum, what it lists and each older finding.
+The JSON holds the commit, the main commit, dod's version, the system, whether the run judged every stage or the first alone, and for each check its rule, its test layer where it has one, tool, tool version, result, passed and failed counts, start, duration, log, the log's checksum, what it lists and each older finding.
 It also holds the checksum of each answer the host gave.
 Two reports of one commit with the same answers differ only in times, system and logs.
 
@@ -285,7 +285,7 @@ Deleting the bad release on GitHub makes the one before it the newest again.
 | Risk | What limits it |
 |---|---|
 | Lean proves a model of the Rust code, not the code | The shipped functions and the Lean ones answer the same cases, on every pull request |
-| Counting a property test's cases rests on proptest's output, and no trial has read it yet | The first piece that builds SET-6 tries it. If it fails, the piece stays open and the owner is asked |
+| Counting a property test's cases rests on the words proptest prints | dod's samples read real output on every pull request. Where proptest changes the words, no case is counted, so the layer fails and never passes |
 | Fuzz tests with bolero were not tried on stable Rust | The first piece that builds SET-7 tries it |
 | A wrong list of executable lines refuses a good change, or passes a bad one | Samples on both sides for each kind of line, and the record of wrong verdicts |
 | GitHub's API limits requests with no sign-in | dod uses a token where one is given, in `GH_TOKEN` or `GITHUB_TOKEN`, and a refused request reads as not run |

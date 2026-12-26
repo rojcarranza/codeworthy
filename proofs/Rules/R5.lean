@@ -65,7 +65,7 @@ theorem R5 :
   refine ⟨counted, ?_⟩
   intro language tracked pin own mains main passed
   have ran : stricter (lintRun own main) (lintRun mains main) = some ToolRun.clean := by
-    unfold lintStatus toolStatus at passed
+    unfold lintStatus toolStatus ranStatus at passed
     split at passed
     · split at passed
       · split at passed <;> first | assumption | contradiction

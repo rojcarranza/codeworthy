@@ -1,4 +1,5 @@
 import Rules.R1
+import Rules.LayerCase
 /-
 One case a line:
   gate <status>...      the exit code for these results
@@ -8,6 +9,7 @@ One case a line:
   pin <found> <sources>  how the version found stands against the pin files
   release <own> <tags>   how a dod of this version stands against its releases
   merge <release> <holds>  the result of Proven merge
+  layer and stage cases, as `Rules/LayerCase.lean` describes them
 A tracked file is <path>, or <path>@<program> for one whose `#!` line names a program.
 A finding is <check>:<file>:<line text>, and a list of them is split by `,`.
 -/
@@ -113,7 +115,9 @@ def answer (line : String) : IO String := do
   | ["pin", version, pins] => return pinName (pinState (sources pins) (found version))
   | ["release", own, tags] => return releaseName (age own (released tags))
   | ["merge", state, held] => return name (provenMergeStatus (← release state) (← holds held))
-  | _ => throw <| IO.userError s!"no case reads {line}"
+  | words =>
+    let some answer ← LayerCase.answer words | throw <| IO.userError s!"no case reads {line}"
+    return answer
 
 partial def main : IO Unit := do
   let line ← (← IO.getStdin).getLine

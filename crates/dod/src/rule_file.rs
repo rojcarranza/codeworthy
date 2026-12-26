@@ -10,7 +10,7 @@ use crate::files::{real, text};
 use crate::report::{Check, Fix, Listed, timed};
 use crate::{languages, standard};
 
-const FILE: &str = "AGENTS.md";
+pub const FILE: &str = "AGENTS.md";
 const CAP: usize = 8192;
 
 /// The files coding agents read rules from, in whichever folder they stand.
@@ -108,6 +108,7 @@ pub fn check(root: &Path, tracked: &[String], age: Age) -> (Check, bool) {
     };
     let check = Check {
         rule: RULE,
+        layer: None,
         language: None,
         status: rule_file_status(block),
         detail,
@@ -361,5 +362,9 @@ fn names_command(line: &str, label: &str, holds: &str) -> bool {
         .strip_prefix(&label.to_lowercase())
         .and_then(|rest| rest.trim_start_matches(mark).strip_prefix('`'))
         .and_then(|rest| rest.split_once('`'))
-        .is_some_and(|(command, _)| !command.trim().is_empty() && command.contains(holds))
+        .is_some_and(|(command, _)| {
+            // The first stage alone is no gate.
+            let is_part = !holds.is_empty() && command.contains("--static");
+            !command.trim().is_empty() && command.contains(holds) && !is_part
+        })
 }

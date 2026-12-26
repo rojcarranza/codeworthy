@@ -177,7 +177,7 @@ fn r1_a_rustfmt_from_another_build_than_its_rustc_is_not_run() {
 
     let run = run(
         &sample.root,
-        &["check"],
+        &["check", "--static"],
         &[("PATH", path.to_str().unwrap())],
     );
     run.expect(

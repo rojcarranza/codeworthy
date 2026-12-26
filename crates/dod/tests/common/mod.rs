@@ -18,6 +18,20 @@ pub const RULES: &str = include_str!("../github/rules.json");
 pub const BRANCH: &str = include_str!("../github/branch.json");
 pub const NOT_FOUND: &str = include_str!("../github/not-found.json");
 
+/// One command for each test layer, as a rule file names them.
+pub const LAYERS: &str = "\
+## Test layers
+
+| Layer | Command | Runs |
+|---|---|---|
+| static | `dod check --static` | gate |
+| unit | `cargo nextest run --lib --bins` | gate |
+| integration | `cargo nextest run --test 'int_*'` | gate |
+| property | `cargo nextest run --test 'prop_*'` | gate |
+| end-to-end | `cargo nextest run --test 'e2e_*'` | gate |
+| model | `tlc models/Sync.cfg` | after merge: models.yml |
+";
+
 pub struct Sample {
     pub root: PathBuf,
 }
@@ -40,7 +54,8 @@ impl Sample {
     /// The project is on GitHub as `sample/sample`, where the sample's own main is the newest, its
     /// merge rule lacks nothing and dod has no release yet, unless a sample names another answer.
     ///
-    /// main holds `main`, and the branch adds `change` in a commit of its own.
+    /// main holds `main`, and the branch adds `change` in a commit of its own. A sample that
+    /// brings no rule file gets one on main that names its layers and nothing else.
     pub fn beside(main: &[(&str, &str)], change: &[(&str, &str)]) -> Self {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
         let next = NEXT.fetch_add(1, Ordering::Relaxed);
@@ -54,6 +69,13 @@ impl Sample {
             "origin",
             "https://github.com/sample/sample.git",
         ]);
+        let own = main
+            .iter()
+            .chain(change)
+            .any(|(path, _)| *path == "AGENTS.md");
+        if !own {
+            sample.write("AGENTS.md", LAYERS);
+        }
         sample.commit(main);
         sample.git(&["switch", "--quiet", "-c", "change"]);
         sample.commit(change);
@@ -96,8 +118,10 @@ impl Sample {
         String::from_utf8(out.stdout).unwrap()
     }
 
+    /// The first stage. It refuses on every rule but Proven merge, which asks GitHub, and the tests
+    /// of the layers after it.
     pub fn check(&self) -> Run {
-        run(&self.root, &["check"], &[])
+        run(&self.root, &["check", "--static"], &[])
     }
 }
 
@@ -154,8 +178,12 @@ pub struct Run {
 }
 
 impl Run {
-    pub fn expect(&self, code: i32, line: &str) {
+    pub fn ended(&self, code: i32) {
         assert_eq!(self.code, code, "{}", self.out);
+    }
+
+    pub fn expect(&self, code: i32, line: &str) {
+        self.ended(code);
         assert!(
             self.out.lines().any(|l| l == line),
             "no line {line:?} in:\n{}",

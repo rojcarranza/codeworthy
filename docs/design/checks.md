@@ -38,8 +38,9 @@ A tool runs only when its version is the one the project pins. Otherwise its che
 - A version is exact when it is three numbers, such as `1.97.0`. `stable`, `1.97` or a dated nightly pins nothing, and a tool with no exact pin reads as not run.
 - A pin file that cannot be read leaves the tool not run.
 - Rust is pinned in `rust-toolchain.toml`, `rust-toolchain`, `mise.toml`, `.mise.toml`, `mise.lock` or `.tool-versions`, at the root.
-- shfmt and shellcheck are pinned in the last four of those files, by their own names or by the place mise fetches them from, such as `aqua:mvdan/sh`.
-- dod never runs the tool manager. Where the search path holds mise's stand-in for shfmt or shellcheck, the check reads as not run and names `mise exec -- dod check`, which puts the tools themselves there.
+- shfmt, shellcheck and cargo-nextest are pinned in the last four of those files, by their own names or by the place mise fetches them from, such as `aqua:mvdan/sh`.
+- proptest is pinned by the `Cargo.lock` that the property layer's command reads.
+- dod never runs the tool manager. Where the search path holds mise's stand-in for one of these tools, the check reads as not run and names `mise exec -- dod check`, which puts the tools themselves there.
 - rustfmt and clippy number themselves apart from Rust. Their release is that of the `rustc` on the same search path, and only when both name one commit. Cargo has to carry the release's own number.
 
 ## Settings
@@ -72,7 +73,12 @@ A project sets no number: every limit is the standard's. What it can set is judg
 - The layers and their commands are in the rule file's table, as section 7 of the design shows.
 - dod makes each runner write its report: a JUnit profile passed to cargo-nextest with `--tool-config-file`, the JUnit formatter for bats, and TLC's own output.
 - A layer with no command, a command with another runner, or a report with no passed test is a fail.
-- **Property layer.** For Rust, dod sets proptest's number of cases and seed, and counts the cases in proptest's verbose output. For Shell, `dod prop` makes the inputs from a fixed seed and runs the test command once for each, so dod counts the cases itself. A property test with no counted case is a fail.
+- **Stages.** The first is the static layer, which stands for the other rules that need no test. Proven merge is none of them, because it asks GitHub and the tests have to run with no network too. The second is the unit layer, and the third the integration and property layers. dod finishes a stage that fails, and the later ones read as not run. `dod check --static` judges the first stage alone and says that it is no gate.
+- **The command.** dod starts the runner itself, with no shell, so a command that needs one refuses. For cargo-nextest it passes on the options that choose tests or say how they are built. Any other refuses, such as `--retries`.
+- **The project's settings.** dod runs each test once. It takes out of its copy, and lists, each setting of cargo-nextest or cargo that would leave out a test, start another program in its place or count one that ran out of time as passed.
+- **Main's command.** A property test that main's command finds has to stay in the property layer. Another test may move to any layer that dod runs.
+- Unit tests that take over 60 seconds together are listed. The time is the runner's own and leaves out the build.
+- **Property layer.** For Rust, dod has proptest try 256 cases from a fixed seed, whatever the project sets, and counts the cases in proptest's verbose output. proptest reads a seed from version 1.7 on, so an older one reads as not run, and so does a project with no tracked `Cargo.lock`. For Shell, `dod prop` makes the inputs from a fixed seed and runs the test command once for each, so dod counts the cases itself. A property test with no counted case is a fail.
 - dod does not judge whether a test in the property layer is written as a property test, beyond that count.
 - **Model layer.** TLC comes from the tla2tools file that mise holds at a version and a checksum, run on a pinned Java. Each config declares the verdict it must give, and one must fail.
 - **A layer that runs after the merge.** Only end-to-end and model may, with `after merge: <workflow>` in the Runs column. dod reads that workflow's newest finished run on main from GitHub. It passes when the run passed and its JUnit artifact holds a passed test, and prints the commit it ran. When that run failed, or there is none yet, the gate runs the layer itself on the change, so a repair can pass. GitHub gives an artifact only to a signed-in request, so this needs a token. With no token or no network the layer reads as not run.

@@ -15,6 +15,8 @@ pub struct Sealed {
     pub strict: Vec<String>,
     /// What was taken out and would have turned a finding off.
     pub dropped: Vec<String>,
+    /// What was taken out and would have changed which tests run, or whether one does.
+    pub tests: Vec<String>,
 }
 
 pub fn seal(tree: &Tree) -> Result<Sealed, String> {
@@ -84,6 +86,26 @@ fn take_out(table: &mut Table, file: &str, sealed: &mut Sealed) {
             sealed
                 .dropped
                 .push(format!("{file} sets {name}, which dod does not follow"));
+        }
+        let runners = ["NEXTEST", "PROPTEST_"];
+        env.retain(|name, _| {
+            let is_kept = !runners.iter().any(|start| name.starts_with(start));
+            if !is_kept {
+                let saw = format!("{file} sets {name}, which dod does not follow");
+                sealed.tests.push(saw);
+            }
+            is_kept
+        });
+    }
+    if let Some(Value::Table(targets)) = table.get_mut("target") {
+        // A program started in place of each test may pass and run none.
+        for (target, settings) in targets.iter_mut() {
+            let settings = settings.as_table_mut();
+            if settings.is_some_and(|settings| settings.remove("runner").is_some()) {
+                sealed.tests.push(format!(
+                    "{file} sets a runner for {target}, which dod does not follow"
+                ));
+            }
         }
     }
     flags(table, file, sealed);

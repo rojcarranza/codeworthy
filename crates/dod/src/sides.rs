@@ -8,6 +8,7 @@ use std::process::{Command, Stdio};
 
 use crate::cargo_config;
 use crate::files::Project;
+use crate::nextest_config;
 use crate::settings::{Mains, Settings};
 
 /// The copies that Shell's tools need, by their folder's name.
@@ -34,6 +35,8 @@ impl Tree {
 pub struct Side {
     pub tree: Tree,
     pub settings: Settings,
+    /// What its settings say of the test runs that dod does not follow.
+    pub unfollowed: Vec<String>,
 }
 
 pub struct Main {
@@ -130,9 +133,15 @@ impl Sides {
 impl Side {
     fn read(mut tree: Tree) -> Result<Self, String> {
         keep_inside(&mut tree)?;
-        let sealed = cargo_config::seal(&tree)?;
+        let mut sealed = cargo_config::seal(&tree)?;
+        let mut unfollowed = std::mem::take(&mut sealed.tests);
+        unfollowed.extend(nextest_config::seal(&tree)?);
         let settings = Settings::read(&tree, sealed);
-        Ok(Self { tree, settings })
+        Ok(Self {
+            tree,
+            settings,
+            unfollowed,
+        })
     }
 }
 

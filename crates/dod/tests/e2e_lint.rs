@@ -38,7 +38,7 @@ fn long(lines: usize) -> String {
 fn r5_a_finding_that_main_lacks_refuses() {
     let both = format!("{FORMATTED}\n{RETURNS}");
     let sample = package(&[("src/lib.rs", FORMATTED)], &[("src/lib.rs", &both)]);
-    let (run, report) = with_json(&sample, "check");
+    let (run, report) = with_json(&sample, &["check", "--static"]);
     for line in [
         ONE_NEW,
         "  saw: clippy::needless_return at src/lib.rs:6",
@@ -64,7 +64,7 @@ fn r5_a_finding_that_main_lacks_refuses() {
 fn r5_an_older_finding_that_only_moved_is_listed() {
     let moved = format!("{FORMATTED}\n{RETURNS}");
     let sample = package(&[("src/lib.rs", RETURNS)], &[("src/lib.rs", &moved)]);
-    let (run, report) = with_json(&sample, "check");
+    let (run, report) = with_json(&sample, &["check", "--static"]);
     run.expect(0, PASSES);
     run.expect(0, "  older findings, which main has too: 1");
     assert_eq!(
@@ -166,7 +166,7 @@ fn r2_a_tightened_limit_that_the_code_fails_refuses() {
         .check()
         .expect(1, "  saw: clippy::too_many_lines at src/lib.rs:1");
     let met = package(&main, &[("clippy.toml", &limit(21))]);
-    let (run, report) = with_json(&met, "check");
+    let (run, report) = with_json(&met, &["check", "--static"]);
     run.expect(0, PASSES);
     assert_eq!(check_of(&report, "lint", "clippy")["listed"], json!([]));
 }
@@ -209,7 +209,7 @@ fn set_4_a_lint_turned_off_on_main_is_listed_in_every_report() {
     let off = manifest("[lints.clippy]\nneedless_return = \"allow\"\nunwrap_used = \"allow\"");
     let main = [("Cargo.toml", off.as_str()), ("src/lib.rs", RETURNS)];
     let sample = package(&main, &[("notes.md", "Words only.\n")]);
-    let (run, report) = with_json(&sample, "check");
+    let (run, report) = with_json(&sample, &["check", "--static"]);
     run.expect(0, PASSES);
     // clippy leaves `unwrap_used` off by itself, so turning it off loosens nothing.
     assert_eq!(
@@ -380,7 +380,7 @@ fn chg_1_a_type_error_refuses_wherever_it_came_from() {
             "  saw: E0308 at src/lib.rs:2",
             "  cause: the whole project has to build, whichever change broke it",
             "lint: not run: clippy could not read all of the code",
-            "verdict: not done. Left: lint, types",
+            "verdict: not done. Left: lint, types, tests run",
         ] {
             run.expect(1, line);
         }
@@ -491,7 +491,7 @@ fn r9_a_rust_file_that_leads_out_of_the_project_is_not_set_aside() {
     sample.commit(&[]);
     sample
         .check()
-        .expect(1, "verdict: not done. Left: format, lint, types");
+        .expect(1, "verdict: not done. Left: format, lint, types, tests run");
 }
 
 #[test]
@@ -499,7 +499,7 @@ fn run_5_nothing_is_left_in_the_temporary_folder() {
     let sample = package(&[("src/lib.rs", FORMATTED)], &[("src/lib.rs", RETURNS)]);
     let temporary = Sample::new(&[]);
     let folder = temporary.root.to_str().unwrap();
-    run(&sample.root, &["check"], &[("TMPDIR", folder)]).expect(1, ONE_NEW);
+    run(&sample.root, &["check", "--static"], &[("TMPDIR", folder)]).expect(1, ONE_NEW);
     assert_eq!(temporary.git(&["status", "--porcelain"]), "");
 }
 

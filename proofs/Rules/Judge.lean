@@ -1,5 +1,6 @@
 /-
-A copy of the judging functions in `crates/core/src/lib.rs`, on which R1, R2, R5, R6, R8 and R9 are proved.
+A copy of the judging functions in `crates/core/src/lib.rs`, on which R1, R2, R5, R6, R8,
+R9 and R13 are proved.
 Change both together. The cases in `proofs/cases/` run through both and must agree.
 -/
 namespace Judge
@@ -50,17 +51,19 @@ def Language.holds : Language → File → Bool
   | .rust, file => isRust file.path
   | .shell, file => isShell file
 
+/-- What a tool's run says for a rule that applies. -/
+def ranStatus (pin : Pin) (run : Option ToolRun) : Status :=
+  if pin = .matches then
+    match run with
+    | some .clean => .pass
+    | some .findings => .fail
+    | some .unavailable => .notRun
+    | none => .notRun
+  else .notRun
+
 def toolStatus (language : Language) (tracked : List File) (pin : Pin) (run : Option ToolRun) :
     Status :=
-  if tracked.any language.holds then
-    if pin = .matches then
-      match run with
-      | some .clean => .pass
-      | some .findings => .fail
-      | some .unavailable => .notRun
-      | none => .notRun
-    else .notRun
-  else .doesNotApply
+  if tracked.any language.holds then ranStatus pin run else .doesNotApply
 
 /-- One tool's run under the change's own settings and under main's. -/
 def stricter (own mains : Option ToolRun) : Option ToolRun :=
@@ -253,5 +256,83 @@ def score (results : List Status) : Nat × Nat :=
 
 def exitCode (results : List Status) : Nat :=
   if done results then 0 else 1
+
+inductive Layer where
+  | static
+  | unit
+  | integration
+  | property
+  | endToEnd
+  | model
+  deriving DecidableEq
+
+inductive Runner where
+  | static
+  | nextest
+  | bats
+  | tlc
+  | prop
+  deriving DecidableEq
+
+def runner (layer : Layer) (command : List String) : Option Runner :=
+  if layer = .static then
+    if command = ["dod", "check", "--static"] then some .static else none
+  else
+    match command with
+    | "cargo" :: "nextest" :: "run" :: _ => some .nextest
+    | "bats" :: _ => some .bats
+    | "tlc" :: _ => some .tlc
+    | "dod" :: "prop" :: _ => some .prop
+    | _ => none
+
+/-- One test, as its runner reported it, and the generated inputs it held for. -/
+structure Test where
+  passed : Bool
+  cases : Nat
+  deriving DecidableEq
+
+def isSound (layer : Layer) (test : Test) : Bool :=
+  test.passed && (layer ≠ .property || 0 < test.cases)
+
+def testsRun (layer : Layer) (tests : Option (List Test)) : Option ToolRun :=
+  tests.map fun tests =>
+    if !tests.isEmpty && tests.all (isSound layer) then .clean else .findings
+
+def stageTest : Status → Option Test
+  | .pass => some { passed := true, cases := 0 }
+  | .fail => some { passed := false, cases := 0 }
+  | .doesNotApply => none
+  | .notRun => none
+  | .stated => none
+
+/-- The static layer's tests are the checks of the first stage. -/
+def stageTests (results : List Status) : Option (List Test) :=
+  if done results || results.contains .fail then some (results.filterMap stageTest) else none
+
+def runs (layer : Layer) (change : List (Layer × String)) (test : String) : Bool :=
+  change.any fun entry => entry.2 = test && (layer ≠ .property || entry.1 = .property)
+
+/-- The tests that main's command for a layer finds on the change and that the change leaves out. -/
+def leftOut (layer : Layer) (mains : List String) (change : List (Layer × String)) : List String :=
+  mains.filter fun test => !runs layer change test
+
+structure LayerFacts where
+  layer : Layer
+  command : List String
+  pin : Pin
+  tests : Option (List Test)
+  mains : Option (List String)
+  change : List (Layer × String)
+
+def keptRun (facts : LayerFacts) : Option ToolRun :=
+  facts.mains.map fun mains =>
+    if (leftOut facts.layer mains facts.change).isEmpty then .clean else .findings
+
+/-- `code` says of every tracked file whether it is code. -/
+def layerStatus (code : List Bool) (facts : LayerFacts) : Status :=
+  if code.contains true then
+    if (runner facts.layer facts.command).isNone then .fail
+    else ranStatus facts.pin (stricter (testsRun facts.layer facts.tests) (keptRun facts))
+  else .doesNotApply
 
 end Judge

@@ -128,7 +128,7 @@ theorem R6 :
     have met := (exact results).mp finished _ member
     simp at met
   · intro language tracked pin run passed
-    unfold toolStatus at passed
+    unfold toolStatus ranStatus at passed
     split at passed
     · split at passed
       · split at passed <;> first | rfl | contradiction
