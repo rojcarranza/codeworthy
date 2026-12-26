@@ -10,6 +10,10 @@ use crate::cargo_config;
 use crate::files::Project;
 use crate::settings::{Mains, Settings};
 
+/// The copies that Shell's tools need, by their folder's name.
+pub const SHELL_UNDER_MAIN: &str = "shell-under-main";
+pub const SHELL_MOVED: &str = "shell-moved";
+
 /// A copy of the project as it is on one side.
 pub struct Tree {
     pub root: PathBuf,
@@ -91,10 +95,32 @@ impl Sides {
         })
     }
 
+    /// One more copy of the change, for a tool whose settings the other copies leave as they are.
+    pub fn copy_of_change(&self, name: &str) -> Result<Tree, String> {
+        let tree = Tree {
+            root: self.folder.0.join(name),
+            tracked: self.change.tree.tracked.clone(),
+        };
+        copy(&self.change.tree.root, &tree)?;
+        Ok(tree)
+    }
+
+    /// The folder that holds the copies. A tool that looks for its settings in the folders above
+    /// a file comes past it.
+    pub fn above(&self) -> &Path {
+        &self.folder.0
+    }
+
     /// Names files from the project's root, so that a log reads the same from any run.
     pub fn plain(&self, log: &str) -> String {
         let mut log = log.to_string();
-        for side in ["under-main", "change", "main"] {
+        for side in [
+            "change",
+            "main",
+            "under-main",
+            SHELL_UNDER_MAIN,
+            SHELL_MOVED,
+        ] {
             log = log.replace(&format!("{}/", self.folder.0.join(side).display()), "");
         }
         log.replace(&format!("{}/", self.folder.0.display()), "")
@@ -174,7 +200,7 @@ fn keep_inside(tree: &mut Tree) -> Result<(), String> {
 
 /// Writes one file of a copy. A link is replaced and never followed, and a folder that is a link
 /// or is not there takes no file.
-pub fn put(root: &Path, name: &str, text: &str) -> Result<(), String> {
+pub fn put(root: &Path, name: &str, text: impl AsRef<[u8]>) -> Result<(), String> {
     let path = root.join(name);
     let folder = path.parent().unwrap_or(root);
     if folder.canonicalize().ok().as_deref() != Some(folder) {

@@ -1,27 +1,48 @@
-//! Runs rustfmt on the tracked Rust files. Each file is named, so that one no `mod` line
+//! The format rule on Rust files. Each file is named to rustfmt, so that one no `mod` line
 //! includes is judged too, which `cargo fmt` would pass over.
 
 use std::collections::BTreeMap;
 use std::path::Path;
 use std::process::Output;
 
-use dod_core::ToolRun;
+use dod_core::{Language, Pin, ToolRun};
 
+use crate::check::{Code, Outcome, Rule};
+use crate::format::{self, Formatted, quoted};
+use crate::pins;
+use crate::sides::Tree;
 use crate::toolchain::{Toolchain, text};
 
-pub struct Outcome {
-    pub run: ToolRun,
-    /// The files rustfmt would change, by the edition they were read in.
-    pub would_change: Vec<(String, Vec<String>)>,
-    pub log: String,
+pub const RULE: Rule<Toolchain> = Rule {
+    name: format::RULE,
+    language: Language::Rust,
+    tool: "rustfmt",
+    pinned: &pins::RUST,
+    version: |rust| {
+        rust.tools
+            .release(&rust.sides.change.tree.root, &["rustfmt"])
+    },
+    looser: |rust| rust.sides.change.settings.looser_formats(),
+    judge,
+};
+
+fn judge(rust: &Code<Toolchain>, pin: Pin) -> Outcome {
+    if let Err(why) = &rust.sides.main {
+        return rust.no_main(pin, why);
+    }
+    let own = check(&rust.tools, &rust.sides.change.tree, &rust.files);
+    let mains = rust
+        .sides
+        .under_main
+        .as_ref()
+        .filter(|under_main| under_main.format)
+        .map(|under_main| check(&rust.tools, &under_main.tree, &rust.files));
+    let stops = "rustfmt, or reading the edition it needs,";
+    format::judge(rust, pin, "rustfmt", own, mains, stops)
 }
 
-pub fn check(toolchain: &Toolchain, root: &Path, files: &[String]) -> Outcome {
-    let unavailable = |log: String| Outcome {
-        run: ToolRun::Unavailable,
-        would_change: Vec::new(),
-        log,
-    };
+fn check(toolchain: &Toolchain, tree: &Tree, files: &[String]) -> Formatted {
+    let root = &tree.root;
     let mut editions: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for file in files {
         match edition(root, Path::new(file)) {
@@ -30,13 +51,26 @@ pub fn check(toolchain: &Toolchain, root: &Path, files: &[String]) -> Outcome {
                 .entry(edition)
                 .or_default()
                 .push(format!("./{file}")),
-            Err(why) => return unavailable(why),
+            Err(why) => return Formatted::unavailable(why),
         }
     }
 
-    let mut outcome = Outcome {
+    // A project's own settings may turn formatting off, and the command would then do nothing.
+    let off = ["rustfmt.toml", ".rustfmt.toml"].iter().any(|name| {
+        tree.tracked.iter().any(|path| path == name)
+            && std::fs::read_to_string(root.join(name))
+                .is_ok_and(|text| text.contains("disable_all_formatting"))
+    });
+    let config = if off {
+        " --config disable_all_formatting=false"
+    } else {
+        ""
+    };
+    let mut formatted = Formatted {
         run: ToolRun::Clean,
         would_change: Vec::new(),
+        is_complete: true,
+        commands: Vec::new(),
         log: String::new(),
     };
     for (edition, files) in editions {
@@ -44,19 +78,25 @@ pub fn check(toolchain: &Toolchain, root: &Path, files: &[String]) -> Outcome {
             Ok(out) => match out.status.code() {
                 Some(0) => {}
                 Some(1) => {
-                    outcome.run = ToolRun::Findings;
-                    outcome.log.push_str(&text(&out));
+                    let log = text(&out);
+                    formatted.run = ToolRun::Findings;
+                    formatted.is_complete &= !log.contains("error");
+                    formatted.log.push_str(&log);
                     let listed = listed(toolchain, root, &edition, &files);
                     if !listed.is_empty() {
-                        outcome.would_change.push((edition, listed));
+                        formatted.commands.push(format!(
+                            "`rustfmt --edition {edition}{config} {}`",
+                            quoted(&listed)
+                        ));
+                        formatted.would_change.extend(listed);
                     }
                 }
-                _ => return unavailable(text(&out)),
+                _ => return Formatted::unavailable(text(&out)),
             },
-            Err(why) => return unavailable(format!("rustfmt did not start: {why}")),
+            Err(why) => return Formatted::unavailable(format!("rustfmt did not start: {why}")),
         }
     }
-    outcome
+    formatted
 }
 
 fn run(

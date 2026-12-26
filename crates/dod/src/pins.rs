@@ -1,15 +1,53 @@
-//! Reads the Rust version a project pins, from its tracked pin files alone. A file Git does not
+//! Reads the tool versions a project pins, from its tracked pin files alone. A file Git does not
 //! track would give each computer its own pins.
 
 use std::path::Path;
 
-use dod_core::{Pin, pin_state};
+use dod_core::{File, Pin, pin_state};
 use toml::{Table, Value};
 
 use crate::report::Fix;
-use crate::rust::Rule;
 
-/// What one pin file says about Rust.
+/// Something that a project pins at one version.
+pub struct Pinned {
+    /// As the report writes it.
+    name: &'static str,
+    /// Its names in mise's files, each for one place mise fetches it from.
+    names: &'static [&'static str],
+    /// Whether rustup's files pin it. Its programs then come with the Rust release.
+    is_rust: bool,
+}
+
+pub const RUST: Pinned = Pinned {
+    name: "Rust",
+    names: &["rust", "core:rust"],
+    is_rust: true,
+};
+
+pub const SHFMT: Pinned = Pinned {
+    name: "shfmt",
+    names: &[
+        "shfmt",
+        "aqua:mvdan/sh",
+        "github:mvdan/sh",
+        "ubi:mvdan/sh",
+        "go:mvdan.cc/sh/v3/cmd/shfmt",
+    ],
+    is_rust: false,
+};
+
+pub const SHELLCHECK: Pinned = Pinned {
+    name: "shellcheck",
+    names: &[
+        "shellcheck",
+        "aqua:koalaman/shellcheck",
+        "github:koalaman/shellcheck",
+        "ubi:koalaman/shellcheck",
+    ],
+    is_rust: false,
+};
+
+/// What one pin file says.
 struct Source {
     file: &'static str,
     /// Every version it names, exact or not.
@@ -34,37 +72,22 @@ impl Source {
     }
 }
 
-type Reader = fn(&str) -> Result<Vec<String>, String>;
+type Reader = fn(&str, &[&str]) -> Result<Vec<String>, String>;
 
-/// rustup's own files, then mise's.
-const FILES: [(&str, Reader); 6] = [
-    ("rust-toolchain", legacy_toolchain),
-    ("rust-toolchain.toml", toolchain),
+const RUSTUP: [(&str, Reader); 2] = [
+    ("rust-toolchain", |text, _| legacy_toolchain(text)),
+    ("rust-toolchain.toml", |text, _| toolchain(text)),
+];
+
+const MISE: [(&str, Reader); 4] = [
     ("mise.toml", mise),
     (".mise.toml", mise),
     ("mise.lock", mise),
     (".tool-versions", tool_versions),
 ];
 
-fn rust(root: &Path, tracked: &[String]) -> Result<Vec<Source>, String> {
-    let mut sources = Vec::new();
-    for (file, read) in FILES {
-        if !tracked.iter().any(|path| path == file) {
-            continue;
-        }
-        let named = std::fs::read_to_string(root.join(file))
-            .map_err(|why| why.to_string())
-            .and_then(|text| read(&text))
-            .map_err(|why| format!("{file} cannot be read: {why}"))?;
-        if !named.is_empty() {
-            sources.push(Source { file, named });
-        }
-    }
-    Ok(sources)
-}
-
-/// How a rule's tool stands against the pins.
-pub struct Pinned {
+/// How a check's tool stands against the pins.
+pub struct State {
     pub pin: Pin,
     pub version: Option<String>,
     /// Why the tool is not the pinned one, naming both versions, and what mends that.
@@ -73,82 +96,110 @@ pub struct Pinned {
     pub log: String,
 }
 
-pub fn judge(
-    root: &Path,
-    tracked: &[String],
-    release: Result<String, String>,
-    rule: &Rule,
-) -> Pinned {
-    let sources = rust(root, tracked);
-    let found = release.as_deref().ok();
-    let exact: Vec<(&str, Vec<&str>)> = sources
-        .iter()
-        .flatten()
-        .map(|source| (source.file, source.exact()))
-        .filter(|(_, versions)| !versions.is_empty())
-        .collect();
-    let versions: Vec<Vec<&str>> = exact.iter().map(|(_, v)| v.clone()).collect();
-    let pin = match sources {
-        Ok(_) => pin_state(&versions, found),
-        // A file that cannot be read may pin another version, so the others do not count.
-        Err(_) => Pin::Absent,
-    };
+impl Pinned {
+    fn sources(&self, root: &Path, tracked: &[File]) -> Result<Vec<Source>, String> {
+        let rustup = if self.is_rust { &RUSTUP[..] } else { &[] };
+        let mut sources = Vec::new();
+        for &(file, read) in rustup.iter().chain(&MISE) {
+            if !tracked.iter().any(|tracked| tracked.path == file) {
+                continue;
+            }
+            let named = std::fs::read_to_string(root.join(file))
+                .map_err(|why| why.to_string())
+                .and_then(|text| read(&text, self.names))
+                .map_err(|why| format!("{file} cannot be read: {why}"))?;
+            if !named.is_empty() {
+                sources.push(Source { file, named });
+            }
+        }
+        Ok(sources)
+    }
 
-    let version = found.map(String::from);
-    let found = found.unwrap_or("no version");
-    let tool = rule.tool;
-    let unpinned = match (&sources, pin) {
-        (_, Pin::Matches) => None,
-        (Err(why), _) => Some((why.clone(), "mend that pin file and commit it".into())),
-        (Ok(_), Pin::Differs) => {
-            let pinned: Vec<String> = exact
-                .iter()
-                .map(|(file, versions)| format!("{} ({file})", versions.join(" or ")))
-                .collect();
-            let agreed = versions[0]
-                .iter()
-                .find(|version| versions.iter().all(|all| all.contains(version)));
-            let write = match agreed {
-                Some(pinned) => format!(
-                    "install Rust {pinned} with its {tool}, and have its rustc and {tool} \
-                     first on the search path"
-                ),
-                None => "make every pin file name the same Rust release".into(),
-            };
-            let saw = format!("pinned Rust {}, found {found}", pinned.join(" and "));
-            Some((saw, write))
-        }
-        (Ok(sources), Pin::Absent) => {
-            let loose: String = sources
-                .iter()
-                .map(|source| format!("; {} says {}", source.file, source.named()))
-                .collect();
-            let release = version
-                .as_deref()
-                .unwrap_or("<three numbers, such as 1.97.0>");
-            let write = format!(
-                "`channel = \"{release}\"` under `[toolchain]` in rust-toolchain.toml, \
-                 and commit it"
-            );
-            Some((
-                format!("no tracked pin file names an exact Rust version, found {found}{loose}"),
+    /// `found` is the version of the tool that would run for the rule.
+    pub fn judge(
+        &self,
+        root: &Path,
+        tracked: &[File],
+        found: Result<String, String>,
+        rule: &str,
+        tool: &str,
+    ) -> State {
+        let sources = self.sources(root, tracked);
+        let version = found.as_deref().ok();
+        let exact: Vec<(&str, Vec<&str>)> = sources
+            .iter()
+            .flatten()
+            .map(|source| (source.file, source.exact()))
+            .filter(|(_, versions)| !versions.is_empty())
+            .collect();
+        let versions: Vec<Vec<&str>> = exact.iter().map(|(_, v)| v.clone()).collect();
+        let pin = match sources {
+            Ok(_) => pin_state(&versions, version),
+            // A file that cannot be read may pin another version, so the others do not count.
+            Err(_) => Pin::Absent,
+        };
+
+        let name = self.name;
+        let shown = version.unwrap_or("no version");
+        let unpinned = match (&sources, pin) {
+            (_, Pin::Matches) => None,
+            (Err(why), _) => Some((why.clone(), "mend that pin file and commit it".into())),
+            (Ok(_), Pin::Differs) => {
+                let pinned: Vec<String> = exact
+                    .iter()
+                    .map(|(file, versions)| format!("{} ({file})", versions.join(" or ")))
+                    .collect();
+                let agreed = versions[0]
+                    .iter()
+                    .find(|version| versions.iter().all(|all| all.contains(version)));
+                let write = match agreed {
+                    Some(pinned) if self.is_rust => format!(
+                        "install Rust {pinned} with its {tool}, and have its rustc and {tool} \
+                         first on the search path"
+                    ),
+                    Some(pinned) => {
+                        format!("install {name} {pinned}, and have it first on the search path")
+                    }
+                    None => format!("make every pin file name the same {name} release"),
+                };
+                let saw = format!("pinned {name} {}, found {shown}", pinned.join(" and "));
+                Some((saw, write))
+            }
+            (Ok(sources), Pin::Absent) => {
+                let loose: String = sources
+                    .iter()
+                    .map(|source| format!("; {} says {}", source.file, source.named()))
+                    .collect();
+                let release = version.unwrap_or("<three numbers, such as 1.97.0>");
+                let write = if self.is_rust {
+                    format!(
+                        "`channel = \"{release}\"` under `[toolchain]` in rust-toolchain.toml, \
+                         and commit it"
+                    )
+                } else {
+                    format!("`{name} = \"{release}\"` under `[tools]` in mise.toml, and commit it")
+                };
+                let saw = format!(
+                    "no tracked pin file names an exact {name} version, found {shown}{loose}"
+                );
+                Some((saw, write))
+            }
+        };
+        let of = if self.is_rust {
+            format!("{tool} of the Rust release")
+        } else {
+            format!("{name} release")
+        };
+        State {
+            pin,
+            version: version.map(String::from),
+            fix: unpinned.map(|(saw, write)| Fix {
+                saw,
+                cause: format!("the {rule} check counts only from the {of} that the project pins"),
                 write,
-            ))
+            }),
+            log: found.err().unwrap_or_default(),
         }
-    };
-    Pinned {
-        pin,
-        version,
-        fix: unpinned.map(|(saw, write)| Fix {
-            saw,
-            cause: format!(
-                "the {} check counts only from the {tool} of the Rust release that the project \
-                 pins",
-                rule.name
-            ),
-            write,
-        }),
-        log: release.err().unwrap_or_default(),
     }
 }
 
@@ -184,26 +235,26 @@ fn versions(entry: &Value) -> Vec<String> {
     }
 }
 
-/// mise knows its own Rust by two names. A lock's `[[tools.rust]]` entries have the shape of a
-/// list here, so this reads `mise.lock` too.
-fn mise(text: &str) -> Result<Vec<String>, String> {
+/// A lock's `[[tools.rust]]` entries have the shape of a list here, so this reads `mise.lock` too.
+fn mise(text: &str, names: &[&str]) -> Result<Vec<String>, String> {
     let table = table(text)?;
     let Some(tools) = table.get("tools") else {
         return Ok(Vec::new());
     };
-    Ok(["rust", "core:rust"]
+    Ok(names
         .iter()
-        .filter_map(|name| tools.get(name))
+        .filter_map(|name| tools.get(*name))
         .flat_map(versions)
         .collect())
 }
 
-fn tool_versions(text: &str) -> Result<Vec<String>, String> {
+fn tool_versions(text: &str, names: &[&str]) -> Result<Vec<String>, String> {
     Ok(text
         .lines()
         .filter_map(|line| {
             let mut words = line.split('#').next()?.split_whitespace();
-            matches!(words.next(), Some("rust" | "core:rust")).then_some(words)
+            let is_named = words.next().is_some_and(|word| names.contains(&word));
+            is_named.then_some(words)
         })
         .flatten()
         .map(String::from)

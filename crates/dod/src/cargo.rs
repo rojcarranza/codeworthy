@@ -4,34 +4,12 @@ use std::collections::{BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 use std::process::Output;
 
-use dod_core::{Finding, ToolRun};
+use dod_core::{Finding, ToolRun, is_rust};
 use serde::Deserialize;
 
+use crate::lint::Found;
 use crate::sides::Tree;
 use crate::toolchain::{Toolchain, text};
-
-/// One finding and where it stands in its own side's files.
-pub struct Found {
-    pub finding: Finding,
-    pub at: usize,
-    pub shown: String,
-}
-
-impl AsRef<Finding> for Found {
-    fn as_ref(&self) -> &Finding {
-        &self.finding
-    }
-}
-
-impl Found {
-    pub fn place(&self) -> String {
-        let Finding { check, file, .. } = &self.finding;
-        if file.is_empty() {
-            return check.clone();
-        }
-        format!("{check} at {file}:{}", self.at)
-    }
-}
 
 pub struct Ran {
     /// `Findings` for a failed build. Lints are in `found`, and fail no build.
@@ -114,6 +92,10 @@ struct Text {
 #[derive(Clone, Deserialize)]
 struct Expansion {
     span: Span,
+}
+
+pub fn only_rust(names: impl IntoIterator<Item = String>) -> Vec<String> {
+    names.into_iter().filter(|name| is_rust(name)).collect()
 }
 
 /// Runs the tool on every workspace of a copy, and never stops at the first that fails.

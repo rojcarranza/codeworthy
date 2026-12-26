@@ -1,10 +1,12 @@
 import Rules.R1
 /-
 One case a line:
-  gate <status>...            the exit code for these results
-  tool <pin> <run> <path>...  the result of Format or Types for these tracked files
-  lint <pin> <own findings> <main's findings> <main> <path>...  the result of Lint
-  pin <found> <sources>       how the version found stands against the pin files
+  gate <status>...      the exit code for these results
+  rules <checks>...     the exit code for rules with these checks, split by `,` within a rule
+  tool <language> <pin> <run> <file>...  the result of one tool's check for these tracked files
+  lint <language> <pin> <own findings> <main's findings> <main> <file>...  the same, for Lint
+  pin <found> <sources>  how the version found stands against the pin files
+A tracked file is <path>, or <path>@<program> for one whose `#!` line names a program.
 A finding is <check>:<file>:<line text>, and a list of them is split by `,`.
 -/
 open Judge
@@ -23,6 +25,21 @@ def name : Status → String
   | .doesNotApply => "does-not-apply"
   | .notRun => "not-run"
   | .stated => "stated"
+
+/-- The checks of one rule. `-` is a rule with none. -/
+def checks (word : String) : IO (List Status) :=
+  if word = "-" then pure [] else (word.splitOn ",").mapM status
+
+def language : String → IO Language
+  | "rust" => pure .rust
+  | "shell" => pure .shell
+  | word => throw <| IO.userError s!"no language is named {word}"
+
+def file (word : String) : IO File :=
+  match word.splitOn "@" with
+  | [path] => pure { path, program := none }
+  | [path, program] => pure { path, program := some program }
+  | _ => throw <| IO.userError s!"no file reads {word}"
 
 def started : String → IO (Option ToolRun)
   | "not-started" => pure none
@@ -63,10 +80,12 @@ def pinName : Pin → String
 def answer (line : String) : IO String := do
   match (line.splitOn " ").filter (· ≠ "") with
   | "gate" :: words => return toString (exitCode (← words.mapM status))
-  | "lint" :: state :: own :: mains :: main :: tracked =>
-    return name (lintStatus tracked (← pin state) (← findings own) (← findings mains) (← findings main))
-  | "tool" :: state :: run :: tracked =>
-    return name (toolStatus tracked (← pin state) (← started run))
+  | "rules" :: words => return toString (exitCode ((← words.mapM checks).map ruleStatus))
+  | "lint" :: code :: state :: own :: mains :: main :: tracked =>
+    return name (lintStatus (← language code) (← tracked.mapM file) (← pin state)
+      (← findings own) (← findings mains) (← findings main))
+  | "tool" :: code :: state :: run :: tracked =>
+    return name (toolStatus (← language code) (← tracked.mapM file) (← pin state) (← started run))
   | ["pin", version, pins] => return pinName (pinState (sources pins) (found version))
   | _ => throw <| IO.userError s!"no case reads {line}"
 

@@ -559,111 +559,327 @@ new k:a.rs:y,k:a.rs:y,k:a.rs:y k:a.rs:y,k:a.rs:x,k:a.rs:x
 new k:a.rs:y,k:a.rs:y,k:a.rs:y k:a.rs:y,k:a.rs:x,k:a.rs:y
 new k:a.rs:y,k:a.rs:y,k:a.rs:y k:a.rs:y,k:a.rs:y,k:a.rs:x
 new k:a.rs:y,k:a.rs:y,k:a.rs:y k:a.rs:y,k:a.rs:y,k:a.rs:y
-lint matches ? ? - a.rs
-lint matches ? ? k:a.rs:x a.rs
-lint matches ? ? k:a.rs:x,k:a.rs:y a.rs
-lint matches ? - - a.rs
-lint matches ? - k:a.rs:x a.rs
-lint matches ? - k:a.rs:x,k:a.rs:y a.rs
-lint matches ? k:a.rs:x - a.rs
-lint matches ? k:a.rs:x k:a.rs:x a.rs
-lint matches ? k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
-lint matches ? k:a.rs:y - a.rs
-lint matches ? k:a.rs:y k:a.rs:x a.rs
-lint matches ? k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
-lint matches ? k:a.rs:x,k:a.rs:x - a.rs
-lint matches ? k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
-lint matches ? k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
-lint matches ? k:a.rs:x,k:a.rs:y - a.rs
-lint matches ? k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
-lint matches ? k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
-lint matches - ? - a.rs
-lint matches - ? k:a.rs:x a.rs
-lint matches - ? k:a.rs:x,k:a.rs:y a.rs
-lint matches - - - a.rs
-lint matches - - k:a.rs:x a.rs
-lint matches - - k:a.rs:x,k:a.rs:y a.rs
-lint matches - k:a.rs:x - a.rs
-lint matches - k:a.rs:x k:a.rs:x a.rs
-lint matches - k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
-lint matches - k:a.rs:y - a.rs
-lint matches - k:a.rs:y k:a.rs:x a.rs
-lint matches - k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
-lint matches - k:a.rs:x,k:a.rs:x - a.rs
-lint matches - k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
-lint matches - k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
-lint matches - k:a.rs:x,k:a.rs:y - a.rs
-lint matches - k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
-lint matches - k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x ? - a.rs
-lint matches k:a.rs:x ? k:a.rs:x a.rs
-lint matches k:a.rs:x ? k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x - - a.rs
-lint matches k:a.rs:x - k:a.rs:x a.rs
-lint matches k:a.rs:x - k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x k:a.rs:x - a.rs
-lint matches k:a.rs:x k:a.rs:x k:a.rs:x a.rs
-lint matches k:a.rs:x k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x k:a.rs:y - a.rs
-lint matches k:a.rs:x k:a.rs:y k:a.rs:x a.rs
-lint matches k:a.rs:x k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x k:a.rs:x,k:a.rs:x - a.rs
-lint matches k:a.rs:x k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
-lint matches k:a.rs:x k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x k:a.rs:x,k:a.rs:y - a.rs
-lint matches k:a.rs:x k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
-lint matches k:a.rs:x k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:y ? - a.rs
-lint matches k:a.rs:y ? k:a.rs:x a.rs
-lint matches k:a.rs:y ? k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:y - - a.rs
-lint matches k:a.rs:y - k:a.rs:x a.rs
-lint matches k:a.rs:y - k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:y k:a.rs:x - a.rs
-lint matches k:a.rs:y k:a.rs:x k:a.rs:x a.rs
-lint matches k:a.rs:y k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:y k:a.rs:y - a.rs
-lint matches k:a.rs:y k:a.rs:y k:a.rs:x a.rs
-lint matches k:a.rs:y k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:y k:a.rs:x,k:a.rs:x - a.rs
-lint matches k:a.rs:y k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
-lint matches k:a.rs:y k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:y k:a.rs:x,k:a.rs:y - a.rs
-lint matches k:a.rs:y k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
-lint matches k:a.rs:y k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:x ? - a.rs
-lint matches k:a.rs:x,k:a.rs:x ? k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:x ? k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:x - - a.rs
-lint matches k:a.rs:x,k:a.rs:x - k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:x - k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:x - a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:x k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:y - a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:y k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x - a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y - a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:y ? - a.rs
-lint matches k:a.rs:x,k:a.rs:y ? k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:y ? k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:y - - a.rs
-lint matches k:a.rs:x,k:a.rs:y - k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:y - k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:x - a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:x k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:y - a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:y k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x - a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y - a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint rust matches ? ? - a.rs
+lint rust matches ? ? k:a.rs:x a.rs
+lint rust matches ? ? k:a.rs:x,k:a.rs:y a.rs
+lint rust matches ? - - a.rs
+lint rust matches ? - k:a.rs:x a.rs
+lint rust matches ? - k:a.rs:x,k:a.rs:y a.rs
+lint rust matches ? k:a.rs:x - a.rs
+lint rust matches ? k:a.rs:x k:a.rs:x a.rs
+lint rust matches ? k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint rust matches ? k:a.rs:y - a.rs
+lint rust matches ? k:a.rs:y k:a.rs:x a.rs
+lint rust matches ? k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint rust matches ? k:a.rs:x,k:a.rs:x - a.rs
+lint rust matches ? k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
+lint rust matches ? k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint rust matches ? k:a.rs:x,k:a.rs:y - a.rs
+lint rust matches ? k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
+lint rust matches ? k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint rust matches - ? - a.rs
+lint rust matches - ? k:a.rs:x a.rs
+lint rust matches - ? k:a.rs:x,k:a.rs:y a.rs
+lint rust matches - - - a.rs
+lint rust matches - - k:a.rs:x a.rs
+lint rust matches - - k:a.rs:x,k:a.rs:y a.rs
+lint rust matches - k:a.rs:x - a.rs
+lint rust matches - k:a.rs:x k:a.rs:x a.rs
+lint rust matches - k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint rust matches - k:a.rs:y - a.rs
+lint rust matches - k:a.rs:y k:a.rs:x a.rs
+lint rust matches - k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint rust matches - k:a.rs:x,k:a.rs:x - a.rs
+lint rust matches - k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
+lint rust matches - k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint rust matches - k:a.rs:x,k:a.rs:y - a.rs
+lint rust matches - k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
+lint rust matches - k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x ? - a.rs
+lint rust matches k:a.rs:x ? k:a.rs:x a.rs
+lint rust matches k:a.rs:x ? k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x - - a.rs
+lint rust matches k:a.rs:x - k:a.rs:x a.rs
+lint rust matches k:a.rs:x - k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x k:a.rs:x - a.rs
+lint rust matches k:a.rs:x k:a.rs:x k:a.rs:x a.rs
+lint rust matches k:a.rs:x k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x k:a.rs:y - a.rs
+lint rust matches k:a.rs:x k:a.rs:y k:a.rs:x a.rs
+lint rust matches k:a.rs:x k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x k:a.rs:x,k:a.rs:x - a.rs
+lint rust matches k:a.rs:x k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
+lint rust matches k:a.rs:x k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x k:a.rs:x,k:a.rs:y - a.rs
+lint rust matches k:a.rs:x k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
+lint rust matches k:a.rs:x k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:y ? - a.rs
+lint rust matches k:a.rs:y ? k:a.rs:x a.rs
+lint rust matches k:a.rs:y ? k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:y - - a.rs
+lint rust matches k:a.rs:y - k:a.rs:x a.rs
+lint rust matches k:a.rs:y - k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:y k:a.rs:x - a.rs
+lint rust matches k:a.rs:y k:a.rs:x k:a.rs:x a.rs
+lint rust matches k:a.rs:y k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:y k:a.rs:y - a.rs
+lint rust matches k:a.rs:y k:a.rs:y k:a.rs:x a.rs
+lint rust matches k:a.rs:y k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:y k:a.rs:x,k:a.rs:x - a.rs
+lint rust matches k:a.rs:y k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
+lint rust matches k:a.rs:y k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:y k:a.rs:x,k:a.rs:y - a.rs
+lint rust matches k:a.rs:y k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
+lint rust matches k:a.rs:y k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:x ? - a.rs
+lint rust matches k:a.rs:x,k:a.rs:x ? k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:x ? k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:x - - a.rs
+lint rust matches k:a.rs:x,k:a.rs:x - k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:x - k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:x - a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:x k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:y - a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:y k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x - a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y - a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:y ? - a.rs
+lint rust matches k:a.rs:x,k:a.rs:y ? k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:y ? k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:y - - a.rs
+lint rust matches k:a.rs:x,k:a.rs:y - k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:y - k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:x - a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:x k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:y - a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:y k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x - a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y - a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint shell matches - - - a.sh
+lint shell matches - - k:a.sh:x a.sh
+lint shell matches - - k:a.sh:x,k:a.sh:x a.sh
+lint shell matches - - k:a.sh:y a.sh
+lint shell matches - - k:a.sh:x,k:a.sh:y a.sh
+lint shell matches - - ? a.sh
+lint shell matches - k:a.sh:x - a.sh
+lint shell matches - k:a.sh:x k:a.sh:x a.sh
+lint shell matches - k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches - k:a.sh:x k:a.sh:y a.sh
+lint shell matches - k:a.sh:x k:a.sh:x,k:a.sh:y a.sh
+lint shell matches - k:a.sh:x ? a.sh
+lint shell matches - k:a.sh:x,k:a.sh:x - a.sh
+lint shell matches - k:a.sh:x,k:a.sh:x k:a.sh:x a.sh
+lint shell matches - k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches - k:a.sh:x,k:a.sh:x k:a.sh:y a.sh
+lint shell matches - k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:y a.sh
+lint shell matches - k:a.sh:x,k:a.sh:x ? a.sh
+lint shell matches - k:a.sh:y - a.sh
+lint shell matches - k:a.sh:y k:a.sh:x a.sh
+lint shell matches - k:a.sh:y k:a.sh:x,k:a.sh:x a.sh
+lint shell matches - k:a.sh:y k:a.sh:y a.sh
+lint shell matches - k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches - k:a.sh:y ? a.sh
+lint shell matches - k:a.sh:x,k:a.sh:y - a.sh
+lint shell matches - k:a.sh:x,k:a.sh:y k:a.sh:x a.sh
+lint shell matches - k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:x a.sh
+lint shell matches - k:a.sh:x,k:a.sh:y k:a.sh:y a.sh
+lint shell matches - k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches - k:a.sh:x,k:a.sh:y ? a.sh
+lint shell matches - ? - a.sh
+lint shell matches - ? k:a.sh:x a.sh
+lint shell matches - ? k:a.sh:x,k:a.sh:x a.sh
+lint shell matches - ? k:a.sh:y a.sh
+lint shell matches - ? k:a.sh:x,k:a.sh:y a.sh
+lint shell matches - ? ? a.sh
+lint shell matches k:a.sh:x - - a.sh
+lint shell matches k:a.sh:x - k:a.sh:x a.sh
+lint shell matches k:a.sh:x - k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x - k:a.sh:y a.sh
+lint shell matches k:a.sh:x - k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x - ? a.sh
+lint shell matches k:a.sh:x k:a.sh:x - a.sh
+lint shell matches k:a.sh:x k:a.sh:x k:a.sh:x a.sh
+lint shell matches k:a.sh:x k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x k:a.sh:x k:a.sh:y a.sh
+lint shell matches k:a.sh:x k:a.sh:x k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x k:a.sh:x ? a.sh
+lint shell matches k:a.sh:x k:a.sh:x,k:a.sh:x - a.sh
+lint shell matches k:a.sh:x k:a.sh:x,k:a.sh:x k:a.sh:x a.sh
+lint shell matches k:a.sh:x k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x k:a.sh:x,k:a.sh:x k:a.sh:y a.sh
+lint shell matches k:a.sh:x k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x k:a.sh:x,k:a.sh:x ? a.sh
+lint shell matches k:a.sh:x k:a.sh:y - a.sh
+lint shell matches k:a.sh:x k:a.sh:y k:a.sh:x a.sh
+lint shell matches k:a.sh:x k:a.sh:y k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x k:a.sh:y k:a.sh:y a.sh
+lint shell matches k:a.sh:x k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x k:a.sh:y ? a.sh
+lint shell matches k:a.sh:x k:a.sh:x,k:a.sh:y - a.sh
+lint shell matches k:a.sh:x k:a.sh:x,k:a.sh:y k:a.sh:x a.sh
+lint shell matches k:a.sh:x k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x k:a.sh:x,k:a.sh:y k:a.sh:y a.sh
+lint shell matches k:a.sh:x k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x k:a.sh:x,k:a.sh:y ? a.sh
+lint shell matches k:a.sh:x ? - a.sh
+lint shell matches k:a.sh:x ? k:a.sh:x a.sh
+lint shell matches k:a.sh:x ? k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x ? k:a.sh:y a.sh
+lint shell matches k:a.sh:x ? k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x ? ? a.sh
+lint shell matches k:a.sh:x,k:a.sh:x - - a.sh
+lint shell matches k:a.sh:x,k:a.sh:x - k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x - k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x - k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:x - k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:x - ? a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x - a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x ? a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x - a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x ? a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:y - a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:y k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:y k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:y k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:y ? a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:y - a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:y k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:y k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:y ? a.sh
+lint shell matches k:a.sh:x,k:a.sh:x ? - a.sh
+lint shell matches k:a.sh:x,k:a.sh:x ? k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x ? k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x ? k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:x ? k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:x ? ? a.sh
+lint shell matches k:a.sh:y - - a.sh
+lint shell matches k:a.sh:y - k:a.sh:x a.sh
+lint shell matches k:a.sh:y - k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:y - k:a.sh:y a.sh
+lint shell matches k:a.sh:y - k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:y - ? a.sh
+lint shell matches k:a.sh:y k:a.sh:x - a.sh
+lint shell matches k:a.sh:y k:a.sh:x k:a.sh:x a.sh
+lint shell matches k:a.sh:y k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:y k:a.sh:x k:a.sh:y a.sh
+lint shell matches k:a.sh:y k:a.sh:x k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:y k:a.sh:x ? a.sh
+lint shell matches k:a.sh:y k:a.sh:x,k:a.sh:x - a.sh
+lint shell matches k:a.sh:y k:a.sh:x,k:a.sh:x k:a.sh:x a.sh
+lint shell matches k:a.sh:y k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:y k:a.sh:x,k:a.sh:x k:a.sh:y a.sh
+lint shell matches k:a.sh:y k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:y k:a.sh:x,k:a.sh:x ? a.sh
+lint shell matches k:a.sh:y k:a.sh:y - a.sh
+lint shell matches k:a.sh:y k:a.sh:y k:a.sh:x a.sh
+lint shell matches k:a.sh:y k:a.sh:y k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:y k:a.sh:y k:a.sh:y a.sh
+lint shell matches k:a.sh:y k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:y k:a.sh:y ? a.sh
+lint shell matches k:a.sh:y k:a.sh:x,k:a.sh:y - a.sh
+lint shell matches k:a.sh:y k:a.sh:x,k:a.sh:y k:a.sh:x a.sh
+lint shell matches k:a.sh:y k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:y k:a.sh:x,k:a.sh:y k:a.sh:y a.sh
+lint shell matches k:a.sh:y k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:y k:a.sh:x,k:a.sh:y ? a.sh
+lint shell matches k:a.sh:y ? - a.sh
+lint shell matches k:a.sh:y ? k:a.sh:x a.sh
+lint shell matches k:a.sh:y ? k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:y ? k:a.sh:y a.sh
+lint shell matches k:a.sh:y ? k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:y ? ? a.sh
+lint shell matches k:a.sh:x,k:a.sh:y - - a.sh
+lint shell matches k:a.sh:x,k:a.sh:y - k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:y - k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:y - k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y - k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y - ? a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x - a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x ? a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:x - a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:x k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:x k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:x ? a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:y - a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:y k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:y k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:y k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:y ? a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y - a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y ? a.sh
+lint shell matches k:a.sh:x,k:a.sh:y ? - a.sh
+lint shell matches k:a.sh:x,k:a.sh:y ? k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:y ? k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:y ? k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y ? k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y ? ? a.sh
+lint shell matches ? - - a.sh
+lint shell matches ? - k:a.sh:x a.sh
+lint shell matches ? - k:a.sh:x,k:a.sh:x a.sh
+lint shell matches ? - k:a.sh:y a.sh
+lint shell matches ? - k:a.sh:x,k:a.sh:y a.sh
+lint shell matches ? - ? a.sh
+lint shell matches ? k:a.sh:x - a.sh
+lint shell matches ? k:a.sh:x k:a.sh:x a.sh
+lint shell matches ? k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches ? k:a.sh:x k:a.sh:y a.sh
+lint shell matches ? k:a.sh:x k:a.sh:x,k:a.sh:y a.sh
+lint shell matches ? k:a.sh:x ? a.sh
+lint shell matches ? k:a.sh:x,k:a.sh:x - a.sh
+lint shell matches ? k:a.sh:x,k:a.sh:x k:a.sh:x a.sh
+lint shell matches ? k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches ? k:a.sh:x,k:a.sh:x k:a.sh:y a.sh
+lint shell matches ? k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:y a.sh
+lint shell matches ? k:a.sh:x,k:a.sh:x ? a.sh
+lint shell matches ? k:a.sh:y - a.sh
+lint shell matches ? k:a.sh:y k:a.sh:x a.sh
+lint shell matches ? k:a.sh:y k:a.sh:x,k:a.sh:x a.sh
+lint shell matches ? k:a.sh:y k:a.sh:y a.sh
+lint shell matches ? k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches ? k:a.sh:y ? a.sh
+lint shell matches ? k:a.sh:x,k:a.sh:y - a.sh
+lint shell matches ? k:a.sh:x,k:a.sh:y k:a.sh:x a.sh
+lint shell matches ? k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:x a.sh
+lint shell matches ? k:a.sh:x,k:a.sh:y k:a.sh:y a.sh
+lint shell matches ? k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches ? k:a.sh:x,k:a.sh:y ? a.sh
+lint shell matches ? ? - a.sh
+lint shell matches ? ? k:a.sh:x a.sh
+lint shell matches ? ? k:a.sh:x,k:a.sh:x a.sh
+lint shell matches ? ? k:a.sh:y a.sh
+lint shell matches ? ? k:a.sh:x,k:a.sh:y a.sh
+lint shell matches ? ? ? a.sh

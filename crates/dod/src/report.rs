@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
-use dod_core::{Status, done, score};
+use dod_core::{Status, done, rule_status, score};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 
@@ -82,6 +82,21 @@ pub fn timed<T>(work: impl FnOnce() -> T) -> (T, (u64, u64)) {
     let timer = Instant::now();
     let done = work();
     (done, (started, timer.elapsed().as_millis() as u64))
+}
+
+/// The result of each rule that was checked, in the order of its first check.
+pub fn results(checks: &[Check]) -> Vec<(&'static str, Status)> {
+    let mut rules: Vec<(&str, Vec<Status>)> = Vec::new();
+    for check in checks {
+        match rules.iter_mut().find(|(rule, _)| *rule == check.rule) {
+            Some((_, statuses)) => statuses.push(check.status),
+            None => rules.push((check.rule, vec![check.status])),
+        }
+    }
+    let rules = rules.into_iter();
+    rules
+        .map(|(rule, statuses)| (rule, rule_status(&statuses)))
+        .collect()
 }
 
 /// What a run knows beside its checks.
@@ -167,8 +182,7 @@ fn word(status: Status) -> &'static str {
 
 impl Report {
     pub fn new(run: Run, checks: Vec<Check>) -> Self {
-        // Each built rule has one check, so the check's result is the rule's.
-        let judged: Vec<(&str, Status)> = checks.iter().map(|c| (c.rule, c.status)).collect();
+        let judged = results(&checks);
         let results: Vec<Status> = judged.iter().map(|(_, status)| *status).collect();
         let named = |keep: fn(Status) -> bool| {
             judged
@@ -246,7 +260,16 @@ impl Report {
 
     pub fn text(&self) -> String {
         let mut out = Vec::new();
-        for check in &self.checks {
+        for (at, check) in self.checks.iter().enumerate() {
+            if check.result == word(Status::DoesNotApply) {
+                out.extend(self.set_aside(check));
+                continue;
+            }
+            let before = || self.checks[..at].iter().filter(|c| c.rule == check.rule);
+            // One reason, such as a broken marker, may keep every tool of a rule from running.
+            if check.duration_ms.is_none() && before().any(|c| c.detail == check.detail) {
+                continue;
+            }
             out.push(format!(
                 "{}: {}: {}",
                 check.rule, check.result, check.detail
@@ -263,7 +286,9 @@ impl Report {
                 ));
             }
             if let Some(fix) = &check.fix {
-                if let Some(rule) = self.rules.iter().find(|r| r.rule == check.rule) {
+                let is_first = !before().any(|c| c.fix.is_some());
+                let rule = self.rules.iter().find(|r| r.rule == check.rule);
+                if let Some(rule) = rule.filter(|_| is_first) {
                     out.push(format!("  asks: {}", rule.asks));
                     out.push(format!("  met when: {}", rule.met_when));
                 }
@@ -343,6 +368,23 @@ impl Report {
         );
         out.push(String::new());
         out.join("\n")
+    }
+
+    /// One line for a rule whose every check is set aside, at the first of them. In a rule that
+    /// applies, a check for a language the project does not hold says nothing.
+    fn set_aside(&self, check: &CheckEntry) -> Option<String> {
+        let checks = || self.checks.iter().filter(|other| other.rule == check.rule);
+        if !self.does_not_apply.contains(&check.rule) || !std::ptr::eq(checks().next()?, check) {
+            return None;
+        }
+        let mut languages: Vec<&str> = checks().filter_map(|other| other.language).collect();
+        languages.dedup();
+        Some(format!(
+            "{}: {}: no {} file is tracked",
+            check.rule,
+            check.result,
+            languages.join(" or ")
+        ))
     }
 
     /// Done, or exactly what is left. It names no unchecked rule.

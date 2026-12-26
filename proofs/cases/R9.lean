@@ -1,11 +1,21 @@
 import Rules.R9
 /-
-One case a line, answered with the result for these tracked files:
-  <pin> <run> <path>...   Format or Types
-  lint <pin> <own findings> <main's findings> <main> <path>...  Lint
+One case a line:
+  tool <language> <pin> <run> <file>...  the result of one tool's check for these tracked files
+  lint <language> <pin> <own findings> <main's findings> <main> <file>...  the same, for Lint
+  rule <checks>          the result of a rule with these checks, split by `,`
+A tracked file is <path>, or <path>@<program> for one whose `#!` line names a program.
 A finding is <check>:<file>:<line text>, and a list of them is split by `,`.
 -/
 open Judge
+
+def status : String → IO Status
+  | "pass" => pure .pass
+  | "fail" => pure .fail
+  | "does-not-apply" => pure .doesNotApply
+  | "not-run" => pure .notRun
+  | "stated" => pure .stated
+  | word => throw <| IO.userError s!"no status is named {word}"
 
 def name : Status → String
   | .pass => "pass"
@@ -13,6 +23,21 @@ def name : Status → String
   | .doesNotApply => "does-not-apply"
   | .notRun => "not-run"
   | .stated => "stated"
+
+/-- The checks of one rule. `-` is a rule with none. -/
+def checks (word : String) : IO (List Status) :=
+  if word = "-" then pure [] else (word.splitOn ",").mapM status
+
+def language : String → IO Language
+  | "rust" => pure .rust
+  | "shell" => pure .shell
+  | word => throw <| IO.userError s!"no language is named {word}"
+
+def file (word : String) : IO File :=
+  match word.splitOn "@" with
+  | [path] => pure { path, program := none }
+  | [path, program] => pure { path, program := some program }
+  | _ => throw <| IO.userError s!"no file reads {word}"
 
 def started : String → IO (Option ToolRun)
   | "not-started" => pure none
@@ -40,10 +65,12 @@ def findings : String → IO (Option (List Finding))
 
 def answer (line : String) : IO String := do
   match (line.splitOn " ").filter (· ≠ "") with
-  | "lint" :: state :: own :: mains :: main :: tracked =>
-    return name (lintStatus tracked (← pin state) (← findings own) (← findings mains) (← findings main))
-  | state :: run :: tracked =>
-    return name (toolStatus tracked (← pin state) (← started run))
+  | "lint" :: code :: state :: own :: mains :: main :: tracked =>
+    return name (lintStatus (← language code) (← tracked.mapM file) (← pin state)
+      (← findings own) (← findings mains) (← findings main))
+  | "tool" :: code :: state :: run :: tracked =>
+    return name (toolStatus (← language code) (← tracked.mapM file) (← pin state) (← started run))
+  | ["rule", word] => return name (ruleStatus (← checks word))
   | _ => throw <| IO.userError s!"no case reads {line}"
 
 partial def main : IO Unit := do

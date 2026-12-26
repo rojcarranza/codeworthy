@@ -43,14 +43,47 @@ pub fn pin_state<V: AsRef<str>>(sources: &[Vec<V>], found: Option<&str>) -> Pin 
     }
 }
 
+/// A language whose code dod judges.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Language {
+    Rust,
+    Shell,
+}
+
+/// What says which language a tracked file is code of.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct File {
+    pub path: String,
+    /// The program that a `#!` first line names, such as `bash`, with no version number.
+    pub program: Option<String>,
+}
+
+impl Language {
+    /// The program counts beside the ending, so that no other ending hides a script.
+    pub fn holds(self, file: &File) -> bool {
+        match self {
+            Self::Rust => is_rust(&file.path),
+            Self::Shell => {
+                let ending = |end: &&str| file.path.ends_with(end);
+                let program = file.program.as_deref();
+                [".sh", ".bash", ".bats", ".ksh"].iter().any(ending)
+                    || ["sh", "ash", "bash", "bats", "dash", "ksh"]
+                        .iter()
+                        .any(|shell| program == Some(shell))
+            }
+        }
+    }
+}
+
 pub fn is_rust(path: &str) -> bool {
     path.ends_with(".rs")
 }
 
-/// Judges Format, Types and Lint. `tracked` holds every tracked file, so that no caller decides by
-/// itself that the rule is set aside. `run` is `None` when the tool was not started.
-pub fn tool_status<P: AsRef<str>>(tracked: &[P], pin: Pin, run: Option<ToolRun>) -> Status {
-    if !tracked.iter().any(|path| is_rust(path.as_ref())) {
+/// Judges one tool on the code in one language. `tracked` holds every tracked file, so that no
+/// caller decides by itself that the check is set aside. `run` is `None` when the tool was not
+/// started.
+pub fn tool_status(language: Language, tracked: &[File], pin: Pin, run: Option<ToolRun>) -> Status {
+    if !tracked.iter().any(|file| language.holds(file)) {
         return Status::DoesNotApply;
     }
     if pin != Pin::Matches {
@@ -117,15 +150,31 @@ pub fn lint_run<F: AsRef<Finding>>(change: Option<&[F]>, main: Option<&[F]>) -> 
 }
 
 /// `own` and `mains` are the change's findings under its own settings and under main's.
-pub fn lint_status<P: AsRef<str>, F: AsRef<Finding>>(
-    tracked: &[P],
+pub fn lint_status<F: AsRef<Finding>>(
+    language: Language,
+    tracked: &[File],
     pin: Pin,
     own: Option<&[F]>,
     mains: Option<&[F]>,
     main: Option<&[F]>,
 ) -> Status {
     let run = stricter(lint_run(own, main), lint_run(mains, main));
-    tool_status(tracked, pin, run)
+    tool_status(language, tracked, pin, run)
+}
+
+/// The result of a rule that several checks judge, one for each language and tool. The worst one
+/// counts, so a check that is set aside sets the rule aside only when all of them are.
+pub fn rule_status(checks: &[Status]) -> Status {
+    let worst_first = [
+        Status::Fail,
+        Status::NotRun,
+        Status::Stated,
+        Status::Pass,
+        Status::DoesNotApply,
+    ];
+    let worst = worst_first.into_iter().find(|s| checks.contains(s));
+    // Nothing shows that a rule with no check is met, or that it does not apply.
+    worst.unwrap_or(Status::NotRun)
 }
 
 /// The two lines the standard's block stands between in a rule file.

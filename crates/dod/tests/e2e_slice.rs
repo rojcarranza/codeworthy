@@ -2,10 +2,12 @@
 //! rule and expects its result and reason (TST-1, TST-2).
 
 mod common;
+mod path;
 
 use std::process::Command;
 
 use common::*;
+use path::only_git;
 
 const WOULD_CHANGE: &str = "format: fail: rustfmt would change or cannot read the code";
 
@@ -46,14 +48,8 @@ fn r1_formatting_turned_off_in_the_project_still_refuses() {
 #[test]
 fn r1_a_missing_rustfmt_reads_as_not_run() {
     let sample = Sample::package(&[("src/lib.rs", FORMATTED)]);
-    // A search path that holds Git alone.
-    let only_git = Sample::package(&[]);
-    let git = std::env::split_paths(&std::env::var_os("PATH").unwrap())
-        .map(|folder| folder.join("git"))
-        .find(|path| path.is_file())
-        .unwrap();
-    std::os::unix::fs::symlink(git, only_git.root.join("git")).unwrap();
-    let path = only_git.root.to_str().unwrap();
+    let path = only_git();
+    let path = path.root.to_str().unwrap();
     let run = run(&sample.root, &["check"], &[("PATH", path)]);
     let pinned = format!(
         "format: not run: pinned Rust {} (.tool-versions), found no version",
@@ -85,10 +81,13 @@ fn r1_a_pinned_toolchain_that_is_not_installed_reads_as_not_run() {
 }
 
 #[test]
-fn r9_a_project_with_no_rust_file_reads_as_does_not_apply() {
+fn r9_a_project_with_no_code_reads_as_does_not_apply() {
     let sample = Sample::new(&[("notes.md", "Words only.\n")]);
     let run = sample.check();
-    run.expect(0, "format: does not apply: no Rust file is tracked");
+    run.expect(
+        0,
+        "format: does not apply: no Rust or Shell file is tracked",
+    );
     run.expect(0, "pass");
 }
 

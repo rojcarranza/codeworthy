@@ -1,1812 +1,2518 @@
-matches not-started
-differs not-started
-absent not-started
-matches not-started a.rs
-differs not-started a.rs
-absent not-started a.rs
-matches not-started src/deep/lib.rs
-differs not-started src/deep/lib.rs
-absent not-started src/deep/lib.rs
-matches not-started .rs
-differs not-started .rs
-absent not-started .rs
-matches not-started -x.rs
-differs not-started -x.rs
-absent not-started -x.rs
-matches not-started ü.rs
-differs not-started ü.rs
-absent not-started ü.rs
-matches not-started a.rs.bak
-differs not-started a.rs.bak
-absent not-started a.rs.bak
-matches not-started a.RS
-differs not-started a.RS
-absent not-started a.RS
-matches not-started rs
-differs not-started rs
-absent not-started rs
-matches not-started a.r
-differs not-started a.r
-absent not-started a.r
-matches not-started Cargo.toml
-differs not-started Cargo.toml
-absent not-started Cargo.toml
-matches not-started run.sh
-differs not-started run.sh
-absent not-started run.sh
-matches not-started a.rs/notes.md
-differs not-started a.rs/notes.md
-absent not-started a.rs/notes.md
-matches not-started a.rs src/deep/lib.rs
-differs not-started a.rs src/deep/lib.rs
-absent not-started a.rs src/deep/lib.rs
-matches not-started a.rs .rs
-differs not-started a.rs .rs
-absent not-started a.rs .rs
-matches not-started a.rs -x.rs
-differs not-started a.rs -x.rs
-absent not-started a.rs -x.rs
-matches not-started a.rs ü.rs
-differs not-started a.rs ü.rs
-absent not-started a.rs ü.rs
-matches not-started a.rs a.rs.bak
-differs not-started a.rs a.rs.bak
-absent not-started a.rs a.rs.bak
-matches not-started a.rs a.RS
-differs not-started a.rs a.RS
-absent not-started a.rs a.RS
-matches not-started a.rs rs
-differs not-started a.rs rs
-absent not-started a.rs rs
-matches not-started a.rs a.r
-differs not-started a.rs a.r
-absent not-started a.rs a.r
-matches not-started a.rs Cargo.toml
-differs not-started a.rs Cargo.toml
-absent not-started a.rs Cargo.toml
-matches not-started a.rs run.sh
-differs not-started a.rs run.sh
-absent not-started a.rs run.sh
-matches not-started a.rs a.rs/notes.md
-differs not-started a.rs a.rs/notes.md
-absent not-started a.rs a.rs/notes.md
-matches not-started src/deep/lib.rs a.rs
-differs not-started src/deep/lib.rs a.rs
-absent not-started src/deep/lib.rs a.rs
-matches not-started src/deep/lib.rs .rs
-differs not-started src/deep/lib.rs .rs
-absent not-started src/deep/lib.rs .rs
-matches not-started src/deep/lib.rs -x.rs
-differs not-started src/deep/lib.rs -x.rs
-absent not-started src/deep/lib.rs -x.rs
-matches not-started src/deep/lib.rs ü.rs
-differs not-started src/deep/lib.rs ü.rs
-absent not-started src/deep/lib.rs ü.rs
-matches not-started src/deep/lib.rs a.rs.bak
-differs not-started src/deep/lib.rs a.rs.bak
-absent not-started src/deep/lib.rs a.rs.bak
-matches not-started src/deep/lib.rs a.RS
-differs not-started src/deep/lib.rs a.RS
-absent not-started src/deep/lib.rs a.RS
-matches not-started src/deep/lib.rs rs
-differs not-started src/deep/lib.rs rs
-absent not-started src/deep/lib.rs rs
-matches not-started src/deep/lib.rs a.r
-differs not-started src/deep/lib.rs a.r
-absent not-started src/deep/lib.rs a.r
-matches not-started src/deep/lib.rs Cargo.toml
-differs not-started src/deep/lib.rs Cargo.toml
-absent not-started src/deep/lib.rs Cargo.toml
-matches not-started src/deep/lib.rs run.sh
-differs not-started src/deep/lib.rs run.sh
-absent not-started src/deep/lib.rs run.sh
-matches not-started src/deep/lib.rs a.rs/notes.md
-differs not-started src/deep/lib.rs a.rs/notes.md
-absent not-started src/deep/lib.rs a.rs/notes.md
-matches not-started .rs a.rs
-differs not-started .rs a.rs
-absent not-started .rs a.rs
-matches not-started .rs src/deep/lib.rs
-differs not-started .rs src/deep/lib.rs
-absent not-started .rs src/deep/lib.rs
-matches not-started .rs -x.rs
-differs not-started .rs -x.rs
-absent not-started .rs -x.rs
-matches not-started .rs ü.rs
-differs not-started .rs ü.rs
-absent not-started .rs ü.rs
-matches not-started .rs a.rs.bak
-differs not-started .rs a.rs.bak
-absent not-started .rs a.rs.bak
-matches not-started .rs a.RS
-differs not-started .rs a.RS
-absent not-started .rs a.RS
-matches not-started .rs rs
-differs not-started .rs rs
-absent not-started .rs rs
-matches not-started .rs a.r
-differs not-started .rs a.r
-absent not-started .rs a.r
-matches not-started .rs Cargo.toml
-differs not-started .rs Cargo.toml
-absent not-started .rs Cargo.toml
-matches not-started .rs run.sh
-differs not-started .rs run.sh
-absent not-started .rs run.sh
-matches not-started .rs a.rs/notes.md
-differs not-started .rs a.rs/notes.md
-absent not-started .rs a.rs/notes.md
-matches not-started -x.rs a.rs
-differs not-started -x.rs a.rs
-absent not-started -x.rs a.rs
-matches not-started -x.rs src/deep/lib.rs
-differs not-started -x.rs src/deep/lib.rs
-absent not-started -x.rs src/deep/lib.rs
-matches not-started -x.rs .rs
-differs not-started -x.rs .rs
-absent not-started -x.rs .rs
-matches not-started -x.rs ü.rs
-differs not-started -x.rs ü.rs
-absent not-started -x.rs ü.rs
-matches not-started -x.rs a.rs.bak
-differs not-started -x.rs a.rs.bak
-absent not-started -x.rs a.rs.bak
-matches not-started -x.rs a.RS
-differs not-started -x.rs a.RS
-absent not-started -x.rs a.RS
-matches not-started -x.rs rs
-differs not-started -x.rs rs
-absent not-started -x.rs rs
-matches not-started -x.rs a.r
-differs not-started -x.rs a.r
-absent not-started -x.rs a.r
-matches not-started -x.rs Cargo.toml
-differs not-started -x.rs Cargo.toml
-absent not-started -x.rs Cargo.toml
-matches not-started -x.rs run.sh
-differs not-started -x.rs run.sh
-absent not-started -x.rs run.sh
-matches not-started -x.rs a.rs/notes.md
-differs not-started -x.rs a.rs/notes.md
-absent not-started -x.rs a.rs/notes.md
-matches not-started ü.rs a.rs
-differs not-started ü.rs a.rs
-absent not-started ü.rs a.rs
-matches not-started ü.rs src/deep/lib.rs
-differs not-started ü.rs src/deep/lib.rs
-absent not-started ü.rs src/deep/lib.rs
-matches not-started ü.rs .rs
-differs not-started ü.rs .rs
-absent not-started ü.rs .rs
-matches not-started ü.rs -x.rs
-differs not-started ü.rs -x.rs
-absent not-started ü.rs -x.rs
-matches not-started ü.rs a.rs.bak
-differs not-started ü.rs a.rs.bak
-absent not-started ü.rs a.rs.bak
-matches not-started ü.rs a.RS
-differs not-started ü.rs a.RS
-absent not-started ü.rs a.RS
-matches not-started ü.rs rs
-differs not-started ü.rs rs
-absent not-started ü.rs rs
-matches not-started ü.rs a.r
-differs not-started ü.rs a.r
-absent not-started ü.rs a.r
-matches not-started ü.rs Cargo.toml
-differs not-started ü.rs Cargo.toml
-absent not-started ü.rs Cargo.toml
-matches not-started ü.rs run.sh
-differs not-started ü.rs run.sh
-absent not-started ü.rs run.sh
-matches not-started ü.rs a.rs/notes.md
-differs not-started ü.rs a.rs/notes.md
-absent not-started ü.rs a.rs/notes.md
-matches not-started a.rs.bak a.rs
-differs not-started a.rs.bak a.rs
-absent not-started a.rs.bak a.rs
-matches not-started a.rs.bak src/deep/lib.rs
-differs not-started a.rs.bak src/deep/lib.rs
-absent not-started a.rs.bak src/deep/lib.rs
-matches not-started a.rs.bak .rs
-differs not-started a.rs.bak .rs
-absent not-started a.rs.bak .rs
-matches not-started a.rs.bak -x.rs
-differs not-started a.rs.bak -x.rs
-absent not-started a.rs.bak -x.rs
-matches not-started a.rs.bak ü.rs
-differs not-started a.rs.bak ü.rs
-absent not-started a.rs.bak ü.rs
-matches not-started a.rs.bak a.RS
-differs not-started a.rs.bak a.RS
-absent not-started a.rs.bak a.RS
-matches not-started a.rs.bak rs
-differs not-started a.rs.bak rs
-absent not-started a.rs.bak rs
-matches not-started a.rs.bak a.r
-differs not-started a.rs.bak a.r
-absent not-started a.rs.bak a.r
-matches not-started a.rs.bak Cargo.toml
-differs not-started a.rs.bak Cargo.toml
-absent not-started a.rs.bak Cargo.toml
-matches not-started a.rs.bak run.sh
-differs not-started a.rs.bak run.sh
-absent not-started a.rs.bak run.sh
-matches not-started a.rs.bak a.rs/notes.md
-differs not-started a.rs.bak a.rs/notes.md
-absent not-started a.rs.bak a.rs/notes.md
-matches not-started a.RS a.rs
-differs not-started a.RS a.rs
-absent not-started a.RS a.rs
-matches not-started a.RS src/deep/lib.rs
-differs not-started a.RS src/deep/lib.rs
-absent not-started a.RS src/deep/lib.rs
-matches not-started a.RS .rs
-differs not-started a.RS .rs
-absent not-started a.RS .rs
-matches not-started a.RS -x.rs
-differs not-started a.RS -x.rs
-absent not-started a.RS -x.rs
-matches not-started a.RS ü.rs
-differs not-started a.RS ü.rs
-absent not-started a.RS ü.rs
-matches not-started a.RS a.rs.bak
-differs not-started a.RS a.rs.bak
-absent not-started a.RS a.rs.bak
-matches not-started a.RS rs
-differs not-started a.RS rs
-absent not-started a.RS rs
-matches not-started a.RS a.r
-differs not-started a.RS a.r
-absent not-started a.RS a.r
-matches not-started a.RS Cargo.toml
-differs not-started a.RS Cargo.toml
-absent not-started a.RS Cargo.toml
-matches not-started a.RS run.sh
-differs not-started a.RS run.sh
-absent not-started a.RS run.sh
-matches not-started a.RS a.rs/notes.md
-differs not-started a.RS a.rs/notes.md
-absent not-started a.RS a.rs/notes.md
-matches not-started rs a.rs
-differs not-started rs a.rs
-absent not-started rs a.rs
-matches not-started rs src/deep/lib.rs
-differs not-started rs src/deep/lib.rs
-absent not-started rs src/deep/lib.rs
-matches not-started rs .rs
-differs not-started rs .rs
-absent not-started rs .rs
-matches not-started rs -x.rs
-differs not-started rs -x.rs
-absent not-started rs -x.rs
-matches not-started rs ü.rs
-differs not-started rs ü.rs
-absent not-started rs ü.rs
-matches not-started rs a.rs.bak
-differs not-started rs a.rs.bak
-absent not-started rs a.rs.bak
-matches not-started rs a.RS
-differs not-started rs a.RS
-absent not-started rs a.RS
-matches not-started rs a.r
-differs not-started rs a.r
-absent not-started rs a.r
-matches not-started rs Cargo.toml
-differs not-started rs Cargo.toml
-absent not-started rs Cargo.toml
-matches not-started rs run.sh
-differs not-started rs run.sh
-absent not-started rs run.sh
-matches not-started rs a.rs/notes.md
-differs not-started rs a.rs/notes.md
-absent not-started rs a.rs/notes.md
-matches not-started a.r a.rs
-differs not-started a.r a.rs
-absent not-started a.r a.rs
-matches not-started a.r src/deep/lib.rs
-differs not-started a.r src/deep/lib.rs
-absent not-started a.r src/deep/lib.rs
-matches not-started a.r .rs
-differs not-started a.r .rs
-absent not-started a.r .rs
-matches not-started a.r -x.rs
-differs not-started a.r -x.rs
-absent not-started a.r -x.rs
-matches not-started a.r ü.rs
-differs not-started a.r ü.rs
-absent not-started a.r ü.rs
-matches not-started a.r a.rs.bak
-differs not-started a.r a.rs.bak
-absent not-started a.r a.rs.bak
-matches not-started a.r a.RS
-differs not-started a.r a.RS
-absent not-started a.r a.RS
-matches not-started a.r rs
-differs not-started a.r rs
-absent not-started a.r rs
-matches not-started a.r Cargo.toml
-differs not-started a.r Cargo.toml
-absent not-started a.r Cargo.toml
-matches not-started a.r run.sh
-differs not-started a.r run.sh
-absent not-started a.r run.sh
-matches not-started a.r a.rs/notes.md
-differs not-started a.r a.rs/notes.md
-absent not-started a.r a.rs/notes.md
-matches not-started Cargo.toml a.rs
-differs not-started Cargo.toml a.rs
-absent not-started Cargo.toml a.rs
-matches not-started Cargo.toml src/deep/lib.rs
-differs not-started Cargo.toml src/deep/lib.rs
-absent not-started Cargo.toml src/deep/lib.rs
-matches not-started Cargo.toml .rs
-differs not-started Cargo.toml .rs
-absent not-started Cargo.toml .rs
-matches not-started Cargo.toml -x.rs
-differs not-started Cargo.toml -x.rs
-absent not-started Cargo.toml -x.rs
-matches not-started Cargo.toml ü.rs
-differs not-started Cargo.toml ü.rs
-absent not-started Cargo.toml ü.rs
-matches not-started Cargo.toml a.rs.bak
-differs not-started Cargo.toml a.rs.bak
-absent not-started Cargo.toml a.rs.bak
-matches not-started Cargo.toml a.RS
-differs not-started Cargo.toml a.RS
-absent not-started Cargo.toml a.RS
-matches not-started Cargo.toml rs
-differs not-started Cargo.toml rs
-absent not-started Cargo.toml rs
-matches not-started Cargo.toml a.r
-differs not-started Cargo.toml a.r
-absent not-started Cargo.toml a.r
-matches not-started Cargo.toml run.sh
-differs not-started Cargo.toml run.sh
-absent not-started Cargo.toml run.sh
-matches not-started Cargo.toml a.rs/notes.md
-differs not-started Cargo.toml a.rs/notes.md
-absent not-started Cargo.toml a.rs/notes.md
-matches not-started run.sh a.rs
-differs not-started run.sh a.rs
-absent not-started run.sh a.rs
-matches not-started run.sh src/deep/lib.rs
-differs not-started run.sh src/deep/lib.rs
-absent not-started run.sh src/deep/lib.rs
-matches not-started run.sh .rs
-differs not-started run.sh .rs
-absent not-started run.sh .rs
-matches not-started run.sh -x.rs
-differs not-started run.sh -x.rs
-absent not-started run.sh -x.rs
-matches not-started run.sh ü.rs
-differs not-started run.sh ü.rs
-absent not-started run.sh ü.rs
-matches not-started run.sh a.rs.bak
-differs not-started run.sh a.rs.bak
-absent not-started run.sh a.rs.bak
-matches not-started run.sh a.RS
-differs not-started run.sh a.RS
-absent not-started run.sh a.RS
-matches not-started run.sh rs
-differs not-started run.sh rs
-absent not-started run.sh rs
-matches not-started run.sh a.r
-differs not-started run.sh a.r
-absent not-started run.sh a.r
-matches not-started run.sh Cargo.toml
-differs not-started run.sh Cargo.toml
-absent not-started run.sh Cargo.toml
-matches not-started run.sh a.rs/notes.md
-differs not-started run.sh a.rs/notes.md
-absent not-started run.sh a.rs/notes.md
-matches not-started a.rs/notes.md a.rs
-differs not-started a.rs/notes.md a.rs
-absent not-started a.rs/notes.md a.rs
-matches not-started a.rs/notes.md src/deep/lib.rs
-differs not-started a.rs/notes.md src/deep/lib.rs
-absent not-started a.rs/notes.md src/deep/lib.rs
-matches not-started a.rs/notes.md .rs
-differs not-started a.rs/notes.md .rs
-absent not-started a.rs/notes.md .rs
-matches not-started a.rs/notes.md -x.rs
-differs not-started a.rs/notes.md -x.rs
-absent not-started a.rs/notes.md -x.rs
-matches not-started a.rs/notes.md ü.rs
-differs not-started a.rs/notes.md ü.rs
-absent not-started a.rs/notes.md ü.rs
-matches not-started a.rs/notes.md a.rs.bak
-differs not-started a.rs/notes.md a.rs.bak
-absent not-started a.rs/notes.md a.rs.bak
-matches not-started a.rs/notes.md a.RS
-differs not-started a.rs/notes.md a.RS
-absent not-started a.rs/notes.md a.RS
-matches not-started a.rs/notes.md rs
-differs not-started a.rs/notes.md rs
-absent not-started a.rs/notes.md rs
-matches not-started a.rs/notes.md a.r
-differs not-started a.rs/notes.md a.r
-absent not-started a.rs/notes.md a.r
-matches not-started a.rs/notes.md Cargo.toml
-differs not-started a.rs/notes.md Cargo.toml
-absent not-started a.rs/notes.md Cargo.toml
-matches not-started a.rs/notes.md run.sh
-differs not-started a.rs/notes.md run.sh
-absent not-started a.rs/notes.md run.sh
-matches clean
-differs clean
-absent clean
-matches clean a.rs
-differs clean a.rs
-absent clean a.rs
-matches clean src/deep/lib.rs
-differs clean src/deep/lib.rs
-absent clean src/deep/lib.rs
-matches clean .rs
-differs clean .rs
-absent clean .rs
-matches clean -x.rs
-differs clean -x.rs
-absent clean -x.rs
-matches clean ü.rs
-differs clean ü.rs
-absent clean ü.rs
-matches clean a.rs.bak
-differs clean a.rs.bak
-absent clean a.rs.bak
-matches clean a.RS
-differs clean a.RS
-absent clean a.RS
-matches clean rs
-differs clean rs
-absent clean rs
-matches clean a.r
-differs clean a.r
-absent clean a.r
-matches clean Cargo.toml
-differs clean Cargo.toml
-absent clean Cargo.toml
-matches clean run.sh
-differs clean run.sh
-absent clean run.sh
-matches clean a.rs/notes.md
-differs clean a.rs/notes.md
-absent clean a.rs/notes.md
-matches clean a.rs src/deep/lib.rs
-differs clean a.rs src/deep/lib.rs
-absent clean a.rs src/deep/lib.rs
-matches clean a.rs .rs
-differs clean a.rs .rs
-absent clean a.rs .rs
-matches clean a.rs -x.rs
-differs clean a.rs -x.rs
-absent clean a.rs -x.rs
-matches clean a.rs ü.rs
-differs clean a.rs ü.rs
-absent clean a.rs ü.rs
-matches clean a.rs a.rs.bak
-differs clean a.rs a.rs.bak
-absent clean a.rs a.rs.bak
-matches clean a.rs a.RS
-differs clean a.rs a.RS
-absent clean a.rs a.RS
-matches clean a.rs rs
-differs clean a.rs rs
-absent clean a.rs rs
-matches clean a.rs a.r
-differs clean a.rs a.r
-absent clean a.rs a.r
-matches clean a.rs Cargo.toml
-differs clean a.rs Cargo.toml
-absent clean a.rs Cargo.toml
-matches clean a.rs run.sh
-differs clean a.rs run.sh
-absent clean a.rs run.sh
-matches clean a.rs a.rs/notes.md
-differs clean a.rs a.rs/notes.md
-absent clean a.rs a.rs/notes.md
-matches clean src/deep/lib.rs a.rs
-differs clean src/deep/lib.rs a.rs
-absent clean src/deep/lib.rs a.rs
-matches clean src/deep/lib.rs .rs
-differs clean src/deep/lib.rs .rs
-absent clean src/deep/lib.rs .rs
-matches clean src/deep/lib.rs -x.rs
-differs clean src/deep/lib.rs -x.rs
-absent clean src/deep/lib.rs -x.rs
-matches clean src/deep/lib.rs ü.rs
-differs clean src/deep/lib.rs ü.rs
-absent clean src/deep/lib.rs ü.rs
-matches clean src/deep/lib.rs a.rs.bak
-differs clean src/deep/lib.rs a.rs.bak
-absent clean src/deep/lib.rs a.rs.bak
-matches clean src/deep/lib.rs a.RS
-differs clean src/deep/lib.rs a.RS
-absent clean src/deep/lib.rs a.RS
-matches clean src/deep/lib.rs rs
-differs clean src/deep/lib.rs rs
-absent clean src/deep/lib.rs rs
-matches clean src/deep/lib.rs a.r
-differs clean src/deep/lib.rs a.r
-absent clean src/deep/lib.rs a.r
-matches clean src/deep/lib.rs Cargo.toml
-differs clean src/deep/lib.rs Cargo.toml
-absent clean src/deep/lib.rs Cargo.toml
-matches clean src/deep/lib.rs run.sh
-differs clean src/deep/lib.rs run.sh
-absent clean src/deep/lib.rs run.sh
-matches clean src/deep/lib.rs a.rs/notes.md
-differs clean src/deep/lib.rs a.rs/notes.md
-absent clean src/deep/lib.rs a.rs/notes.md
-matches clean .rs a.rs
-differs clean .rs a.rs
-absent clean .rs a.rs
-matches clean .rs src/deep/lib.rs
-differs clean .rs src/deep/lib.rs
-absent clean .rs src/deep/lib.rs
-matches clean .rs -x.rs
-differs clean .rs -x.rs
-absent clean .rs -x.rs
-matches clean .rs ü.rs
-differs clean .rs ü.rs
-absent clean .rs ü.rs
-matches clean .rs a.rs.bak
-differs clean .rs a.rs.bak
-absent clean .rs a.rs.bak
-matches clean .rs a.RS
-differs clean .rs a.RS
-absent clean .rs a.RS
-matches clean .rs rs
-differs clean .rs rs
-absent clean .rs rs
-matches clean .rs a.r
-differs clean .rs a.r
-absent clean .rs a.r
-matches clean .rs Cargo.toml
-differs clean .rs Cargo.toml
-absent clean .rs Cargo.toml
-matches clean .rs run.sh
-differs clean .rs run.sh
-absent clean .rs run.sh
-matches clean .rs a.rs/notes.md
-differs clean .rs a.rs/notes.md
-absent clean .rs a.rs/notes.md
-matches clean -x.rs a.rs
-differs clean -x.rs a.rs
-absent clean -x.rs a.rs
-matches clean -x.rs src/deep/lib.rs
-differs clean -x.rs src/deep/lib.rs
-absent clean -x.rs src/deep/lib.rs
-matches clean -x.rs .rs
-differs clean -x.rs .rs
-absent clean -x.rs .rs
-matches clean -x.rs ü.rs
-differs clean -x.rs ü.rs
-absent clean -x.rs ü.rs
-matches clean -x.rs a.rs.bak
-differs clean -x.rs a.rs.bak
-absent clean -x.rs a.rs.bak
-matches clean -x.rs a.RS
-differs clean -x.rs a.RS
-absent clean -x.rs a.RS
-matches clean -x.rs rs
-differs clean -x.rs rs
-absent clean -x.rs rs
-matches clean -x.rs a.r
-differs clean -x.rs a.r
-absent clean -x.rs a.r
-matches clean -x.rs Cargo.toml
-differs clean -x.rs Cargo.toml
-absent clean -x.rs Cargo.toml
-matches clean -x.rs run.sh
-differs clean -x.rs run.sh
-absent clean -x.rs run.sh
-matches clean -x.rs a.rs/notes.md
-differs clean -x.rs a.rs/notes.md
-absent clean -x.rs a.rs/notes.md
-matches clean ü.rs a.rs
-differs clean ü.rs a.rs
-absent clean ü.rs a.rs
-matches clean ü.rs src/deep/lib.rs
-differs clean ü.rs src/deep/lib.rs
-absent clean ü.rs src/deep/lib.rs
-matches clean ü.rs .rs
-differs clean ü.rs .rs
-absent clean ü.rs .rs
-matches clean ü.rs -x.rs
-differs clean ü.rs -x.rs
-absent clean ü.rs -x.rs
-matches clean ü.rs a.rs.bak
-differs clean ü.rs a.rs.bak
-absent clean ü.rs a.rs.bak
-matches clean ü.rs a.RS
-differs clean ü.rs a.RS
-absent clean ü.rs a.RS
-matches clean ü.rs rs
-differs clean ü.rs rs
-absent clean ü.rs rs
-matches clean ü.rs a.r
-differs clean ü.rs a.r
-absent clean ü.rs a.r
-matches clean ü.rs Cargo.toml
-differs clean ü.rs Cargo.toml
-absent clean ü.rs Cargo.toml
-matches clean ü.rs run.sh
-differs clean ü.rs run.sh
-absent clean ü.rs run.sh
-matches clean ü.rs a.rs/notes.md
-differs clean ü.rs a.rs/notes.md
-absent clean ü.rs a.rs/notes.md
-matches clean a.rs.bak a.rs
-differs clean a.rs.bak a.rs
-absent clean a.rs.bak a.rs
-matches clean a.rs.bak src/deep/lib.rs
-differs clean a.rs.bak src/deep/lib.rs
-absent clean a.rs.bak src/deep/lib.rs
-matches clean a.rs.bak .rs
-differs clean a.rs.bak .rs
-absent clean a.rs.bak .rs
-matches clean a.rs.bak -x.rs
-differs clean a.rs.bak -x.rs
-absent clean a.rs.bak -x.rs
-matches clean a.rs.bak ü.rs
-differs clean a.rs.bak ü.rs
-absent clean a.rs.bak ü.rs
-matches clean a.rs.bak a.RS
-differs clean a.rs.bak a.RS
-absent clean a.rs.bak a.RS
-matches clean a.rs.bak rs
-differs clean a.rs.bak rs
-absent clean a.rs.bak rs
-matches clean a.rs.bak a.r
-differs clean a.rs.bak a.r
-absent clean a.rs.bak a.r
-matches clean a.rs.bak Cargo.toml
-differs clean a.rs.bak Cargo.toml
-absent clean a.rs.bak Cargo.toml
-matches clean a.rs.bak run.sh
-differs clean a.rs.bak run.sh
-absent clean a.rs.bak run.sh
-matches clean a.rs.bak a.rs/notes.md
-differs clean a.rs.bak a.rs/notes.md
-absent clean a.rs.bak a.rs/notes.md
-matches clean a.RS a.rs
-differs clean a.RS a.rs
-absent clean a.RS a.rs
-matches clean a.RS src/deep/lib.rs
-differs clean a.RS src/deep/lib.rs
-absent clean a.RS src/deep/lib.rs
-matches clean a.RS .rs
-differs clean a.RS .rs
-absent clean a.RS .rs
-matches clean a.RS -x.rs
-differs clean a.RS -x.rs
-absent clean a.RS -x.rs
-matches clean a.RS ü.rs
-differs clean a.RS ü.rs
-absent clean a.RS ü.rs
-matches clean a.RS a.rs.bak
-differs clean a.RS a.rs.bak
-absent clean a.RS a.rs.bak
-matches clean a.RS rs
-differs clean a.RS rs
-absent clean a.RS rs
-matches clean a.RS a.r
-differs clean a.RS a.r
-absent clean a.RS a.r
-matches clean a.RS Cargo.toml
-differs clean a.RS Cargo.toml
-absent clean a.RS Cargo.toml
-matches clean a.RS run.sh
-differs clean a.RS run.sh
-absent clean a.RS run.sh
-matches clean a.RS a.rs/notes.md
-differs clean a.RS a.rs/notes.md
-absent clean a.RS a.rs/notes.md
-matches clean rs a.rs
-differs clean rs a.rs
-absent clean rs a.rs
-matches clean rs src/deep/lib.rs
-differs clean rs src/deep/lib.rs
-absent clean rs src/deep/lib.rs
-matches clean rs .rs
-differs clean rs .rs
-absent clean rs .rs
-matches clean rs -x.rs
-differs clean rs -x.rs
-absent clean rs -x.rs
-matches clean rs ü.rs
-differs clean rs ü.rs
-absent clean rs ü.rs
-matches clean rs a.rs.bak
-differs clean rs a.rs.bak
-absent clean rs a.rs.bak
-matches clean rs a.RS
-differs clean rs a.RS
-absent clean rs a.RS
-matches clean rs a.r
-differs clean rs a.r
-absent clean rs a.r
-matches clean rs Cargo.toml
-differs clean rs Cargo.toml
-absent clean rs Cargo.toml
-matches clean rs run.sh
-differs clean rs run.sh
-absent clean rs run.sh
-matches clean rs a.rs/notes.md
-differs clean rs a.rs/notes.md
-absent clean rs a.rs/notes.md
-matches clean a.r a.rs
-differs clean a.r a.rs
-absent clean a.r a.rs
-matches clean a.r src/deep/lib.rs
-differs clean a.r src/deep/lib.rs
-absent clean a.r src/deep/lib.rs
-matches clean a.r .rs
-differs clean a.r .rs
-absent clean a.r .rs
-matches clean a.r -x.rs
-differs clean a.r -x.rs
-absent clean a.r -x.rs
-matches clean a.r ü.rs
-differs clean a.r ü.rs
-absent clean a.r ü.rs
-matches clean a.r a.rs.bak
-differs clean a.r a.rs.bak
-absent clean a.r a.rs.bak
-matches clean a.r a.RS
-differs clean a.r a.RS
-absent clean a.r a.RS
-matches clean a.r rs
-differs clean a.r rs
-absent clean a.r rs
-matches clean a.r Cargo.toml
-differs clean a.r Cargo.toml
-absent clean a.r Cargo.toml
-matches clean a.r run.sh
-differs clean a.r run.sh
-absent clean a.r run.sh
-matches clean a.r a.rs/notes.md
-differs clean a.r a.rs/notes.md
-absent clean a.r a.rs/notes.md
-matches clean Cargo.toml a.rs
-differs clean Cargo.toml a.rs
-absent clean Cargo.toml a.rs
-matches clean Cargo.toml src/deep/lib.rs
-differs clean Cargo.toml src/deep/lib.rs
-absent clean Cargo.toml src/deep/lib.rs
-matches clean Cargo.toml .rs
-differs clean Cargo.toml .rs
-absent clean Cargo.toml .rs
-matches clean Cargo.toml -x.rs
-differs clean Cargo.toml -x.rs
-absent clean Cargo.toml -x.rs
-matches clean Cargo.toml ü.rs
-differs clean Cargo.toml ü.rs
-absent clean Cargo.toml ü.rs
-matches clean Cargo.toml a.rs.bak
-differs clean Cargo.toml a.rs.bak
-absent clean Cargo.toml a.rs.bak
-matches clean Cargo.toml a.RS
-differs clean Cargo.toml a.RS
-absent clean Cargo.toml a.RS
-matches clean Cargo.toml rs
-differs clean Cargo.toml rs
-absent clean Cargo.toml rs
-matches clean Cargo.toml a.r
-differs clean Cargo.toml a.r
-absent clean Cargo.toml a.r
-matches clean Cargo.toml run.sh
-differs clean Cargo.toml run.sh
-absent clean Cargo.toml run.sh
-matches clean Cargo.toml a.rs/notes.md
-differs clean Cargo.toml a.rs/notes.md
-absent clean Cargo.toml a.rs/notes.md
-matches clean run.sh a.rs
-differs clean run.sh a.rs
-absent clean run.sh a.rs
-matches clean run.sh src/deep/lib.rs
-differs clean run.sh src/deep/lib.rs
-absent clean run.sh src/deep/lib.rs
-matches clean run.sh .rs
-differs clean run.sh .rs
-absent clean run.sh .rs
-matches clean run.sh -x.rs
-differs clean run.sh -x.rs
-absent clean run.sh -x.rs
-matches clean run.sh ü.rs
-differs clean run.sh ü.rs
-absent clean run.sh ü.rs
-matches clean run.sh a.rs.bak
-differs clean run.sh a.rs.bak
-absent clean run.sh a.rs.bak
-matches clean run.sh a.RS
-differs clean run.sh a.RS
-absent clean run.sh a.RS
-matches clean run.sh rs
-differs clean run.sh rs
-absent clean run.sh rs
-matches clean run.sh a.r
-differs clean run.sh a.r
-absent clean run.sh a.r
-matches clean run.sh Cargo.toml
-differs clean run.sh Cargo.toml
-absent clean run.sh Cargo.toml
-matches clean run.sh a.rs/notes.md
-differs clean run.sh a.rs/notes.md
-absent clean run.sh a.rs/notes.md
-matches clean a.rs/notes.md a.rs
-differs clean a.rs/notes.md a.rs
-absent clean a.rs/notes.md a.rs
-matches clean a.rs/notes.md src/deep/lib.rs
-differs clean a.rs/notes.md src/deep/lib.rs
-absent clean a.rs/notes.md src/deep/lib.rs
-matches clean a.rs/notes.md .rs
-differs clean a.rs/notes.md .rs
-absent clean a.rs/notes.md .rs
-matches clean a.rs/notes.md -x.rs
-differs clean a.rs/notes.md -x.rs
-absent clean a.rs/notes.md -x.rs
-matches clean a.rs/notes.md ü.rs
-differs clean a.rs/notes.md ü.rs
-absent clean a.rs/notes.md ü.rs
-matches clean a.rs/notes.md a.rs.bak
-differs clean a.rs/notes.md a.rs.bak
-absent clean a.rs/notes.md a.rs.bak
-matches clean a.rs/notes.md a.RS
-differs clean a.rs/notes.md a.RS
-absent clean a.rs/notes.md a.RS
-matches clean a.rs/notes.md rs
-differs clean a.rs/notes.md rs
-absent clean a.rs/notes.md rs
-matches clean a.rs/notes.md a.r
-differs clean a.rs/notes.md a.r
-absent clean a.rs/notes.md a.r
-matches clean a.rs/notes.md Cargo.toml
-differs clean a.rs/notes.md Cargo.toml
-absent clean a.rs/notes.md Cargo.toml
-matches clean a.rs/notes.md run.sh
-differs clean a.rs/notes.md run.sh
-absent clean a.rs/notes.md run.sh
-matches findings
-differs findings
-absent findings
-matches findings a.rs
-differs findings a.rs
-absent findings a.rs
-matches findings src/deep/lib.rs
-differs findings src/deep/lib.rs
-absent findings src/deep/lib.rs
-matches findings .rs
-differs findings .rs
-absent findings .rs
-matches findings -x.rs
-differs findings -x.rs
-absent findings -x.rs
-matches findings ü.rs
-differs findings ü.rs
-absent findings ü.rs
-matches findings a.rs.bak
-differs findings a.rs.bak
-absent findings a.rs.bak
-matches findings a.RS
-differs findings a.RS
-absent findings a.RS
-matches findings rs
-differs findings rs
-absent findings rs
-matches findings a.r
-differs findings a.r
-absent findings a.r
-matches findings Cargo.toml
-differs findings Cargo.toml
-absent findings Cargo.toml
-matches findings run.sh
-differs findings run.sh
-absent findings run.sh
-matches findings a.rs/notes.md
-differs findings a.rs/notes.md
-absent findings a.rs/notes.md
-matches findings a.rs src/deep/lib.rs
-differs findings a.rs src/deep/lib.rs
-absent findings a.rs src/deep/lib.rs
-matches findings a.rs .rs
-differs findings a.rs .rs
-absent findings a.rs .rs
-matches findings a.rs -x.rs
-differs findings a.rs -x.rs
-absent findings a.rs -x.rs
-matches findings a.rs ü.rs
-differs findings a.rs ü.rs
-absent findings a.rs ü.rs
-matches findings a.rs a.rs.bak
-differs findings a.rs a.rs.bak
-absent findings a.rs a.rs.bak
-matches findings a.rs a.RS
-differs findings a.rs a.RS
-absent findings a.rs a.RS
-matches findings a.rs rs
-differs findings a.rs rs
-absent findings a.rs rs
-matches findings a.rs a.r
-differs findings a.rs a.r
-absent findings a.rs a.r
-matches findings a.rs Cargo.toml
-differs findings a.rs Cargo.toml
-absent findings a.rs Cargo.toml
-matches findings a.rs run.sh
-differs findings a.rs run.sh
-absent findings a.rs run.sh
-matches findings a.rs a.rs/notes.md
-differs findings a.rs a.rs/notes.md
-absent findings a.rs a.rs/notes.md
-matches findings src/deep/lib.rs a.rs
-differs findings src/deep/lib.rs a.rs
-absent findings src/deep/lib.rs a.rs
-matches findings src/deep/lib.rs .rs
-differs findings src/deep/lib.rs .rs
-absent findings src/deep/lib.rs .rs
-matches findings src/deep/lib.rs -x.rs
-differs findings src/deep/lib.rs -x.rs
-absent findings src/deep/lib.rs -x.rs
-matches findings src/deep/lib.rs ü.rs
-differs findings src/deep/lib.rs ü.rs
-absent findings src/deep/lib.rs ü.rs
-matches findings src/deep/lib.rs a.rs.bak
-differs findings src/deep/lib.rs a.rs.bak
-absent findings src/deep/lib.rs a.rs.bak
-matches findings src/deep/lib.rs a.RS
-differs findings src/deep/lib.rs a.RS
-absent findings src/deep/lib.rs a.RS
-matches findings src/deep/lib.rs rs
-differs findings src/deep/lib.rs rs
-absent findings src/deep/lib.rs rs
-matches findings src/deep/lib.rs a.r
-differs findings src/deep/lib.rs a.r
-absent findings src/deep/lib.rs a.r
-matches findings src/deep/lib.rs Cargo.toml
-differs findings src/deep/lib.rs Cargo.toml
-absent findings src/deep/lib.rs Cargo.toml
-matches findings src/deep/lib.rs run.sh
-differs findings src/deep/lib.rs run.sh
-absent findings src/deep/lib.rs run.sh
-matches findings src/deep/lib.rs a.rs/notes.md
-differs findings src/deep/lib.rs a.rs/notes.md
-absent findings src/deep/lib.rs a.rs/notes.md
-matches findings .rs a.rs
-differs findings .rs a.rs
-absent findings .rs a.rs
-matches findings .rs src/deep/lib.rs
-differs findings .rs src/deep/lib.rs
-absent findings .rs src/deep/lib.rs
-matches findings .rs -x.rs
-differs findings .rs -x.rs
-absent findings .rs -x.rs
-matches findings .rs ü.rs
-differs findings .rs ü.rs
-absent findings .rs ü.rs
-matches findings .rs a.rs.bak
-differs findings .rs a.rs.bak
-absent findings .rs a.rs.bak
-matches findings .rs a.RS
-differs findings .rs a.RS
-absent findings .rs a.RS
-matches findings .rs rs
-differs findings .rs rs
-absent findings .rs rs
-matches findings .rs a.r
-differs findings .rs a.r
-absent findings .rs a.r
-matches findings .rs Cargo.toml
-differs findings .rs Cargo.toml
-absent findings .rs Cargo.toml
-matches findings .rs run.sh
-differs findings .rs run.sh
-absent findings .rs run.sh
-matches findings .rs a.rs/notes.md
-differs findings .rs a.rs/notes.md
-absent findings .rs a.rs/notes.md
-matches findings -x.rs a.rs
-differs findings -x.rs a.rs
-absent findings -x.rs a.rs
-matches findings -x.rs src/deep/lib.rs
-differs findings -x.rs src/deep/lib.rs
-absent findings -x.rs src/deep/lib.rs
-matches findings -x.rs .rs
-differs findings -x.rs .rs
-absent findings -x.rs .rs
-matches findings -x.rs ü.rs
-differs findings -x.rs ü.rs
-absent findings -x.rs ü.rs
-matches findings -x.rs a.rs.bak
-differs findings -x.rs a.rs.bak
-absent findings -x.rs a.rs.bak
-matches findings -x.rs a.RS
-differs findings -x.rs a.RS
-absent findings -x.rs a.RS
-matches findings -x.rs rs
-differs findings -x.rs rs
-absent findings -x.rs rs
-matches findings -x.rs a.r
-differs findings -x.rs a.r
-absent findings -x.rs a.r
-matches findings -x.rs Cargo.toml
-differs findings -x.rs Cargo.toml
-absent findings -x.rs Cargo.toml
-matches findings -x.rs run.sh
-differs findings -x.rs run.sh
-absent findings -x.rs run.sh
-matches findings -x.rs a.rs/notes.md
-differs findings -x.rs a.rs/notes.md
-absent findings -x.rs a.rs/notes.md
-matches findings ü.rs a.rs
-differs findings ü.rs a.rs
-absent findings ü.rs a.rs
-matches findings ü.rs src/deep/lib.rs
-differs findings ü.rs src/deep/lib.rs
-absent findings ü.rs src/deep/lib.rs
-matches findings ü.rs .rs
-differs findings ü.rs .rs
-absent findings ü.rs .rs
-matches findings ü.rs -x.rs
-differs findings ü.rs -x.rs
-absent findings ü.rs -x.rs
-matches findings ü.rs a.rs.bak
-differs findings ü.rs a.rs.bak
-absent findings ü.rs a.rs.bak
-matches findings ü.rs a.RS
-differs findings ü.rs a.RS
-absent findings ü.rs a.RS
-matches findings ü.rs rs
-differs findings ü.rs rs
-absent findings ü.rs rs
-matches findings ü.rs a.r
-differs findings ü.rs a.r
-absent findings ü.rs a.r
-matches findings ü.rs Cargo.toml
-differs findings ü.rs Cargo.toml
-absent findings ü.rs Cargo.toml
-matches findings ü.rs run.sh
-differs findings ü.rs run.sh
-absent findings ü.rs run.sh
-matches findings ü.rs a.rs/notes.md
-differs findings ü.rs a.rs/notes.md
-absent findings ü.rs a.rs/notes.md
-matches findings a.rs.bak a.rs
-differs findings a.rs.bak a.rs
-absent findings a.rs.bak a.rs
-matches findings a.rs.bak src/deep/lib.rs
-differs findings a.rs.bak src/deep/lib.rs
-absent findings a.rs.bak src/deep/lib.rs
-matches findings a.rs.bak .rs
-differs findings a.rs.bak .rs
-absent findings a.rs.bak .rs
-matches findings a.rs.bak -x.rs
-differs findings a.rs.bak -x.rs
-absent findings a.rs.bak -x.rs
-matches findings a.rs.bak ü.rs
-differs findings a.rs.bak ü.rs
-absent findings a.rs.bak ü.rs
-matches findings a.rs.bak a.RS
-differs findings a.rs.bak a.RS
-absent findings a.rs.bak a.RS
-matches findings a.rs.bak rs
-differs findings a.rs.bak rs
-absent findings a.rs.bak rs
-matches findings a.rs.bak a.r
-differs findings a.rs.bak a.r
-absent findings a.rs.bak a.r
-matches findings a.rs.bak Cargo.toml
-differs findings a.rs.bak Cargo.toml
-absent findings a.rs.bak Cargo.toml
-matches findings a.rs.bak run.sh
-differs findings a.rs.bak run.sh
-absent findings a.rs.bak run.sh
-matches findings a.rs.bak a.rs/notes.md
-differs findings a.rs.bak a.rs/notes.md
-absent findings a.rs.bak a.rs/notes.md
-matches findings a.RS a.rs
-differs findings a.RS a.rs
-absent findings a.RS a.rs
-matches findings a.RS src/deep/lib.rs
-differs findings a.RS src/deep/lib.rs
-absent findings a.RS src/deep/lib.rs
-matches findings a.RS .rs
-differs findings a.RS .rs
-absent findings a.RS .rs
-matches findings a.RS -x.rs
-differs findings a.RS -x.rs
-absent findings a.RS -x.rs
-matches findings a.RS ü.rs
-differs findings a.RS ü.rs
-absent findings a.RS ü.rs
-matches findings a.RS a.rs.bak
-differs findings a.RS a.rs.bak
-absent findings a.RS a.rs.bak
-matches findings a.RS rs
-differs findings a.RS rs
-absent findings a.RS rs
-matches findings a.RS a.r
-differs findings a.RS a.r
-absent findings a.RS a.r
-matches findings a.RS Cargo.toml
-differs findings a.RS Cargo.toml
-absent findings a.RS Cargo.toml
-matches findings a.RS run.sh
-differs findings a.RS run.sh
-absent findings a.RS run.sh
-matches findings a.RS a.rs/notes.md
-differs findings a.RS a.rs/notes.md
-absent findings a.RS a.rs/notes.md
-matches findings rs a.rs
-differs findings rs a.rs
-absent findings rs a.rs
-matches findings rs src/deep/lib.rs
-differs findings rs src/deep/lib.rs
-absent findings rs src/deep/lib.rs
-matches findings rs .rs
-differs findings rs .rs
-absent findings rs .rs
-matches findings rs -x.rs
-differs findings rs -x.rs
-absent findings rs -x.rs
-matches findings rs ü.rs
-differs findings rs ü.rs
-absent findings rs ü.rs
-matches findings rs a.rs.bak
-differs findings rs a.rs.bak
-absent findings rs a.rs.bak
-matches findings rs a.RS
-differs findings rs a.RS
-absent findings rs a.RS
-matches findings rs a.r
-differs findings rs a.r
-absent findings rs a.r
-matches findings rs Cargo.toml
-differs findings rs Cargo.toml
-absent findings rs Cargo.toml
-matches findings rs run.sh
-differs findings rs run.sh
-absent findings rs run.sh
-matches findings rs a.rs/notes.md
-differs findings rs a.rs/notes.md
-absent findings rs a.rs/notes.md
-matches findings a.r a.rs
-differs findings a.r a.rs
-absent findings a.r a.rs
-matches findings a.r src/deep/lib.rs
-differs findings a.r src/deep/lib.rs
-absent findings a.r src/deep/lib.rs
-matches findings a.r .rs
-differs findings a.r .rs
-absent findings a.r .rs
-matches findings a.r -x.rs
-differs findings a.r -x.rs
-absent findings a.r -x.rs
-matches findings a.r ü.rs
-differs findings a.r ü.rs
-absent findings a.r ü.rs
-matches findings a.r a.rs.bak
-differs findings a.r a.rs.bak
-absent findings a.r a.rs.bak
-matches findings a.r a.RS
-differs findings a.r a.RS
-absent findings a.r a.RS
-matches findings a.r rs
-differs findings a.r rs
-absent findings a.r rs
-matches findings a.r Cargo.toml
-differs findings a.r Cargo.toml
-absent findings a.r Cargo.toml
-matches findings a.r run.sh
-differs findings a.r run.sh
-absent findings a.r run.sh
-matches findings a.r a.rs/notes.md
-differs findings a.r a.rs/notes.md
-absent findings a.r a.rs/notes.md
-matches findings Cargo.toml a.rs
-differs findings Cargo.toml a.rs
-absent findings Cargo.toml a.rs
-matches findings Cargo.toml src/deep/lib.rs
-differs findings Cargo.toml src/deep/lib.rs
-absent findings Cargo.toml src/deep/lib.rs
-matches findings Cargo.toml .rs
-differs findings Cargo.toml .rs
-absent findings Cargo.toml .rs
-matches findings Cargo.toml -x.rs
-differs findings Cargo.toml -x.rs
-absent findings Cargo.toml -x.rs
-matches findings Cargo.toml ü.rs
-differs findings Cargo.toml ü.rs
-absent findings Cargo.toml ü.rs
-matches findings Cargo.toml a.rs.bak
-differs findings Cargo.toml a.rs.bak
-absent findings Cargo.toml a.rs.bak
-matches findings Cargo.toml a.RS
-differs findings Cargo.toml a.RS
-absent findings Cargo.toml a.RS
-matches findings Cargo.toml rs
-differs findings Cargo.toml rs
-absent findings Cargo.toml rs
-matches findings Cargo.toml a.r
-differs findings Cargo.toml a.r
-absent findings Cargo.toml a.r
-matches findings Cargo.toml run.sh
-differs findings Cargo.toml run.sh
-absent findings Cargo.toml run.sh
-matches findings Cargo.toml a.rs/notes.md
-differs findings Cargo.toml a.rs/notes.md
-absent findings Cargo.toml a.rs/notes.md
-matches findings run.sh a.rs
-differs findings run.sh a.rs
-absent findings run.sh a.rs
-matches findings run.sh src/deep/lib.rs
-differs findings run.sh src/deep/lib.rs
-absent findings run.sh src/deep/lib.rs
-matches findings run.sh .rs
-differs findings run.sh .rs
-absent findings run.sh .rs
-matches findings run.sh -x.rs
-differs findings run.sh -x.rs
-absent findings run.sh -x.rs
-matches findings run.sh ü.rs
-differs findings run.sh ü.rs
-absent findings run.sh ü.rs
-matches findings run.sh a.rs.bak
-differs findings run.sh a.rs.bak
-absent findings run.sh a.rs.bak
-matches findings run.sh a.RS
-differs findings run.sh a.RS
-absent findings run.sh a.RS
-matches findings run.sh rs
-differs findings run.sh rs
-absent findings run.sh rs
-matches findings run.sh a.r
-differs findings run.sh a.r
-absent findings run.sh a.r
-matches findings run.sh Cargo.toml
-differs findings run.sh Cargo.toml
-absent findings run.sh Cargo.toml
-matches findings run.sh a.rs/notes.md
-differs findings run.sh a.rs/notes.md
-absent findings run.sh a.rs/notes.md
-matches findings a.rs/notes.md a.rs
-differs findings a.rs/notes.md a.rs
-absent findings a.rs/notes.md a.rs
-matches findings a.rs/notes.md src/deep/lib.rs
-differs findings a.rs/notes.md src/deep/lib.rs
-absent findings a.rs/notes.md src/deep/lib.rs
-matches findings a.rs/notes.md .rs
-differs findings a.rs/notes.md .rs
-absent findings a.rs/notes.md .rs
-matches findings a.rs/notes.md -x.rs
-differs findings a.rs/notes.md -x.rs
-absent findings a.rs/notes.md -x.rs
-matches findings a.rs/notes.md ü.rs
-differs findings a.rs/notes.md ü.rs
-absent findings a.rs/notes.md ü.rs
-matches findings a.rs/notes.md a.rs.bak
-differs findings a.rs/notes.md a.rs.bak
-absent findings a.rs/notes.md a.rs.bak
-matches findings a.rs/notes.md a.RS
-differs findings a.rs/notes.md a.RS
-absent findings a.rs/notes.md a.RS
-matches findings a.rs/notes.md rs
-differs findings a.rs/notes.md rs
-absent findings a.rs/notes.md rs
-matches findings a.rs/notes.md a.r
-differs findings a.rs/notes.md a.r
-absent findings a.rs/notes.md a.r
-matches findings a.rs/notes.md Cargo.toml
-differs findings a.rs/notes.md Cargo.toml
-absent findings a.rs/notes.md Cargo.toml
-matches findings a.rs/notes.md run.sh
-differs findings a.rs/notes.md run.sh
-absent findings a.rs/notes.md run.sh
-matches unavailable
-differs unavailable
-absent unavailable
-matches unavailable a.rs
-differs unavailable a.rs
-absent unavailable a.rs
-matches unavailable src/deep/lib.rs
-differs unavailable src/deep/lib.rs
-absent unavailable src/deep/lib.rs
-matches unavailable .rs
-differs unavailable .rs
-absent unavailable .rs
-matches unavailable -x.rs
-differs unavailable -x.rs
-absent unavailable -x.rs
-matches unavailable ü.rs
-differs unavailable ü.rs
-absent unavailable ü.rs
-matches unavailable a.rs.bak
-differs unavailable a.rs.bak
-absent unavailable a.rs.bak
-matches unavailable a.RS
-differs unavailable a.RS
-absent unavailable a.RS
-matches unavailable rs
-differs unavailable rs
-absent unavailable rs
-matches unavailable a.r
-differs unavailable a.r
-absent unavailable a.r
-matches unavailable Cargo.toml
-differs unavailable Cargo.toml
-absent unavailable Cargo.toml
-matches unavailable run.sh
-differs unavailable run.sh
-absent unavailable run.sh
-matches unavailable a.rs/notes.md
-differs unavailable a.rs/notes.md
-absent unavailable a.rs/notes.md
-matches unavailable a.rs src/deep/lib.rs
-differs unavailable a.rs src/deep/lib.rs
-absent unavailable a.rs src/deep/lib.rs
-matches unavailable a.rs .rs
-differs unavailable a.rs .rs
-absent unavailable a.rs .rs
-matches unavailable a.rs -x.rs
-differs unavailable a.rs -x.rs
-absent unavailable a.rs -x.rs
-matches unavailable a.rs ü.rs
-differs unavailable a.rs ü.rs
-absent unavailable a.rs ü.rs
-matches unavailable a.rs a.rs.bak
-differs unavailable a.rs a.rs.bak
-absent unavailable a.rs a.rs.bak
-matches unavailable a.rs a.RS
-differs unavailable a.rs a.RS
-absent unavailable a.rs a.RS
-matches unavailable a.rs rs
-differs unavailable a.rs rs
-absent unavailable a.rs rs
-matches unavailable a.rs a.r
-differs unavailable a.rs a.r
-absent unavailable a.rs a.r
-matches unavailable a.rs Cargo.toml
-differs unavailable a.rs Cargo.toml
-absent unavailable a.rs Cargo.toml
-matches unavailable a.rs run.sh
-differs unavailable a.rs run.sh
-absent unavailable a.rs run.sh
-matches unavailable a.rs a.rs/notes.md
-differs unavailable a.rs a.rs/notes.md
-absent unavailable a.rs a.rs/notes.md
-matches unavailable src/deep/lib.rs a.rs
-differs unavailable src/deep/lib.rs a.rs
-absent unavailable src/deep/lib.rs a.rs
-matches unavailable src/deep/lib.rs .rs
-differs unavailable src/deep/lib.rs .rs
-absent unavailable src/deep/lib.rs .rs
-matches unavailable src/deep/lib.rs -x.rs
-differs unavailable src/deep/lib.rs -x.rs
-absent unavailable src/deep/lib.rs -x.rs
-matches unavailable src/deep/lib.rs ü.rs
-differs unavailable src/deep/lib.rs ü.rs
-absent unavailable src/deep/lib.rs ü.rs
-matches unavailable src/deep/lib.rs a.rs.bak
-differs unavailable src/deep/lib.rs a.rs.bak
-absent unavailable src/deep/lib.rs a.rs.bak
-matches unavailable src/deep/lib.rs a.RS
-differs unavailable src/deep/lib.rs a.RS
-absent unavailable src/deep/lib.rs a.RS
-matches unavailable src/deep/lib.rs rs
-differs unavailable src/deep/lib.rs rs
-absent unavailable src/deep/lib.rs rs
-matches unavailable src/deep/lib.rs a.r
-differs unavailable src/deep/lib.rs a.r
-absent unavailable src/deep/lib.rs a.r
-matches unavailable src/deep/lib.rs Cargo.toml
-differs unavailable src/deep/lib.rs Cargo.toml
-absent unavailable src/deep/lib.rs Cargo.toml
-matches unavailable src/deep/lib.rs run.sh
-differs unavailable src/deep/lib.rs run.sh
-absent unavailable src/deep/lib.rs run.sh
-matches unavailable src/deep/lib.rs a.rs/notes.md
-differs unavailable src/deep/lib.rs a.rs/notes.md
-absent unavailable src/deep/lib.rs a.rs/notes.md
-matches unavailable .rs a.rs
-differs unavailable .rs a.rs
-absent unavailable .rs a.rs
-matches unavailable .rs src/deep/lib.rs
-differs unavailable .rs src/deep/lib.rs
-absent unavailable .rs src/deep/lib.rs
-matches unavailable .rs -x.rs
-differs unavailable .rs -x.rs
-absent unavailable .rs -x.rs
-matches unavailable .rs ü.rs
-differs unavailable .rs ü.rs
-absent unavailable .rs ü.rs
-matches unavailable .rs a.rs.bak
-differs unavailable .rs a.rs.bak
-absent unavailable .rs a.rs.bak
-matches unavailable .rs a.RS
-differs unavailable .rs a.RS
-absent unavailable .rs a.RS
-matches unavailable .rs rs
-differs unavailable .rs rs
-absent unavailable .rs rs
-matches unavailable .rs a.r
-differs unavailable .rs a.r
-absent unavailable .rs a.r
-matches unavailable .rs Cargo.toml
-differs unavailable .rs Cargo.toml
-absent unavailable .rs Cargo.toml
-matches unavailable .rs run.sh
-differs unavailable .rs run.sh
-absent unavailable .rs run.sh
-matches unavailable .rs a.rs/notes.md
-differs unavailable .rs a.rs/notes.md
-absent unavailable .rs a.rs/notes.md
-matches unavailable -x.rs a.rs
-differs unavailable -x.rs a.rs
-absent unavailable -x.rs a.rs
-matches unavailable -x.rs src/deep/lib.rs
-differs unavailable -x.rs src/deep/lib.rs
-absent unavailable -x.rs src/deep/lib.rs
-matches unavailable -x.rs .rs
-differs unavailable -x.rs .rs
-absent unavailable -x.rs .rs
-matches unavailable -x.rs ü.rs
-differs unavailable -x.rs ü.rs
-absent unavailable -x.rs ü.rs
-matches unavailable -x.rs a.rs.bak
-differs unavailable -x.rs a.rs.bak
-absent unavailable -x.rs a.rs.bak
-matches unavailable -x.rs a.RS
-differs unavailable -x.rs a.RS
-absent unavailable -x.rs a.RS
-matches unavailable -x.rs rs
-differs unavailable -x.rs rs
-absent unavailable -x.rs rs
-matches unavailable -x.rs a.r
-differs unavailable -x.rs a.r
-absent unavailable -x.rs a.r
-matches unavailable -x.rs Cargo.toml
-differs unavailable -x.rs Cargo.toml
-absent unavailable -x.rs Cargo.toml
-matches unavailable -x.rs run.sh
-differs unavailable -x.rs run.sh
-absent unavailable -x.rs run.sh
-matches unavailable -x.rs a.rs/notes.md
-differs unavailable -x.rs a.rs/notes.md
-absent unavailable -x.rs a.rs/notes.md
-matches unavailable ü.rs a.rs
-differs unavailable ü.rs a.rs
-absent unavailable ü.rs a.rs
-matches unavailable ü.rs src/deep/lib.rs
-differs unavailable ü.rs src/deep/lib.rs
-absent unavailable ü.rs src/deep/lib.rs
-matches unavailable ü.rs .rs
-differs unavailable ü.rs .rs
-absent unavailable ü.rs .rs
-matches unavailable ü.rs -x.rs
-differs unavailable ü.rs -x.rs
-absent unavailable ü.rs -x.rs
-matches unavailable ü.rs a.rs.bak
-differs unavailable ü.rs a.rs.bak
-absent unavailable ü.rs a.rs.bak
-matches unavailable ü.rs a.RS
-differs unavailable ü.rs a.RS
-absent unavailable ü.rs a.RS
-matches unavailable ü.rs rs
-differs unavailable ü.rs rs
-absent unavailable ü.rs rs
-matches unavailable ü.rs a.r
-differs unavailable ü.rs a.r
-absent unavailable ü.rs a.r
-matches unavailable ü.rs Cargo.toml
-differs unavailable ü.rs Cargo.toml
-absent unavailable ü.rs Cargo.toml
-matches unavailable ü.rs run.sh
-differs unavailable ü.rs run.sh
-absent unavailable ü.rs run.sh
-matches unavailable ü.rs a.rs/notes.md
-differs unavailable ü.rs a.rs/notes.md
-absent unavailable ü.rs a.rs/notes.md
-matches unavailable a.rs.bak a.rs
-differs unavailable a.rs.bak a.rs
-absent unavailable a.rs.bak a.rs
-matches unavailable a.rs.bak src/deep/lib.rs
-differs unavailable a.rs.bak src/deep/lib.rs
-absent unavailable a.rs.bak src/deep/lib.rs
-matches unavailable a.rs.bak .rs
-differs unavailable a.rs.bak .rs
-absent unavailable a.rs.bak .rs
-matches unavailable a.rs.bak -x.rs
-differs unavailable a.rs.bak -x.rs
-absent unavailable a.rs.bak -x.rs
-matches unavailable a.rs.bak ü.rs
-differs unavailable a.rs.bak ü.rs
-absent unavailable a.rs.bak ü.rs
-matches unavailable a.rs.bak a.RS
-differs unavailable a.rs.bak a.RS
-absent unavailable a.rs.bak a.RS
-matches unavailable a.rs.bak rs
-differs unavailable a.rs.bak rs
-absent unavailable a.rs.bak rs
-matches unavailable a.rs.bak a.r
-differs unavailable a.rs.bak a.r
-absent unavailable a.rs.bak a.r
-matches unavailable a.rs.bak Cargo.toml
-differs unavailable a.rs.bak Cargo.toml
-absent unavailable a.rs.bak Cargo.toml
-matches unavailable a.rs.bak run.sh
-differs unavailable a.rs.bak run.sh
-absent unavailable a.rs.bak run.sh
-matches unavailable a.rs.bak a.rs/notes.md
-differs unavailable a.rs.bak a.rs/notes.md
-absent unavailable a.rs.bak a.rs/notes.md
-matches unavailable a.RS a.rs
-differs unavailable a.RS a.rs
-absent unavailable a.RS a.rs
-matches unavailable a.RS src/deep/lib.rs
-differs unavailable a.RS src/deep/lib.rs
-absent unavailable a.RS src/deep/lib.rs
-matches unavailable a.RS .rs
-differs unavailable a.RS .rs
-absent unavailable a.RS .rs
-matches unavailable a.RS -x.rs
-differs unavailable a.RS -x.rs
-absent unavailable a.RS -x.rs
-matches unavailable a.RS ü.rs
-differs unavailable a.RS ü.rs
-absent unavailable a.RS ü.rs
-matches unavailable a.RS a.rs.bak
-differs unavailable a.RS a.rs.bak
-absent unavailable a.RS a.rs.bak
-matches unavailable a.RS rs
-differs unavailable a.RS rs
-absent unavailable a.RS rs
-matches unavailable a.RS a.r
-differs unavailable a.RS a.r
-absent unavailable a.RS a.r
-matches unavailable a.RS Cargo.toml
-differs unavailable a.RS Cargo.toml
-absent unavailable a.RS Cargo.toml
-matches unavailable a.RS run.sh
-differs unavailable a.RS run.sh
-absent unavailable a.RS run.sh
-matches unavailable a.RS a.rs/notes.md
-differs unavailable a.RS a.rs/notes.md
-absent unavailable a.RS a.rs/notes.md
-matches unavailable rs a.rs
-differs unavailable rs a.rs
-absent unavailable rs a.rs
-matches unavailable rs src/deep/lib.rs
-differs unavailable rs src/deep/lib.rs
-absent unavailable rs src/deep/lib.rs
-matches unavailable rs .rs
-differs unavailable rs .rs
-absent unavailable rs .rs
-matches unavailable rs -x.rs
-differs unavailable rs -x.rs
-absent unavailable rs -x.rs
-matches unavailable rs ü.rs
-differs unavailable rs ü.rs
-absent unavailable rs ü.rs
-matches unavailable rs a.rs.bak
-differs unavailable rs a.rs.bak
-absent unavailable rs a.rs.bak
-matches unavailable rs a.RS
-differs unavailable rs a.RS
-absent unavailable rs a.RS
-matches unavailable rs a.r
-differs unavailable rs a.r
-absent unavailable rs a.r
-matches unavailable rs Cargo.toml
-differs unavailable rs Cargo.toml
-absent unavailable rs Cargo.toml
-matches unavailable rs run.sh
-differs unavailable rs run.sh
-absent unavailable rs run.sh
-matches unavailable rs a.rs/notes.md
-differs unavailable rs a.rs/notes.md
-absent unavailable rs a.rs/notes.md
-matches unavailable a.r a.rs
-differs unavailable a.r a.rs
-absent unavailable a.r a.rs
-matches unavailable a.r src/deep/lib.rs
-differs unavailable a.r src/deep/lib.rs
-absent unavailable a.r src/deep/lib.rs
-matches unavailable a.r .rs
-differs unavailable a.r .rs
-absent unavailable a.r .rs
-matches unavailable a.r -x.rs
-differs unavailable a.r -x.rs
-absent unavailable a.r -x.rs
-matches unavailable a.r ü.rs
-differs unavailable a.r ü.rs
-absent unavailable a.r ü.rs
-matches unavailable a.r a.rs.bak
-differs unavailable a.r a.rs.bak
-absent unavailable a.r a.rs.bak
-matches unavailable a.r a.RS
-differs unavailable a.r a.RS
-absent unavailable a.r a.RS
-matches unavailable a.r rs
-differs unavailable a.r rs
-absent unavailable a.r rs
-matches unavailable a.r Cargo.toml
-differs unavailable a.r Cargo.toml
-absent unavailable a.r Cargo.toml
-matches unavailable a.r run.sh
-differs unavailable a.r run.sh
-absent unavailable a.r run.sh
-matches unavailable a.r a.rs/notes.md
-differs unavailable a.r a.rs/notes.md
-absent unavailable a.r a.rs/notes.md
-matches unavailable Cargo.toml a.rs
-differs unavailable Cargo.toml a.rs
-absent unavailable Cargo.toml a.rs
-matches unavailable Cargo.toml src/deep/lib.rs
-differs unavailable Cargo.toml src/deep/lib.rs
-absent unavailable Cargo.toml src/deep/lib.rs
-matches unavailable Cargo.toml .rs
-differs unavailable Cargo.toml .rs
-absent unavailable Cargo.toml .rs
-matches unavailable Cargo.toml -x.rs
-differs unavailable Cargo.toml -x.rs
-absent unavailable Cargo.toml -x.rs
-matches unavailable Cargo.toml ü.rs
-differs unavailable Cargo.toml ü.rs
-absent unavailable Cargo.toml ü.rs
-matches unavailable Cargo.toml a.rs.bak
-differs unavailable Cargo.toml a.rs.bak
-absent unavailable Cargo.toml a.rs.bak
-matches unavailable Cargo.toml a.RS
-differs unavailable Cargo.toml a.RS
-absent unavailable Cargo.toml a.RS
-matches unavailable Cargo.toml rs
-differs unavailable Cargo.toml rs
-absent unavailable Cargo.toml rs
-matches unavailable Cargo.toml a.r
-differs unavailable Cargo.toml a.r
-absent unavailable Cargo.toml a.r
-matches unavailable Cargo.toml run.sh
-differs unavailable Cargo.toml run.sh
-absent unavailable Cargo.toml run.sh
-matches unavailable Cargo.toml a.rs/notes.md
-differs unavailable Cargo.toml a.rs/notes.md
-absent unavailable Cargo.toml a.rs/notes.md
-matches unavailable run.sh a.rs
-differs unavailable run.sh a.rs
-absent unavailable run.sh a.rs
-matches unavailable run.sh src/deep/lib.rs
-differs unavailable run.sh src/deep/lib.rs
-absent unavailable run.sh src/deep/lib.rs
-matches unavailable run.sh .rs
-differs unavailable run.sh .rs
-absent unavailable run.sh .rs
-matches unavailable run.sh -x.rs
-differs unavailable run.sh -x.rs
-absent unavailable run.sh -x.rs
-matches unavailable run.sh ü.rs
-differs unavailable run.sh ü.rs
-absent unavailable run.sh ü.rs
-matches unavailable run.sh a.rs.bak
-differs unavailable run.sh a.rs.bak
-absent unavailable run.sh a.rs.bak
-matches unavailable run.sh a.RS
-differs unavailable run.sh a.RS
-absent unavailable run.sh a.RS
-matches unavailable run.sh rs
-differs unavailable run.sh rs
-absent unavailable run.sh rs
-matches unavailable run.sh a.r
-differs unavailable run.sh a.r
-absent unavailable run.sh a.r
-matches unavailable run.sh Cargo.toml
-differs unavailable run.sh Cargo.toml
-absent unavailable run.sh Cargo.toml
-matches unavailable run.sh a.rs/notes.md
-differs unavailable run.sh a.rs/notes.md
-absent unavailable run.sh a.rs/notes.md
-matches unavailable a.rs/notes.md a.rs
-differs unavailable a.rs/notes.md a.rs
-absent unavailable a.rs/notes.md a.rs
-matches unavailable a.rs/notes.md src/deep/lib.rs
-differs unavailable a.rs/notes.md src/deep/lib.rs
-absent unavailable a.rs/notes.md src/deep/lib.rs
-matches unavailable a.rs/notes.md .rs
-differs unavailable a.rs/notes.md .rs
-absent unavailable a.rs/notes.md .rs
-matches unavailable a.rs/notes.md -x.rs
-differs unavailable a.rs/notes.md -x.rs
-absent unavailable a.rs/notes.md -x.rs
-matches unavailable a.rs/notes.md ü.rs
-differs unavailable a.rs/notes.md ü.rs
-absent unavailable a.rs/notes.md ü.rs
-matches unavailable a.rs/notes.md a.rs.bak
-differs unavailable a.rs/notes.md a.rs.bak
-absent unavailable a.rs/notes.md a.rs.bak
-matches unavailable a.rs/notes.md a.RS
-differs unavailable a.rs/notes.md a.RS
-absent unavailable a.rs/notes.md a.RS
-matches unavailable a.rs/notes.md rs
-differs unavailable a.rs/notes.md rs
-absent unavailable a.rs/notes.md rs
-matches unavailable a.rs/notes.md a.r
-differs unavailable a.rs/notes.md a.r
-absent unavailable a.rs/notes.md a.r
-matches unavailable a.rs/notes.md Cargo.toml
-differs unavailable a.rs/notes.md Cargo.toml
-absent unavailable a.rs/notes.md Cargo.toml
-matches unavailable a.rs/notes.md run.sh
-differs unavailable a.rs/notes.md run.sh
-absent unavailable a.rs/notes.md run.sh
-lint matches - - -
-lint matches - - - a.rs
-lint matches - - - notes.md
-lint matches - - - notes.md a.rs
-lint matches k:a.rs:x - -
-lint matches k:a.rs:x - - a.rs
-lint matches k:a.rs:x - - notes.md
-lint matches k:a.rs:x - - notes.md a.rs
-lint matches - k:a.rs:x -
-lint matches - k:a.rs:x - a.rs
-lint matches - k:a.rs:x - notes.md
-lint matches - k:a.rs:x - notes.md a.rs
-lint matches k:a.rs:x k:a.rs:x k:a.rs:x
-lint matches k:a.rs:x k:a.rs:x k:a.rs:x a.rs
-lint matches k:a.rs:x k:a.rs:x k:a.rs:x notes.md
-lint matches k:a.rs:x k:a.rs:x k:a.rs:x notes.md a.rs
-lint matches ? - -
-lint matches ? - - a.rs
-lint matches ? - - notes.md
-lint matches ? - - notes.md a.rs
-lint matches - - ?
-lint matches - - ? a.rs
-lint matches - - ? notes.md
-lint matches - - ? notes.md a.rs
-lint differs - - -
-lint differs - - - a.rs
-lint differs - - - notes.md
-lint differs - - - notes.md a.rs
-lint differs k:a.rs:x - -
-lint differs k:a.rs:x - - a.rs
-lint differs k:a.rs:x - - notes.md
-lint differs k:a.rs:x - - notes.md a.rs
-lint differs - k:a.rs:x -
-lint differs - k:a.rs:x - a.rs
-lint differs - k:a.rs:x - notes.md
-lint differs - k:a.rs:x - notes.md a.rs
-lint differs k:a.rs:x k:a.rs:x k:a.rs:x
-lint differs k:a.rs:x k:a.rs:x k:a.rs:x a.rs
-lint differs k:a.rs:x k:a.rs:x k:a.rs:x notes.md
-lint differs k:a.rs:x k:a.rs:x k:a.rs:x notes.md a.rs
-lint differs ? - -
-lint differs ? - - a.rs
-lint differs ? - - notes.md
-lint differs ? - - notes.md a.rs
-lint differs - - ?
-lint differs - - ? a.rs
-lint differs - - ? notes.md
-lint differs - - ? notes.md a.rs
-lint absent - - -
-lint absent - - - a.rs
-lint absent - - - notes.md
-lint absent - - - notes.md a.rs
-lint absent k:a.rs:x - -
-lint absent k:a.rs:x - - a.rs
-lint absent k:a.rs:x - - notes.md
-lint absent k:a.rs:x - - notes.md a.rs
-lint absent - k:a.rs:x -
-lint absent - k:a.rs:x - a.rs
-lint absent - k:a.rs:x - notes.md
-lint absent - k:a.rs:x - notes.md a.rs
-lint absent k:a.rs:x k:a.rs:x k:a.rs:x
-lint absent k:a.rs:x k:a.rs:x k:a.rs:x a.rs
-lint absent k:a.rs:x k:a.rs:x k:a.rs:x notes.md
-lint absent k:a.rs:x k:a.rs:x k:a.rs:x notes.md a.rs
-lint absent ? - -
-lint absent ? - - a.rs
-lint absent ? - - notes.md
-lint absent ? - - notes.md a.rs
-lint absent - - ?
-lint absent - - ? a.rs
-lint absent - - ? notes.md
-lint absent - - ? notes.md a.rs
+tool rust matches not-started
+tool rust differs not-started
+tool rust absent not-started
+tool rust matches not-started a.rs
+tool rust differs not-started a.rs
+tool rust absent not-started a.rs
+tool rust matches not-started src/deep/lib.rs
+tool rust differs not-started src/deep/lib.rs
+tool rust absent not-started src/deep/lib.rs
+tool rust matches not-started .rs
+tool rust differs not-started .rs
+tool rust absent not-started .rs
+tool rust matches not-started -x.rs
+tool rust differs not-started -x.rs
+tool rust absent not-started -x.rs
+tool rust matches not-started ü.rs
+tool rust differs not-started ü.rs
+tool rust absent not-started ü.rs
+tool rust matches not-started a.rs.bak
+tool rust differs not-started a.rs.bak
+tool rust absent not-started a.rs.bak
+tool rust matches not-started a.RS
+tool rust differs not-started a.RS
+tool rust absent not-started a.RS
+tool rust matches not-started rs
+tool rust differs not-started rs
+tool rust absent not-started rs
+tool rust matches not-started a.r
+tool rust differs not-started a.r
+tool rust absent not-started a.r
+tool rust matches not-started Cargo.toml
+tool rust differs not-started Cargo.toml
+tool rust absent not-started Cargo.toml
+tool rust matches not-started run.sh
+tool rust differs not-started run.sh
+tool rust absent not-started run.sh
+tool rust matches not-started a.rs/notes.md
+tool rust differs not-started a.rs/notes.md
+tool rust absent not-started a.rs/notes.md
+tool rust matches not-started a.rs src/deep/lib.rs
+tool rust differs not-started a.rs src/deep/lib.rs
+tool rust absent not-started a.rs src/deep/lib.rs
+tool rust matches not-started a.rs .rs
+tool rust differs not-started a.rs .rs
+tool rust absent not-started a.rs .rs
+tool rust matches not-started a.rs -x.rs
+tool rust differs not-started a.rs -x.rs
+tool rust absent not-started a.rs -x.rs
+tool rust matches not-started a.rs ü.rs
+tool rust differs not-started a.rs ü.rs
+tool rust absent not-started a.rs ü.rs
+tool rust matches not-started a.rs a.rs.bak
+tool rust differs not-started a.rs a.rs.bak
+tool rust absent not-started a.rs a.rs.bak
+tool rust matches not-started a.rs a.RS
+tool rust differs not-started a.rs a.RS
+tool rust absent not-started a.rs a.RS
+tool rust matches not-started a.rs rs
+tool rust differs not-started a.rs rs
+tool rust absent not-started a.rs rs
+tool rust matches not-started a.rs a.r
+tool rust differs not-started a.rs a.r
+tool rust absent not-started a.rs a.r
+tool rust matches not-started a.rs Cargo.toml
+tool rust differs not-started a.rs Cargo.toml
+tool rust absent not-started a.rs Cargo.toml
+tool rust matches not-started a.rs run.sh
+tool rust differs not-started a.rs run.sh
+tool rust absent not-started a.rs run.sh
+tool rust matches not-started a.rs a.rs/notes.md
+tool rust differs not-started a.rs a.rs/notes.md
+tool rust absent not-started a.rs a.rs/notes.md
+tool rust matches not-started src/deep/lib.rs a.rs
+tool rust differs not-started src/deep/lib.rs a.rs
+tool rust absent not-started src/deep/lib.rs a.rs
+tool rust matches not-started src/deep/lib.rs .rs
+tool rust differs not-started src/deep/lib.rs .rs
+tool rust absent not-started src/deep/lib.rs .rs
+tool rust matches not-started src/deep/lib.rs -x.rs
+tool rust differs not-started src/deep/lib.rs -x.rs
+tool rust absent not-started src/deep/lib.rs -x.rs
+tool rust matches not-started src/deep/lib.rs ü.rs
+tool rust differs not-started src/deep/lib.rs ü.rs
+tool rust absent not-started src/deep/lib.rs ü.rs
+tool rust matches not-started src/deep/lib.rs a.rs.bak
+tool rust differs not-started src/deep/lib.rs a.rs.bak
+tool rust absent not-started src/deep/lib.rs a.rs.bak
+tool rust matches not-started src/deep/lib.rs a.RS
+tool rust differs not-started src/deep/lib.rs a.RS
+tool rust absent not-started src/deep/lib.rs a.RS
+tool rust matches not-started src/deep/lib.rs rs
+tool rust differs not-started src/deep/lib.rs rs
+tool rust absent not-started src/deep/lib.rs rs
+tool rust matches not-started src/deep/lib.rs a.r
+tool rust differs not-started src/deep/lib.rs a.r
+tool rust absent not-started src/deep/lib.rs a.r
+tool rust matches not-started src/deep/lib.rs Cargo.toml
+tool rust differs not-started src/deep/lib.rs Cargo.toml
+tool rust absent not-started src/deep/lib.rs Cargo.toml
+tool rust matches not-started src/deep/lib.rs run.sh
+tool rust differs not-started src/deep/lib.rs run.sh
+tool rust absent not-started src/deep/lib.rs run.sh
+tool rust matches not-started src/deep/lib.rs a.rs/notes.md
+tool rust differs not-started src/deep/lib.rs a.rs/notes.md
+tool rust absent not-started src/deep/lib.rs a.rs/notes.md
+tool rust matches not-started .rs a.rs
+tool rust differs not-started .rs a.rs
+tool rust absent not-started .rs a.rs
+tool rust matches not-started .rs src/deep/lib.rs
+tool rust differs not-started .rs src/deep/lib.rs
+tool rust absent not-started .rs src/deep/lib.rs
+tool rust matches not-started .rs -x.rs
+tool rust differs not-started .rs -x.rs
+tool rust absent not-started .rs -x.rs
+tool rust matches not-started .rs ü.rs
+tool rust differs not-started .rs ü.rs
+tool rust absent not-started .rs ü.rs
+tool rust matches not-started .rs a.rs.bak
+tool rust differs not-started .rs a.rs.bak
+tool rust absent not-started .rs a.rs.bak
+tool rust matches not-started .rs a.RS
+tool rust differs not-started .rs a.RS
+tool rust absent not-started .rs a.RS
+tool rust matches not-started .rs rs
+tool rust differs not-started .rs rs
+tool rust absent not-started .rs rs
+tool rust matches not-started .rs a.r
+tool rust differs not-started .rs a.r
+tool rust absent not-started .rs a.r
+tool rust matches not-started .rs Cargo.toml
+tool rust differs not-started .rs Cargo.toml
+tool rust absent not-started .rs Cargo.toml
+tool rust matches not-started .rs run.sh
+tool rust differs not-started .rs run.sh
+tool rust absent not-started .rs run.sh
+tool rust matches not-started .rs a.rs/notes.md
+tool rust differs not-started .rs a.rs/notes.md
+tool rust absent not-started .rs a.rs/notes.md
+tool rust matches not-started -x.rs a.rs
+tool rust differs not-started -x.rs a.rs
+tool rust absent not-started -x.rs a.rs
+tool rust matches not-started -x.rs src/deep/lib.rs
+tool rust differs not-started -x.rs src/deep/lib.rs
+tool rust absent not-started -x.rs src/deep/lib.rs
+tool rust matches not-started -x.rs .rs
+tool rust differs not-started -x.rs .rs
+tool rust absent not-started -x.rs .rs
+tool rust matches not-started -x.rs ü.rs
+tool rust differs not-started -x.rs ü.rs
+tool rust absent not-started -x.rs ü.rs
+tool rust matches not-started -x.rs a.rs.bak
+tool rust differs not-started -x.rs a.rs.bak
+tool rust absent not-started -x.rs a.rs.bak
+tool rust matches not-started -x.rs a.RS
+tool rust differs not-started -x.rs a.RS
+tool rust absent not-started -x.rs a.RS
+tool rust matches not-started -x.rs rs
+tool rust differs not-started -x.rs rs
+tool rust absent not-started -x.rs rs
+tool rust matches not-started -x.rs a.r
+tool rust differs not-started -x.rs a.r
+tool rust absent not-started -x.rs a.r
+tool rust matches not-started -x.rs Cargo.toml
+tool rust differs not-started -x.rs Cargo.toml
+tool rust absent not-started -x.rs Cargo.toml
+tool rust matches not-started -x.rs run.sh
+tool rust differs not-started -x.rs run.sh
+tool rust absent not-started -x.rs run.sh
+tool rust matches not-started -x.rs a.rs/notes.md
+tool rust differs not-started -x.rs a.rs/notes.md
+tool rust absent not-started -x.rs a.rs/notes.md
+tool rust matches not-started ü.rs a.rs
+tool rust differs not-started ü.rs a.rs
+tool rust absent not-started ü.rs a.rs
+tool rust matches not-started ü.rs src/deep/lib.rs
+tool rust differs not-started ü.rs src/deep/lib.rs
+tool rust absent not-started ü.rs src/deep/lib.rs
+tool rust matches not-started ü.rs .rs
+tool rust differs not-started ü.rs .rs
+tool rust absent not-started ü.rs .rs
+tool rust matches not-started ü.rs -x.rs
+tool rust differs not-started ü.rs -x.rs
+tool rust absent not-started ü.rs -x.rs
+tool rust matches not-started ü.rs a.rs.bak
+tool rust differs not-started ü.rs a.rs.bak
+tool rust absent not-started ü.rs a.rs.bak
+tool rust matches not-started ü.rs a.RS
+tool rust differs not-started ü.rs a.RS
+tool rust absent not-started ü.rs a.RS
+tool rust matches not-started ü.rs rs
+tool rust differs not-started ü.rs rs
+tool rust absent not-started ü.rs rs
+tool rust matches not-started ü.rs a.r
+tool rust differs not-started ü.rs a.r
+tool rust absent not-started ü.rs a.r
+tool rust matches not-started ü.rs Cargo.toml
+tool rust differs not-started ü.rs Cargo.toml
+tool rust absent not-started ü.rs Cargo.toml
+tool rust matches not-started ü.rs run.sh
+tool rust differs not-started ü.rs run.sh
+tool rust absent not-started ü.rs run.sh
+tool rust matches not-started ü.rs a.rs/notes.md
+tool rust differs not-started ü.rs a.rs/notes.md
+tool rust absent not-started ü.rs a.rs/notes.md
+tool rust matches not-started a.rs.bak a.rs
+tool rust differs not-started a.rs.bak a.rs
+tool rust absent not-started a.rs.bak a.rs
+tool rust matches not-started a.rs.bak src/deep/lib.rs
+tool rust differs not-started a.rs.bak src/deep/lib.rs
+tool rust absent not-started a.rs.bak src/deep/lib.rs
+tool rust matches not-started a.rs.bak .rs
+tool rust differs not-started a.rs.bak .rs
+tool rust absent not-started a.rs.bak .rs
+tool rust matches not-started a.rs.bak -x.rs
+tool rust differs not-started a.rs.bak -x.rs
+tool rust absent not-started a.rs.bak -x.rs
+tool rust matches not-started a.rs.bak ü.rs
+tool rust differs not-started a.rs.bak ü.rs
+tool rust absent not-started a.rs.bak ü.rs
+tool rust matches not-started a.rs.bak a.RS
+tool rust differs not-started a.rs.bak a.RS
+tool rust absent not-started a.rs.bak a.RS
+tool rust matches not-started a.rs.bak rs
+tool rust differs not-started a.rs.bak rs
+tool rust absent not-started a.rs.bak rs
+tool rust matches not-started a.rs.bak a.r
+tool rust differs not-started a.rs.bak a.r
+tool rust absent not-started a.rs.bak a.r
+tool rust matches not-started a.rs.bak Cargo.toml
+tool rust differs not-started a.rs.bak Cargo.toml
+tool rust absent not-started a.rs.bak Cargo.toml
+tool rust matches not-started a.rs.bak run.sh
+tool rust differs not-started a.rs.bak run.sh
+tool rust absent not-started a.rs.bak run.sh
+tool rust matches not-started a.rs.bak a.rs/notes.md
+tool rust differs not-started a.rs.bak a.rs/notes.md
+tool rust absent not-started a.rs.bak a.rs/notes.md
+tool rust matches not-started a.RS a.rs
+tool rust differs not-started a.RS a.rs
+tool rust absent not-started a.RS a.rs
+tool rust matches not-started a.RS src/deep/lib.rs
+tool rust differs not-started a.RS src/deep/lib.rs
+tool rust absent not-started a.RS src/deep/lib.rs
+tool rust matches not-started a.RS .rs
+tool rust differs not-started a.RS .rs
+tool rust absent not-started a.RS .rs
+tool rust matches not-started a.RS -x.rs
+tool rust differs not-started a.RS -x.rs
+tool rust absent not-started a.RS -x.rs
+tool rust matches not-started a.RS ü.rs
+tool rust differs not-started a.RS ü.rs
+tool rust absent not-started a.RS ü.rs
+tool rust matches not-started a.RS a.rs.bak
+tool rust differs not-started a.RS a.rs.bak
+tool rust absent not-started a.RS a.rs.bak
+tool rust matches not-started a.RS rs
+tool rust differs not-started a.RS rs
+tool rust absent not-started a.RS rs
+tool rust matches not-started a.RS a.r
+tool rust differs not-started a.RS a.r
+tool rust absent not-started a.RS a.r
+tool rust matches not-started a.RS Cargo.toml
+tool rust differs not-started a.RS Cargo.toml
+tool rust absent not-started a.RS Cargo.toml
+tool rust matches not-started a.RS run.sh
+tool rust differs not-started a.RS run.sh
+tool rust absent not-started a.RS run.sh
+tool rust matches not-started a.RS a.rs/notes.md
+tool rust differs not-started a.RS a.rs/notes.md
+tool rust absent not-started a.RS a.rs/notes.md
+tool rust matches not-started rs a.rs
+tool rust differs not-started rs a.rs
+tool rust absent not-started rs a.rs
+tool rust matches not-started rs src/deep/lib.rs
+tool rust differs not-started rs src/deep/lib.rs
+tool rust absent not-started rs src/deep/lib.rs
+tool rust matches not-started rs .rs
+tool rust differs not-started rs .rs
+tool rust absent not-started rs .rs
+tool rust matches not-started rs -x.rs
+tool rust differs not-started rs -x.rs
+tool rust absent not-started rs -x.rs
+tool rust matches not-started rs ü.rs
+tool rust differs not-started rs ü.rs
+tool rust absent not-started rs ü.rs
+tool rust matches not-started rs a.rs.bak
+tool rust differs not-started rs a.rs.bak
+tool rust absent not-started rs a.rs.bak
+tool rust matches not-started rs a.RS
+tool rust differs not-started rs a.RS
+tool rust absent not-started rs a.RS
+tool rust matches not-started rs a.r
+tool rust differs not-started rs a.r
+tool rust absent not-started rs a.r
+tool rust matches not-started rs Cargo.toml
+tool rust differs not-started rs Cargo.toml
+tool rust absent not-started rs Cargo.toml
+tool rust matches not-started rs run.sh
+tool rust differs not-started rs run.sh
+tool rust absent not-started rs run.sh
+tool rust matches not-started rs a.rs/notes.md
+tool rust differs not-started rs a.rs/notes.md
+tool rust absent not-started rs a.rs/notes.md
+tool rust matches not-started a.r a.rs
+tool rust differs not-started a.r a.rs
+tool rust absent not-started a.r a.rs
+tool rust matches not-started a.r src/deep/lib.rs
+tool rust differs not-started a.r src/deep/lib.rs
+tool rust absent not-started a.r src/deep/lib.rs
+tool rust matches not-started a.r .rs
+tool rust differs not-started a.r .rs
+tool rust absent not-started a.r .rs
+tool rust matches not-started a.r -x.rs
+tool rust differs not-started a.r -x.rs
+tool rust absent not-started a.r -x.rs
+tool rust matches not-started a.r ü.rs
+tool rust differs not-started a.r ü.rs
+tool rust absent not-started a.r ü.rs
+tool rust matches not-started a.r a.rs.bak
+tool rust differs not-started a.r a.rs.bak
+tool rust absent not-started a.r a.rs.bak
+tool rust matches not-started a.r a.RS
+tool rust differs not-started a.r a.RS
+tool rust absent not-started a.r a.RS
+tool rust matches not-started a.r rs
+tool rust differs not-started a.r rs
+tool rust absent not-started a.r rs
+tool rust matches not-started a.r Cargo.toml
+tool rust differs not-started a.r Cargo.toml
+tool rust absent not-started a.r Cargo.toml
+tool rust matches not-started a.r run.sh
+tool rust differs not-started a.r run.sh
+tool rust absent not-started a.r run.sh
+tool rust matches not-started a.r a.rs/notes.md
+tool rust differs not-started a.r a.rs/notes.md
+tool rust absent not-started a.r a.rs/notes.md
+tool rust matches not-started Cargo.toml a.rs
+tool rust differs not-started Cargo.toml a.rs
+tool rust absent not-started Cargo.toml a.rs
+tool rust matches not-started Cargo.toml src/deep/lib.rs
+tool rust differs not-started Cargo.toml src/deep/lib.rs
+tool rust absent not-started Cargo.toml src/deep/lib.rs
+tool rust matches not-started Cargo.toml .rs
+tool rust differs not-started Cargo.toml .rs
+tool rust absent not-started Cargo.toml .rs
+tool rust matches not-started Cargo.toml -x.rs
+tool rust differs not-started Cargo.toml -x.rs
+tool rust absent not-started Cargo.toml -x.rs
+tool rust matches not-started Cargo.toml ü.rs
+tool rust differs not-started Cargo.toml ü.rs
+tool rust absent not-started Cargo.toml ü.rs
+tool rust matches not-started Cargo.toml a.rs.bak
+tool rust differs not-started Cargo.toml a.rs.bak
+tool rust absent not-started Cargo.toml a.rs.bak
+tool rust matches not-started Cargo.toml a.RS
+tool rust differs not-started Cargo.toml a.RS
+tool rust absent not-started Cargo.toml a.RS
+tool rust matches not-started Cargo.toml rs
+tool rust differs not-started Cargo.toml rs
+tool rust absent not-started Cargo.toml rs
+tool rust matches not-started Cargo.toml a.r
+tool rust differs not-started Cargo.toml a.r
+tool rust absent not-started Cargo.toml a.r
+tool rust matches not-started Cargo.toml run.sh
+tool rust differs not-started Cargo.toml run.sh
+tool rust absent not-started Cargo.toml run.sh
+tool rust matches not-started Cargo.toml a.rs/notes.md
+tool rust differs not-started Cargo.toml a.rs/notes.md
+tool rust absent not-started Cargo.toml a.rs/notes.md
+tool rust matches not-started run.sh a.rs
+tool rust differs not-started run.sh a.rs
+tool rust absent not-started run.sh a.rs
+tool rust matches not-started run.sh src/deep/lib.rs
+tool rust differs not-started run.sh src/deep/lib.rs
+tool rust absent not-started run.sh src/deep/lib.rs
+tool rust matches not-started run.sh .rs
+tool rust differs not-started run.sh .rs
+tool rust absent not-started run.sh .rs
+tool rust matches not-started run.sh -x.rs
+tool rust differs not-started run.sh -x.rs
+tool rust absent not-started run.sh -x.rs
+tool rust matches not-started run.sh ü.rs
+tool rust differs not-started run.sh ü.rs
+tool rust absent not-started run.sh ü.rs
+tool rust matches not-started run.sh a.rs.bak
+tool rust differs not-started run.sh a.rs.bak
+tool rust absent not-started run.sh a.rs.bak
+tool rust matches not-started run.sh a.RS
+tool rust differs not-started run.sh a.RS
+tool rust absent not-started run.sh a.RS
+tool rust matches not-started run.sh rs
+tool rust differs not-started run.sh rs
+tool rust absent not-started run.sh rs
+tool rust matches not-started run.sh a.r
+tool rust differs not-started run.sh a.r
+tool rust absent not-started run.sh a.r
+tool rust matches not-started run.sh Cargo.toml
+tool rust differs not-started run.sh Cargo.toml
+tool rust absent not-started run.sh Cargo.toml
+tool rust matches not-started run.sh a.rs/notes.md
+tool rust differs not-started run.sh a.rs/notes.md
+tool rust absent not-started run.sh a.rs/notes.md
+tool rust matches not-started a.rs/notes.md a.rs
+tool rust differs not-started a.rs/notes.md a.rs
+tool rust absent not-started a.rs/notes.md a.rs
+tool rust matches not-started a.rs/notes.md src/deep/lib.rs
+tool rust differs not-started a.rs/notes.md src/deep/lib.rs
+tool rust absent not-started a.rs/notes.md src/deep/lib.rs
+tool rust matches not-started a.rs/notes.md .rs
+tool rust differs not-started a.rs/notes.md .rs
+tool rust absent not-started a.rs/notes.md .rs
+tool rust matches not-started a.rs/notes.md -x.rs
+tool rust differs not-started a.rs/notes.md -x.rs
+tool rust absent not-started a.rs/notes.md -x.rs
+tool rust matches not-started a.rs/notes.md ü.rs
+tool rust differs not-started a.rs/notes.md ü.rs
+tool rust absent not-started a.rs/notes.md ü.rs
+tool rust matches not-started a.rs/notes.md a.rs.bak
+tool rust differs not-started a.rs/notes.md a.rs.bak
+tool rust absent not-started a.rs/notes.md a.rs.bak
+tool rust matches not-started a.rs/notes.md a.RS
+tool rust differs not-started a.rs/notes.md a.RS
+tool rust absent not-started a.rs/notes.md a.RS
+tool rust matches not-started a.rs/notes.md rs
+tool rust differs not-started a.rs/notes.md rs
+tool rust absent not-started a.rs/notes.md rs
+tool rust matches not-started a.rs/notes.md a.r
+tool rust differs not-started a.rs/notes.md a.r
+tool rust absent not-started a.rs/notes.md a.r
+tool rust matches not-started a.rs/notes.md Cargo.toml
+tool rust differs not-started a.rs/notes.md Cargo.toml
+tool rust absent not-started a.rs/notes.md Cargo.toml
+tool rust matches not-started a.rs/notes.md run.sh
+tool rust differs not-started a.rs/notes.md run.sh
+tool rust absent not-started a.rs/notes.md run.sh
+tool rust matches clean
+tool rust differs clean
+tool rust absent clean
+tool rust matches clean a.rs
+tool rust differs clean a.rs
+tool rust absent clean a.rs
+tool rust matches clean src/deep/lib.rs
+tool rust differs clean src/deep/lib.rs
+tool rust absent clean src/deep/lib.rs
+tool rust matches clean .rs
+tool rust differs clean .rs
+tool rust absent clean .rs
+tool rust matches clean -x.rs
+tool rust differs clean -x.rs
+tool rust absent clean -x.rs
+tool rust matches clean ü.rs
+tool rust differs clean ü.rs
+tool rust absent clean ü.rs
+tool rust matches clean a.rs.bak
+tool rust differs clean a.rs.bak
+tool rust absent clean a.rs.bak
+tool rust matches clean a.RS
+tool rust differs clean a.RS
+tool rust absent clean a.RS
+tool rust matches clean rs
+tool rust differs clean rs
+tool rust absent clean rs
+tool rust matches clean a.r
+tool rust differs clean a.r
+tool rust absent clean a.r
+tool rust matches clean Cargo.toml
+tool rust differs clean Cargo.toml
+tool rust absent clean Cargo.toml
+tool rust matches clean run.sh
+tool rust differs clean run.sh
+tool rust absent clean run.sh
+tool rust matches clean a.rs/notes.md
+tool rust differs clean a.rs/notes.md
+tool rust absent clean a.rs/notes.md
+tool rust matches clean a.rs src/deep/lib.rs
+tool rust differs clean a.rs src/deep/lib.rs
+tool rust absent clean a.rs src/deep/lib.rs
+tool rust matches clean a.rs .rs
+tool rust differs clean a.rs .rs
+tool rust absent clean a.rs .rs
+tool rust matches clean a.rs -x.rs
+tool rust differs clean a.rs -x.rs
+tool rust absent clean a.rs -x.rs
+tool rust matches clean a.rs ü.rs
+tool rust differs clean a.rs ü.rs
+tool rust absent clean a.rs ü.rs
+tool rust matches clean a.rs a.rs.bak
+tool rust differs clean a.rs a.rs.bak
+tool rust absent clean a.rs a.rs.bak
+tool rust matches clean a.rs a.RS
+tool rust differs clean a.rs a.RS
+tool rust absent clean a.rs a.RS
+tool rust matches clean a.rs rs
+tool rust differs clean a.rs rs
+tool rust absent clean a.rs rs
+tool rust matches clean a.rs a.r
+tool rust differs clean a.rs a.r
+tool rust absent clean a.rs a.r
+tool rust matches clean a.rs Cargo.toml
+tool rust differs clean a.rs Cargo.toml
+tool rust absent clean a.rs Cargo.toml
+tool rust matches clean a.rs run.sh
+tool rust differs clean a.rs run.sh
+tool rust absent clean a.rs run.sh
+tool rust matches clean a.rs a.rs/notes.md
+tool rust differs clean a.rs a.rs/notes.md
+tool rust absent clean a.rs a.rs/notes.md
+tool rust matches clean src/deep/lib.rs a.rs
+tool rust differs clean src/deep/lib.rs a.rs
+tool rust absent clean src/deep/lib.rs a.rs
+tool rust matches clean src/deep/lib.rs .rs
+tool rust differs clean src/deep/lib.rs .rs
+tool rust absent clean src/deep/lib.rs .rs
+tool rust matches clean src/deep/lib.rs -x.rs
+tool rust differs clean src/deep/lib.rs -x.rs
+tool rust absent clean src/deep/lib.rs -x.rs
+tool rust matches clean src/deep/lib.rs ü.rs
+tool rust differs clean src/deep/lib.rs ü.rs
+tool rust absent clean src/deep/lib.rs ü.rs
+tool rust matches clean src/deep/lib.rs a.rs.bak
+tool rust differs clean src/deep/lib.rs a.rs.bak
+tool rust absent clean src/deep/lib.rs a.rs.bak
+tool rust matches clean src/deep/lib.rs a.RS
+tool rust differs clean src/deep/lib.rs a.RS
+tool rust absent clean src/deep/lib.rs a.RS
+tool rust matches clean src/deep/lib.rs rs
+tool rust differs clean src/deep/lib.rs rs
+tool rust absent clean src/deep/lib.rs rs
+tool rust matches clean src/deep/lib.rs a.r
+tool rust differs clean src/deep/lib.rs a.r
+tool rust absent clean src/deep/lib.rs a.r
+tool rust matches clean src/deep/lib.rs Cargo.toml
+tool rust differs clean src/deep/lib.rs Cargo.toml
+tool rust absent clean src/deep/lib.rs Cargo.toml
+tool rust matches clean src/deep/lib.rs run.sh
+tool rust differs clean src/deep/lib.rs run.sh
+tool rust absent clean src/deep/lib.rs run.sh
+tool rust matches clean src/deep/lib.rs a.rs/notes.md
+tool rust differs clean src/deep/lib.rs a.rs/notes.md
+tool rust absent clean src/deep/lib.rs a.rs/notes.md
+tool rust matches clean .rs a.rs
+tool rust differs clean .rs a.rs
+tool rust absent clean .rs a.rs
+tool rust matches clean .rs src/deep/lib.rs
+tool rust differs clean .rs src/deep/lib.rs
+tool rust absent clean .rs src/deep/lib.rs
+tool rust matches clean .rs -x.rs
+tool rust differs clean .rs -x.rs
+tool rust absent clean .rs -x.rs
+tool rust matches clean .rs ü.rs
+tool rust differs clean .rs ü.rs
+tool rust absent clean .rs ü.rs
+tool rust matches clean .rs a.rs.bak
+tool rust differs clean .rs a.rs.bak
+tool rust absent clean .rs a.rs.bak
+tool rust matches clean .rs a.RS
+tool rust differs clean .rs a.RS
+tool rust absent clean .rs a.RS
+tool rust matches clean .rs rs
+tool rust differs clean .rs rs
+tool rust absent clean .rs rs
+tool rust matches clean .rs a.r
+tool rust differs clean .rs a.r
+tool rust absent clean .rs a.r
+tool rust matches clean .rs Cargo.toml
+tool rust differs clean .rs Cargo.toml
+tool rust absent clean .rs Cargo.toml
+tool rust matches clean .rs run.sh
+tool rust differs clean .rs run.sh
+tool rust absent clean .rs run.sh
+tool rust matches clean .rs a.rs/notes.md
+tool rust differs clean .rs a.rs/notes.md
+tool rust absent clean .rs a.rs/notes.md
+tool rust matches clean -x.rs a.rs
+tool rust differs clean -x.rs a.rs
+tool rust absent clean -x.rs a.rs
+tool rust matches clean -x.rs src/deep/lib.rs
+tool rust differs clean -x.rs src/deep/lib.rs
+tool rust absent clean -x.rs src/deep/lib.rs
+tool rust matches clean -x.rs .rs
+tool rust differs clean -x.rs .rs
+tool rust absent clean -x.rs .rs
+tool rust matches clean -x.rs ü.rs
+tool rust differs clean -x.rs ü.rs
+tool rust absent clean -x.rs ü.rs
+tool rust matches clean -x.rs a.rs.bak
+tool rust differs clean -x.rs a.rs.bak
+tool rust absent clean -x.rs a.rs.bak
+tool rust matches clean -x.rs a.RS
+tool rust differs clean -x.rs a.RS
+tool rust absent clean -x.rs a.RS
+tool rust matches clean -x.rs rs
+tool rust differs clean -x.rs rs
+tool rust absent clean -x.rs rs
+tool rust matches clean -x.rs a.r
+tool rust differs clean -x.rs a.r
+tool rust absent clean -x.rs a.r
+tool rust matches clean -x.rs Cargo.toml
+tool rust differs clean -x.rs Cargo.toml
+tool rust absent clean -x.rs Cargo.toml
+tool rust matches clean -x.rs run.sh
+tool rust differs clean -x.rs run.sh
+tool rust absent clean -x.rs run.sh
+tool rust matches clean -x.rs a.rs/notes.md
+tool rust differs clean -x.rs a.rs/notes.md
+tool rust absent clean -x.rs a.rs/notes.md
+tool rust matches clean ü.rs a.rs
+tool rust differs clean ü.rs a.rs
+tool rust absent clean ü.rs a.rs
+tool rust matches clean ü.rs src/deep/lib.rs
+tool rust differs clean ü.rs src/deep/lib.rs
+tool rust absent clean ü.rs src/deep/lib.rs
+tool rust matches clean ü.rs .rs
+tool rust differs clean ü.rs .rs
+tool rust absent clean ü.rs .rs
+tool rust matches clean ü.rs -x.rs
+tool rust differs clean ü.rs -x.rs
+tool rust absent clean ü.rs -x.rs
+tool rust matches clean ü.rs a.rs.bak
+tool rust differs clean ü.rs a.rs.bak
+tool rust absent clean ü.rs a.rs.bak
+tool rust matches clean ü.rs a.RS
+tool rust differs clean ü.rs a.RS
+tool rust absent clean ü.rs a.RS
+tool rust matches clean ü.rs rs
+tool rust differs clean ü.rs rs
+tool rust absent clean ü.rs rs
+tool rust matches clean ü.rs a.r
+tool rust differs clean ü.rs a.r
+tool rust absent clean ü.rs a.r
+tool rust matches clean ü.rs Cargo.toml
+tool rust differs clean ü.rs Cargo.toml
+tool rust absent clean ü.rs Cargo.toml
+tool rust matches clean ü.rs run.sh
+tool rust differs clean ü.rs run.sh
+tool rust absent clean ü.rs run.sh
+tool rust matches clean ü.rs a.rs/notes.md
+tool rust differs clean ü.rs a.rs/notes.md
+tool rust absent clean ü.rs a.rs/notes.md
+tool rust matches clean a.rs.bak a.rs
+tool rust differs clean a.rs.bak a.rs
+tool rust absent clean a.rs.bak a.rs
+tool rust matches clean a.rs.bak src/deep/lib.rs
+tool rust differs clean a.rs.bak src/deep/lib.rs
+tool rust absent clean a.rs.bak src/deep/lib.rs
+tool rust matches clean a.rs.bak .rs
+tool rust differs clean a.rs.bak .rs
+tool rust absent clean a.rs.bak .rs
+tool rust matches clean a.rs.bak -x.rs
+tool rust differs clean a.rs.bak -x.rs
+tool rust absent clean a.rs.bak -x.rs
+tool rust matches clean a.rs.bak ü.rs
+tool rust differs clean a.rs.bak ü.rs
+tool rust absent clean a.rs.bak ü.rs
+tool rust matches clean a.rs.bak a.RS
+tool rust differs clean a.rs.bak a.RS
+tool rust absent clean a.rs.bak a.RS
+tool rust matches clean a.rs.bak rs
+tool rust differs clean a.rs.bak rs
+tool rust absent clean a.rs.bak rs
+tool rust matches clean a.rs.bak a.r
+tool rust differs clean a.rs.bak a.r
+tool rust absent clean a.rs.bak a.r
+tool rust matches clean a.rs.bak Cargo.toml
+tool rust differs clean a.rs.bak Cargo.toml
+tool rust absent clean a.rs.bak Cargo.toml
+tool rust matches clean a.rs.bak run.sh
+tool rust differs clean a.rs.bak run.sh
+tool rust absent clean a.rs.bak run.sh
+tool rust matches clean a.rs.bak a.rs/notes.md
+tool rust differs clean a.rs.bak a.rs/notes.md
+tool rust absent clean a.rs.bak a.rs/notes.md
+tool rust matches clean a.RS a.rs
+tool rust differs clean a.RS a.rs
+tool rust absent clean a.RS a.rs
+tool rust matches clean a.RS src/deep/lib.rs
+tool rust differs clean a.RS src/deep/lib.rs
+tool rust absent clean a.RS src/deep/lib.rs
+tool rust matches clean a.RS .rs
+tool rust differs clean a.RS .rs
+tool rust absent clean a.RS .rs
+tool rust matches clean a.RS -x.rs
+tool rust differs clean a.RS -x.rs
+tool rust absent clean a.RS -x.rs
+tool rust matches clean a.RS ü.rs
+tool rust differs clean a.RS ü.rs
+tool rust absent clean a.RS ü.rs
+tool rust matches clean a.RS a.rs.bak
+tool rust differs clean a.RS a.rs.bak
+tool rust absent clean a.RS a.rs.bak
+tool rust matches clean a.RS rs
+tool rust differs clean a.RS rs
+tool rust absent clean a.RS rs
+tool rust matches clean a.RS a.r
+tool rust differs clean a.RS a.r
+tool rust absent clean a.RS a.r
+tool rust matches clean a.RS Cargo.toml
+tool rust differs clean a.RS Cargo.toml
+tool rust absent clean a.RS Cargo.toml
+tool rust matches clean a.RS run.sh
+tool rust differs clean a.RS run.sh
+tool rust absent clean a.RS run.sh
+tool rust matches clean a.RS a.rs/notes.md
+tool rust differs clean a.RS a.rs/notes.md
+tool rust absent clean a.RS a.rs/notes.md
+tool rust matches clean rs a.rs
+tool rust differs clean rs a.rs
+tool rust absent clean rs a.rs
+tool rust matches clean rs src/deep/lib.rs
+tool rust differs clean rs src/deep/lib.rs
+tool rust absent clean rs src/deep/lib.rs
+tool rust matches clean rs .rs
+tool rust differs clean rs .rs
+tool rust absent clean rs .rs
+tool rust matches clean rs -x.rs
+tool rust differs clean rs -x.rs
+tool rust absent clean rs -x.rs
+tool rust matches clean rs ü.rs
+tool rust differs clean rs ü.rs
+tool rust absent clean rs ü.rs
+tool rust matches clean rs a.rs.bak
+tool rust differs clean rs a.rs.bak
+tool rust absent clean rs a.rs.bak
+tool rust matches clean rs a.RS
+tool rust differs clean rs a.RS
+tool rust absent clean rs a.RS
+tool rust matches clean rs a.r
+tool rust differs clean rs a.r
+tool rust absent clean rs a.r
+tool rust matches clean rs Cargo.toml
+tool rust differs clean rs Cargo.toml
+tool rust absent clean rs Cargo.toml
+tool rust matches clean rs run.sh
+tool rust differs clean rs run.sh
+tool rust absent clean rs run.sh
+tool rust matches clean rs a.rs/notes.md
+tool rust differs clean rs a.rs/notes.md
+tool rust absent clean rs a.rs/notes.md
+tool rust matches clean a.r a.rs
+tool rust differs clean a.r a.rs
+tool rust absent clean a.r a.rs
+tool rust matches clean a.r src/deep/lib.rs
+tool rust differs clean a.r src/deep/lib.rs
+tool rust absent clean a.r src/deep/lib.rs
+tool rust matches clean a.r .rs
+tool rust differs clean a.r .rs
+tool rust absent clean a.r .rs
+tool rust matches clean a.r -x.rs
+tool rust differs clean a.r -x.rs
+tool rust absent clean a.r -x.rs
+tool rust matches clean a.r ü.rs
+tool rust differs clean a.r ü.rs
+tool rust absent clean a.r ü.rs
+tool rust matches clean a.r a.rs.bak
+tool rust differs clean a.r a.rs.bak
+tool rust absent clean a.r a.rs.bak
+tool rust matches clean a.r a.RS
+tool rust differs clean a.r a.RS
+tool rust absent clean a.r a.RS
+tool rust matches clean a.r rs
+tool rust differs clean a.r rs
+tool rust absent clean a.r rs
+tool rust matches clean a.r Cargo.toml
+tool rust differs clean a.r Cargo.toml
+tool rust absent clean a.r Cargo.toml
+tool rust matches clean a.r run.sh
+tool rust differs clean a.r run.sh
+tool rust absent clean a.r run.sh
+tool rust matches clean a.r a.rs/notes.md
+tool rust differs clean a.r a.rs/notes.md
+tool rust absent clean a.r a.rs/notes.md
+tool rust matches clean Cargo.toml a.rs
+tool rust differs clean Cargo.toml a.rs
+tool rust absent clean Cargo.toml a.rs
+tool rust matches clean Cargo.toml src/deep/lib.rs
+tool rust differs clean Cargo.toml src/deep/lib.rs
+tool rust absent clean Cargo.toml src/deep/lib.rs
+tool rust matches clean Cargo.toml .rs
+tool rust differs clean Cargo.toml .rs
+tool rust absent clean Cargo.toml .rs
+tool rust matches clean Cargo.toml -x.rs
+tool rust differs clean Cargo.toml -x.rs
+tool rust absent clean Cargo.toml -x.rs
+tool rust matches clean Cargo.toml ü.rs
+tool rust differs clean Cargo.toml ü.rs
+tool rust absent clean Cargo.toml ü.rs
+tool rust matches clean Cargo.toml a.rs.bak
+tool rust differs clean Cargo.toml a.rs.bak
+tool rust absent clean Cargo.toml a.rs.bak
+tool rust matches clean Cargo.toml a.RS
+tool rust differs clean Cargo.toml a.RS
+tool rust absent clean Cargo.toml a.RS
+tool rust matches clean Cargo.toml rs
+tool rust differs clean Cargo.toml rs
+tool rust absent clean Cargo.toml rs
+tool rust matches clean Cargo.toml a.r
+tool rust differs clean Cargo.toml a.r
+tool rust absent clean Cargo.toml a.r
+tool rust matches clean Cargo.toml run.sh
+tool rust differs clean Cargo.toml run.sh
+tool rust absent clean Cargo.toml run.sh
+tool rust matches clean Cargo.toml a.rs/notes.md
+tool rust differs clean Cargo.toml a.rs/notes.md
+tool rust absent clean Cargo.toml a.rs/notes.md
+tool rust matches clean run.sh a.rs
+tool rust differs clean run.sh a.rs
+tool rust absent clean run.sh a.rs
+tool rust matches clean run.sh src/deep/lib.rs
+tool rust differs clean run.sh src/deep/lib.rs
+tool rust absent clean run.sh src/deep/lib.rs
+tool rust matches clean run.sh .rs
+tool rust differs clean run.sh .rs
+tool rust absent clean run.sh .rs
+tool rust matches clean run.sh -x.rs
+tool rust differs clean run.sh -x.rs
+tool rust absent clean run.sh -x.rs
+tool rust matches clean run.sh ü.rs
+tool rust differs clean run.sh ü.rs
+tool rust absent clean run.sh ü.rs
+tool rust matches clean run.sh a.rs.bak
+tool rust differs clean run.sh a.rs.bak
+tool rust absent clean run.sh a.rs.bak
+tool rust matches clean run.sh a.RS
+tool rust differs clean run.sh a.RS
+tool rust absent clean run.sh a.RS
+tool rust matches clean run.sh rs
+tool rust differs clean run.sh rs
+tool rust absent clean run.sh rs
+tool rust matches clean run.sh a.r
+tool rust differs clean run.sh a.r
+tool rust absent clean run.sh a.r
+tool rust matches clean run.sh Cargo.toml
+tool rust differs clean run.sh Cargo.toml
+tool rust absent clean run.sh Cargo.toml
+tool rust matches clean run.sh a.rs/notes.md
+tool rust differs clean run.sh a.rs/notes.md
+tool rust absent clean run.sh a.rs/notes.md
+tool rust matches clean a.rs/notes.md a.rs
+tool rust differs clean a.rs/notes.md a.rs
+tool rust absent clean a.rs/notes.md a.rs
+tool rust matches clean a.rs/notes.md src/deep/lib.rs
+tool rust differs clean a.rs/notes.md src/deep/lib.rs
+tool rust absent clean a.rs/notes.md src/deep/lib.rs
+tool rust matches clean a.rs/notes.md .rs
+tool rust differs clean a.rs/notes.md .rs
+tool rust absent clean a.rs/notes.md .rs
+tool rust matches clean a.rs/notes.md -x.rs
+tool rust differs clean a.rs/notes.md -x.rs
+tool rust absent clean a.rs/notes.md -x.rs
+tool rust matches clean a.rs/notes.md ü.rs
+tool rust differs clean a.rs/notes.md ü.rs
+tool rust absent clean a.rs/notes.md ü.rs
+tool rust matches clean a.rs/notes.md a.rs.bak
+tool rust differs clean a.rs/notes.md a.rs.bak
+tool rust absent clean a.rs/notes.md a.rs.bak
+tool rust matches clean a.rs/notes.md a.RS
+tool rust differs clean a.rs/notes.md a.RS
+tool rust absent clean a.rs/notes.md a.RS
+tool rust matches clean a.rs/notes.md rs
+tool rust differs clean a.rs/notes.md rs
+tool rust absent clean a.rs/notes.md rs
+tool rust matches clean a.rs/notes.md a.r
+tool rust differs clean a.rs/notes.md a.r
+tool rust absent clean a.rs/notes.md a.r
+tool rust matches clean a.rs/notes.md Cargo.toml
+tool rust differs clean a.rs/notes.md Cargo.toml
+tool rust absent clean a.rs/notes.md Cargo.toml
+tool rust matches clean a.rs/notes.md run.sh
+tool rust differs clean a.rs/notes.md run.sh
+tool rust absent clean a.rs/notes.md run.sh
+tool rust matches findings
+tool rust differs findings
+tool rust absent findings
+tool rust matches findings a.rs
+tool rust differs findings a.rs
+tool rust absent findings a.rs
+tool rust matches findings src/deep/lib.rs
+tool rust differs findings src/deep/lib.rs
+tool rust absent findings src/deep/lib.rs
+tool rust matches findings .rs
+tool rust differs findings .rs
+tool rust absent findings .rs
+tool rust matches findings -x.rs
+tool rust differs findings -x.rs
+tool rust absent findings -x.rs
+tool rust matches findings ü.rs
+tool rust differs findings ü.rs
+tool rust absent findings ü.rs
+tool rust matches findings a.rs.bak
+tool rust differs findings a.rs.bak
+tool rust absent findings a.rs.bak
+tool rust matches findings a.RS
+tool rust differs findings a.RS
+tool rust absent findings a.RS
+tool rust matches findings rs
+tool rust differs findings rs
+tool rust absent findings rs
+tool rust matches findings a.r
+tool rust differs findings a.r
+tool rust absent findings a.r
+tool rust matches findings Cargo.toml
+tool rust differs findings Cargo.toml
+tool rust absent findings Cargo.toml
+tool rust matches findings run.sh
+tool rust differs findings run.sh
+tool rust absent findings run.sh
+tool rust matches findings a.rs/notes.md
+tool rust differs findings a.rs/notes.md
+tool rust absent findings a.rs/notes.md
+tool rust matches findings a.rs src/deep/lib.rs
+tool rust differs findings a.rs src/deep/lib.rs
+tool rust absent findings a.rs src/deep/lib.rs
+tool rust matches findings a.rs .rs
+tool rust differs findings a.rs .rs
+tool rust absent findings a.rs .rs
+tool rust matches findings a.rs -x.rs
+tool rust differs findings a.rs -x.rs
+tool rust absent findings a.rs -x.rs
+tool rust matches findings a.rs ü.rs
+tool rust differs findings a.rs ü.rs
+tool rust absent findings a.rs ü.rs
+tool rust matches findings a.rs a.rs.bak
+tool rust differs findings a.rs a.rs.bak
+tool rust absent findings a.rs a.rs.bak
+tool rust matches findings a.rs a.RS
+tool rust differs findings a.rs a.RS
+tool rust absent findings a.rs a.RS
+tool rust matches findings a.rs rs
+tool rust differs findings a.rs rs
+tool rust absent findings a.rs rs
+tool rust matches findings a.rs a.r
+tool rust differs findings a.rs a.r
+tool rust absent findings a.rs a.r
+tool rust matches findings a.rs Cargo.toml
+tool rust differs findings a.rs Cargo.toml
+tool rust absent findings a.rs Cargo.toml
+tool rust matches findings a.rs run.sh
+tool rust differs findings a.rs run.sh
+tool rust absent findings a.rs run.sh
+tool rust matches findings a.rs a.rs/notes.md
+tool rust differs findings a.rs a.rs/notes.md
+tool rust absent findings a.rs a.rs/notes.md
+tool rust matches findings src/deep/lib.rs a.rs
+tool rust differs findings src/deep/lib.rs a.rs
+tool rust absent findings src/deep/lib.rs a.rs
+tool rust matches findings src/deep/lib.rs .rs
+tool rust differs findings src/deep/lib.rs .rs
+tool rust absent findings src/deep/lib.rs .rs
+tool rust matches findings src/deep/lib.rs -x.rs
+tool rust differs findings src/deep/lib.rs -x.rs
+tool rust absent findings src/deep/lib.rs -x.rs
+tool rust matches findings src/deep/lib.rs ü.rs
+tool rust differs findings src/deep/lib.rs ü.rs
+tool rust absent findings src/deep/lib.rs ü.rs
+tool rust matches findings src/deep/lib.rs a.rs.bak
+tool rust differs findings src/deep/lib.rs a.rs.bak
+tool rust absent findings src/deep/lib.rs a.rs.bak
+tool rust matches findings src/deep/lib.rs a.RS
+tool rust differs findings src/deep/lib.rs a.RS
+tool rust absent findings src/deep/lib.rs a.RS
+tool rust matches findings src/deep/lib.rs rs
+tool rust differs findings src/deep/lib.rs rs
+tool rust absent findings src/deep/lib.rs rs
+tool rust matches findings src/deep/lib.rs a.r
+tool rust differs findings src/deep/lib.rs a.r
+tool rust absent findings src/deep/lib.rs a.r
+tool rust matches findings src/deep/lib.rs Cargo.toml
+tool rust differs findings src/deep/lib.rs Cargo.toml
+tool rust absent findings src/deep/lib.rs Cargo.toml
+tool rust matches findings src/deep/lib.rs run.sh
+tool rust differs findings src/deep/lib.rs run.sh
+tool rust absent findings src/deep/lib.rs run.sh
+tool rust matches findings src/deep/lib.rs a.rs/notes.md
+tool rust differs findings src/deep/lib.rs a.rs/notes.md
+tool rust absent findings src/deep/lib.rs a.rs/notes.md
+tool rust matches findings .rs a.rs
+tool rust differs findings .rs a.rs
+tool rust absent findings .rs a.rs
+tool rust matches findings .rs src/deep/lib.rs
+tool rust differs findings .rs src/deep/lib.rs
+tool rust absent findings .rs src/deep/lib.rs
+tool rust matches findings .rs -x.rs
+tool rust differs findings .rs -x.rs
+tool rust absent findings .rs -x.rs
+tool rust matches findings .rs ü.rs
+tool rust differs findings .rs ü.rs
+tool rust absent findings .rs ü.rs
+tool rust matches findings .rs a.rs.bak
+tool rust differs findings .rs a.rs.bak
+tool rust absent findings .rs a.rs.bak
+tool rust matches findings .rs a.RS
+tool rust differs findings .rs a.RS
+tool rust absent findings .rs a.RS
+tool rust matches findings .rs rs
+tool rust differs findings .rs rs
+tool rust absent findings .rs rs
+tool rust matches findings .rs a.r
+tool rust differs findings .rs a.r
+tool rust absent findings .rs a.r
+tool rust matches findings .rs Cargo.toml
+tool rust differs findings .rs Cargo.toml
+tool rust absent findings .rs Cargo.toml
+tool rust matches findings .rs run.sh
+tool rust differs findings .rs run.sh
+tool rust absent findings .rs run.sh
+tool rust matches findings .rs a.rs/notes.md
+tool rust differs findings .rs a.rs/notes.md
+tool rust absent findings .rs a.rs/notes.md
+tool rust matches findings -x.rs a.rs
+tool rust differs findings -x.rs a.rs
+tool rust absent findings -x.rs a.rs
+tool rust matches findings -x.rs src/deep/lib.rs
+tool rust differs findings -x.rs src/deep/lib.rs
+tool rust absent findings -x.rs src/deep/lib.rs
+tool rust matches findings -x.rs .rs
+tool rust differs findings -x.rs .rs
+tool rust absent findings -x.rs .rs
+tool rust matches findings -x.rs ü.rs
+tool rust differs findings -x.rs ü.rs
+tool rust absent findings -x.rs ü.rs
+tool rust matches findings -x.rs a.rs.bak
+tool rust differs findings -x.rs a.rs.bak
+tool rust absent findings -x.rs a.rs.bak
+tool rust matches findings -x.rs a.RS
+tool rust differs findings -x.rs a.RS
+tool rust absent findings -x.rs a.RS
+tool rust matches findings -x.rs rs
+tool rust differs findings -x.rs rs
+tool rust absent findings -x.rs rs
+tool rust matches findings -x.rs a.r
+tool rust differs findings -x.rs a.r
+tool rust absent findings -x.rs a.r
+tool rust matches findings -x.rs Cargo.toml
+tool rust differs findings -x.rs Cargo.toml
+tool rust absent findings -x.rs Cargo.toml
+tool rust matches findings -x.rs run.sh
+tool rust differs findings -x.rs run.sh
+tool rust absent findings -x.rs run.sh
+tool rust matches findings -x.rs a.rs/notes.md
+tool rust differs findings -x.rs a.rs/notes.md
+tool rust absent findings -x.rs a.rs/notes.md
+tool rust matches findings ü.rs a.rs
+tool rust differs findings ü.rs a.rs
+tool rust absent findings ü.rs a.rs
+tool rust matches findings ü.rs src/deep/lib.rs
+tool rust differs findings ü.rs src/deep/lib.rs
+tool rust absent findings ü.rs src/deep/lib.rs
+tool rust matches findings ü.rs .rs
+tool rust differs findings ü.rs .rs
+tool rust absent findings ü.rs .rs
+tool rust matches findings ü.rs -x.rs
+tool rust differs findings ü.rs -x.rs
+tool rust absent findings ü.rs -x.rs
+tool rust matches findings ü.rs a.rs.bak
+tool rust differs findings ü.rs a.rs.bak
+tool rust absent findings ü.rs a.rs.bak
+tool rust matches findings ü.rs a.RS
+tool rust differs findings ü.rs a.RS
+tool rust absent findings ü.rs a.RS
+tool rust matches findings ü.rs rs
+tool rust differs findings ü.rs rs
+tool rust absent findings ü.rs rs
+tool rust matches findings ü.rs a.r
+tool rust differs findings ü.rs a.r
+tool rust absent findings ü.rs a.r
+tool rust matches findings ü.rs Cargo.toml
+tool rust differs findings ü.rs Cargo.toml
+tool rust absent findings ü.rs Cargo.toml
+tool rust matches findings ü.rs run.sh
+tool rust differs findings ü.rs run.sh
+tool rust absent findings ü.rs run.sh
+tool rust matches findings ü.rs a.rs/notes.md
+tool rust differs findings ü.rs a.rs/notes.md
+tool rust absent findings ü.rs a.rs/notes.md
+tool rust matches findings a.rs.bak a.rs
+tool rust differs findings a.rs.bak a.rs
+tool rust absent findings a.rs.bak a.rs
+tool rust matches findings a.rs.bak src/deep/lib.rs
+tool rust differs findings a.rs.bak src/deep/lib.rs
+tool rust absent findings a.rs.bak src/deep/lib.rs
+tool rust matches findings a.rs.bak .rs
+tool rust differs findings a.rs.bak .rs
+tool rust absent findings a.rs.bak .rs
+tool rust matches findings a.rs.bak -x.rs
+tool rust differs findings a.rs.bak -x.rs
+tool rust absent findings a.rs.bak -x.rs
+tool rust matches findings a.rs.bak ü.rs
+tool rust differs findings a.rs.bak ü.rs
+tool rust absent findings a.rs.bak ü.rs
+tool rust matches findings a.rs.bak a.RS
+tool rust differs findings a.rs.bak a.RS
+tool rust absent findings a.rs.bak a.RS
+tool rust matches findings a.rs.bak rs
+tool rust differs findings a.rs.bak rs
+tool rust absent findings a.rs.bak rs
+tool rust matches findings a.rs.bak a.r
+tool rust differs findings a.rs.bak a.r
+tool rust absent findings a.rs.bak a.r
+tool rust matches findings a.rs.bak Cargo.toml
+tool rust differs findings a.rs.bak Cargo.toml
+tool rust absent findings a.rs.bak Cargo.toml
+tool rust matches findings a.rs.bak run.sh
+tool rust differs findings a.rs.bak run.sh
+tool rust absent findings a.rs.bak run.sh
+tool rust matches findings a.rs.bak a.rs/notes.md
+tool rust differs findings a.rs.bak a.rs/notes.md
+tool rust absent findings a.rs.bak a.rs/notes.md
+tool rust matches findings a.RS a.rs
+tool rust differs findings a.RS a.rs
+tool rust absent findings a.RS a.rs
+tool rust matches findings a.RS src/deep/lib.rs
+tool rust differs findings a.RS src/deep/lib.rs
+tool rust absent findings a.RS src/deep/lib.rs
+tool rust matches findings a.RS .rs
+tool rust differs findings a.RS .rs
+tool rust absent findings a.RS .rs
+tool rust matches findings a.RS -x.rs
+tool rust differs findings a.RS -x.rs
+tool rust absent findings a.RS -x.rs
+tool rust matches findings a.RS ü.rs
+tool rust differs findings a.RS ü.rs
+tool rust absent findings a.RS ü.rs
+tool rust matches findings a.RS a.rs.bak
+tool rust differs findings a.RS a.rs.bak
+tool rust absent findings a.RS a.rs.bak
+tool rust matches findings a.RS rs
+tool rust differs findings a.RS rs
+tool rust absent findings a.RS rs
+tool rust matches findings a.RS a.r
+tool rust differs findings a.RS a.r
+tool rust absent findings a.RS a.r
+tool rust matches findings a.RS Cargo.toml
+tool rust differs findings a.RS Cargo.toml
+tool rust absent findings a.RS Cargo.toml
+tool rust matches findings a.RS run.sh
+tool rust differs findings a.RS run.sh
+tool rust absent findings a.RS run.sh
+tool rust matches findings a.RS a.rs/notes.md
+tool rust differs findings a.RS a.rs/notes.md
+tool rust absent findings a.RS a.rs/notes.md
+tool rust matches findings rs a.rs
+tool rust differs findings rs a.rs
+tool rust absent findings rs a.rs
+tool rust matches findings rs src/deep/lib.rs
+tool rust differs findings rs src/deep/lib.rs
+tool rust absent findings rs src/deep/lib.rs
+tool rust matches findings rs .rs
+tool rust differs findings rs .rs
+tool rust absent findings rs .rs
+tool rust matches findings rs -x.rs
+tool rust differs findings rs -x.rs
+tool rust absent findings rs -x.rs
+tool rust matches findings rs ü.rs
+tool rust differs findings rs ü.rs
+tool rust absent findings rs ü.rs
+tool rust matches findings rs a.rs.bak
+tool rust differs findings rs a.rs.bak
+tool rust absent findings rs a.rs.bak
+tool rust matches findings rs a.RS
+tool rust differs findings rs a.RS
+tool rust absent findings rs a.RS
+tool rust matches findings rs a.r
+tool rust differs findings rs a.r
+tool rust absent findings rs a.r
+tool rust matches findings rs Cargo.toml
+tool rust differs findings rs Cargo.toml
+tool rust absent findings rs Cargo.toml
+tool rust matches findings rs run.sh
+tool rust differs findings rs run.sh
+tool rust absent findings rs run.sh
+tool rust matches findings rs a.rs/notes.md
+tool rust differs findings rs a.rs/notes.md
+tool rust absent findings rs a.rs/notes.md
+tool rust matches findings a.r a.rs
+tool rust differs findings a.r a.rs
+tool rust absent findings a.r a.rs
+tool rust matches findings a.r src/deep/lib.rs
+tool rust differs findings a.r src/deep/lib.rs
+tool rust absent findings a.r src/deep/lib.rs
+tool rust matches findings a.r .rs
+tool rust differs findings a.r .rs
+tool rust absent findings a.r .rs
+tool rust matches findings a.r -x.rs
+tool rust differs findings a.r -x.rs
+tool rust absent findings a.r -x.rs
+tool rust matches findings a.r ü.rs
+tool rust differs findings a.r ü.rs
+tool rust absent findings a.r ü.rs
+tool rust matches findings a.r a.rs.bak
+tool rust differs findings a.r a.rs.bak
+tool rust absent findings a.r a.rs.bak
+tool rust matches findings a.r a.RS
+tool rust differs findings a.r a.RS
+tool rust absent findings a.r a.RS
+tool rust matches findings a.r rs
+tool rust differs findings a.r rs
+tool rust absent findings a.r rs
+tool rust matches findings a.r Cargo.toml
+tool rust differs findings a.r Cargo.toml
+tool rust absent findings a.r Cargo.toml
+tool rust matches findings a.r run.sh
+tool rust differs findings a.r run.sh
+tool rust absent findings a.r run.sh
+tool rust matches findings a.r a.rs/notes.md
+tool rust differs findings a.r a.rs/notes.md
+tool rust absent findings a.r a.rs/notes.md
+tool rust matches findings Cargo.toml a.rs
+tool rust differs findings Cargo.toml a.rs
+tool rust absent findings Cargo.toml a.rs
+tool rust matches findings Cargo.toml src/deep/lib.rs
+tool rust differs findings Cargo.toml src/deep/lib.rs
+tool rust absent findings Cargo.toml src/deep/lib.rs
+tool rust matches findings Cargo.toml .rs
+tool rust differs findings Cargo.toml .rs
+tool rust absent findings Cargo.toml .rs
+tool rust matches findings Cargo.toml -x.rs
+tool rust differs findings Cargo.toml -x.rs
+tool rust absent findings Cargo.toml -x.rs
+tool rust matches findings Cargo.toml ü.rs
+tool rust differs findings Cargo.toml ü.rs
+tool rust absent findings Cargo.toml ü.rs
+tool rust matches findings Cargo.toml a.rs.bak
+tool rust differs findings Cargo.toml a.rs.bak
+tool rust absent findings Cargo.toml a.rs.bak
+tool rust matches findings Cargo.toml a.RS
+tool rust differs findings Cargo.toml a.RS
+tool rust absent findings Cargo.toml a.RS
+tool rust matches findings Cargo.toml rs
+tool rust differs findings Cargo.toml rs
+tool rust absent findings Cargo.toml rs
+tool rust matches findings Cargo.toml a.r
+tool rust differs findings Cargo.toml a.r
+tool rust absent findings Cargo.toml a.r
+tool rust matches findings Cargo.toml run.sh
+tool rust differs findings Cargo.toml run.sh
+tool rust absent findings Cargo.toml run.sh
+tool rust matches findings Cargo.toml a.rs/notes.md
+tool rust differs findings Cargo.toml a.rs/notes.md
+tool rust absent findings Cargo.toml a.rs/notes.md
+tool rust matches findings run.sh a.rs
+tool rust differs findings run.sh a.rs
+tool rust absent findings run.sh a.rs
+tool rust matches findings run.sh src/deep/lib.rs
+tool rust differs findings run.sh src/deep/lib.rs
+tool rust absent findings run.sh src/deep/lib.rs
+tool rust matches findings run.sh .rs
+tool rust differs findings run.sh .rs
+tool rust absent findings run.sh .rs
+tool rust matches findings run.sh -x.rs
+tool rust differs findings run.sh -x.rs
+tool rust absent findings run.sh -x.rs
+tool rust matches findings run.sh ü.rs
+tool rust differs findings run.sh ü.rs
+tool rust absent findings run.sh ü.rs
+tool rust matches findings run.sh a.rs.bak
+tool rust differs findings run.sh a.rs.bak
+tool rust absent findings run.sh a.rs.bak
+tool rust matches findings run.sh a.RS
+tool rust differs findings run.sh a.RS
+tool rust absent findings run.sh a.RS
+tool rust matches findings run.sh rs
+tool rust differs findings run.sh rs
+tool rust absent findings run.sh rs
+tool rust matches findings run.sh a.r
+tool rust differs findings run.sh a.r
+tool rust absent findings run.sh a.r
+tool rust matches findings run.sh Cargo.toml
+tool rust differs findings run.sh Cargo.toml
+tool rust absent findings run.sh Cargo.toml
+tool rust matches findings run.sh a.rs/notes.md
+tool rust differs findings run.sh a.rs/notes.md
+tool rust absent findings run.sh a.rs/notes.md
+tool rust matches findings a.rs/notes.md a.rs
+tool rust differs findings a.rs/notes.md a.rs
+tool rust absent findings a.rs/notes.md a.rs
+tool rust matches findings a.rs/notes.md src/deep/lib.rs
+tool rust differs findings a.rs/notes.md src/deep/lib.rs
+tool rust absent findings a.rs/notes.md src/deep/lib.rs
+tool rust matches findings a.rs/notes.md .rs
+tool rust differs findings a.rs/notes.md .rs
+tool rust absent findings a.rs/notes.md .rs
+tool rust matches findings a.rs/notes.md -x.rs
+tool rust differs findings a.rs/notes.md -x.rs
+tool rust absent findings a.rs/notes.md -x.rs
+tool rust matches findings a.rs/notes.md ü.rs
+tool rust differs findings a.rs/notes.md ü.rs
+tool rust absent findings a.rs/notes.md ü.rs
+tool rust matches findings a.rs/notes.md a.rs.bak
+tool rust differs findings a.rs/notes.md a.rs.bak
+tool rust absent findings a.rs/notes.md a.rs.bak
+tool rust matches findings a.rs/notes.md a.RS
+tool rust differs findings a.rs/notes.md a.RS
+tool rust absent findings a.rs/notes.md a.RS
+tool rust matches findings a.rs/notes.md rs
+tool rust differs findings a.rs/notes.md rs
+tool rust absent findings a.rs/notes.md rs
+tool rust matches findings a.rs/notes.md a.r
+tool rust differs findings a.rs/notes.md a.r
+tool rust absent findings a.rs/notes.md a.r
+tool rust matches findings a.rs/notes.md Cargo.toml
+tool rust differs findings a.rs/notes.md Cargo.toml
+tool rust absent findings a.rs/notes.md Cargo.toml
+tool rust matches findings a.rs/notes.md run.sh
+tool rust differs findings a.rs/notes.md run.sh
+tool rust absent findings a.rs/notes.md run.sh
+tool rust matches unavailable
+tool rust differs unavailable
+tool rust absent unavailable
+tool rust matches unavailable a.rs
+tool rust differs unavailable a.rs
+tool rust absent unavailable a.rs
+tool rust matches unavailable src/deep/lib.rs
+tool rust differs unavailable src/deep/lib.rs
+tool rust absent unavailable src/deep/lib.rs
+tool rust matches unavailable .rs
+tool rust differs unavailable .rs
+tool rust absent unavailable .rs
+tool rust matches unavailable -x.rs
+tool rust differs unavailable -x.rs
+tool rust absent unavailable -x.rs
+tool rust matches unavailable ü.rs
+tool rust differs unavailable ü.rs
+tool rust absent unavailable ü.rs
+tool rust matches unavailable a.rs.bak
+tool rust differs unavailable a.rs.bak
+tool rust absent unavailable a.rs.bak
+tool rust matches unavailable a.RS
+tool rust differs unavailable a.RS
+tool rust absent unavailable a.RS
+tool rust matches unavailable rs
+tool rust differs unavailable rs
+tool rust absent unavailable rs
+tool rust matches unavailable a.r
+tool rust differs unavailable a.r
+tool rust absent unavailable a.r
+tool rust matches unavailable Cargo.toml
+tool rust differs unavailable Cargo.toml
+tool rust absent unavailable Cargo.toml
+tool rust matches unavailable run.sh
+tool rust differs unavailable run.sh
+tool rust absent unavailable run.sh
+tool rust matches unavailable a.rs/notes.md
+tool rust differs unavailable a.rs/notes.md
+tool rust absent unavailable a.rs/notes.md
+tool rust matches unavailable a.rs src/deep/lib.rs
+tool rust differs unavailable a.rs src/deep/lib.rs
+tool rust absent unavailable a.rs src/deep/lib.rs
+tool rust matches unavailable a.rs .rs
+tool rust differs unavailable a.rs .rs
+tool rust absent unavailable a.rs .rs
+tool rust matches unavailable a.rs -x.rs
+tool rust differs unavailable a.rs -x.rs
+tool rust absent unavailable a.rs -x.rs
+tool rust matches unavailable a.rs ü.rs
+tool rust differs unavailable a.rs ü.rs
+tool rust absent unavailable a.rs ü.rs
+tool rust matches unavailable a.rs a.rs.bak
+tool rust differs unavailable a.rs a.rs.bak
+tool rust absent unavailable a.rs a.rs.bak
+tool rust matches unavailable a.rs a.RS
+tool rust differs unavailable a.rs a.RS
+tool rust absent unavailable a.rs a.RS
+tool rust matches unavailable a.rs rs
+tool rust differs unavailable a.rs rs
+tool rust absent unavailable a.rs rs
+tool rust matches unavailable a.rs a.r
+tool rust differs unavailable a.rs a.r
+tool rust absent unavailable a.rs a.r
+tool rust matches unavailable a.rs Cargo.toml
+tool rust differs unavailable a.rs Cargo.toml
+tool rust absent unavailable a.rs Cargo.toml
+tool rust matches unavailable a.rs run.sh
+tool rust differs unavailable a.rs run.sh
+tool rust absent unavailable a.rs run.sh
+tool rust matches unavailable a.rs a.rs/notes.md
+tool rust differs unavailable a.rs a.rs/notes.md
+tool rust absent unavailable a.rs a.rs/notes.md
+tool rust matches unavailable src/deep/lib.rs a.rs
+tool rust differs unavailable src/deep/lib.rs a.rs
+tool rust absent unavailable src/deep/lib.rs a.rs
+tool rust matches unavailable src/deep/lib.rs .rs
+tool rust differs unavailable src/deep/lib.rs .rs
+tool rust absent unavailable src/deep/lib.rs .rs
+tool rust matches unavailable src/deep/lib.rs -x.rs
+tool rust differs unavailable src/deep/lib.rs -x.rs
+tool rust absent unavailable src/deep/lib.rs -x.rs
+tool rust matches unavailable src/deep/lib.rs ü.rs
+tool rust differs unavailable src/deep/lib.rs ü.rs
+tool rust absent unavailable src/deep/lib.rs ü.rs
+tool rust matches unavailable src/deep/lib.rs a.rs.bak
+tool rust differs unavailable src/deep/lib.rs a.rs.bak
+tool rust absent unavailable src/deep/lib.rs a.rs.bak
+tool rust matches unavailable src/deep/lib.rs a.RS
+tool rust differs unavailable src/deep/lib.rs a.RS
+tool rust absent unavailable src/deep/lib.rs a.RS
+tool rust matches unavailable src/deep/lib.rs rs
+tool rust differs unavailable src/deep/lib.rs rs
+tool rust absent unavailable src/deep/lib.rs rs
+tool rust matches unavailable src/deep/lib.rs a.r
+tool rust differs unavailable src/deep/lib.rs a.r
+tool rust absent unavailable src/deep/lib.rs a.r
+tool rust matches unavailable src/deep/lib.rs Cargo.toml
+tool rust differs unavailable src/deep/lib.rs Cargo.toml
+tool rust absent unavailable src/deep/lib.rs Cargo.toml
+tool rust matches unavailable src/deep/lib.rs run.sh
+tool rust differs unavailable src/deep/lib.rs run.sh
+tool rust absent unavailable src/deep/lib.rs run.sh
+tool rust matches unavailable src/deep/lib.rs a.rs/notes.md
+tool rust differs unavailable src/deep/lib.rs a.rs/notes.md
+tool rust absent unavailable src/deep/lib.rs a.rs/notes.md
+tool rust matches unavailable .rs a.rs
+tool rust differs unavailable .rs a.rs
+tool rust absent unavailable .rs a.rs
+tool rust matches unavailable .rs src/deep/lib.rs
+tool rust differs unavailable .rs src/deep/lib.rs
+tool rust absent unavailable .rs src/deep/lib.rs
+tool rust matches unavailable .rs -x.rs
+tool rust differs unavailable .rs -x.rs
+tool rust absent unavailable .rs -x.rs
+tool rust matches unavailable .rs ü.rs
+tool rust differs unavailable .rs ü.rs
+tool rust absent unavailable .rs ü.rs
+tool rust matches unavailable .rs a.rs.bak
+tool rust differs unavailable .rs a.rs.bak
+tool rust absent unavailable .rs a.rs.bak
+tool rust matches unavailable .rs a.RS
+tool rust differs unavailable .rs a.RS
+tool rust absent unavailable .rs a.RS
+tool rust matches unavailable .rs rs
+tool rust differs unavailable .rs rs
+tool rust absent unavailable .rs rs
+tool rust matches unavailable .rs a.r
+tool rust differs unavailable .rs a.r
+tool rust absent unavailable .rs a.r
+tool rust matches unavailable .rs Cargo.toml
+tool rust differs unavailable .rs Cargo.toml
+tool rust absent unavailable .rs Cargo.toml
+tool rust matches unavailable .rs run.sh
+tool rust differs unavailable .rs run.sh
+tool rust absent unavailable .rs run.sh
+tool rust matches unavailable .rs a.rs/notes.md
+tool rust differs unavailable .rs a.rs/notes.md
+tool rust absent unavailable .rs a.rs/notes.md
+tool rust matches unavailable -x.rs a.rs
+tool rust differs unavailable -x.rs a.rs
+tool rust absent unavailable -x.rs a.rs
+tool rust matches unavailable -x.rs src/deep/lib.rs
+tool rust differs unavailable -x.rs src/deep/lib.rs
+tool rust absent unavailable -x.rs src/deep/lib.rs
+tool rust matches unavailable -x.rs .rs
+tool rust differs unavailable -x.rs .rs
+tool rust absent unavailable -x.rs .rs
+tool rust matches unavailable -x.rs ü.rs
+tool rust differs unavailable -x.rs ü.rs
+tool rust absent unavailable -x.rs ü.rs
+tool rust matches unavailable -x.rs a.rs.bak
+tool rust differs unavailable -x.rs a.rs.bak
+tool rust absent unavailable -x.rs a.rs.bak
+tool rust matches unavailable -x.rs a.RS
+tool rust differs unavailable -x.rs a.RS
+tool rust absent unavailable -x.rs a.RS
+tool rust matches unavailable -x.rs rs
+tool rust differs unavailable -x.rs rs
+tool rust absent unavailable -x.rs rs
+tool rust matches unavailable -x.rs a.r
+tool rust differs unavailable -x.rs a.r
+tool rust absent unavailable -x.rs a.r
+tool rust matches unavailable -x.rs Cargo.toml
+tool rust differs unavailable -x.rs Cargo.toml
+tool rust absent unavailable -x.rs Cargo.toml
+tool rust matches unavailable -x.rs run.sh
+tool rust differs unavailable -x.rs run.sh
+tool rust absent unavailable -x.rs run.sh
+tool rust matches unavailable -x.rs a.rs/notes.md
+tool rust differs unavailable -x.rs a.rs/notes.md
+tool rust absent unavailable -x.rs a.rs/notes.md
+tool rust matches unavailable ü.rs a.rs
+tool rust differs unavailable ü.rs a.rs
+tool rust absent unavailable ü.rs a.rs
+tool rust matches unavailable ü.rs src/deep/lib.rs
+tool rust differs unavailable ü.rs src/deep/lib.rs
+tool rust absent unavailable ü.rs src/deep/lib.rs
+tool rust matches unavailable ü.rs .rs
+tool rust differs unavailable ü.rs .rs
+tool rust absent unavailable ü.rs .rs
+tool rust matches unavailable ü.rs -x.rs
+tool rust differs unavailable ü.rs -x.rs
+tool rust absent unavailable ü.rs -x.rs
+tool rust matches unavailable ü.rs a.rs.bak
+tool rust differs unavailable ü.rs a.rs.bak
+tool rust absent unavailable ü.rs a.rs.bak
+tool rust matches unavailable ü.rs a.RS
+tool rust differs unavailable ü.rs a.RS
+tool rust absent unavailable ü.rs a.RS
+tool rust matches unavailable ü.rs rs
+tool rust differs unavailable ü.rs rs
+tool rust absent unavailable ü.rs rs
+tool rust matches unavailable ü.rs a.r
+tool rust differs unavailable ü.rs a.r
+tool rust absent unavailable ü.rs a.r
+tool rust matches unavailable ü.rs Cargo.toml
+tool rust differs unavailable ü.rs Cargo.toml
+tool rust absent unavailable ü.rs Cargo.toml
+tool rust matches unavailable ü.rs run.sh
+tool rust differs unavailable ü.rs run.sh
+tool rust absent unavailable ü.rs run.sh
+tool rust matches unavailable ü.rs a.rs/notes.md
+tool rust differs unavailable ü.rs a.rs/notes.md
+tool rust absent unavailable ü.rs a.rs/notes.md
+tool rust matches unavailable a.rs.bak a.rs
+tool rust differs unavailable a.rs.bak a.rs
+tool rust absent unavailable a.rs.bak a.rs
+tool rust matches unavailable a.rs.bak src/deep/lib.rs
+tool rust differs unavailable a.rs.bak src/deep/lib.rs
+tool rust absent unavailable a.rs.bak src/deep/lib.rs
+tool rust matches unavailable a.rs.bak .rs
+tool rust differs unavailable a.rs.bak .rs
+tool rust absent unavailable a.rs.bak .rs
+tool rust matches unavailable a.rs.bak -x.rs
+tool rust differs unavailable a.rs.bak -x.rs
+tool rust absent unavailable a.rs.bak -x.rs
+tool rust matches unavailable a.rs.bak ü.rs
+tool rust differs unavailable a.rs.bak ü.rs
+tool rust absent unavailable a.rs.bak ü.rs
+tool rust matches unavailable a.rs.bak a.RS
+tool rust differs unavailable a.rs.bak a.RS
+tool rust absent unavailable a.rs.bak a.RS
+tool rust matches unavailable a.rs.bak rs
+tool rust differs unavailable a.rs.bak rs
+tool rust absent unavailable a.rs.bak rs
+tool rust matches unavailable a.rs.bak a.r
+tool rust differs unavailable a.rs.bak a.r
+tool rust absent unavailable a.rs.bak a.r
+tool rust matches unavailable a.rs.bak Cargo.toml
+tool rust differs unavailable a.rs.bak Cargo.toml
+tool rust absent unavailable a.rs.bak Cargo.toml
+tool rust matches unavailable a.rs.bak run.sh
+tool rust differs unavailable a.rs.bak run.sh
+tool rust absent unavailable a.rs.bak run.sh
+tool rust matches unavailable a.rs.bak a.rs/notes.md
+tool rust differs unavailable a.rs.bak a.rs/notes.md
+tool rust absent unavailable a.rs.bak a.rs/notes.md
+tool rust matches unavailable a.RS a.rs
+tool rust differs unavailable a.RS a.rs
+tool rust absent unavailable a.RS a.rs
+tool rust matches unavailable a.RS src/deep/lib.rs
+tool rust differs unavailable a.RS src/deep/lib.rs
+tool rust absent unavailable a.RS src/deep/lib.rs
+tool rust matches unavailable a.RS .rs
+tool rust differs unavailable a.RS .rs
+tool rust absent unavailable a.RS .rs
+tool rust matches unavailable a.RS -x.rs
+tool rust differs unavailable a.RS -x.rs
+tool rust absent unavailable a.RS -x.rs
+tool rust matches unavailable a.RS ü.rs
+tool rust differs unavailable a.RS ü.rs
+tool rust absent unavailable a.RS ü.rs
+tool rust matches unavailable a.RS a.rs.bak
+tool rust differs unavailable a.RS a.rs.bak
+tool rust absent unavailable a.RS a.rs.bak
+tool rust matches unavailable a.RS rs
+tool rust differs unavailable a.RS rs
+tool rust absent unavailable a.RS rs
+tool rust matches unavailable a.RS a.r
+tool rust differs unavailable a.RS a.r
+tool rust absent unavailable a.RS a.r
+tool rust matches unavailable a.RS Cargo.toml
+tool rust differs unavailable a.RS Cargo.toml
+tool rust absent unavailable a.RS Cargo.toml
+tool rust matches unavailable a.RS run.sh
+tool rust differs unavailable a.RS run.sh
+tool rust absent unavailable a.RS run.sh
+tool rust matches unavailable a.RS a.rs/notes.md
+tool rust differs unavailable a.RS a.rs/notes.md
+tool rust absent unavailable a.RS a.rs/notes.md
+tool rust matches unavailable rs a.rs
+tool rust differs unavailable rs a.rs
+tool rust absent unavailable rs a.rs
+tool rust matches unavailable rs src/deep/lib.rs
+tool rust differs unavailable rs src/deep/lib.rs
+tool rust absent unavailable rs src/deep/lib.rs
+tool rust matches unavailable rs .rs
+tool rust differs unavailable rs .rs
+tool rust absent unavailable rs .rs
+tool rust matches unavailable rs -x.rs
+tool rust differs unavailable rs -x.rs
+tool rust absent unavailable rs -x.rs
+tool rust matches unavailable rs ü.rs
+tool rust differs unavailable rs ü.rs
+tool rust absent unavailable rs ü.rs
+tool rust matches unavailable rs a.rs.bak
+tool rust differs unavailable rs a.rs.bak
+tool rust absent unavailable rs a.rs.bak
+tool rust matches unavailable rs a.RS
+tool rust differs unavailable rs a.RS
+tool rust absent unavailable rs a.RS
+tool rust matches unavailable rs a.r
+tool rust differs unavailable rs a.r
+tool rust absent unavailable rs a.r
+tool rust matches unavailable rs Cargo.toml
+tool rust differs unavailable rs Cargo.toml
+tool rust absent unavailable rs Cargo.toml
+tool rust matches unavailable rs run.sh
+tool rust differs unavailable rs run.sh
+tool rust absent unavailable rs run.sh
+tool rust matches unavailable rs a.rs/notes.md
+tool rust differs unavailable rs a.rs/notes.md
+tool rust absent unavailable rs a.rs/notes.md
+tool rust matches unavailable a.r a.rs
+tool rust differs unavailable a.r a.rs
+tool rust absent unavailable a.r a.rs
+tool rust matches unavailable a.r src/deep/lib.rs
+tool rust differs unavailable a.r src/deep/lib.rs
+tool rust absent unavailable a.r src/deep/lib.rs
+tool rust matches unavailable a.r .rs
+tool rust differs unavailable a.r .rs
+tool rust absent unavailable a.r .rs
+tool rust matches unavailable a.r -x.rs
+tool rust differs unavailable a.r -x.rs
+tool rust absent unavailable a.r -x.rs
+tool rust matches unavailable a.r ü.rs
+tool rust differs unavailable a.r ü.rs
+tool rust absent unavailable a.r ü.rs
+tool rust matches unavailable a.r a.rs.bak
+tool rust differs unavailable a.r a.rs.bak
+tool rust absent unavailable a.r a.rs.bak
+tool rust matches unavailable a.r a.RS
+tool rust differs unavailable a.r a.RS
+tool rust absent unavailable a.r a.RS
+tool rust matches unavailable a.r rs
+tool rust differs unavailable a.r rs
+tool rust absent unavailable a.r rs
+tool rust matches unavailable a.r Cargo.toml
+tool rust differs unavailable a.r Cargo.toml
+tool rust absent unavailable a.r Cargo.toml
+tool rust matches unavailable a.r run.sh
+tool rust differs unavailable a.r run.sh
+tool rust absent unavailable a.r run.sh
+tool rust matches unavailable a.r a.rs/notes.md
+tool rust differs unavailable a.r a.rs/notes.md
+tool rust absent unavailable a.r a.rs/notes.md
+tool rust matches unavailable Cargo.toml a.rs
+tool rust differs unavailable Cargo.toml a.rs
+tool rust absent unavailable Cargo.toml a.rs
+tool rust matches unavailable Cargo.toml src/deep/lib.rs
+tool rust differs unavailable Cargo.toml src/deep/lib.rs
+tool rust absent unavailable Cargo.toml src/deep/lib.rs
+tool rust matches unavailable Cargo.toml .rs
+tool rust differs unavailable Cargo.toml .rs
+tool rust absent unavailable Cargo.toml .rs
+tool rust matches unavailable Cargo.toml -x.rs
+tool rust differs unavailable Cargo.toml -x.rs
+tool rust absent unavailable Cargo.toml -x.rs
+tool rust matches unavailable Cargo.toml ü.rs
+tool rust differs unavailable Cargo.toml ü.rs
+tool rust absent unavailable Cargo.toml ü.rs
+tool rust matches unavailable Cargo.toml a.rs.bak
+tool rust differs unavailable Cargo.toml a.rs.bak
+tool rust absent unavailable Cargo.toml a.rs.bak
+tool rust matches unavailable Cargo.toml a.RS
+tool rust differs unavailable Cargo.toml a.RS
+tool rust absent unavailable Cargo.toml a.RS
+tool rust matches unavailable Cargo.toml rs
+tool rust differs unavailable Cargo.toml rs
+tool rust absent unavailable Cargo.toml rs
+tool rust matches unavailable Cargo.toml a.r
+tool rust differs unavailable Cargo.toml a.r
+tool rust absent unavailable Cargo.toml a.r
+tool rust matches unavailable Cargo.toml run.sh
+tool rust differs unavailable Cargo.toml run.sh
+tool rust absent unavailable Cargo.toml run.sh
+tool rust matches unavailable Cargo.toml a.rs/notes.md
+tool rust differs unavailable Cargo.toml a.rs/notes.md
+tool rust absent unavailable Cargo.toml a.rs/notes.md
+tool rust matches unavailable run.sh a.rs
+tool rust differs unavailable run.sh a.rs
+tool rust absent unavailable run.sh a.rs
+tool rust matches unavailable run.sh src/deep/lib.rs
+tool rust differs unavailable run.sh src/deep/lib.rs
+tool rust absent unavailable run.sh src/deep/lib.rs
+tool rust matches unavailable run.sh .rs
+tool rust differs unavailable run.sh .rs
+tool rust absent unavailable run.sh .rs
+tool rust matches unavailable run.sh -x.rs
+tool rust differs unavailable run.sh -x.rs
+tool rust absent unavailable run.sh -x.rs
+tool rust matches unavailable run.sh ü.rs
+tool rust differs unavailable run.sh ü.rs
+tool rust absent unavailable run.sh ü.rs
+tool rust matches unavailable run.sh a.rs.bak
+tool rust differs unavailable run.sh a.rs.bak
+tool rust absent unavailable run.sh a.rs.bak
+tool rust matches unavailable run.sh a.RS
+tool rust differs unavailable run.sh a.RS
+tool rust absent unavailable run.sh a.RS
+tool rust matches unavailable run.sh rs
+tool rust differs unavailable run.sh rs
+tool rust absent unavailable run.sh rs
+tool rust matches unavailable run.sh a.r
+tool rust differs unavailable run.sh a.r
+tool rust absent unavailable run.sh a.r
+tool rust matches unavailable run.sh Cargo.toml
+tool rust differs unavailable run.sh Cargo.toml
+tool rust absent unavailable run.sh Cargo.toml
+tool rust matches unavailable run.sh a.rs/notes.md
+tool rust differs unavailable run.sh a.rs/notes.md
+tool rust absent unavailable run.sh a.rs/notes.md
+tool rust matches unavailable a.rs/notes.md a.rs
+tool rust differs unavailable a.rs/notes.md a.rs
+tool rust absent unavailable a.rs/notes.md a.rs
+tool rust matches unavailable a.rs/notes.md src/deep/lib.rs
+tool rust differs unavailable a.rs/notes.md src/deep/lib.rs
+tool rust absent unavailable a.rs/notes.md src/deep/lib.rs
+tool rust matches unavailable a.rs/notes.md .rs
+tool rust differs unavailable a.rs/notes.md .rs
+tool rust absent unavailable a.rs/notes.md .rs
+tool rust matches unavailable a.rs/notes.md -x.rs
+tool rust differs unavailable a.rs/notes.md -x.rs
+tool rust absent unavailable a.rs/notes.md -x.rs
+tool rust matches unavailable a.rs/notes.md ü.rs
+tool rust differs unavailable a.rs/notes.md ü.rs
+tool rust absent unavailable a.rs/notes.md ü.rs
+tool rust matches unavailable a.rs/notes.md a.rs.bak
+tool rust differs unavailable a.rs/notes.md a.rs.bak
+tool rust absent unavailable a.rs/notes.md a.rs.bak
+tool rust matches unavailable a.rs/notes.md a.RS
+tool rust differs unavailable a.rs/notes.md a.RS
+tool rust absent unavailable a.rs/notes.md a.RS
+tool rust matches unavailable a.rs/notes.md rs
+tool rust differs unavailable a.rs/notes.md rs
+tool rust absent unavailable a.rs/notes.md rs
+tool rust matches unavailable a.rs/notes.md a.r
+tool rust differs unavailable a.rs/notes.md a.r
+tool rust absent unavailable a.rs/notes.md a.r
+tool rust matches unavailable a.rs/notes.md Cargo.toml
+tool rust differs unavailable a.rs/notes.md Cargo.toml
+tool rust absent unavailable a.rs/notes.md Cargo.toml
+tool rust matches unavailable a.rs/notes.md run.sh
+tool rust differs unavailable a.rs/notes.md run.sh
+tool rust absent unavailable a.rs/notes.md run.sh
+lint rust matches - - -
+lint rust matches - - - a.rs
+lint rust matches - - - notes.md
+lint rust matches - - - notes.md a.rs
+lint rust matches k:a.rs:x - -
+lint rust matches k:a.rs:x - - a.rs
+lint rust matches k:a.rs:x - - notes.md
+lint rust matches k:a.rs:x - - notes.md a.rs
+lint rust matches - k:a.rs:x -
+lint rust matches - k:a.rs:x - a.rs
+lint rust matches - k:a.rs:x - notes.md
+lint rust matches - k:a.rs:x - notes.md a.rs
+lint rust matches k:a.rs:x k:a.rs:x k:a.rs:x
+lint rust matches k:a.rs:x k:a.rs:x k:a.rs:x a.rs
+lint rust matches k:a.rs:x k:a.rs:x k:a.rs:x notes.md
+lint rust matches k:a.rs:x k:a.rs:x k:a.rs:x notes.md a.rs
+lint rust matches ? - -
+lint rust matches ? - - a.rs
+lint rust matches ? - - notes.md
+lint rust matches ? - - notes.md a.rs
+lint rust matches - - ?
+lint rust matches - - ? a.rs
+lint rust matches - - ? notes.md
+lint rust matches - - ? notes.md a.rs
+lint rust differs - - -
+lint rust differs - - - a.rs
+lint rust differs - - - notes.md
+lint rust differs - - - notes.md a.rs
+lint rust differs k:a.rs:x - -
+lint rust differs k:a.rs:x - - a.rs
+lint rust differs k:a.rs:x - - notes.md
+lint rust differs k:a.rs:x - - notes.md a.rs
+lint rust differs - k:a.rs:x -
+lint rust differs - k:a.rs:x - a.rs
+lint rust differs - k:a.rs:x - notes.md
+lint rust differs - k:a.rs:x - notes.md a.rs
+lint rust differs k:a.rs:x k:a.rs:x k:a.rs:x
+lint rust differs k:a.rs:x k:a.rs:x k:a.rs:x a.rs
+lint rust differs k:a.rs:x k:a.rs:x k:a.rs:x notes.md
+lint rust differs k:a.rs:x k:a.rs:x k:a.rs:x notes.md a.rs
+lint rust differs ? - -
+lint rust differs ? - - a.rs
+lint rust differs ? - - notes.md
+lint rust differs ? - - notes.md a.rs
+lint rust differs - - ?
+lint rust differs - - ? a.rs
+lint rust differs - - ? notes.md
+lint rust differs - - ? notes.md a.rs
+lint rust absent - - -
+lint rust absent - - - a.rs
+lint rust absent - - - notes.md
+lint rust absent - - - notes.md a.rs
+lint rust absent k:a.rs:x - -
+lint rust absent k:a.rs:x - - a.rs
+lint rust absent k:a.rs:x - - notes.md
+lint rust absent k:a.rs:x - - notes.md a.rs
+lint rust absent - k:a.rs:x -
+lint rust absent - k:a.rs:x - a.rs
+lint rust absent - k:a.rs:x - notes.md
+lint rust absent - k:a.rs:x - notes.md a.rs
+lint rust absent k:a.rs:x k:a.rs:x k:a.rs:x
+lint rust absent k:a.rs:x k:a.rs:x k:a.rs:x a.rs
+lint rust absent k:a.rs:x k:a.rs:x k:a.rs:x notes.md
+lint rust absent k:a.rs:x k:a.rs:x k:a.rs:x notes.md a.rs
+lint rust absent ? - -
+lint rust absent ? - - a.rs
+lint rust absent ? - - notes.md
+lint rust absent ? - - notes.md a.rs
+lint rust absent - - ?
+lint rust absent - - ? a.rs
+lint rust absent - - ? notes.md
+lint rust absent - - ? notes.md a.rs
+rule -
+rule pass
+rule fail
+rule does-not-apply
+rule not-run
+rule stated
+rule pass,pass
+rule pass,fail
+rule pass,does-not-apply
+rule pass,not-run
+rule pass,stated
+rule fail,pass
+rule fail,fail
+rule fail,does-not-apply
+rule fail,not-run
+rule fail,stated
+rule does-not-apply,pass
+rule does-not-apply,fail
+rule does-not-apply,does-not-apply
+rule does-not-apply,not-run
+rule does-not-apply,stated
+rule not-run,pass
+rule not-run,fail
+rule not-run,does-not-apply
+rule not-run,not-run
+rule not-run,stated
+rule stated,pass
+rule stated,fail
+rule stated,does-not-apply
+rule stated,not-run
+rule stated,stated
+rule pass,pass,pass
+rule pass,pass,does-not-apply
+rule pass,pass,not-run
+rule pass,pass,fail
+rule pass,does-not-apply,pass
+rule pass,does-not-apply,does-not-apply
+rule pass,does-not-apply,not-run
+rule pass,does-not-apply,fail
+rule pass,not-run,pass
+rule pass,not-run,does-not-apply
+rule pass,not-run,not-run
+rule pass,not-run,fail
+rule pass,fail,pass
+rule pass,fail,does-not-apply
+rule pass,fail,not-run
+rule pass,fail,fail
+rule does-not-apply,pass,pass
+rule does-not-apply,pass,does-not-apply
+rule does-not-apply,pass,not-run
+rule does-not-apply,pass,fail
+rule does-not-apply,does-not-apply,pass
+rule does-not-apply,does-not-apply,does-not-apply
+rule does-not-apply,does-not-apply,not-run
+rule does-not-apply,does-not-apply,fail
+rule does-not-apply,not-run,pass
+rule does-not-apply,not-run,does-not-apply
+rule does-not-apply,not-run,not-run
+rule does-not-apply,not-run,fail
+rule does-not-apply,fail,pass
+rule does-not-apply,fail,does-not-apply
+rule does-not-apply,fail,not-run
+rule does-not-apply,fail,fail
+rule not-run,pass,pass
+rule not-run,pass,does-not-apply
+rule not-run,pass,not-run
+rule not-run,pass,fail
+rule not-run,does-not-apply,pass
+rule not-run,does-not-apply,does-not-apply
+rule not-run,does-not-apply,not-run
+rule not-run,does-not-apply,fail
+rule not-run,not-run,pass
+rule not-run,not-run,does-not-apply
+rule not-run,not-run,not-run
+rule not-run,not-run,fail
+rule not-run,fail,pass
+rule not-run,fail,does-not-apply
+rule not-run,fail,not-run
+rule not-run,fail,fail
+rule fail,pass,pass
+rule fail,pass,does-not-apply
+rule fail,pass,not-run
+rule fail,pass,fail
+rule fail,does-not-apply,pass
+rule fail,does-not-apply,does-not-apply
+rule fail,does-not-apply,not-run
+rule fail,does-not-apply,fail
+rule fail,not-run,pass
+rule fail,not-run,does-not-apply
+rule fail,not-run,not-run
+rule fail,not-run,fail
+rule fail,fail,pass
+rule fail,fail,does-not-apply
+rule fail,fail,not-run
+rule fail,fail,fail
+tool shell matches not-started a.sh
+tool shell matches clean a.sh
+tool shell matches findings a.sh
+tool shell matches unavailable a.sh
+tool shell differs not-started a.sh
+tool shell differs clean a.sh
+tool shell differs findings a.sh
+tool shell differs unavailable a.sh
+tool shell absent not-started a.sh
+tool shell absent clean a.sh
+tool shell absent findings a.sh
+tool shell absent unavailable a.sh
+tool shell matches clean notes.md a.sh
+tool shell matches findings notes.md a.sh
+tool shell differs clean notes.md a.sh
+tool shell differs findings notes.md a.sh
+tool rust matches clean a.sh
+tool rust matches clean a.sh b.rs
+lint shell matches - - - a.sh
+lint shell matches ? - - a.sh
+tool shell matches not-started a.bash
+tool shell matches clean a.bash
+tool shell matches findings a.bash
+tool shell matches unavailable a.bash
+tool shell differs not-started a.bash
+tool shell differs clean a.bash
+tool shell differs findings a.bash
+tool shell differs unavailable a.bash
+tool shell absent not-started a.bash
+tool shell absent clean a.bash
+tool shell absent findings a.bash
+tool shell absent unavailable a.bash
+tool shell matches clean notes.md a.bash
+tool shell matches findings notes.md a.bash
+tool shell differs clean notes.md a.bash
+tool shell differs findings notes.md a.bash
+tool rust matches clean a.bash
+tool rust matches clean a.bash b.rs
+lint shell matches - - - a.bash
+lint shell matches ? - - a.bash
+tool shell matches not-started a.bats
+tool shell matches clean a.bats
+tool shell matches findings a.bats
+tool shell matches unavailable a.bats
+tool shell differs not-started a.bats
+tool shell differs clean a.bats
+tool shell differs findings a.bats
+tool shell differs unavailable a.bats
+tool shell absent not-started a.bats
+tool shell absent clean a.bats
+tool shell absent findings a.bats
+tool shell absent unavailable a.bats
+tool shell matches clean notes.md a.bats
+tool shell matches findings notes.md a.bats
+tool shell differs clean notes.md a.bats
+tool shell differs findings notes.md a.bats
+tool rust matches clean a.bats
+tool rust matches clean a.bats b.rs
+lint shell matches - - - a.bats
+lint shell matches ? - - a.bats
+tool shell matches not-started a.ksh
+tool shell matches clean a.ksh
+tool shell matches findings a.ksh
+tool shell matches unavailable a.ksh
+tool shell differs not-started a.ksh
+tool shell differs clean a.ksh
+tool shell differs findings a.ksh
+tool shell differs unavailable a.ksh
+tool shell absent not-started a.ksh
+tool shell absent clean a.ksh
+tool shell absent findings a.ksh
+tool shell absent unavailable a.ksh
+tool shell matches clean notes.md a.ksh
+tool shell matches findings notes.md a.ksh
+tool shell differs clean notes.md a.ksh
+tool shell differs findings notes.md a.ksh
+tool rust matches clean a.ksh
+tool rust matches clean a.ksh b.rs
+lint shell matches - - - a.ksh
+lint shell matches ? - - a.ksh
+tool shell matches not-started src/deep/run.sh
+tool shell matches clean src/deep/run.sh
+tool shell matches findings src/deep/run.sh
+tool shell matches unavailable src/deep/run.sh
+tool shell differs not-started src/deep/run.sh
+tool shell differs clean src/deep/run.sh
+tool shell differs findings src/deep/run.sh
+tool shell differs unavailable src/deep/run.sh
+tool shell absent not-started src/deep/run.sh
+tool shell absent clean src/deep/run.sh
+tool shell absent findings src/deep/run.sh
+tool shell absent unavailable src/deep/run.sh
+tool shell matches clean notes.md src/deep/run.sh
+tool shell matches findings notes.md src/deep/run.sh
+tool shell differs clean notes.md src/deep/run.sh
+tool shell differs findings notes.md src/deep/run.sh
+tool rust matches clean src/deep/run.sh
+tool rust matches clean src/deep/run.sh b.rs
+lint shell matches - - - src/deep/run.sh
+lint shell matches ? - - src/deep/run.sh
+tool shell matches not-started .sh
+tool shell matches clean .sh
+tool shell matches findings .sh
+tool shell matches unavailable .sh
+tool shell differs not-started .sh
+tool shell differs clean .sh
+tool shell differs findings .sh
+tool shell differs unavailable .sh
+tool shell absent not-started .sh
+tool shell absent clean .sh
+tool shell absent findings .sh
+tool shell absent unavailable .sh
+tool shell matches clean notes.md .sh
+tool shell matches findings notes.md .sh
+tool shell differs clean notes.md .sh
+tool shell differs findings notes.md .sh
+tool rust matches clean .sh
+tool rust matches clean .sh b.rs
+lint shell matches - - - .sh
+lint shell matches ? - - .sh
+tool shell matches not-started a.sh@python
+tool shell matches clean a.sh@python
+tool shell matches findings a.sh@python
+tool shell matches unavailable a.sh@python
+tool shell differs not-started a.sh@python
+tool shell differs clean a.sh@python
+tool shell differs findings a.sh@python
+tool shell differs unavailable a.sh@python
+tool shell absent not-started a.sh@python
+tool shell absent clean a.sh@python
+tool shell absent findings a.sh@python
+tool shell absent unavailable a.sh@python
+tool shell matches clean notes.md a.sh@python
+tool shell matches findings notes.md a.sh@python
+tool shell differs clean notes.md a.sh@python
+tool shell differs findings notes.md a.sh@python
+tool rust matches clean a.sh@python
+tool rust matches clean a.sh@python b.rs
+lint shell matches - - - a.sh@python
+lint shell matches ? - - a.sh@python
+tool shell matches not-started a@sh
+tool shell matches clean a@sh
+tool shell matches findings a@sh
+tool shell matches unavailable a@sh
+tool shell differs not-started a@sh
+tool shell differs clean a@sh
+tool shell differs findings a@sh
+tool shell differs unavailable a@sh
+tool shell absent not-started a@sh
+tool shell absent clean a@sh
+tool shell absent findings a@sh
+tool shell absent unavailable a@sh
+tool shell matches clean notes.md a@sh
+tool shell matches findings notes.md a@sh
+tool shell differs clean notes.md a@sh
+tool shell differs findings notes.md a@sh
+tool rust matches clean a@sh
+tool rust matches clean a@sh b.rs
+lint shell matches - - - a@sh
+lint shell matches ? - - a@sh
+tool shell matches not-started a@ash
+tool shell matches clean a@ash
+tool shell matches findings a@ash
+tool shell matches unavailable a@ash
+tool shell differs not-started a@ash
+tool shell differs clean a@ash
+tool shell differs findings a@ash
+tool shell differs unavailable a@ash
+tool shell absent not-started a@ash
+tool shell absent clean a@ash
+tool shell absent findings a@ash
+tool shell absent unavailable a@ash
+tool shell matches clean notes.md a@ash
+tool shell matches findings notes.md a@ash
+tool shell differs clean notes.md a@ash
+tool shell differs findings notes.md a@ash
+tool rust matches clean a@ash
+tool rust matches clean a@ash b.rs
+lint shell matches - - - a@ash
+lint shell matches ? - - a@ash
+tool shell matches not-started a@bash
+tool shell matches clean a@bash
+tool shell matches findings a@bash
+tool shell matches unavailable a@bash
+tool shell differs not-started a@bash
+tool shell differs clean a@bash
+tool shell differs findings a@bash
+tool shell differs unavailable a@bash
+tool shell absent not-started a@bash
+tool shell absent clean a@bash
+tool shell absent findings a@bash
+tool shell absent unavailable a@bash
+tool shell matches clean notes.md a@bash
+tool shell matches findings notes.md a@bash
+tool shell differs clean notes.md a@bash
+tool shell differs findings notes.md a@bash
+tool rust matches clean a@bash
+tool rust matches clean a@bash b.rs
+lint shell matches - - - a@bash
+lint shell matches ? - - a@bash
+tool shell matches not-started a@bats
+tool shell matches clean a@bats
+tool shell matches findings a@bats
+tool shell matches unavailable a@bats
+tool shell differs not-started a@bats
+tool shell differs clean a@bats
+tool shell differs findings a@bats
+tool shell differs unavailable a@bats
+tool shell absent not-started a@bats
+tool shell absent clean a@bats
+tool shell absent findings a@bats
+tool shell absent unavailable a@bats
+tool shell matches clean notes.md a@bats
+tool shell matches findings notes.md a@bats
+tool shell differs clean notes.md a@bats
+tool shell differs findings notes.md a@bats
+tool rust matches clean a@bats
+tool rust matches clean a@bats b.rs
+lint shell matches - - - a@bats
+lint shell matches ? - - a@bats
+tool shell matches not-started a@dash
+tool shell matches clean a@dash
+tool shell matches findings a@dash
+tool shell matches unavailable a@dash
+tool shell differs not-started a@dash
+tool shell differs clean a@dash
+tool shell differs findings a@dash
+tool shell differs unavailable a@dash
+tool shell absent not-started a@dash
+tool shell absent clean a@dash
+tool shell absent findings a@dash
+tool shell absent unavailable a@dash
+tool shell matches clean notes.md a@dash
+tool shell matches findings notes.md a@dash
+tool shell differs clean notes.md a@dash
+tool shell differs findings notes.md a@dash
+tool rust matches clean a@dash
+tool rust matches clean a@dash b.rs
+lint shell matches - - - a@dash
+lint shell matches ? - - a@dash
+tool shell matches not-started a@ksh
+tool shell matches clean a@ksh
+tool shell matches findings a@ksh
+tool shell matches unavailable a@ksh
+tool shell differs not-started a@ksh
+tool shell differs clean a@ksh
+tool shell differs findings a@ksh
+tool shell differs unavailable a@ksh
+tool shell absent not-started a@ksh
+tool shell absent clean a@ksh
+tool shell absent findings a@ksh
+tool shell absent unavailable a@ksh
+tool shell matches clean notes.md a@ksh
+tool shell matches findings notes.md a@ksh
+tool shell differs clean notes.md a@ksh
+tool shell differs findings notes.md a@ksh
+tool rust matches clean a@ksh
+tool rust matches clean a@ksh b.rs
+lint shell matches - - - a@ksh
+lint shell matches ? - - a@ksh
+tool shell matches not-started a.py@bash
+tool shell matches clean a.py@bash
+tool shell matches findings a.py@bash
+tool shell matches unavailable a.py@bash
+tool shell differs not-started a.py@bash
+tool shell differs clean a.py@bash
+tool shell differs findings a.py@bash
+tool shell differs unavailable a.py@bash
+tool shell absent not-started a.py@bash
+tool shell absent clean a.py@bash
+tool shell absent findings a.py@bash
+tool shell absent unavailable a.py@bash
+tool shell matches clean notes.md a.py@bash
+tool shell matches findings notes.md a.py@bash
+tool shell differs clean notes.md a.py@bash
+tool shell differs findings notes.md a.py@bash
+tool rust matches clean a.py@bash
+tool rust matches clean a.py@bash b.rs
+lint shell matches - - - a.py@bash
+lint shell matches ? - - a.py@bash
+tool shell matches not-started a.rs@sh
+tool shell matches clean a.rs@sh
+tool shell matches findings a.rs@sh
+tool shell matches unavailable a.rs@sh
+tool shell differs not-started a.rs@sh
+tool shell differs clean a.rs@sh
+tool shell differs findings a.rs@sh
+tool shell differs unavailable a.rs@sh
+tool shell absent not-started a.rs@sh
+tool shell absent clean a.rs@sh
+tool shell absent findings a.rs@sh
+tool shell absent unavailable a.rs@sh
+tool shell matches clean notes.md a.rs@sh
+tool shell matches findings notes.md a.rs@sh
+tool shell differs clean notes.md a.rs@sh
+tool shell differs findings notes.md a.rs@sh
+tool rust matches clean a.rs@sh
+tool rust matches clean a.rs@sh b.rs
+lint shell matches - - - a.rs@sh
+lint shell matches ? - - a.rs@sh
+tool shell matches not-started a
+tool shell matches clean a
+tool shell matches findings a
+tool shell matches unavailable a
+tool shell differs not-started a
+tool shell differs clean a
+tool shell differs findings a
+tool shell differs unavailable a
+tool shell absent not-started a
+tool shell absent clean a
+tool shell absent findings a
+tool shell absent unavailable a
+tool shell matches clean notes.md a
+tool shell matches findings notes.md a
+tool shell differs clean notes.md a
+tool shell differs findings notes.md a
+tool rust matches clean a
+tool rust matches clean a b.rs
+lint shell matches - - - a
+lint shell matches ? - - a
+tool shell matches not-started a.fish
+tool shell matches clean a.fish
+tool shell matches findings a.fish
+tool shell matches unavailable a.fish
+tool shell differs not-started a.fish
+tool shell differs clean a.fish
+tool shell differs findings a.fish
+tool shell differs unavailable a.fish
+tool shell absent not-started a.fish
+tool shell absent clean a.fish
+tool shell absent findings a.fish
+tool shell absent unavailable a.fish
+tool shell matches clean notes.md a.fish
+tool shell matches findings notes.md a.fish
+tool shell differs clean notes.md a.fish
+tool shell differs findings notes.md a.fish
+tool rust matches clean a.fish
+tool rust matches clean a.fish b.rs
+lint shell matches - - - a.fish
+lint shell matches ? - - a.fish
+tool shell matches not-started a.zsh
+tool shell matches clean a.zsh
+tool shell matches findings a.zsh
+tool shell matches unavailable a.zsh
+tool shell differs not-started a.zsh
+tool shell differs clean a.zsh
+tool shell differs findings a.zsh
+tool shell differs unavailable a.zsh
+tool shell absent not-started a.zsh
+tool shell absent clean a.zsh
+tool shell absent findings a.zsh
+tool shell absent unavailable a.zsh
+tool shell matches clean notes.md a.zsh
+tool shell matches findings notes.md a.zsh
+tool shell differs clean notes.md a.zsh
+tool shell differs findings notes.md a.zsh
+tool rust matches clean a.zsh
+tool rust matches clean a.zsh b.rs
+lint shell matches - - - a.zsh
+lint shell matches ? - - a.zsh
+tool shell matches not-started a.SH
+tool shell matches clean a.SH
+tool shell matches findings a.SH
+tool shell matches unavailable a.SH
+tool shell differs not-started a.SH
+tool shell differs clean a.SH
+tool shell differs findings a.SH
+tool shell differs unavailable a.SH
+tool shell absent not-started a.SH
+tool shell absent clean a.SH
+tool shell absent findings a.SH
+tool shell absent unavailable a.SH
+tool shell matches clean notes.md a.SH
+tool shell matches findings notes.md a.SH
+tool shell differs clean notes.md a.SH
+tool shell differs findings notes.md a.SH
+tool rust matches clean a.SH
+tool rust matches clean a.SH b.rs
+lint shell matches - - - a.SH
+lint shell matches ? - - a.SH
+tool shell matches not-started a.sh.bak
+tool shell matches clean a.sh.bak
+tool shell matches findings a.sh.bak
+tool shell matches unavailable a.sh.bak
+tool shell differs not-started a.sh.bak
+tool shell differs clean a.sh.bak
+tool shell differs findings a.sh.bak
+tool shell differs unavailable a.sh.bak
+tool shell absent not-started a.sh.bak
+tool shell absent clean a.sh.bak
+tool shell absent findings a.sh.bak
+tool shell absent unavailable a.sh.bak
+tool shell matches clean notes.md a.sh.bak
+tool shell matches findings notes.md a.sh.bak
+tool shell differs clean notes.md a.sh.bak
+tool shell differs findings notes.md a.sh.bak
+tool rust matches clean a.sh.bak
+tool rust matches clean a.sh.bak b.rs
+lint shell matches - - - a.sh.bak
+lint shell matches ? - - a.sh.bak
+tool shell matches not-started sh
+tool shell matches clean sh
+tool shell matches findings sh
+tool shell matches unavailable sh
+tool shell differs not-started sh
+tool shell differs clean sh
+tool shell differs findings sh
+tool shell differs unavailable sh
+tool shell absent not-started sh
+tool shell absent clean sh
+tool shell absent findings sh
+tool shell absent unavailable sh
+tool shell matches clean notes.md sh
+tool shell matches findings notes.md sh
+tool shell differs clean notes.md sh
+tool shell differs findings notes.md sh
+tool rust matches clean sh
+tool rust matches clean sh b.rs
+lint shell matches - - - sh
+lint shell matches ? - - sh
+tool shell matches not-started a.bash/notes.md
+tool shell matches clean a.bash/notes.md
+tool shell matches findings a.bash/notes.md
+tool shell matches unavailable a.bash/notes.md
+tool shell differs not-started a.bash/notes.md
+tool shell differs clean a.bash/notes.md
+tool shell differs findings a.bash/notes.md
+tool shell differs unavailable a.bash/notes.md
+tool shell absent not-started a.bash/notes.md
+tool shell absent clean a.bash/notes.md
+tool shell absent findings a.bash/notes.md
+tool shell absent unavailable a.bash/notes.md
+tool shell matches clean notes.md a.bash/notes.md
+tool shell matches findings notes.md a.bash/notes.md
+tool shell differs clean notes.md a.bash/notes.md
+tool shell differs findings notes.md a.bash/notes.md
+tool rust matches clean a.bash/notes.md
+tool rust matches clean a.bash/notes.md b.rs
+lint shell matches - - - a.bash/notes.md
+lint shell matches ? - - a.bash/notes.md
+tool shell matches not-started a@fish
+tool shell matches clean a@fish
+tool shell matches findings a@fish
+tool shell matches unavailable a@fish
+tool shell differs not-started a@fish
+tool shell differs clean a@fish
+tool shell differs findings a@fish
+tool shell differs unavailable a@fish
+tool shell absent not-started a@fish
+tool shell absent clean a@fish
+tool shell absent findings a@fish
+tool shell absent unavailable a@fish
+tool shell matches clean notes.md a@fish
+tool shell matches findings notes.md a@fish
+tool shell differs clean notes.md a@fish
+tool shell differs findings notes.md a@fish
+tool rust matches clean a@fish
+tool rust matches clean a@fish b.rs
+lint shell matches - - - a@fish
+lint shell matches ? - - a@fish
+tool shell matches not-started a@zsh
+tool shell matches clean a@zsh
+tool shell matches findings a@zsh
+tool shell matches unavailable a@zsh
+tool shell differs not-started a@zsh
+tool shell differs clean a@zsh
+tool shell differs findings a@zsh
+tool shell differs unavailable a@zsh
+tool shell absent not-started a@zsh
+tool shell absent clean a@zsh
+tool shell absent findings a@zsh
+tool shell absent unavailable a@zsh
+tool shell matches clean notes.md a@zsh
+tool shell matches findings notes.md a@zsh
+tool shell differs clean notes.md a@zsh
+tool shell differs findings notes.md a@zsh
+tool rust matches clean a@zsh
+tool rust matches clean a@zsh b.rs
+lint shell matches - - - a@zsh
+lint shell matches ? - - a@zsh
+tool shell matches not-started a@python
+tool shell matches clean a@python
+tool shell matches findings a@python
+tool shell matches unavailable a@python
+tool shell differs not-started a@python
+tool shell differs clean a@python
+tool shell differs findings a@python
+tool shell differs unavailable a@python
+tool shell absent not-started a@python
+tool shell absent clean a@python
+tool shell absent findings a@python
+tool shell absent unavailable a@python
+tool shell matches clean notes.md a@python
+tool shell matches findings notes.md a@python
+tool shell differs clean notes.md a@python
+tool shell differs findings notes.md a@python
+tool rust matches clean a@python
+tool rust matches clean a@python b.rs
+lint shell matches - - - a@python
+lint shell matches ? - - a@python
+tool shell matches not-started a@Bash
+tool shell matches clean a@Bash
+tool shell matches findings a@Bash
+tool shell matches unavailable a@Bash
+tool shell differs not-started a@Bash
+tool shell differs clean a@Bash
+tool shell differs findings a@Bash
+tool shell differs unavailable a@Bash
+tool shell absent not-started a@Bash
+tool shell absent clean a@Bash
+tool shell absent findings a@Bash
+tool shell absent unavailable a@Bash
+tool shell matches clean notes.md a@Bash
+tool shell matches findings notes.md a@Bash
+tool shell differs clean notes.md a@Bash
+tool shell differs findings notes.md a@Bash
+tool rust matches clean a@Bash
+tool rust matches clean a@Bash b.rs
+lint shell matches - - - a@Bash
+lint shell matches ? - - a@Bash
+tool shell matches not-started a@bash5
+tool shell matches clean a@bash5
+tool shell matches findings a@bash5
+tool shell matches unavailable a@bash5
+tool shell differs not-started a@bash5
+tool shell differs clean a@bash5
+tool shell differs findings a@bash5
+tool shell differs unavailable a@bash5
+tool shell absent not-started a@bash5
+tool shell absent clean a@bash5
+tool shell absent findings a@bash5
+tool shell absent unavailable a@bash5
+tool shell matches clean notes.md a@bash5
+tool shell matches findings notes.md a@bash5
+tool shell differs clean notes.md a@bash5
+tool shell differs findings notes.md a@bash5
+tool rust matches clean a@bash5
+tool rust matches clean a@bash5 b.rs
+lint shell matches - - - a@bash5
+lint shell matches ? - - a@bash5
+tool shell matches not-started a@xsh
+tool shell matches clean a@xsh
+tool shell matches findings a@xsh
+tool shell matches unavailable a@xsh
+tool shell differs not-started a@xsh
+tool shell differs clean a@xsh
+tool shell differs findings a@xsh
+tool shell differs unavailable a@xsh
+tool shell absent not-started a@xsh
+tool shell absent clean a@xsh
+tool shell absent findings a@xsh
+tool shell absent unavailable a@xsh
+tool shell matches clean notes.md a@xsh
+tool shell matches findings notes.md a@xsh
+tool shell differs clean notes.md a@xsh
+tool shell differs findings notes.md a@xsh
+tool rust matches clean a@xsh
+tool rust matches clean a@xsh b.rs
+lint shell matches - - - a@xsh
+lint shell matches ? - - a@xsh
+tool shell matches not-started a.rs
+tool shell matches clean a.rs
+tool shell matches findings a.rs
+tool shell matches unavailable a.rs
+tool shell differs not-started a.rs
+tool shell differs clean a.rs
+tool shell differs findings a.rs
+tool shell differs unavailable a.rs
+tool shell absent not-started a.rs
+tool shell absent clean a.rs
+tool shell absent findings a.rs
+tool shell absent unavailable a.rs
+tool shell matches clean notes.md a.rs
+tool shell matches findings notes.md a.rs
+tool shell differs clean notes.md a.rs
+tool shell differs findings notes.md a.rs
+tool rust matches clean a.rs b.rs
+lint shell matches - - - a.rs
+lint shell matches ? - - a.rs
+tool shell matches not-started notes.md
+tool shell matches clean notes.md
+tool shell matches findings notes.md
+tool shell matches unavailable notes.md
+tool shell differs not-started notes.md
+tool shell differs clean notes.md
+tool shell differs findings notes.md
+tool shell differs unavailable notes.md
+tool shell absent not-started notes.md
+tool shell absent clean notes.md
+tool shell absent findings notes.md
+tool shell absent unavailable notes.md
+tool shell matches clean notes.md notes.md
+tool shell matches findings notes.md notes.md
+tool shell differs clean notes.md notes.md
+tool shell differs findings notes.md notes.md
+tool rust matches clean notes.md
+tool rust matches clean notes.md b.rs
+lint shell matches - - - notes.md
+lint shell matches ? - - notes.md
+tool shell matches not-started
+tool shell matches clean
+tool shell matches findings
+tool shell matches unavailable
+tool shell differs not-started
+tool shell differs clean
+tool shell differs findings
+tool shell differs unavailable
+tool shell absent not-started
+tool shell absent clean
+tool shell absent findings
+tool shell absent unavailable

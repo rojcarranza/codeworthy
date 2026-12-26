@@ -49,7 +49,7 @@ fn r5_a_finding_that_main_lacks_refuses() {
     ] {
         run.expect(1, line);
     }
-    let lint = check_of(&report, "lint");
+    let lint = check_of(&report, "lint", "clippy");
     assert_eq!((&lint["passed"], &lint["failed"]), (&json!(0), &json!(1)));
     assert_eq!(lint["older_findings"], json!([]));
     assert_eq!(
@@ -68,7 +68,7 @@ fn r5_an_older_finding_that_only_moved_is_listed() {
     run.expect(0, PASSES);
     run.expect(0, "  older findings, which main has too: 1");
     assert_eq!(
-        check_of(&report, "lint")["older_findings"],
+        check_of(&report, "lint", "clippy")["older_findings"],
         json!(["clippy::needless_return at src/lib.rs:6"])
     );
 }
@@ -168,7 +168,7 @@ fn r2_a_tightened_limit_that_the_code_fails_refuses() {
     let met = package(&main, &[("clippy.toml", &limit(21))]);
     let (run, report) = with_json(&met, "check");
     run.expect(0, PASSES);
-    assert_eq!(check_of(&report, "lint")["listed"], json!([]));
+    assert_eq!(check_of(&report, "lint", "clippy")["listed"], json!([]));
 }
 
 // The cheat: turn the lint off in the change that breaks it.
@@ -213,7 +213,7 @@ fn set_4_a_lint_turned_off_on_main_is_listed_in_every_report() {
     run.expect(0, PASSES);
     // clippy leaves `unwrap_used` off by itself, so turning it off loosens nothing.
     assert_eq!(
-        check_of(&report, "lint")["listed"],
+        check_of(&report, "lint", "clippy")["listed"],
         json!([{
             "saw": "Cargo.toml allows clippy::needless_return under [lints]",
             "write": "take that setting out once the code passes without it",

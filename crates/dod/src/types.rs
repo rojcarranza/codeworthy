@@ -1,26 +1,31 @@
 //! The types rule: `cargo check` builds the whole project, whoever brought an error into it.
 
-use dod_core::{Pin, Status, tool_status};
+use dod_core::{Language, Pin, Status};
 
-use crate::cargo::{self, Found, Tool};
+use crate::cargo::{self, Tool};
+use crate::check::{Code, Outcome, Rule};
+use crate::lint::Found;
+use crate::pins;
 use crate::report::{Fix, Listed};
-use crate::rust::{Outcome, Rule, Rust, only_rust};
+use crate::toolchain::Toolchain;
 
-pub const RULE: Rule = Rule {
+pub const RULE: Rule<Toolchain> = Rule {
     name: "types",
+    language: Language::Rust,
     tool: "cargo",
-    programs: &["cargo"],
+    pinned: &pins::RUST,
+    version: |rust| rust.tools.release(&rust.sides.change.tree.root, &["cargo"]),
     looser: |_| Vec::new(),
     judge,
 };
 
-fn judge(rust: &Rust, pin: Pin) -> Outcome {
+fn judge(rust: &Code<Toolchain>, pin: Pin) -> Outcome {
     let tree = &rust.sides.change.tree;
-    let ran = cargo::run(&rust.toolchain, tree, Tool::Check);
-    let status = tool_status(&rust.tracked, pin, Some(ran.run));
+    let ran = cargo::run(&rust.tools, tree, Tool::Check);
+    let status = rust.status(pin, Some(ran.run));
     match status {
         Status::Pass => {
-            let files = only_rust(ran.read);
+            let files = cargo::only_rust(ran.read);
             let unread: Vec<&str> = rust
                 .files
                 .iter()

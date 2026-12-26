@@ -1,16 +1,22 @@
 mod cargo;
 mod cargo_config;
+mod check;
+mod clippy;
 mod files;
 mod format;
+mod function_lines;
 mod languages;
 mod levels;
 mod lint;
 mod pins;
 mod report;
 mod rule_file;
-mod rust;
 mod rustfmt;
 mod settings;
+mod shell;
+mod shell_settings;
+mod shellcheck;
+mod shfmt;
 mod sides;
 mod standard;
 mod toolchain;
@@ -20,7 +26,11 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use dod_core::exit_code;
+use dod_core::{File, Language, exit_code};
+
+use check::Code;
+use shell::Shell;
+use toolchain::Toolchain;
 
 const USAGE: &str = "usage: dod check|report [--json <file>], or dod block";
 /// The run could not judge, which is neither a pass nor a refusal.
@@ -66,21 +76,17 @@ fn judge(json: Option<&Path>) -> Result<u8, String> {
     let json = json.map(|file| outside(&project.root, file)).transpose()?;
     let tracked = project.tracked()?;
     let main = project.main();
+    let files = languages::read(&project.root, &tracked);
     let (rule_file, stops) = rule_file::check(&project.root, &tracked);
-    let rust_rules = [format::RULE, lint::RULE, types::RULE];
     let mut checks = vec![rule_file];
-    if stops {
-        checks.extend(rust_rules.map(|rule| report::Check::stopped(rule.name, "Rust", rule.tool)));
-    } else {
-        let rust = gather(&project, &tracked, &main)?;
-        checks.extend(rust_rules.map(|rule| rule.check(&tracked, rust.as_ref())));
-    }
-    let results: Vec<_> = checks.iter().map(|check| check.status).collect();
+    checks.extend(code_checks(&project, &tracked, &files, &main, stops)?);
+    let results = report::results(&checks);
+    let results: Vec<_> = results.iter().map(|(_, status)| *status).collect();
     let run = report::Run {
         commit: project.commit(),
         main: main.ok(),
         uncommitted: project.uncommitted()?,
-        lines: languages::lines(&project.root, &tracked),
+        lines: languages::lines(&project.root, &files),
     };
     let report = report::Report::new(run, checks);
     if let Some(file) = json {
@@ -91,22 +97,39 @@ fn judge(json: Option<&Path>) -> Result<u8, String> {
     Ok(exit_code(&results))
 }
 
-/// The two sides of a project with Rust files. One without needs no copy and no tool.
-fn gather(
+/// Every check of the code, those of one rule beside each other. None of them runs when the rule
+/// file `stops` the run.
+fn code_checks(
     project: &files::Project,
     tracked: &[String],
+    files: &[File],
     main: &Result<String, String>,
-) -> Result<Option<rust::Rust>, String> {
-    let files = rust::only_rust(tracked.iter().cloned());
-    if files.is_empty() {
-        return Ok(None);
+    stops: bool,
+) -> Result<Vec<report::Check>, String> {
+    let is_judged = |file: &File| languages::JUDGED.iter().any(|l| l.holds(file));
+    // A project with no such file needs no copy and no tool.
+    let sides = if !stops && files.iter().any(is_judged) {
+        Some(sides::Sides::open(project, tracked, main)?)
+    } else {
+        None
+    };
+    let (mut rust, mut shell) = (None, None);
+    if let Some(sides) = &sides {
+        let root = &project.root;
+        rust = Code::gather(Language::Rust, files, sides, |_| Ok(Toolchain::of(root)))?;
+        shell = Code::gather(Language::Shell, files, sides, |scripts| {
+            Shell::gather(root, sides, scripts)
+        })?;
     }
-    Ok(Some(rust::Rust {
-        tracked: tracked.to_vec(),
-        files,
-        sides: sides::Sides::open(project, tracked, main)?,
-        toolchain: toolchain::Toolchain::of(&project.root),
-    }))
+    let (rust, shell) = (rust.as_ref(), shell.as_ref());
+    Ok(vec![
+        rustfmt::RULE.check(files, rust, stops),
+        shfmt::RULE.check(files, shell, stops),
+        clippy::RULE.check(files, rust, stops),
+        shellcheck::RULE.check(files, shell, stops),
+        function_lines::RULE.check(files, shell, stops),
+        types::RULE.check(files, rust, stops),
+    ])
 }
 
 /// dod writes none of the project's files, so the JSON has to go elsewhere.

@@ -15,7 +15,7 @@ const CLIPPY: [&str; 2] = ["clippy.toml", ".clippy.toml"];
 const RUSTFMT: [&str; 2] = ["rustfmt.toml", ".rustfmt.toml"];
 const MANIFEST: &str = "Cargo.toml";
 /// The standard's limit on a function's lines, and clippy's own default.
-const FUNCTION_LINES: i64 = 100;
+pub const FUNCTION_LINES: i64 = 100;
 /// rustfmt's own default.
 const LINE_WIDTH: i64 = 100;
 
@@ -252,7 +252,7 @@ impl Settings {
     }
 }
 
-fn listed(saw: String) -> Listed {
+pub fn listed(saw: String) -> Listed {
     Listed {
         saw,
         write: "take that setting out once the code passes without it".into(),
@@ -296,7 +296,7 @@ impl Mains {
                 Some(lints) => table.insert("lints".into(), lints.clone()),
                 None => table.remove("lints"),
             };
-            put(root, name, &table.to_string())?;
+            put(root, name, table.to_string())?;
         }
         Ok(())
     }

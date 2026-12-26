@@ -4,10 +4,12 @@ use serde_json::Value;
 
 use crate::common::{Run, Sample, run};
 
-/// The report's entry for the check of one rule.
-pub fn check_of<'a>(report: &'a Value, rule: &str) -> &'a Value {
-    let checks = report["checks"].as_array().unwrap();
-    checks.iter().find(|check| check["rule"] == rule).unwrap()
+/// The report's entry for one tool's check of a rule.
+pub fn check_of<'a>(report: &'a Value, rule: &str, tool: &str) -> &'a Value {
+    let mut checks = report["checks"].as_array().unwrap().iter();
+    checks
+        .find(|check| check["rule"] == rule && check["tool"] == tool)
+        .unwrap()
 }
 
 /// Runs a command and reads back the JSON it wrote outside the sample.

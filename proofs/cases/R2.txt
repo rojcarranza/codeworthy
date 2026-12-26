@@ -1,474 +1,894 @@
-tool matches not-started not-started
-tool matches not-started not-started a.rs
-tool matches not-started not-started notes.md
-tool matches not-started not-started notes.md a.rs
-tool matches not-started clean
-tool matches not-started clean a.rs
-tool matches not-started clean notes.md
-tool matches not-started clean notes.md a.rs
-tool matches not-started findings
-tool matches not-started findings a.rs
-tool matches not-started findings notes.md
-tool matches not-started findings notes.md a.rs
-tool matches not-started unavailable
-tool matches not-started unavailable a.rs
-tool matches not-started unavailable notes.md
-tool matches not-started unavailable notes.md a.rs
-tool matches clean not-started
-tool matches clean not-started a.rs
-tool matches clean not-started notes.md
-tool matches clean not-started notes.md a.rs
-tool matches clean clean
-tool matches clean clean a.rs
-tool matches clean clean notes.md
-tool matches clean clean notes.md a.rs
-tool matches clean findings
-tool matches clean findings a.rs
-tool matches clean findings notes.md
-tool matches clean findings notes.md a.rs
-tool matches clean unavailable
-tool matches clean unavailable a.rs
-tool matches clean unavailable notes.md
-tool matches clean unavailable notes.md a.rs
-tool matches findings not-started
-tool matches findings not-started a.rs
-tool matches findings not-started notes.md
-tool matches findings not-started notes.md a.rs
-tool matches findings clean
-tool matches findings clean a.rs
-tool matches findings clean notes.md
-tool matches findings clean notes.md a.rs
-tool matches findings findings
-tool matches findings findings a.rs
-tool matches findings findings notes.md
-tool matches findings findings notes.md a.rs
-tool matches findings unavailable
-tool matches findings unavailable a.rs
-tool matches findings unavailable notes.md
-tool matches findings unavailable notes.md a.rs
-tool matches unavailable not-started
-tool matches unavailable not-started a.rs
-tool matches unavailable not-started notes.md
-tool matches unavailable not-started notes.md a.rs
-tool matches unavailable clean
-tool matches unavailable clean a.rs
-tool matches unavailable clean notes.md
-tool matches unavailable clean notes.md a.rs
-tool matches unavailable findings
-tool matches unavailable findings a.rs
-tool matches unavailable findings notes.md
-tool matches unavailable findings notes.md a.rs
-tool matches unavailable unavailable
-tool matches unavailable unavailable a.rs
-tool matches unavailable unavailable notes.md
-tool matches unavailable unavailable notes.md a.rs
-tool differs not-started not-started
-tool differs not-started not-started a.rs
-tool differs not-started not-started notes.md
-tool differs not-started not-started notes.md a.rs
-tool differs not-started clean
-tool differs not-started clean a.rs
-tool differs not-started clean notes.md
-tool differs not-started clean notes.md a.rs
-tool differs not-started findings
-tool differs not-started findings a.rs
-tool differs not-started findings notes.md
-tool differs not-started findings notes.md a.rs
-tool differs not-started unavailable
-tool differs not-started unavailable a.rs
-tool differs not-started unavailable notes.md
-tool differs not-started unavailable notes.md a.rs
-tool differs clean not-started
-tool differs clean not-started a.rs
-tool differs clean not-started notes.md
-tool differs clean not-started notes.md a.rs
-tool differs clean clean
-tool differs clean clean a.rs
-tool differs clean clean notes.md
-tool differs clean clean notes.md a.rs
-tool differs clean findings
-tool differs clean findings a.rs
-tool differs clean findings notes.md
-tool differs clean findings notes.md a.rs
-tool differs clean unavailable
-tool differs clean unavailable a.rs
-tool differs clean unavailable notes.md
-tool differs clean unavailable notes.md a.rs
-tool differs findings not-started
-tool differs findings not-started a.rs
-tool differs findings not-started notes.md
-tool differs findings not-started notes.md a.rs
-tool differs findings clean
-tool differs findings clean a.rs
-tool differs findings clean notes.md
-tool differs findings clean notes.md a.rs
-tool differs findings findings
-tool differs findings findings a.rs
-tool differs findings findings notes.md
-tool differs findings findings notes.md a.rs
-tool differs findings unavailable
-tool differs findings unavailable a.rs
-tool differs findings unavailable notes.md
-tool differs findings unavailable notes.md a.rs
-tool differs unavailable not-started
-tool differs unavailable not-started a.rs
-tool differs unavailable not-started notes.md
-tool differs unavailable not-started notes.md a.rs
-tool differs unavailable clean
-tool differs unavailable clean a.rs
-tool differs unavailable clean notes.md
-tool differs unavailable clean notes.md a.rs
-tool differs unavailable findings
-tool differs unavailable findings a.rs
-tool differs unavailable findings notes.md
-tool differs unavailable findings notes.md a.rs
-tool differs unavailable unavailable
-tool differs unavailable unavailable a.rs
-tool differs unavailable unavailable notes.md
-tool differs unavailable unavailable notes.md a.rs
-tool absent not-started not-started
-tool absent not-started not-started a.rs
-tool absent not-started not-started notes.md
-tool absent not-started not-started notes.md a.rs
-tool absent not-started clean
-tool absent not-started clean a.rs
-tool absent not-started clean notes.md
-tool absent not-started clean notes.md a.rs
-tool absent not-started findings
-tool absent not-started findings a.rs
-tool absent not-started findings notes.md
-tool absent not-started findings notes.md a.rs
-tool absent not-started unavailable
-tool absent not-started unavailable a.rs
-tool absent not-started unavailable notes.md
-tool absent not-started unavailable notes.md a.rs
-tool absent clean not-started
-tool absent clean not-started a.rs
-tool absent clean not-started notes.md
-tool absent clean not-started notes.md a.rs
-tool absent clean clean
-tool absent clean clean a.rs
-tool absent clean clean notes.md
-tool absent clean clean notes.md a.rs
-tool absent clean findings
-tool absent clean findings a.rs
-tool absent clean findings notes.md
-tool absent clean findings notes.md a.rs
-tool absent clean unavailable
-tool absent clean unavailable a.rs
-tool absent clean unavailable notes.md
-tool absent clean unavailable notes.md a.rs
-tool absent findings not-started
-tool absent findings not-started a.rs
-tool absent findings not-started notes.md
-tool absent findings not-started notes.md a.rs
-tool absent findings clean
-tool absent findings clean a.rs
-tool absent findings clean notes.md
-tool absent findings clean notes.md a.rs
-tool absent findings findings
-tool absent findings findings a.rs
-tool absent findings findings notes.md
-tool absent findings findings notes.md a.rs
-tool absent findings unavailable
-tool absent findings unavailable a.rs
-tool absent findings unavailable notes.md
-tool absent findings unavailable notes.md a.rs
-tool absent unavailable not-started
-tool absent unavailable not-started a.rs
-tool absent unavailable not-started notes.md
-tool absent unavailable not-started notes.md a.rs
-tool absent unavailable clean
-tool absent unavailable clean a.rs
-tool absent unavailable clean notes.md
-tool absent unavailable clean notes.md a.rs
-tool absent unavailable findings
-tool absent unavailable findings a.rs
-tool absent unavailable findings notes.md
-tool absent unavailable findings notes.md a.rs
-tool absent unavailable unavailable
-tool absent unavailable unavailable a.rs
-tool absent unavailable unavailable notes.md
-tool absent unavailable unavailable notes.md a.rs
-lint matches ? ? ? a.rs
-lint matches ? ? - a.rs
-lint matches ? ? k:a.rs:x a.rs
-lint matches ? ? k:a.rs:y a.rs
-lint matches ? ? k:a.rs:x,k:a.rs:x a.rs
-lint matches ? ? k:a.rs:x,k:a.rs:y a.rs
-lint matches ? - ? a.rs
-lint matches ? - - a.rs
-lint matches ? - k:a.rs:x a.rs
-lint matches ? - k:a.rs:y a.rs
-lint matches ? - k:a.rs:x,k:a.rs:x a.rs
-lint matches ? - k:a.rs:x,k:a.rs:y a.rs
-lint matches ? k:a.rs:x ? a.rs
-lint matches ? k:a.rs:x - a.rs
-lint matches ? k:a.rs:x k:a.rs:x a.rs
-lint matches ? k:a.rs:x k:a.rs:y a.rs
-lint matches ? k:a.rs:x k:a.rs:x,k:a.rs:x a.rs
-lint matches ? k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
-lint matches ? k:a.rs:y ? a.rs
-lint matches ? k:a.rs:y - a.rs
-lint matches ? k:a.rs:y k:a.rs:x a.rs
-lint matches ? k:a.rs:y k:a.rs:y a.rs
-lint matches ? k:a.rs:y k:a.rs:x,k:a.rs:x a.rs
-lint matches ? k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
-lint matches ? k:a.rs:x,k:a.rs:x ? a.rs
-lint matches ? k:a.rs:x,k:a.rs:x - a.rs
-lint matches ? k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
-lint matches ? k:a.rs:x,k:a.rs:x k:a.rs:y a.rs
-lint matches ? k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x a.rs
-lint matches ? k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
-lint matches ? k:a.rs:x,k:a.rs:y ? a.rs
-lint matches ? k:a.rs:x,k:a.rs:y - a.rs
-lint matches ? k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
-lint matches ? k:a.rs:x,k:a.rs:y k:a.rs:y a.rs
-lint matches ? k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x a.rs
-lint matches ? k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
-lint matches - ? ? a.rs
-lint matches - ? - a.rs
-lint matches - ? k:a.rs:x a.rs
-lint matches - ? k:a.rs:y a.rs
-lint matches - ? k:a.rs:x,k:a.rs:x a.rs
-lint matches - ? k:a.rs:x,k:a.rs:y a.rs
-lint matches - - ? a.rs
-lint matches - - - a.rs
-lint matches - - k:a.rs:x a.rs
-lint matches - - k:a.rs:y a.rs
-lint matches - - k:a.rs:x,k:a.rs:x a.rs
-lint matches - - k:a.rs:x,k:a.rs:y a.rs
-lint matches - k:a.rs:x ? a.rs
-lint matches - k:a.rs:x - a.rs
-lint matches - k:a.rs:x k:a.rs:x a.rs
-lint matches - k:a.rs:x k:a.rs:y a.rs
-lint matches - k:a.rs:x k:a.rs:x,k:a.rs:x a.rs
-lint matches - k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
-lint matches - k:a.rs:y ? a.rs
-lint matches - k:a.rs:y - a.rs
-lint matches - k:a.rs:y k:a.rs:x a.rs
-lint matches - k:a.rs:y k:a.rs:y a.rs
-lint matches - k:a.rs:y k:a.rs:x,k:a.rs:x a.rs
-lint matches - k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
-lint matches - k:a.rs:x,k:a.rs:x ? a.rs
-lint matches - k:a.rs:x,k:a.rs:x - a.rs
-lint matches - k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
-lint matches - k:a.rs:x,k:a.rs:x k:a.rs:y a.rs
-lint matches - k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x a.rs
-lint matches - k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
-lint matches - k:a.rs:x,k:a.rs:y ? a.rs
-lint matches - k:a.rs:x,k:a.rs:y - a.rs
-lint matches - k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
-lint matches - k:a.rs:x,k:a.rs:y k:a.rs:y a.rs
-lint matches - k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x a.rs
-lint matches - k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x ? ? a.rs
-lint matches k:a.rs:x ? - a.rs
-lint matches k:a.rs:x ? k:a.rs:x a.rs
-lint matches k:a.rs:x ? k:a.rs:y a.rs
-lint matches k:a.rs:x ? k:a.rs:x,k:a.rs:x a.rs
-lint matches k:a.rs:x ? k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x - ? a.rs
-lint matches k:a.rs:x - - a.rs
-lint matches k:a.rs:x - k:a.rs:x a.rs
-lint matches k:a.rs:x - k:a.rs:y a.rs
-lint matches k:a.rs:x - k:a.rs:x,k:a.rs:x a.rs
-lint matches k:a.rs:x - k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x k:a.rs:x ? a.rs
-lint matches k:a.rs:x k:a.rs:x - a.rs
-lint matches k:a.rs:x k:a.rs:x k:a.rs:x a.rs
-lint matches k:a.rs:x k:a.rs:x k:a.rs:y a.rs
-lint matches k:a.rs:x k:a.rs:x k:a.rs:x,k:a.rs:x a.rs
-lint matches k:a.rs:x k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x k:a.rs:y ? a.rs
-lint matches k:a.rs:x k:a.rs:y - a.rs
-lint matches k:a.rs:x k:a.rs:y k:a.rs:x a.rs
-lint matches k:a.rs:x k:a.rs:y k:a.rs:y a.rs
-lint matches k:a.rs:x k:a.rs:y k:a.rs:x,k:a.rs:x a.rs
-lint matches k:a.rs:x k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x k:a.rs:x,k:a.rs:x ? a.rs
-lint matches k:a.rs:x k:a.rs:x,k:a.rs:x - a.rs
-lint matches k:a.rs:x k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
-lint matches k:a.rs:x k:a.rs:x,k:a.rs:x k:a.rs:y a.rs
-lint matches k:a.rs:x k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x a.rs
-lint matches k:a.rs:x k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x k:a.rs:x,k:a.rs:y ? a.rs
-lint matches k:a.rs:x k:a.rs:x,k:a.rs:y - a.rs
-lint matches k:a.rs:x k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
-lint matches k:a.rs:x k:a.rs:x,k:a.rs:y k:a.rs:y a.rs
-lint matches k:a.rs:x k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x a.rs
-lint matches k:a.rs:x k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:y ? ? a.rs
-lint matches k:a.rs:y ? - a.rs
-lint matches k:a.rs:y ? k:a.rs:x a.rs
-lint matches k:a.rs:y ? k:a.rs:y a.rs
-lint matches k:a.rs:y ? k:a.rs:x,k:a.rs:x a.rs
-lint matches k:a.rs:y ? k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:y - ? a.rs
-lint matches k:a.rs:y - - a.rs
-lint matches k:a.rs:y - k:a.rs:x a.rs
-lint matches k:a.rs:y - k:a.rs:y a.rs
-lint matches k:a.rs:y - k:a.rs:x,k:a.rs:x a.rs
-lint matches k:a.rs:y - k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:y k:a.rs:x ? a.rs
-lint matches k:a.rs:y k:a.rs:x - a.rs
-lint matches k:a.rs:y k:a.rs:x k:a.rs:x a.rs
-lint matches k:a.rs:y k:a.rs:x k:a.rs:y a.rs
-lint matches k:a.rs:y k:a.rs:x k:a.rs:x,k:a.rs:x a.rs
-lint matches k:a.rs:y k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:y k:a.rs:y ? a.rs
-lint matches k:a.rs:y k:a.rs:y - a.rs
-lint matches k:a.rs:y k:a.rs:y k:a.rs:x a.rs
-lint matches k:a.rs:y k:a.rs:y k:a.rs:y a.rs
-lint matches k:a.rs:y k:a.rs:y k:a.rs:x,k:a.rs:x a.rs
-lint matches k:a.rs:y k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:y k:a.rs:x,k:a.rs:x ? a.rs
-lint matches k:a.rs:y k:a.rs:x,k:a.rs:x - a.rs
-lint matches k:a.rs:y k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
-lint matches k:a.rs:y k:a.rs:x,k:a.rs:x k:a.rs:y a.rs
-lint matches k:a.rs:y k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x a.rs
-lint matches k:a.rs:y k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:y k:a.rs:x,k:a.rs:y ? a.rs
-lint matches k:a.rs:y k:a.rs:x,k:a.rs:y - a.rs
-lint matches k:a.rs:y k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
-lint matches k:a.rs:y k:a.rs:x,k:a.rs:y k:a.rs:y a.rs
-lint matches k:a.rs:y k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x a.rs
-lint matches k:a.rs:y k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:x ? ? a.rs
-lint matches k:a.rs:x,k:a.rs:x ? - a.rs
-lint matches k:a.rs:x,k:a.rs:x ? k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:x ? k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:x ? k:a.rs:x,k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:x ? k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:x - ? a.rs
-lint matches k:a.rs:x,k:a.rs:x - - a.rs
-lint matches k:a.rs:x,k:a.rs:x - k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:x - k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:x - k:a.rs:x,k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:x - k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:x ? a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:x - a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:x k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:x k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:x k:a.rs:x,k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:y ? a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:y - a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:y k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:y k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:y k:a.rs:x,k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x ? a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x - a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y ? a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y - a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:y ? ? a.rs
-lint matches k:a.rs:x,k:a.rs:y ? - a.rs
-lint matches k:a.rs:x,k:a.rs:y ? k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:y ? k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:y ? k:a.rs:x,k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:y ? k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:y - ? a.rs
-lint matches k:a.rs:x,k:a.rs:y - - a.rs
-lint matches k:a.rs:x,k:a.rs:y - k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:y - k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:y - k:a.rs:x,k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:y - k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:x ? a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:x - a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:x k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:x k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:x k:a.rs:x,k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:y ? a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:y - a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:y k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:y k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:y k:a.rs:x,k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x ? a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x - a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y ? a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y - a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y k:a.rs:y a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x a.rs
-lint matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
-lint matches - - -
-lint matches - - - notes.md
-lint matches - - - notes.md a.rs
-lint matches k:a.rs:x - -
-lint matches k:a.rs:x - - notes.md
-lint matches k:a.rs:x - - notes.md a.rs
-lint matches - k:a.rs:x -
-lint matches - k:a.rs:x - notes.md
-lint matches - k:a.rs:x - notes.md a.rs
-lint matches k:a.rs:x k:a.rs:x k:a.rs:x
-lint matches k:a.rs:x k:a.rs:x k:a.rs:x notes.md
-lint matches k:a.rs:x k:a.rs:x k:a.rs:x notes.md a.rs
-lint matches ? - -
-lint matches ? - - notes.md
-lint matches ? - - notes.md a.rs
-lint matches - - ?
-lint matches - - ? notes.md
-lint matches - - ? notes.md a.rs
-lint differs - - -
-lint differs - - - a.rs
-lint differs - - - notes.md
-lint differs - - - notes.md a.rs
-lint differs k:a.rs:x - -
-lint differs k:a.rs:x - - a.rs
-lint differs k:a.rs:x - - notes.md
-lint differs k:a.rs:x - - notes.md a.rs
-lint differs - k:a.rs:x -
-lint differs - k:a.rs:x - a.rs
-lint differs - k:a.rs:x - notes.md
-lint differs - k:a.rs:x - notes.md a.rs
-lint differs k:a.rs:x k:a.rs:x k:a.rs:x
-lint differs k:a.rs:x k:a.rs:x k:a.rs:x a.rs
-lint differs k:a.rs:x k:a.rs:x k:a.rs:x notes.md
-lint differs k:a.rs:x k:a.rs:x k:a.rs:x notes.md a.rs
-lint differs ? - -
-lint differs ? - - a.rs
-lint differs ? - - notes.md
-lint differs ? - - notes.md a.rs
-lint differs - - ?
-lint differs - - ? a.rs
-lint differs - - ? notes.md
-lint differs - - ? notes.md a.rs
-lint absent - - -
-lint absent - - - a.rs
-lint absent - - - notes.md
-lint absent - - - notes.md a.rs
-lint absent k:a.rs:x - -
-lint absent k:a.rs:x - - a.rs
-lint absent k:a.rs:x - - notes.md
-lint absent k:a.rs:x - - notes.md a.rs
-lint absent - k:a.rs:x -
-lint absent - k:a.rs:x - a.rs
-lint absent - k:a.rs:x - notes.md
-lint absent - k:a.rs:x - notes.md a.rs
-lint absent k:a.rs:x k:a.rs:x k:a.rs:x
-lint absent k:a.rs:x k:a.rs:x k:a.rs:x a.rs
-lint absent k:a.rs:x k:a.rs:x k:a.rs:x notes.md
-lint absent k:a.rs:x k:a.rs:x k:a.rs:x notes.md a.rs
-lint absent ? - -
-lint absent ? - - a.rs
-lint absent ? - - notes.md
-lint absent ? - - notes.md a.rs
-lint absent - - ?
-lint absent - - ? a.rs
-lint absent - - ? notes.md
-lint absent - - ? notes.md a.rs
+tool rust matches not-started not-started
+tool rust matches not-started not-started a.rs
+tool rust matches not-started not-started notes.md
+tool rust matches not-started not-started notes.md a.rs
+tool rust matches not-started clean
+tool rust matches not-started clean a.rs
+tool rust matches not-started clean notes.md
+tool rust matches not-started clean notes.md a.rs
+tool rust matches not-started findings
+tool rust matches not-started findings a.rs
+tool rust matches not-started findings notes.md
+tool rust matches not-started findings notes.md a.rs
+tool rust matches not-started unavailable
+tool rust matches not-started unavailable a.rs
+tool rust matches not-started unavailable notes.md
+tool rust matches not-started unavailable notes.md a.rs
+tool rust matches clean not-started
+tool rust matches clean not-started a.rs
+tool rust matches clean not-started notes.md
+tool rust matches clean not-started notes.md a.rs
+tool rust matches clean clean
+tool rust matches clean clean a.rs
+tool rust matches clean clean notes.md
+tool rust matches clean clean notes.md a.rs
+tool rust matches clean findings
+tool rust matches clean findings a.rs
+tool rust matches clean findings notes.md
+tool rust matches clean findings notes.md a.rs
+tool rust matches clean unavailable
+tool rust matches clean unavailable a.rs
+tool rust matches clean unavailable notes.md
+tool rust matches clean unavailable notes.md a.rs
+tool rust matches findings not-started
+tool rust matches findings not-started a.rs
+tool rust matches findings not-started notes.md
+tool rust matches findings not-started notes.md a.rs
+tool rust matches findings clean
+tool rust matches findings clean a.rs
+tool rust matches findings clean notes.md
+tool rust matches findings clean notes.md a.rs
+tool rust matches findings findings
+tool rust matches findings findings a.rs
+tool rust matches findings findings notes.md
+tool rust matches findings findings notes.md a.rs
+tool rust matches findings unavailable
+tool rust matches findings unavailable a.rs
+tool rust matches findings unavailable notes.md
+tool rust matches findings unavailable notes.md a.rs
+tool rust matches unavailable not-started
+tool rust matches unavailable not-started a.rs
+tool rust matches unavailable not-started notes.md
+tool rust matches unavailable not-started notes.md a.rs
+tool rust matches unavailable clean
+tool rust matches unavailable clean a.rs
+tool rust matches unavailable clean notes.md
+tool rust matches unavailable clean notes.md a.rs
+tool rust matches unavailable findings
+tool rust matches unavailable findings a.rs
+tool rust matches unavailable findings notes.md
+tool rust matches unavailable findings notes.md a.rs
+tool rust matches unavailable unavailable
+tool rust matches unavailable unavailable a.rs
+tool rust matches unavailable unavailable notes.md
+tool rust matches unavailable unavailable notes.md a.rs
+tool rust differs not-started not-started
+tool rust differs not-started not-started a.rs
+tool rust differs not-started not-started notes.md
+tool rust differs not-started not-started notes.md a.rs
+tool rust differs not-started clean
+tool rust differs not-started clean a.rs
+tool rust differs not-started clean notes.md
+tool rust differs not-started clean notes.md a.rs
+tool rust differs not-started findings
+tool rust differs not-started findings a.rs
+tool rust differs not-started findings notes.md
+tool rust differs not-started findings notes.md a.rs
+tool rust differs not-started unavailable
+tool rust differs not-started unavailable a.rs
+tool rust differs not-started unavailable notes.md
+tool rust differs not-started unavailable notes.md a.rs
+tool rust differs clean not-started
+tool rust differs clean not-started a.rs
+tool rust differs clean not-started notes.md
+tool rust differs clean not-started notes.md a.rs
+tool rust differs clean clean
+tool rust differs clean clean a.rs
+tool rust differs clean clean notes.md
+tool rust differs clean clean notes.md a.rs
+tool rust differs clean findings
+tool rust differs clean findings a.rs
+tool rust differs clean findings notes.md
+tool rust differs clean findings notes.md a.rs
+tool rust differs clean unavailable
+tool rust differs clean unavailable a.rs
+tool rust differs clean unavailable notes.md
+tool rust differs clean unavailable notes.md a.rs
+tool rust differs findings not-started
+tool rust differs findings not-started a.rs
+tool rust differs findings not-started notes.md
+tool rust differs findings not-started notes.md a.rs
+tool rust differs findings clean
+tool rust differs findings clean a.rs
+tool rust differs findings clean notes.md
+tool rust differs findings clean notes.md a.rs
+tool rust differs findings findings
+tool rust differs findings findings a.rs
+tool rust differs findings findings notes.md
+tool rust differs findings findings notes.md a.rs
+tool rust differs findings unavailable
+tool rust differs findings unavailable a.rs
+tool rust differs findings unavailable notes.md
+tool rust differs findings unavailable notes.md a.rs
+tool rust differs unavailable not-started
+tool rust differs unavailable not-started a.rs
+tool rust differs unavailable not-started notes.md
+tool rust differs unavailable not-started notes.md a.rs
+tool rust differs unavailable clean
+tool rust differs unavailable clean a.rs
+tool rust differs unavailable clean notes.md
+tool rust differs unavailable clean notes.md a.rs
+tool rust differs unavailable findings
+tool rust differs unavailable findings a.rs
+tool rust differs unavailable findings notes.md
+tool rust differs unavailable findings notes.md a.rs
+tool rust differs unavailable unavailable
+tool rust differs unavailable unavailable a.rs
+tool rust differs unavailable unavailable notes.md
+tool rust differs unavailable unavailable notes.md a.rs
+tool rust absent not-started not-started
+tool rust absent not-started not-started a.rs
+tool rust absent not-started not-started notes.md
+tool rust absent not-started not-started notes.md a.rs
+tool rust absent not-started clean
+tool rust absent not-started clean a.rs
+tool rust absent not-started clean notes.md
+tool rust absent not-started clean notes.md a.rs
+tool rust absent not-started findings
+tool rust absent not-started findings a.rs
+tool rust absent not-started findings notes.md
+tool rust absent not-started findings notes.md a.rs
+tool rust absent not-started unavailable
+tool rust absent not-started unavailable a.rs
+tool rust absent not-started unavailable notes.md
+tool rust absent not-started unavailable notes.md a.rs
+tool rust absent clean not-started
+tool rust absent clean not-started a.rs
+tool rust absent clean not-started notes.md
+tool rust absent clean not-started notes.md a.rs
+tool rust absent clean clean
+tool rust absent clean clean a.rs
+tool rust absent clean clean notes.md
+tool rust absent clean clean notes.md a.rs
+tool rust absent clean findings
+tool rust absent clean findings a.rs
+tool rust absent clean findings notes.md
+tool rust absent clean findings notes.md a.rs
+tool rust absent clean unavailable
+tool rust absent clean unavailable a.rs
+tool rust absent clean unavailable notes.md
+tool rust absent clean unavailable notes.md a.rs
+tool rust absent findings not-started
+tool rust absent findings not-started a.rs
+tool rust absent findings not-started notes.md
+tool rust absent findings not-started notes.md a.rs
+tool rust absent findings clean
+tool rust absent findings clean a.rs
+tool rust absent findings clean notes.md
+tool rust absent findings clean notes.md a.rs
+tool rust absent findings findings
+tool rust absent findings findings a.rs
+tool rust absent findings findings notes.md
+tool rust absent findings findings notes.md a.rs
+tool rust absent findings unavailable
+tool rust absent findings unavailable a.rs
+tool rust absent findings unavailable notes.md
+tool rust absent findings unavailable notes.md a.rs
+tool rust absent unavailable not-started
+tool rust absent unavailable not-started a.rs
+tool rust absent unavailable not-started notes.md
+tool rust absent unavailable not-started notes.md a.rs
+tool rust absent unavailable clean
+tool rust absent unavailable clean a.rs
+tool rust absent unavailable clean notes.md
+tool rust absent unavailable clean notes.md a.rs
+tool rust absent unavailable findings
+tool rust absent unavailable findings a.rs
+tool rust absent unavailable findings notes.md
+tool rust absent unavailable findings notes.md a.rs
+tool rust absent unavailable unavailable
+tool rust absent unavailable unavailable a.rs
+tool rust absent unavailable unavailable notes.md
+tool rust absent unavailable unavailable notes.md a.rs
+lint rust matches ? ? ? a.rs
+lint rust matches ? ? - a.rs
+lint rust matches ? ? k:a.rs:x a.rs
+lint rust matches ? ? k:a.rs:y a.rs
+lint rust matches ? ? k:a.rs:x,k:a.rs:x a.rs
+lint rust matches ? ? k:a.rs:x,k:a.rs:y a.rs
+lint rust matches ? - ? a.rs
+lint rust matches ? - - a.rs
+lint rust matches ? - k:a.rs:x a.rs
+lint rust matches ? - k:a.rs:y a.rs
+lint rust matches ? - k:a.rs:x,k:a.rs:x a.rs
+lint rust matches ? - k:a.rs:x,k:a.rs:y a.rs
+lint rust matches ? k:a.rs:x ? a.rs
+lint rust matches ? k:a.rs:x - a.rs
+lint rust matches ? k:a.rs:x k:a.rs:x a.rs
+lint rust matches ? k:a.rs:x k:a.rs:y a.rs
+lint rust matches ? k:a.rs:x k:a.rs:x,k:a.rs:x a.rs
+lint rust matches ? k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint rust matches ? k:a.rs:y ? a.rs
+lint rust matches ? k:a.rs:y - a.rs
+lint rust matches ? k:a.rs:y k:a.rs:x a.rs
+lint rust matches ? k:a.rs:y k:a.rs:y a.rs
+lint rust matches ? k:a.rs:y k:a.rs:x,k:a.rs:x a.rs
+lint rust matches ? k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint rust matches ? k:a.rs:x,k:a.rs:x ? a.rs
+lint rust matches ? k:a.rs:x,k:a.rs:x - a.rs
+lint rust matches ? k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
+lint rust matches ? k:a.rs:x,k:a.rs:x k:a.rs:y a.rs
+lint rust matches ? k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x a.rs
+lint rust matches ? k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint rust matches ? k:a.rs:x,k:a.rs:y ? a.rs
+lint rust matches ? k:a.rs:x,k:a.rs:y - a.rs
+lint rust matches ? k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
+lint rust matches ? k:a.rs:x,k:a.rs:y k:a.rs:y a.rs
+lint rust matches ? k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x a.rs
+lint rust matches ? k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint rust matches - ? ? a.rs
+lint rust matches - ? - a.rs
+lint rust matches - ? k:a.rs:x a.rs
+lint rust matches - ? k:a.rs:y a.rs
+lint rust matches - ? k:a.rs:x,k:a.rs:x a.rs
+lint rust matches - ? k:a.rs:x,k:a.rs:y a.rs
+lint rust matches - - ? a.rs
+lint rust matches - - - a.rs
+lint rust matches - - k:a.rs:x a.rs
+lint rust matches - - k:a.rs:y a.rs
+lint rust matches - - k:a.rs:x,k:a.rs:x a.rs
+lint rust matches - - k:a.rs:x,k:a.rs:y a.rs
+lint rust matches - k:a.rs:x ? a.rs
+lint rust matches - k:a.rs:x - a.rs
+lint rust matches - k:a.rs:x k:a.rs:x a.rs
+lint rust matches - k:a.rs:x k:a.rs:y a.rs
+lint rust matches - k:a.rs:x k:a.rs:x,k:a.rs:x a.rs
+lint rust matches - k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint rust matches - k:a.rs:y ? a.rs
+lint rust matches - k:a.rs:y - a.rs
+lint rust matches - k:a.rs:y k:a.rs:x a.rs
+lint rust matches - k:a.rs:y k:a.rs:y a.rs
+lint rust matches - k:a.rs:y k:a.rs:x,k:a.rs:x a.rs
+lint rust matches - k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint rust matches - k:a.rs:x,k:a.rs:x ? a.rs
+lint rust matches - k:a.rs:x,k:a.rs:x - a.rs
+lint rust matches - k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
+lint rust matches - k:a.rs:x,k:a.rs:x k:a.rs:y a.rs
+lint rust matches - k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x a.rs
+lint rust matches - k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint rust matches - k:a.rs:x,k:a.rs:y ? a.rs
+lint rust matches - k:a.rs:x,k:a.rs:y - a.rs
+lint rust matches - k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
+lint rust matches - k:a.rs:x,k:a.rs:y k:a.rs:y a.rs
+lint rust matches - k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x a.rs
+lint rust matches - k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x ? ? a.rs
+lint rust matches k:a.rs:x ? - a.rs
+lint rust matches k:a.rs:x ? k:a.rs:x a.rs
+lint rust matches k:a.rs:x ? k:a.rs:y a.rs
+lint rust matches k:a.rs:x ? k:a.rs:x,k:a.rs:x a.rs
+lint rust matches k:a.rs:x ? k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x - ? a.rs
+lint rust matches k:a.rs:x - - a.rs
+lint rust matches k:a.rs:x - k:a.rs:x a.rs
+lint rust matches k:a.rs:x - k:a.rs:y a.rs
+lint rust matches k:a.rs:x - k:a.rs:x,k:a.rs:x a.rs
+lint rust matches k:a.rs:x - k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x k:a.rs:x ? a.rs
+lint rust matches k:a.rs:x k:a.rs:x - a.rs
+lint rust matches k:a.rs:x k:a.rs:x k:a.rs:x a.rs
+lint rust matches k:a.rs:x k:a.rs:x k:a.rs:y a.rs
+lint rust matches k:a.rs:x k:a.rs:x k:a.rs:x,k:a.rs:x a.rs
+lint rust matches k:a.rs:x k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x k:a.rs:y ? a.rs
+lint rust matches k:a.rs:x k:a.rs:y - a.rs
+lint rust matches k:a.rs:x k:a.rs:y k:a.rs:x a.rs
+lint rust matches k:a.rs:x k:a.rs:y k:a.rs:y a.rs
+lint rust matches k:a.rs:x k:a.rs:y k:a.rs:x,k:a.rs:x a.rs
+lint rust matches k:a.rs:x k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x k:a.rs:x,k:a.rs:x ? a.rs
+lint rust matches k:a.rs:x k:a.rs:x,k:a.rs:x - a.rs
+lint rust matches k:a.rs:x k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
+lint rust matches k:a.rs:x k:a.rs:x,k:a.rs:x k:a.rs:y a.rs
+lint rust matches k:a.rs:x k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x a.rs
+lint rust matches k:a.rs:x k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x k:a.rs:x,k:a.rs:y ? a.rs
+lint rust matches k:a.rs:x k:a.rs:x,k:a.rs:y - a.rs
+lint rust matches k:a.rs:x k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
+lint rust matches k:a.rs:x k:a.rs:x,k:a.rs:y k:a.rs:y a.rs
+lint rust matches k:a.rs:x k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x a.rs
+lint rust matches k:a.rs:x k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:y ? ? a.rs
+lint rust matches k:a.rs:y ? - a.rs
+lint rust matches k:a.rs:y ? k:a.rs:x a.rs
+lint rust matches k:a.rs:y ? k:a.rs:y a.rs
+lint rust matches k:a.rs:y ? k:a.rs:x,k:a.rs:x a.rs
+lint rust matches k:a.rs:y ? k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:y - ? a.rs
+lint rust matches k:a.rs:y - - a.rs
+lint rust matches k:a.rs:y - k:a.rs:x a.rs
+lint rust matches k:a.rs:y - k:a.rs:y a.rs
+lint rust matches k:a.rs:y - k:a.rs:x,k:a.rs:x a.rs
+lint rust matches k:a.rs:y - k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:y k:a.rs:x ? a.rs
+lint rust matches k:a.rs:y k:a.rs:x - a.rs
+lint rust matches k:a.rs:y k:a.rs:x k:a.rs:x a.rs
+lint rust matches k:a.rs:y k:a.rs:x k:a.rs:y a.rs
+lint rust matches k:a.rs:y k:a.rs:x k:a.rs:x,k:a.rs:x a.rs
+lint rust matches k:a.rs:y k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:y k:a.rs:y ? a.rs
+lint rust matches k:a.rs:y k:a.rs:y - a.rs
+lint rust matches k:a.rs:y k:a.rs:y k:a.rs:x a.rs
+lint rust matches k:a.rs:y k:a.rs:y k:a.rs:y a.rs
+lint rust matches k:a.rs:y k:a.rs:y k:a.rs:x,k:a.rs:x a.rs
+lint rust matches k:a.rs:y k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:y k:a.rs:x,k:a.rs:x ? a.rs
+lint rust matches k:a.rs:y k:a.rs:x,k:a.rs:x - a.rs
+lint rust matches k:a.rs:y k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
+lint rust matches k:a.rs:y k:a.rs:x,k:a.rs:x k:a.rs:y a.rs
+lint rust matches k:a.rs:y k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x a.rs
+lint rust matches k:a.rs:y k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:y k:a.rs:x,k:a.rs:y ? a.rs
+lint rust matches k:a.rs:y k:a.rs:x,k:a.rs:y - a.rs
+lint rust matches k:a.rs:y k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
+lint rust matches k:a.rs:y k:a.rs:x,k:a.rs:y k:a.rs:y a.rs
+lint rust matches k:a.rs:y k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x a.rs
+lint rust matches k:a.rs:y k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:x ? ? a.rs
+lint rust matches k:a.rs:x,k:a.rs:x ? - a.rs
+lint rust matches k:a.rs:x,k:a.rs:x ? k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:x ? k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:x ? k:a.rs:x,k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:x ? k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:x - ? a.rs
+lint rust matches k:a.rs:x,k:a.rs:x - - a.rs
+lint rust matches k:a.rs:x,k:a.rs:x - k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:x - k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:x - k:a.rs:x,k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:x - k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:x ? a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:x - a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:x k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:x k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:x k:a.rs:x,k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:y ? a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:y - a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:y k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:y k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:y k:a.rs:x,k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x ? a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x - a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y ? a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y - a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:y ? ? a.rs
+lint rust matches k:a.rs:x,k:a.rs:y ? - a.rs
+lint rust matches k:a.rs:x,k:a.rs:y ? k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:y ? k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:y ? k:a.rs:x,k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:y ? k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:y - ? a.rs
+lint rust matches k:a.rs:x,k:a.rs:y - - a.rs
+lint rust matches k:a.rs:x,k:a.rs:y - k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:y - k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:y - k:a.rs:x,k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:y - k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:x ? a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:x - a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:x k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:x k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:x k:a.rs:x,k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:y ? a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:y - a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:y k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:y k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:y k:a.rs:x,k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x ? a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x - a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x k:a.rs:x,k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y ? a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y - a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y k:a.rs:y a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:x a.rs
+lint rust matches k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y k:a.rs:x,k:a.rs:y a.rs
+lint rust matches - - -
+lint rust matches - - - notes.md
+lint rust matches - - - notes.md a.rs
+lint rust matches k:a.rs:x - -
+lint rust matches k:a.rs:x - - notes.md
+lint rust matches k:a.rs:x - - notes.md a.rs
+lint rust matches - k:a.rs:x -
+lint rust matches - k:a.rs:x - notes.md
+lint rust matches - k:a.rs:x - notes.md a.rs
+lint rust matches k:a.rs:x k:a.rs:x k:a.rs:x
+lint rust matches k:a.rs:x k:a.rs:x k:a.rs:x notes.md
+lint rust matches k:a.rs:x k:a.rs:x k:a.rs:x notes.md a.rs
+lint rust matches ? - -
+lint rust matches ? - - notes.md
+lint rust matches ? - - notes.md a.rs
+lint rust matches - - ?
+lint rust matches - - ? notes.md
+lint rust matches - - ? notes.md a.rs
+lint rust differs - - -
+lint rust differs - - - a.rs
+lint rust differs - - - notes.md
+lint rust differs - - - notes.md a.rs
+lint rust differs k:a.rs:x - -
+lint rust differs k:a.rs:x - - a.rs
+lint rust differs k:a.rs:x - - notes.md
+lint rust differs k:a.rs:x - - notes.md a.rs
+lint rust differs - k:a.rs:x -
+lint rust differs - k:a.rs:x - a.rs
+lint rust differs - k:a.rs:x - notes.md
+lint rust differs - k:a.rs:x - notes.md a.rs
+lint rust differs k:a.rs:x k:a.rs:x k:a.rs:x
+lint rust differs k:a.rs:x k:a.rs:x k:a.rs:x a.rs
+lint rust differs k:a.rs:x k:a.rs:x k:a.rs:x notes.md
+lint rust differs k:a.rs:x k:a.rs:x k:a.rs:x notes.md a.rs
+lint rust differs ? - -
+lint rust differs ? - - a.rs
+lint rust differs ? - - notes.md
+lint rust differs ? - - notes.md a.rs
+lint rust differs - - ?
+lint rust differs - - ? a.rs
+lint rust differs - - ? notes.md
+lint rust differs - - ? notes.md a.rs
+lint rust absent - - -
+lint rust absent - - - a.rs
+lint rust absent - - - notes.md
+lint rust absent - - - notes.md a.rs
+lint rust absent k:a.rs:x - -
+lint rust absent k:a.rs:x - - a.rs
+lint rust absent k:a.rs:x - - notes.md
+lint rust absent k:a.rs:x - - notes.md a.rs
+lint rust absent - k:a.rs:x -
+lint rust absent - k:a.rs:x - a.rs
+lint rust absent - k:a.rs:x - notes.md
+lint rust absent - k:a.rs:x - notes.md a.rs
+lint rust absent k:a.rs:x k:a.rs:x k:a.rs:x
+lint rust absent k:a.rs:x k:a.rs:x k:a.rs:x a.rs
+lint rust absent k:a.rs:x k:a.rs:x k:a.rs:x notes.md
+lint rust absent k:a.rs:x k:a.rs:x k:a.rs:x notes.md a.rs
+lint rust absent ? - -
+lint rust absent ? - - a.rs
+lint rust absent ? - - notes.md
+lint rust absent ? - - notes.md a.rs
+lint rust absent - - ?
+lint rust absent - - ? a.rs
+lint rust absent - - ? notes.md
+lint rust absent - - ? notes.md a.rs
+tool shell matches not-started not-started a.sh
+tool shell matches not-started clean a.sh
+tool shell matches not-started findings a.sh
+tool shell matches not-started unavailable a.sh
+tool shell matches clean not-started a.sh
+tool shell matches clean clean a.sh
+tool shell matches clean findings a.sh
+tool shell matches clean unavailable a.sh
+tool shell matches findings not-started a.sh
+tool shell matches findings clean a.sh
+tool shell matches findings findings a.sh
+tool shell matches findings unavailable a.sh
+tool shell matches unavailable not-started a.sh
+tool shell matches unavailable clean a.sh
+tool shell matches unavailable findings a.sh
+tool shell matches unavailable unavailable a.sh
+tool shell differs not-started not-started a.sh
+tool shell differs not-started clean a.sh
+tool shell differs not-started findings a.sh
+tool shell differs not-started unavailable a.sh
+tool shell differs clean not-started a.sh
+tool shell differs clean clean a.sh
+tool shell differs clean findings a.sh
+tool shell differs clean unavailable a.sh
+tool shell differs findings not-started a.sh
+tool shell differs findings clean a.sh
+tool shell differs findings findings a.sh
+tool shell differs findings unavailable a.sh
+tool shell differs unavailable not-started a.sh
+tool shell differs unavailable clean a.sh
+tool shell differs unavailable findings a.sh
+tool shell differs unavailable unavailable a.sh
+tool shell absent not-started not-started a.sh
+tool shell absent not-started clean a.sh
+tool shell absent not-started findings a.sh
+tool shell absent not-started unavailable a.sh
+tool shell absent clean not-started a.sh
+tool shell absent clean clean a.sh
+tool shell absent clean findings a.sh
+tool shell absent clean unavailable a.sh
+tool shell absent findings not-started a.sh
+tool shell absent findings clean a.sh
+tool shell absent findings findings a.sh
+tool shell absent findings unavailable a.sh
+tool shell absent unavailable not-started a.sh
+tool shell absent unavailable clean a.sh
+tool shell absent unavailable findings a.sh
+tool shell absent unavailable unavailable a.sh
+tool shell matches not-started not-started a@bash
+tool shell matches not-started clean a@bash
+tool shell matches not-started findings a@bash
+tool shell matches not-started unavailable a@bash
+tool shell matches clean not-started a@bash
+tool shell matches clean clean a@bash
+tool shell matches clean findings a@bash
+tool shell matches clean unavailable a@bash
+tool shell matches findings not-started a@bash
+tool shell matches findings clean a@bash
+tool shell matches findings findings a@bash
+tool shell matches findings unavailable a@bash
+tool shell matches unavailable not-started a@bash
+tool shell matches unavailable clean a@bash
+tool shell matches unavailable findings a@bash
+tool shell matches unavailable unavailable a@bash
+tool shell differs not-started not-started a@bash
+tool shell differs not-started clean a@bash
+tool shell differs not-started findings a@bash
+tool shell differs not-started unavailable a@bash
+tool shell differs clean not-started a@bash
+tool shell differs clean clean a@bash
+tool shell differs clean findings a@bash
+tool shell differs clean unavailable a@bash
+tool shell differs findings not-started a@bash
+tool shell differs findings clean a@bash
+tool shell differs findings findings a@bash
+tool shell differs findings unavailable a@bash
+tool shell differs unavailable not-started a@bash
+tool shell differs unavailable clean a@bash
+tool shell differs unavailable findings a@bash
+tool shell differs unavailable unavailable a@bash
+tool shell absent not-started not-started a@bash
+tool shell absent not-started clean a@bash
+tool shell absent not-started findings a@bash
+tool shell absent not-started unavailable a@bash
+tool shell absent clean not-started a@bash
+tool shell absent clean clean a@bash
+tool shell absent clean findings a@bash
+tool shell absent clean unavailable a@bash
+tool shell absent findings not-started a@bash
+tool shell absent findings clean a@bash
+tool shell absent findings findings a@bash
+tool shell absent findings unavailable a@bash
+tool shell absent unavailable not-started a@bash
+tool shell absent unavailable clean a@bash
+tool shell absent unavailable findings a@bash
+tool shell absent unavailable unavailable a@bash
+tool shell matches not-started not-started a.rs
+tool shell matches not-started clean a.rs
+tool shell matches not-started findings a.rs
+tool shell matches not-started unavailable a.rs
+tool shell matches clean not-started a.rs
+tool shell matches clean clean a.rs
+tool shell matches clean findings a.rs
+tool shell matches clean unavailable a.rs
+tool shell matches findings not-started a.rs
+tool shell matches findings clean a.rs
+tool shell matches findings findings a.rs
+tool shell matches findings unavailable a.rs
+tool shell matches unavailable not-started a.rs
+tool shell matches unavailable clean a.rs
+tool shell matches unavailable findings a.rs
+tool shell matches unavailable unavailable a.rs
+tool shell differs not-started not-started a.rs
+tool shell differs not-started clean a.rs
+tool shell differs not-started findings a.rs
+tool shell differs not-started unavailable a.rs
+tool shell differs clean not-started a.rs
+tool shell differs clean clean a.rs
+tool shell differs clean findings a.rs
+tool shell differs clean unavailable a.rs
+tool shell differs findings not-started a.rs
+tool shell differs findings clean a.rs
+tool shell differs findings findings a.rs
+tool shell differs findings unavailable a.rs
+tool shell differs unavailable not-started a.rs
+tool shell differs unavailable clean a.rs
+tool shell differs unavailable findings a.rs
+tool shell differs unavailable unavailable a.rs
+tool shell absent not-started not-started a.rs
+tool shell absent not-started clean a.rs
+tool shell absent not-started findings a.rs
+tool shell absent not-started unavailable a.rs
+tool shell absent clean not-started a.rs
+tool shell absent clean clean a.rs
+tool shell absent clean findings a.rs
+tool shell absent clean unavailable a.rs
+tool shell absent findings not-started a.rs
+tool shell absent findings clean a.rs
+tool shell absent findings findings a.rs
+tool shell absent findings unavailable a.rs
+tool shell absent unavailable not-started a.rs
+tool shell absent unavailable clean a.rs
+tool shell absent unavailable findings a.rs
+tool shell absent unavailable unavailable a.rs
+tool shell matches not-started not-started a.fish a.sh
+tool shell matches not-started clean a.fish a.sh
+tool shell matches not-started findings a.fish a.sh
+tool shell matches not-started unavailable a.fish a.sh
+tool shell matches clean not-started a.fish a.sh
+tool shell matches clean clean a.fish a.sh
+tool shell matches clean findings a.fish a.sh
+tool shell matches clean unavailable a.fish a.sh
+tool shell matches findings not-started a.fish a.sh
+tool shell matches findings clean a.fish a.sh
+tool shell matches findings findings a.fish a.sh
+tool shell matches findings unavailable a.fish a.sh
+tool shell matches unavailable not-started a.fish a.sh
+tool shell matches unavailable clean a.fish a.sh
+tool shell matches unavailable findings a.fish a.sh
+tool shell matches unavailable unavailable a.fish a.sh
+tool shell differs not-started not-started a.fish a.sh
+tool shell differs not-started clean a.fish a.sh
+tool shell differs not-started findings a.fish a.sh
+tool shell differs not-started unavailable a.fish a.sh
+tool shell differs clean not-started a.fish a.sh
+tool shell differs clean clean a.fish a.sh
+tool shell differs clean findings a.fish a.sh
+tool shell differs clean unavailable a.fish a.sh
+tool shell differs findings not-started a.fish a.sh
+tool shell differs findings clean a.fish a.sh
+tool shell differs findings findings a.fish a.sh
+tool shell differs findings unavailable a.fish a.sh
+tool shell differs unavailable not-started a.fish a.sh
+tool shell differs unavailable clean a.fish a.sh
+tool shell differs unavailable findings a.fish a.sh
+tool shell differs unavailable unavailable a.fish a.sh
+tool shell absent not-started not-started a.fish a.sh
+tool shell absent not-started clean a.fish a.sh
+tool shell absent not-started findings a.fish a.sh
+tool shell absent not-started unavailable a.fish a.sh
+tool shell absent clean not-started a.fish a.sh
+tool shell absent clean clean a.fish a.sh
+tool shell absent clean findings a.fish a.sh
+tool shell absent clean unavailable a.fish a.sh
+tool shell absent findings not-started a.fish a.sh
+tool shell absent findings clean a.fish a.sh
+tool shell absent findings findings a.fish a.sh
+tool shell absent findings unavailable a.fish a.sh
+tool shell absent unavailable not-started a.fish a.sh
+tool shell absent unavailable clean a.fish a.sh
+tool shell absent unavailable findings a.fish a.sh
+tool shell absent unavailable unavailable a.fish a.sh
+lint shell matches - - - a.sh
+lint shell matches - - k:a.sh:x a.sh
+lint shell matches - - k:a.sh:x,k:a.sh:x a.sh
+lint shell matches - - k:a.sh:y a.sh
+lint shell matches - - k:a.sh:x,k:a.sh:y a.sh
+lint shell matches - - ? a.sh
+lint shell matches - k:a.sh:x - a.sh
+lint shell matches - k:a.sh:x k:a.sh:x a.sh
+lint shell matches - k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches - k:a.sh:x k:a.sh:y a.sh
+lint shell matches - k:a.sh:x k:a.sh:x,k:a.sh:y a.sh
+lint shell matches - k:a.sh:x ? a.sh
+lint shell matches - k:a.sh:x,k:a.sh:x - a.sh
+lint shell matches - k:a.sh:x,k:a.sh:x k:a.sh:x a.sh
+lint shell matches - k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches - k:a.sh:x,k:a.sh:x k:a.sh:y a.sh
+lint shell matches - k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:y a.sh
+lint shell matches - k:a.sh:x,k:a.sh:x ? a.sh
+lint shell matches - k:a.sh:y - a.sh
+lint shell matches - k:a.sh:y k:a.sh:x a.sh
+lint shell matches - k:a.sh:y k:a.sh:x,k:a.sh:x a.sh
+lint shell matches - k:a.sh:y k:a.sh:y a.sh
+lint shell matches - k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches - k:a.sh:y ? a.sh
+lint shell matches - k:a.sh:x,k:a.sh:y - a.sh
+lint shell matches - k:a.sh:x,k:a.sh:y k:a.sh:x a.sh
+lint shell matches - k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:x a.sh
+lint shell matches - k:a.sh:x,k:a.sh:y k:a.sh:y a.sh
+lint shell matches - k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches - k:a.sh:x,k:a.sh:y ? a.sh
+lint shell matches - ? - a.sh
+lint shell matches - ? k:a.sh:x a.sh
+lint shell matches - ? k:a.sh:x,k:a.sh:x a.sh
+lint shell matches - ? k:a.sh:y a.sh
+lint shell matches - ? k:a.sh:x,k:a.sh:y a.sh
+lint shell matches - ? ? a.sh
+lint shell matches k:a.sh:x - - a.sh
+lint shell matches k:a.sh:x - k:a.sh:x a.sh
+lint shell matches k:a.sh:x - k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x - k:a.sh:y a.sh
+lint shell matches k:a.sh:x - k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x - ? a.sh
+lint shell matches k:a.sh:x k:a.sh:x - a.sh
+lint shell matches k:a.sh:x k:a.sh:x k:a.sh:x a.sh
+lint shell matches k:a.sh:x k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x k:a.sh:x k:a.sh:y a.sh
+lint shell matches k:a.sh:x k:a.sh:x k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x k:a.sh:x ? a.sh
+lint shell matches k:a.sh:x k:a.sh:x,k:a.sh:x - a.sh
+lint shell matches k:a.sh:x k:a.sh:x,k:a.sh:x k:a.sh:x a.sh
+lint shell matches k:a.sh:x k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x k:a.sh:x,k:a.sh:x k:a.sh:y a.sh
+lint shell matches k:a.sh:x k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x k:a.sh:x,k:a.sh:x ? a.sh
+lint shell matches k:a.sh:x k:a.sh:y - a.sh
+lint shell matches k:a.sh:x k:a.sh:y k:a.sh:x a.sh
+lint shell matches k:a.sh:x k:a.sh:y k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x k:a.sh:y k:a.sh:y a.sh
+lint shell matches k:a.sh:x k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x k:a.sh:y ? a.sh
+lint shell matches k:a.sh:x k:a.sh:x,k:a.sh:y - a.sh
+lint shell matches k:a.sh:x k:a.sh:x,k:a.sh:y k:a.sh:x a.sh
+lint shell matches k:a.sh:x k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x k:a.sh:x,k:a.sh:y k:a.sh:y a.sh
+lint shell matches k:a.sh:x k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x k:a.sh:x,k:a.sh:y ? a.sh
+lint shell matches k:a.sh:x ? - a.sh
+lint shell matches k:a.sh:x ? k:a.sh:x a.sh
+lint shell matches k:a.sh:x ? k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x ? k:a.sh:y a.sh
+lint shell matches k:a.sh:x ? k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x ? ? a.sh
+lint shell matches k:a.sh:x,k:a.sh:x - - a.sh
+lint shell matches k:a.sh:x,k:a.sh:x - k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x - k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x - k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:x - k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:x - ? a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x - a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x ? a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x - a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x ? a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:y - a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:y k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:y k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:y k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:y ? a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:y - a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:y k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:y k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:y ? a.sh
+lint shell matches k:a.sh:x,k:a.sh:x ? - a.sh
+lint shell matches k:a.sh:x,k:a.sh:x ? k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x ? k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x ? k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:x ? k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:x ? ? a.sh
+lint shell matches k:a.sh:y - - a.sh
+lint shell matches k:a.sh:y - k:a.sh:x a.sh
+lint shell matches k:a.sh:y - k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:y - k:a.sh:y a.sh
+lint shell matches k:a.sh:y - k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:y - ? a.sh
+lint shell matches k:a.sh:y k:a.sh:x - a.sh
+lint shell matches k:a.sh:y k:a.sh:x k:a.sh:x a.sh
+lint shell matches k:a.sh:y k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:y k:a.sh:x k:a.sh:y a.sh
+lint shell matches k:a.sh:y k:a.sh:x k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:y k:a.sh:x ? a.sh
+lint shell matches k:a.sh:y k:a.sh:x,k:a.sh:x - a.sh
+lint shell matches k:a.sh:y k:a.sh:x,k:a.sh:x k:a.sh:x a.sh
+lint shell matches k:a.sh:y k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:y k:a.sh:x,k:a.sh:x k:a.sh:y a.sh
+lint shell matches k:a.sh:y k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:y k:a.sh:x,k:a.sh:x ? a.sh
+lint shell matches k:a.sh:y k:a.sh:y - a.sh
+lint shell matches k:a.sh:y k:a.sh:y k:a.sh:x a.sh
+lint shell matches k:a.sh:y k:a.sh:y k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:y k:a.sh:y k:a.sh:y a.sh
+lint shell matches k:a.sh:y k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:y k:a.sh:y ? a.sh
+lint shell matches k:a.sh:y k:a.sh:x,k:a.sh:y - a.sh
+lint shell matches k:a.sh:y k:a.sh:x,k:a.sh:y k:a.sh:x a.sh
+lint shell matches k:a.sh:y k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:y k:a.sh:x,k:a.sh:y k:a.sh:y a.sh
+lint shell matches k:a.sh:y k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:y k:a.sh:x,k:a.sh:y ? a.sh
+lint shell matches k:a.sh:y ? - a.sh
+lint shell matches k:a.sh:y ? k:a.sh:x a.sh
+lint shell matches k:a.sh:y ? k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:y ? k:a.sh:y a.sh
+lint shell matches k:a.sh:y ? k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:y ? ? a.sh
+lint shell matches k:a.sh:x,k:a.sh:y - - a.sh
+lint shell matches k:a.sh:x,k:a.sh:y - k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:y - k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:y - k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y - k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y - ? a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x - a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x ? a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:x - a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:x k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:x k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:x ? a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:y - a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:y k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:y k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:y k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:y ? a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y - a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y ? a.sh
+lint shell matches k:a.sh:x,k:a.sh:y ? - a.sh
+lint shell matches k:a.sh:x,k:a.sh:y ? k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:y ? k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:y ? k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y ? k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y ? ? a.sh
+lint shell matches ? - - a.sh
+lint shell matches ? - k:a.sh:x a.sh
+lint shell matches ? - k:a.sh:x,k:a.sh:x a.sh
+lint shell matches ? - k:a.sh:y a.sh
+lint shell matches ? - k:a.sh:x,k:a.sh:y a.sh
+lint shell matches ? - ? a.sh
+lint shell matches ? k:a.sh:x - a.sh
+lint shell matches ? k:a.sh:x k:a.sh:x a.sh
+lint shell matches ? k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches ? k:a.sh:x k:a.sh:y a.sh
+lint shell matches ? k:a.sh:x k:a.sh:x,k:a.sh:y a.sh
+lint shell matches ? k:a.sh:x ? a.sh
+lint shell matches ? k:a.sh:x,k:a.sh:x - a.sh
+lint shell matches ? k:a.sh:x,k:a.sh:x k:a.sh:x a.sh
+lint shell matches ? k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches ? k:a.sh:x,k:a.sh:x k:a.sh:y a.sh
+lint shell matches ? k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:y a.sh
+lint shell matches ? k:a.sh:x,k:a.sh:x ? a.sh
+lint shell matches ? k:a.sh:y - a.sh
+lint shell matches ? k:a.sh:y k:a.sh:x a.sh
+lint shell matches ? k:a.sh:y k:a.sh:x,k:a.sh:x a.sh
+lint shell matches ? k:a.sh:y k:a.sh:y a.sh
+lint shell matches ? k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches ? k:a.sh:y ? a.sh
+lint shell matches ? k:a.sh:x,k:a.sh:y - a.sh
+lint shell matches ? k:a.sh:x,k:a.sh:y k:a.sh:x a.sh
+lint shell matches ? k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:x a.sh
+lint shell matches ? k:a.sh:x,k:a.sh:y k:a.sh:y a.sh
+lint shell matches ? k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches ? k:a.sh:x,k:a.sh:y ? a.sh
+lint shell matches ? ? - a.sh
+lint shell matches ? ? k:a.sh:x a.sh
+lint shell matches ? ? k:a.sh:x,k:a.sh:x a.sh
+lint shell matches ? ? k:a.sh:y a.sh
+lint shell matches ? ? k:a.sh:x,k:a.sh:y a.sh
+lint shell matches ? ? ? a.sh
+lint shell differs - - - a.sh
+lint shell differs - - k:a.sh:x a.sh
+lint shell differs - - k:a.sh:x,k:a.sh:x a.sh
+lint shell differs - - k:a.sh:y a.sh
+lint shell differs - - k:a.sh:x,k:a.sh:y a.sh
+lint shell differs - - ? a.sh
+lint shell absent - - - a.sh
+lint shell absent - - k:a.sh:x a.sh
+lint shell absent - - k:a.sh:x,k:a.sh:x a.sh
+lint shell absent - - k:a.sh:y a.sh
+lint shell absent - - k:a.sh:x,k:a.sh:y a.sh
+lint shell absent - - ? a.sh
