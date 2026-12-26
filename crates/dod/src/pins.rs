@@ -4,9 +4,10 @@
 use std::path::Path;
 
 use dod_core::{File, Pin, pin_state};
-use toml::{Table, Value};
+use toml::Value;
 
 use crate::report::Fix;
+use crate::toml_text::table;
 
 /// Something that a project pins at one version.
 pub struct Pinned {
@@ -55,6 +56,17 @@ pub const NEXTEST: Pinned = Pinned {
         "github:nextest-rs/nextest",
         "ubi:nextest-rs/nextest",
         "cargo:cargo-nextest",
+    ],
+    is_rust: false,
+};
+
+pub const BETTERLEAKS: Pinned = Pinned {
+    name: "betterleaks",
+    names: &[
+        "betterleaks",
+        "aqua:betterleaks/betterleaks",
+        "github:betterleaks/betterleaks",
+        "ubi:betterleaks/betterleaks",
     ],
     is_rust: false,
 };
@@ -213,10 +225,6 @@ impl Pinned {
             log: found.err().unwrap_or_default(),
         }
     }
-}
-
-fn table(text: &str) -> Result<Table, String> {
-    text.parse().map_err(|why: toml::de::Error| why.to_string())
 }
 
 fn toolchain(text: &str) -> Result<Vec<String>, String> {

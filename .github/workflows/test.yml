@@ -68,5 +68,8 @@ jobs:
           tar -xzf shellcheck.tar.gz -C bin --strip-components 1 "shellcheck-v$SHELLCHECK/shellcheck"
           chmod +x bin/shfmt
 
+      - name: Install betterleaks, which the samples of secrets run
+        run: sh proofs/setup.sh "$RUNNER_TEMP/bin"
+
       - name: Tests
         run: cargo nextest run --workspace --locked

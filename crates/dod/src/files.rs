@@ -3,10 +3,18 @@
 use std::collections::BTreeMap;
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Command, Output, Stdio};
 
 pub struct Project {
     pub root: PathBuf,
+}
+
+/// Which version of the project's files.
+pub enum At {
+    WorkingCopy,
+    /// What is staged for the next commit.
+    Index,
+    Commit(String),
 }
 
 impl Project {
@@ -101,12 +109,12 @@ impl Project {
     /// Whether the change holds a commit, or `None` when the history here is cut short. A commit
     /// that this computer never fetched is one the change lacks.
     pub fn holds(&self, commit: &str) -> Option<bool> {
-        let mut ancestor = git_command(Some(&self.root));
+        let mut ancestor = command(Some(&self.root));
         ancestor
             // A partial clone would ask its remote for the commit, and write in the project.
             .env("GIT_NO_LAZY_FETCH", "1")
             .args(["merge-base", "--is-ancestor", commit, "HEAD"]);
-        if output(ancestor).is_ok() {
+        if output(ancestor, b"").is_ok() {
             return Some(true);
         }
         let shallow = git(Some(&self.root), &["rev-parse", "--is-shallow-repository"]);
@@ -120,13 +128,13 @@ impl Project {
     pub fn export(&self, commit: &str, to: &Path) -> Result<Vec<String>, String> {
         let index = to.with_extension("index");
         let git = |args: &[&str]| {
-            let mut command = git_command(Some(&self.root));
+            let mut command = command(Some(&self.root));
             // A split index or a file system monitor would write in the project's `.git`.
             command
                 .env("GIT_INDEX_FILE", &index)
                 .args(["-c", "core.splitIndex=false", "-c", "core.fsmonitor=false"])
                 .args(args);
-            output(command)
+            output(command, b"")
         };
         let to = to.to_str().ok_or("the temporary folder is not UTF-8")?;
         git(&["read-tree", commit])?;
@@ -135,9 +143,9 @@ impl Project {
         Ok(names.split_terminator('\0').map(String::from).collect())
     }
 
-    /// The files that moved since the commit: the old name, then the new one.
-    pub fn renames(&self, commit: &str) -> Result<BTreeMap<String, String>, String> {
-        let diff = [
+    /// The files that moved between the commit and another version: the old name, then the new one.
+    pub fn renames(&self, commit: &str, to: &At) -> Result<BTreeMap<String, String>, String> {
+        let mut diff = vec![
             "--no-optional-locks",
             "diff",
             "--no-ext-diff",
@@ -148,8 +156,12 @@ impl Project {
             "-l0",
             "--diff-filter=R",
             "-z",
-            commit,
         ];
+        match to {
+            At::WorkingCopy => diff.push(commit),
+            At::Index => diff.extend(["--cached", commit]),
+            At::Commit(to) => diff.extend([commit, to]),
+        }
         let out = git(Some(&self.root), &diff)?;
         let mut parts = out.split_terminator('\0');
         let mut renames = BTreeMap::new();
@@ -168,7 +180,7 @@ impl Project {
 
     /// The text a file has in a commit. A link counts as the file it leads to in that commit.
     pub fn text_at(&self, commit: &str, file: &str) -> Result<String, String> {
-        let mut command = git_command(Some(&self.root));
+        let mut command = command(Some(&self.root));
         command
             .args(["cat-file", "--batch", "--follow-symlinks"])
             .stdin(Stdio::piped())
@@ -233,31 +245,45 @@ pub fn real(root: &Path, path: &Path) -> Option<PathBuf> {
     Some(to.strip_prefix(root.canonicalize().ok()?).ok()?.into())
 }
 
-fn git_command(root: Option<&PathBuf>) -> Command {
+/// Git, reading what the commits hold. `git replace` and a graft show this computer something else
+/// in its place, such as other parents or files, which no one else gets.
+pub fn command(root: Option<&PathBuf>) -> Command {
     let mut command = Command::new("git");
     if let Some(root) = root {
         command.current_dir(root);
     }
-    // Either would let this computer give a commit other parents or files than it has on the host.
     command
         .env("GIT_NO_REPLACE_OBJECTS", "1")
         .env("GIT_GRAFT_FILE", "/dev/null");
     command
 }
 
-fn git(root: Option<&PathBuf>, args: &[&str]) -> Result<String, String> {
-    let mut command = git_command(root);
+pub fn git(root: Option<&PathBuf>, args: &[&str]) -> Result<String, String> {
+    let mut command = command(root);
     command.args(args);
-    output(command)
+    output(command, b"")
 }
 
-fn output(mut command: Command) -> Result<String, String> {
-    let out = command
-        .output()
-        .map_err(|why| format!("git did not start: {why}"))?;
+/// What Git prints when it is given `input`.
+pub fn output(mut command: Command, input: &[u8]) -> Result<String, String> {
+    let out = feed(&mut command, input).map_err(|why| format!("git did not start: {why}"))?;
     if !out.status.success() {
         return Err(String::from_utf8_lossy(&out.stderr).trim().to_string());
     }
     // A lossy name would point rustfmt at a file that is not there.
     String::from_utf8(out.stdout).map_err(|_| "a file name is not UTF-8".to_string())
+}
+
+fn feed(command: &mut Command, input: &[u8]) -> std::io::Result<Output> {
+    let mut program = command
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()?;
+    let stdin = program.stdin.take();
+    // Git prints while it still reads, so one that waits for the other would wait for ever.
+    std::thread::scope(|scope| {
+        scope.spawn(move || stdin.map(|mut stdin| stdin.write_all(input)));
+        program.wait_with_output()
+    })
 }

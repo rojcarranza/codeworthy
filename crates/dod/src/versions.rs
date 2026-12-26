@@ -3,6 +3,8 @@
 use dod_core::{Given, is_version_file};
 use toml::{Table, Value};
 
+use crate::toml_text::table;
+
 /// The files that may give a version, by what they hold.
 #[derive(Default)]
 pub struct Versions {
@@ -43,17 +45,15 @@ fn of(files: &[&String], read: &impl Fn(&str) -> Result<String, String>) -> Vers
 }
 
 fn cargo(file: &str, text: &str) -> Result<Vec<Given>, String> {
-    let manifest: Table = text
-        .parse()
-        .map_err(|why: toml::de::Error| why.to_string())?;
+    let manifest = table(text)?;
     let shared = manifest.get("workspace").and_then(|w| w.get("package"));
     let tables = [
         ("[package]", manifest.get("package")),
         ("[workspace.package]", shared),
     ];
     // `version.workspace = true` gives none here: the workspace's own table does.
-    let given = |(name, table): (&str, Option<&Value>)| {
-        let version = table?.get("version")?.as_str()?;
+    let given = |(name, entries): (&str, Option<&Value>)| {
+        let version = entries?.get("version")?.as_str()?;
         Some(Given {
             place: format!("{file} {name}"),
             version: version.into(),

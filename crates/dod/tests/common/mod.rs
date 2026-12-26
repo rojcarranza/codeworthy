@@ -54,9 +54,20 @@ impl Sample {
     /// The project is on GitHub as `sample/sample`, where the sample's own main is the newest, its
     /// merge rule lacks nothing and dod has no release yet, unless a sample names another answer.
     ///
-    /// main holds `main`, and the branch adds `change` in a commit of its own. A sample that
+    /// main holds `main`, and the branch adds `change` in a commit of its own. main pins the
+    /// betterleaks on this computer too, in a file that neither of them writes. A sample that
     /// brings no rule file gets one on main that names its layers and nothing else.
     pub fn beside(main: &[(&str, &str)], change: &[(&str, &str)]) -> Self {
+        let is_free = |file: &&str| !main.iter().chain(change).any(|(name, _)| name == file);
+        let file = ["mise.toml", ".mise.toml"].into_iter().find(is_free);
+        let pin = format!("[tools]\nbetterleaks = \"{}\"\n", scanner());
+        let mut pinned = vec![(file.expect("a free pin file"), pin.as_str())];
+        pinned.extend_from_slice(main);
+        Self::unpinned(&pinned, change)
+    }
+
+    /// The same with no pin but those it is given.
+    pub fn unpinned(main: &[(&str, &str)], change: &[(&str, &str)]) -> Self {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
         let next = NEXT.fetch_add(1, Ordering::Relaxed);
         let root = std::env::temp_dir().join(format!("dod-sample-{}-{next}", std::process::id()));
@@ -82,7 +93,7 @@ impl Sample {
         sample
     }
 
-    pub fn write(&self, path: &str, content: &str) {
+    pub fn write(&self, path: &str, content: impl AsRef<[u8]>) {
         let path = self.root.join(path);
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(path, content).unwrap();
@@ -215,6 +226,14 @@ pub fn run(at: &Path, args: &[&str], env: &[(&str, &str)]) -> Run {
         code: out.status.code().unwrap(),
         out: text,
     }
+}
+
+/// The release of the betterleaks here, such as `2.0.3`.
+pub fn scanner() -> String {
+    let out = Command::new("betterleaks").arg("--version").output();
+    let out = out.expect("the samples need betterleaks on the search path");
+    assert!(out.status.success(), "{out:?}");
+    String::from_utf8(out.stdout).unwrap().trim().to_string()
 }
 
 /// The release of the rustc that a project with no toolchain file gets here.

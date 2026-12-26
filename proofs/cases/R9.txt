@@ -2516,6 +2516,59 @@ tool shell absent not-started
 tool shell absent clean
 tool shell absent findings
 tool shell absent unavailable
+secrets matches ? ?
+secrets matches ? -/-
+secrets matches ? k:a.env:x/-
+secrets matches ? k:a.env:x/k:a.env:x
+secrets matches -/- ?
+secrets matches -/- -/-
+secrets matches -/- k:a.env:x/-
+secrets matches -/- k:a.env:x/k:a.env:x
+secrets matches k:a.env:x/- ?
+secrets matches k:a.env:x/- -/-
+secrets matches k:a.env:x/- k:a.env:x/-
+secrets matches k:a.env:x/- k:a.env:x/k:a.env:x
+secrets matches k:a.env:x/k:a.env:x ?
+secrets matches k:a.env:x/k:a.env:x -/-
+secrets matches k:a.env:x/k:a.env:x k:a.env:x/-
+secrets matches k:a.env:x/k:a.env:x k:a.env:x/k:a.env:x
+secrets differs ? ?
+secrets differs ? -/-
+secrets differs ? k:a.env:x/-
+secrets differs ? k:a.env:x/k:a.env:x
+secrets differs -/- ?
+secrets differs -/- -/-
+secrets differs -/- k:a.env:x/-
+secrets differs -/- k:a.env:x/k:a.env:x
+secrets differs k:a.env:x/- ?
+secrets differs k:a.env:x/- -/-
+secrets differs k:a.env:x/- k:a.env:x/-
+secrets differs k:a.env:x/- k:a.env:x/k:a.env:x
+secrets differs k:a.env:x/k:a.env:x ?
+secrets differs k:a.env:x/k:a.env:x -/-
+secrets differs k:a.env:x/k:a.env:x k:a.env:x/-
+secrets differs k:a.env:x/k:a.env:x k:a.env:x/k:a.env:x
+secrets absent ? ?
+secrets absent ? -/-
+secrets absent ? k:a.env:x/-
+secrets absent ? k:a.env:x/k:a.env:x
+secrets absent -/- ?
+secrets absent -/- -/-
+secrets absent -/- k:a.env:x/-
+secrets absent -/- k:a.env:x/k:a.env:x
+secrets absent k:a.env:x/- ?
+secrets absent k:a.env:x/- -/-
+secrets absent k:a.env:x/- k:a.env:x/-
+secrets absent k:a.env:x/- k:a.env:x/k:a.env:x
+secrets absent k:a.env:x/k:a.env:x ?
+secrets absent k:a.env:x/k:a.env:x -/-
+secrets absent k:a.env:x/k:a.env:x k:a.env:x/-
+secrets absent k:a.env:x/k:a.env:x k:a.env:x/k:a.env:x
+files ?
+files 10/none
+files 1001/none
+files -/none
+files -b/none
 release - - - -
 release README.md README.md - -
 release README.md ? - -

@@ -7,7 +7,7 @@ use dod_core::{
     Given, Part, Release, Status, is_version_file, parts_status, raised, release_status,
 };
 
-use crate::files::{Project, text};
+use crate::files::{At, Project, text};
 use crate::notes::Document;
 use crate::programs;
 use crate::report::{Check, Fix, Listed, timed};
@@ -192,7 +192,7 @@ impl Main {
         let mut versions = versions::versions(&mains, |file| project.text_at(commit, file));
         let moved = |file: &&String| is_version_file(file) && !tracked.contains(file);
         if mains.iter().any(|file| moved(&file)) {
-            let renames = project.renames(commit)?;
+            let renames = project.renames(commit, &At::WorkingCopy)?;
             for given in &mut versions.given {
                 let (file, table) = match given.place.split_once(' ') {
                     Some((file, table)) => (file, format!(" {table}")),

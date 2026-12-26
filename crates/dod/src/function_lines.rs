@@ -100,6 +100,7 @@ fn measure(shell: &Shell, batch: &Batch) -> (Linted, usize) {
                     file: name.clone(),
                     line: line.into(),
                 },
+                is_named: true,
                 at,
             });
         }

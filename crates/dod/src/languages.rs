@@ -2,7 +2,7 @@
 //! Nothing a project writes about itself takes a file out.
 
 use std::collections::BTreeMap;
-use std::io::{BufRead, BufReader};
+use std::io::Read;
 use std::path::Path;
 
 use dod_core::{File, Language};
@@ -36,7 +36,7 @@ const EXTENSIONS: &[(&str, &[&str])] = &[
     ("Perl", &["pl", "pm"]),
     ("PowerShell", &["ps1", "psm1"]),
     ("Python", &["py", "pyi"]),
-    ("R", &["r", "R"]),
+    ("R", &["r"]),
     ("Ruby", &["rb"]),
     ("SQL", &["sql"]),
     ("Scala", &["scala"]),
@@ -56,14 +56,15 @@ pub fn name(language: Language) -> &'static str {
     }
 }
 
-/// The language of a file by its ending alone.
+/// The language of a file by its ending alone. Rust's and Shell's tools take only small letters.
 pub fn of_extension(extension: &str) -> Option<&'static str> {
     let file = File {
         path: format!(".{extension}"),
         program: None,
     };
     let judged = JUDGED.into_iter().find(|language| language.holds(&file));
-    let other = || EXTENSIONS.iter().find(|(_, all)| all.contains(&extension));
+    let small = extension.to_lowercase();
+    let other = || EXTENSIONS.iter().find(|(_, all)| all.contains(&&*small));
     judged
         .map(name)
         .or_else(|| other().map(|(language, _)| *language))
@@ -96,7 +97,7 @@ pub fn lines(root: &Path, tracked: &[File]) -> BTreeMap<String, u64> {
         if !path.symlink_metadata().is_ok_and(|m| m.is_file()) {
             continue;
         }
-        let Some(language) = language(&path, file) else {
+        let Some(language) = language(file, || program(&path)) else {
             continue;
         };
         let text = std::fs::read(&path).unwrap_or_default();
@@ -114,13 +115,25 @@ pub fn lines(root: &Path, tracked: &[File]) -> BTreeMap<String, u64> {
 pub fn code(root: &Path, tracked: &[File]) -> Vec<bool> {
     tracked
         .iter()
-        .map(|file| language(&root.join(&file.path), file).is_some())
+        .map(|file| language(file, || program(&root.join(&file.path))).is_some())
         .collect()
 }
 
-fn language(path: &Path, file: &File) -> Option<String> {
+/// Whether a file is code, by its name and the bytes Git holds for it. One that only its capitals
+/// keep from a tool is code too.
+pub fn is_code(name: &str, content: &[u8]) -> bool {
+    let program = named_program(&content[..content.len().min(FIRST_LINE)]);
+    let file = File {
+        path: name.to_lowercase(),
+        program: program.as_deref().map(|program| unnumbered(program).into()),
+    };
+    language(&file, || program).is_some()
+}
+
+/// `program` gives the whole name of the one that the file's first line names.
+fn language(file: &File, program: impl FnOnce() -> Option<String>) -> Option<String> {
     let judged = JUDGED.into_iter().find(|language| language.holds(file));
-    let extension = path.extension().and_then(|e| e.to_str());
+    let extension = Path::new(&file.path).extension().and_then(|e| e.to_str());
     if let Some(language) = judged.map(name).or_else(|| of_extension(extension?)) {
         return Some(language.into());
     }
@@ -133,7 +146,7 @@ fn language(path: &Path, file: &File) -> Option<String> {
         "ruby" => "Ruby",
         "zsh" => "Zsh",
         // An interpreter dod does not know keeps its whole name.
-        _ => return Some(format!("{} script", program(path)?)),
+        _ => return Some(format!("{} script", program()?)),
     };
     Some(language.into())
 }
@@ -141,6 +154,9 @@ fn language(path: &Path, file: &File) -> Option<String> {
 fn unnumbered(program: &str) -> &str {
     program.trim_end_matches(|c: char| c.is_ascii_digit() || c == '.')
 }
+
+/// How much of a file is read for its first line.
+const FIRST_LINE: usize = 256;
 
 /// The program that a script's first line names.
 fn program(path: &Path) -> Option<String> {
@@ -150,9 +166,13 @@ fn program(path: &Path) -> Option<String> {
     }
     let mut start = Vec::new();
     let file = std::fs::File::open(path).ok()?;
-    let mut reader = BufReader::new(std::io::Read::take(file, 256));
-    reader.read_until(b'\n', &mut start).ok()?;
-    let line = String::from_utf8_lossy(&start);
+    file.take(FIRST_LINE as u64).read_to_end(&mut start).ok()?;
+    named_program(&start)
+}
+
+fn named_program(start: &[u8]) -> Option<String> {
+    let line = start.split(|byte| *byte == b'\n').next()?;
+    let line = String::from_utf8_lossy(line);
     let mut words = line.strip_prefix("#!")?.split_whitespace();
     let program = words.next().filter(|word| word.starts_with('/'))?;
     let name = program.rsplit('/').next()?;

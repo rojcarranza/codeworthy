@@ -137,6 +137,46 @@ def ruleFileStatus : Option Block → Status
   | some .broken => .notRun
   | none => .notRun
 
+/-- What the scanner found in one version of the change's files, and in the same files on main. -/
+structure Version where
+  found : List Finding
+  main : List Finding
+
+def isOld (version : Version) : Bool := (newFindings version.found version.main).isEmpty
+
+def secretRun (versions : Option (List Version)) : Option ToolRun :=
+  versions.map fun versions => if versions.all isOld then .clean else .findings
+
+def secretStatus (pin : Pin) (own mains : Option (List Version)) : Status :=
+  ranStatus pin (stricter (secretRun own) (secretRun mains))
+
+def listedLines : Nat := 500
+def mostLines : Nat := 1000
+
+/-- What the Files rule reads of one tracked file. -/
+structure Held where
+  codeLines : Option Nat
+  isBuilt : Bool
+
+def isLong (file : Held) : Bool := file.codeLines.any (fun lines => decide (mostLines < lines))
+
+inductive FileState where
+  | fine
+  | listed
+  | older
+  | refused
+  deriving DecidableEq
+
+def fileState (change : Held) (main : Option Held) : FileState :=
+  if (isLong change && !main.any isLong) || (change.isBuilt && !main.any Held.isBuilt) then .refused
+  else if isLong change || change.isBuilt then .older
+  else if change.codeLines.any (fun lines => decide (listedLines ≤ lines)) then .listed
+  else .fine
+
+def filesStatus : Option (List (Held × Option Held)) → Status
+  | none => .notRun
+  | some files => if files.any (fun file => fileState file.1 file.2 = .refused) then .fail else .pass
+
 def isVersionFile (path : String) : Bool :=
   let name := (path.splitOn "/").getLastD path
   name == "Cargo.toml" || name == "VERSION"

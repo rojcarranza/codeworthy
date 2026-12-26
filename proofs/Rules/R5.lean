@@ -3,11 +3,12 @@ import Rules.Judge
 /-
 R5: a change's finding counts as old only when it pairs one to one with a finding on main of the
 same check, file and line text.
-Covers `new_findings`, `lint_run` and `lint_status` in `crates/core/src/lib.rs`. Two findings are
-equal exactly when those three are. Of each finding the change holds n times and main m times,
-n - m are new, so each of main's makes one of the change's old and no more. Lint lets a change
-through only when no finding, under its own settings or main's, is there more often than on main,
-whichever language and tool the findings are of.
+Covers `new_findings`, `lint_run`, `lint_status`, `secret_run` and `secret_status` in
+`crates/core/src/lib.rs`. Two findings are equal exactly when those three are. Of each finding the
+change holds n times and main m times, n - m are new, so each of main's makes one of the change's
+old and no more. Lint lets a change through only when no finding, under its own settings or main's,
+is there more often than on main, whichever language and tool the findings are of, and Secrets only
+when that holds in every version of the files.
 -/
 open Judge
 
@@ -19,7 +20,12 @@ theorem R5 :
       lintStatus language tracked pin own mains main = Status.pass →
         ∃ own' mains' main', own = some own' ∧ mains = some mains' ∧ main = some main' ∧
           ∀ finding : Finding, own'.count finding ≤ main'.count finding ∧
-            mains'.count finding ≤ main'.count finding) := by
+            mains'.count finding ≤ main'.count finding) ∧
+    (∀ (pin : Pin) (own mains : Option (List Version)),
+      secretStatus pin own mains = Status.pass →
+        ∃ own' mains', own = some own' ∧ mains = some mains' ∧
+          ∀ version ∈ own' ++ mains', ∀ finding : Finding,
+            version.found.count finding ≤ version.main.count finding) := by
   have counted : ∀ (change main : List Finding) (finding : Finding),
       (newFindings change main).count finding = change.count finding - main.count finding := by
     intro change
@@ -62,14 +68,43 @@ theorem R5 :
     intro own mains ran
     rcases own with _ | own <;> rcases mains with _ | mains <;>
       (try cases own) <;> (try cases mains) <;> simp_all [stricter]
-  refine ⟨counted, ?_⟩
+  have ran_clean : ∀ (pin : Pin) (run : Option ToolRun), ranStatus pin run = Status.pass →
+      run = some ToolRun.clean := by
+    intro pin run passed
+    unfold ranStatus at passed
+    split at passed
+    · split at passed <;> first | rfl | contradiction
+    · contradiction
+  have old : ∀ versions : Option (List Version), secretRun versions = some ToolRun.clean →
+      ∃ known, versions = some known ∧ ∀ version ∈ known, ∀ finding : Finding,
+        version.found.count finding ≤ version.main.count finding := by
+    intro versions ran
+    rcases versions with _ | known
+    · simp [secretRun] at ran
+    · refine ⟨known, rfl, fun version member finding => ?_⟩
+      simp only [secretRun, Option.map_some, Option.some.injEq] at ran
+      split at ran
+      · rename_i all
+        have none := List.isEmpty_iff.mp (List.all_eq_true.mp all version member)
+        have zero := counted version.found version.main finding
+        rw [none] at zero
+        simp at zero
+        omega
+      · contradiction
+  refine ⟨counted, ?_, fun pin own mains passed => ?_⟩
+  rotate_left
+  · obtain ⟨ownRan, mainsRan⟩ := pair _ _ (ran_clean pin _ passed)
+    obtain ⟨own', ownIs, ownOld⟩ := old _ ownRan
+    obtain ⟨mains', mainsIs, mainsOld⟩ := old _ mainsRan
+    refine ⟨own', mains', ownIs, mainsIs, fun version member => ?_⟩
+    rcases List.mem_append.mp member with mine | theirs
+    · exact ownOld version mine
+    · exact mainsOld version theirs
   intro language tracked pin own mains main passed
   have ran : stricter (lintRun own main) (lintRun mains main) = some ToolRun.clean := by
     unfold lintStatus toolStatus ranStatus at passed
     split at passed
-    · split at passed
-      · split at passed <;> first | assumption | contradiction
-      · contradiction
+    · exact ran_clean pin _ passed
     · contradiction
   obtain ⟨ownRan, mainsRan⟩ := pair _ _ ran
   obtain ⟨own', main', ownIs, mainIs, ownLe⟩ := clean _ _ ownRan

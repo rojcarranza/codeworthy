@@ -4,11 +4,13 @@ One written standard for a project, a program that proves a project meets it, an
 
 dod is being built, one piece of the [build plan](docs/BUILD-PLAN.md) at a time. There is no release yet.
 
-So far `dod check` judges seven rules of a Git repository: its rule file, the format, lint and types of its tracked code, whether the branch holds main's newest commit on GitHub, the parts of a release, and its test layers.
+So far `dod check` judges nine rules of a Git repository: its rule file, the format, lint and types of its tracked code, its files and secrets, whether the branch holds main's newest commit on GitHub, the parts of a release, and its test layers.
 Rust is judged with rustfmt, clippy and `cargo check`. Shell is judged with shfmt, shellcheck and dod's own count of a function's lines, and has no types.
-It judges the change beside main: a lint finding that main has too is listed, and a new one refuses. [The checks](docs/design/checks.md#format-lint-types-and-files) say how main's settings count.
+Files and secrets cover every tracked file: a code file over 1,000 lines, a built binary or a secret refuses.
+It judges the change beside main: what main has too is listed, and what is new refuses. [The checks](docs/design/checks.md#format-lint-types-and-files) say how main's settings count.
 A pass therefore says little: read [what a pass leaves out](docs/pass-leaves-out.md).
-A project with Rust files pins an exact Rust release in a tracked file, such as `channel = "1.97.0"` in `rust-toolchain.toml`; [the checks](docs/design/checks.md#pins) say which files count.
+Every project pins an exact release of [betterleaks](https://github.com/betterleaks/betterleaks), the secret scanner, in a tracked file, such as `betterleaks = "2.0.3"` under `[tools]` in `mise.toml`.
+One with Rust files pins an exact Rust release too, such as `channel = "1.97.0"` in `rust-toolchain.toml`; [the checks](docs/design/checks.md#pins) say which files count.
 One with Shell scripts pins shfmt and shellcheck, such as by `shfmt = "3.15.0"` and `shellcheck = "0.12.0"` under `[tools]` in `mise.toml`.
 Without a pin, or with tools of another release, the checks read as not run and dod refuses.
 A change that raises the version in `Cargo.toml` or `VERSION` is a release: it needs a changelog entry, release notes and a way to roll back, as [the checks](docs/design/checks.md#release) say.

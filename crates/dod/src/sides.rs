@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 use crate::cargo_config;
-use crate::files::Project;
+use crate::files::{At, Project};
 use crate::nextest_config;
 use crate::settings::{Mains, Settings};
 
@@ -81,7 +81,7 @@ impl Sides {
                 let tracked = project.export(commit, &root)?;
                 Ok(Main {
                     side: Side::read(Tree { root, tracked })?,
-                    renames: project.renames(commit)?,
+                    renames: project.renames(commit, &At::WorkingCopy)?,
                 })
             }
             Err(why) => Err(why.clone()),
@@ -221,10 +221,11 @@ pub fn put(root: &Path, name: &str, text: impl AsRef<[u8]>) -> Result<(), String
     std::fs::write(&path, text).map_err(|why| format!("{name}: {why}"))
 }
 
-struct Folder(PathBuf);
+/// A temporary folder of this run, which goes when the run ends.
+pub struct Folder(pub PathBuf);
 
 impl Folder {
-    fn new() -> std::io::Result<Self> {
+    pub fn new() -> std::io::Result<Self> {
         let now = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |since| since.as_nanos());

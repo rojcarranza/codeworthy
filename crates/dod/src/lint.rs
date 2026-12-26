@@ -13,6 +13,9 @@ pub const RULE: &str = "lint";
 /// One finding and where it stands in its own side's files.
 pub struct Found {
     pub finding: Finding,
+    /// Whether its check has a name. The compiler gives some errors none, and the words of the
+    /// error stand there, which may quote the code.
+    pub is_named: bool,
     pub at: usize,
     pub shown: String,
 }
@@ -26,8 +29,12 @@ impl AsRef<Finding> for Found {
 impl Found {
     pub fn place(&self) -> String {
         let Finding { check, file, .. } = &self.finding;
+        let check = match self.is_named {
+            true => check,
+            false => "an error with no code",
+        };
         if file.is_empty() {
-            return check.clone();
+            return check.into();
         }
         format!("{check} at {file}:{}", self.at)
     }

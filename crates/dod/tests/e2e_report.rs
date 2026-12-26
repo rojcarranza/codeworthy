@@ -10,25 +10,30 @@ use json::{check_of, with_json};
 use serde_json::{Value, json};
 use tested::{gate, tested};
 
-/// A project of documents alone needs no tool, so its whole report can be typed by hand.
-/// `{took}`, `{asked}`, `{commit}`, `{main}` and `{system}` differ between runs and computers.
+/// A project of documents alone needs one tool, so its whole report can be typed by hand.
+/// `{commit}`, `{main}`, `{system}` and `{betterleaks}` differ between runs and computers.
 const DOCUMENTS_ONLY: &str = "\
 rule file: pass: both markers of the standard's block stand in order in AGENTS.md
-  dod 0.0.0 read 1 file in {took} ms
+  dod 0.0.0 read 1 file
 format: does not apply: no Rust or Shell file is tracked
 lint: does not apply: no Rust or Shell file is tracked
 types: does not apply: no Rust file is tracked
+files: pass: tracked files read by dod: 4
+  dod 0.0.0 read 4 files
+secrets: pass: tracked files given to betterleaks: 4, and commits: 1
+  betterleaks {betterleaks} read 4 files
 proven merge: pass: the checked-out commit holds main's newest commit on GitHub, {main}, and a merge there \
 needs the check plan-first
-  dod 0.0.0 read 4 answers from GitHub in {asked} ms
+  dod 0.0.0 read 4 answers from GitHub
 release: does not apply: no Cargo.toml or VERSION file is tracked, on main or in the change
 tests run: does not apply: no code is tracked
 
 verdict: done
-score: 2 of 2 rules met
+score: 4 of 4 rules met
 does not apply, left out of the score: format, lint, types, release, tests run
-not checked, left out of the verdict and the score (11 rules): \
-honest tests, fixes bring tests, coverage, files, secrets, exceptions, what was asked for, documents, dependencies, workflow files, agent guard
+not checked, left out of the verdict and the score (9 rules): \
+honest tests, fixes bring tests, coverage, \
+exceptions, what was asked for, documents, dependencies, workflow files, agent guard
 rules for agents, not checked:
   - a failing test comes before the code
   - evidence comes before a claim
@@ -58,17 +63,19 @@ fn r9_a_project_of_documents_alone_is_judged_on_what_applies() {
     let expected = DOCUMENTS_ONLY
         .replace("{system}", &system)
         .replace("{commit}", commit.trim())
-        .replace("{main}", main.trim());
+        .replace("{main}", main.trim())
+        .replace("{betterleaks}", &scanner());
     let run = gate(&sample);
-    let mut times = run.out.lines().filter_map(|line| {
-        let (_, took) = line.strip_suffix(" ms")?.rsplit_once(' ')?;
-        took.parse::<u64>().ok()
-    });
-    let mut time = || times.next().unwrap().to_string();
-    let expected = expected
-        .replace("{took}", &time())
-        .replace("{asked}", &time());
-    assert_eq!((run.code, run.out), (0, expected));
+    assert_eq!((run.code, without_times(&run.out)), (0, expected));
+}
+
+/// The text with how long each tool took cut off its line.
+fn without_times(out: &str) -> String {
+    let steady = |line: &str| match line.rsplit_once(" in ") {
+        Some((line, took)) if took.ends_with(" ms") => format!("{line}\n"),
+        _ => format!("{line}\n"),
+    };
+    out.lines().map(steady).collect()
 }
 
 #[test]
@@ -80,7 +87,7 @@ fn r6_a_refused_rule_keeps_the_verdict_from_done_and_states_its_fix() {
         "  cause: the code is not laid out as the pinned rustfmt writes it, or rustfmt cannot read it",
         "  write: run `rustfmt --edition 2024 ./src/lib.rs`",
         "verdict: not done. Left: format, tests run",
-        "score: 5 of 7 rules met",
+        "score: 7 of 9 rules met",
         "refused",
     ] {
         run.expect(1, line);
@@ -91,7 +98,7 @@ fn r6_a_refused_rule_keeps_the_verdict_from_done_and_states_its_fix() {
 fn r6_a_met_rule_reads_done_and_names_no_unchecked_rule_on_the_verdict_line() {
     let run = gate(&tested(&[]));
     run.expect(0, "verdict: done");
-    run.expect(0, "score: 7 of 7 rules met");
+    run.expect(0, "score: 9 of 9 rules met");
 }
 
 // The fix has to work as written: the cheat it guards against is a command that reads nothing.
@@ -192,7 +199,7 @@ fn r6_done_names_each_unjudged_language_and_its_share() {
     );
     run.expect(
         0,
-        "not judged: no rule was checked on the code in Ruby, Swift",
+        "not judged: no rule but files and secrets was checked on the code in Ruby, Swift",
     );
     assert_eq!(
         report["unjudged"],
@@ -237,13 +244,7 @@ fn report_prints_what_check_prints_and_does_not_refuse() {
     let check = run(&sample.root, &["check"], &[]);
     let report = run(&sample.root, &["report"], &[]);
     assert_eq!((check.code, report.code), (1, 0), "{}", report.out);
-    let steady = |out: &str| {
-        out.lines()
-            .filter(|line| !line.ends_with(" ms"))
-            .map(String::from)
-            .collect::<Vec<_>>()
-    };
-    assert_eq!(steady(&report.out), steady(&check.out));
+    assert_eq!(without_times(&report.out), without_times(&check.out));
 }
 
 #[test]
@@ -262,7 +263,7 @@ fn the_json_holds_the_data_the_text_shows() {
     assert_eq!(report["commit"], commit.trim());
     assert_eq!(report["uncommitted"], false);
     assert_eq!(report["verdict"], "not done");
-    assert_eq!(report["score"], json!({"met": 5, "of": 7}));
+    assert_eq!(report["score"], json!({"met": 7, "of": 9}));
     assert_eq!(report["left"], json!(["format", "tests run"]));
     assert_eq!(check["rule"], "format");
     assert_eq!(check["result"], "fail");
@@ -281,7 +282,9 @@ fn the_json_holds_the_data_the_text_shows() {
     for rule in rules {
         let result = match rule["rule"].as_str().unwrap() {
             "format" | "tests run" => "fail",
-            "rule file" | "lint" | "types" | "proven merge" | "release" => "pass",
+            "rule file" | "lint" | "types" | "files" | "secrets" | "proven merge" | "release" => {
+                "pass"
+            }
             _ => "unchecked",
         };
         assert_eq!(rule["result"], result, "{rule}");

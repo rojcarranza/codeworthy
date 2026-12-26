@@ -155,6 +155,7 @@ fn read(shell: &Shell, batch: &Batch, linted: &mut Linted) -> Result<(), String>
                 file: name,
                 line,
             },
+            is_named: true,
             at: comment.line,
             shown,
         });

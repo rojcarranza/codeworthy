@@ -9,9 +9,13 @@ One case a line:
   pin <found> <sources>  how the version found stands against the pin files
   release <own> <tags>   how a dod of this version stands against its releases
   merge <release> <holds>  the result of Proven merge
+  secrets <pin> <own versions> <main's versions>  the result of Secrets
+  files <beside>...  the result of Files, and how each file stands
   layer and stage cases, as `Rules/LayerCase.lean` describes them
 A tracked file is <path>, or <path>@<program> for one whose `#!` line names a program.
 A finding is <check>:<file>:<line text>, and a list of them is split by `,`.
+A version is <found>/<main>, and a list of them is split by `;`.
+A <beside> is <change>/<main>, or `?` alone for a main that is not known.
 -/
 open Judge
 
@@ -103,8 +107,44 @@ def holds : String → IO (Option Bool)
   | "?" => pure none
   | word => throw <| IO.userError s!"no branch reads {word}"
 
+/-- `?` is a run that did not finish. Versions are split by `;`, each `<found>/<main>`. -/
+def versions (word : String) : IO (Option (List Version)) := do
+  if word = "?" then return none
+  let version (word : String) : IO Version := do
+    let [found, main] := word.splitOn "/" | throw <| IO.userError s!"no version reads {word}"
+    let (some found, some main) := (← findings found, ← findings main)
+      | throw <| IO.userError s!"no version reads {word}"
+    return { found, main }
+  return some (← (word.splitOn ";").mapM version)
+
+/-- The code lines of a file, or `-` for one that is no code, and `b` after them for a built one. -/
+def held (word : String) : IO Held := do
+  let isBuilt := word.endsWith "b"
+  let lines := (word.splitOn "b").headD ""
+  if lines = "-" then return { codeLines := none, isBuilt }
+  let some lines := lines.toNat? | throw <| IO.userError s!"no file reads {word}"
+  return { codeLines := some lines, isBuilt }
+
+def beside (word : String) : IO (Held × Option Held) := do
+  let [change, main] := word.splitOn "/" | throw <| IO.userError s!"no file reads {word}"
+  if main = "none" then return (← held change, none)
+  return (← held change, some (← held main))
+
+def stateName : FileState → String
+  | .fine => "fine"
+  | .listed => "listed"
+  | .older => "older"
+  | .refused => "refused"
+
 def answer (line : String) : IO String := do
   match (line.splitOn " ").filter (· ≠ "") with
+  | ["secrets", state, own, mains] =>
+    return name (secretStatus (← pin state) (← versions own) (← versions mains))
+  | ["files", "?"] => return name (filesStatus none)
+  | "files" :: files =>
+    let files ← files.mapM beside
+    let states := files.map fun file => stateName (fileState file.1 file.2)
+    return " ".intercalate (name (filesStatus (some files)) :: states)
   | "gate" :: words => return toString (exitCode (← words.mapM status))
   | "rules" :: words => return toString (exitCode ((← words.mapM checks).map ruleStatus))
   | "lint" :: code :: state :: own :: mains :: main :: tracked =>

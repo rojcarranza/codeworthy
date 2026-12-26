@@ -1,0 +1,187 @@
+//! What betterleaks finds in each content of a change, paired with main file by file.
+
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+
+use dod_core::{Finding, Version};
+use sha2::{Digest, Sha256};
+
+use crate::betterleaks::{Raw, Scanner};
+use crate::contents::{Contents, File, History, Main, Written, moved};
+use crate::files::{At, Project};
+use crate::hidden::Hidden;
+use crate::scan_folders::{ScanFolder, ScanFolders};
+use crate::scanner_settings::Config;
+
+/// One finding of betterleaks.
+#[derive(Clone)]
+pub struct Secret {
+    /// Its `line` is the text of the lines that the secret stands on, so it never leaves dod.
+    pub finding: Finding,
+    /// Where it stands in its file, such as `:2`.
+    at: String,
+    pub says: String,
+}
+
+impl AsRef<Finding> for Secret {
+    fn as_ref(&self) -> &Finding {
+        &self.finding
+    }
+}
+
+impl Secret {
+    pub fn place(&self) -> String {
+        let Finding { check, file, .. } = &self.finding;
+        format!("{file}{} ({check})", self.at)
+    }
+
+    /// The file it stands in, the secret, and all that the file holds.
+    fn of(raw: &Raw, folder: &ScanFolder) -> Result<(File, Self, Vec<u8>), String> {
+        let path = &raw.location.path;
+        // What stands in an archive is named by the archive, a `!` and its name there.
+        let ends = path.match_indices('!').map(|(end, _)| end);
+        let (file, within) = std::iter::once(path.len())
+            .chain(ends)
+            .find_map(|end| Some((folder.file(&path[..end])?, &path[end..])))
+            .ok_or_else(|| format!("betterleaks names {path}, which dod did not give it"))?;
+        let content = std::fs::read(folder.path.join(&file.name))
+            .map_err(|why| format!("{} cannot be read: {why}", file.name))?;
+        let (start, end) = (raw.location.start_line, raw.location.end_line);
+        let line = if !within.is_empty() {
+            format!("{within}\n{}", raw.matched.full)
+        } else if start == 0 {
+            // The file is the secret, as a key store is.
+            format!("{:x?}", Sha256::digest(&content))
+        } else {
+            let lines = content.split(|byte| *byte == b'\n').skip(start - 1);
+            let lines = lines.take(end.max(start) + 1 - start);
+            let lines = lines.map(String::from_utf8_lossy);
+            let lines: Vec<String> = lines.map(|line| line.trim().into()).collect();
+            lines.join("\n")
+        };
+        let secret = Self {
+            finding: Finding {
+                check: raw.rule_id.clone(),
+                file: file.name.clone(),
+                line,
+            },
+            at: match start {
+                0 => within.into(),
+                start => format!("{within}:{start}"),
+            },
+            says: raw.description.clone(),
+        };
+        Ok((file.clone(), secret, content))
+    }
+}
+
+/// What the scanner found under one side's settings.
+pub struct Run {
+    found: HashMap<File, Vec<Secret>>,
+    /// What it could not read, in its own words.
+    pub unread: BTreeSet<String>,
+}
+
+impl Run {
+    pub fn of(
+        scanner: &Scanner,
+        folders: &ScanFolders,
+        config: &Config,
+        hidden: &mut Hidden,
+    ) -> Result<Self, String> {
+        let mut run = Self {
+            found: HashMap::new(),
+            unread: BTreeSet::new(),
+        };
+        for folder in folders.iter() {
+            let mut scan = scanner.scan(&folder.path, &folder.tops(), config)?;
+            // It works on many files at once, and prints in the order they end.
+            scan.found.sort_by(|a, b| a.order().cmp(&b.order()));
+            for raw in &scan.found {
+                let (file, secret, content) = Secret::of(raw, folder)?;
+                hidden.add(&raw.matched.value);
+                let found = run.found.entry(file).or_default();
+                if found.is_empty() {
+                    hidden.add_words(&String::from_utf8_lossy(&content));
+                }
+                found.push(secret);
+            }
+            run.unread.extend(scan.unread);
+        }
+        Ok(run)
+    }
+
+    pub fn found(&self, file: &File) -> &[Secret] {
+        self.found.get(file).map_or(&[], Vec::as_slice)
+    }
+
+    /// Pairs each version of the change's files with the same files on main.
+    pub fn versions(
+        &self,
+        project: &Project,
+        contents: &Contents,
+        main: &Main,
+        history: &History,
+    ) -> Result<Versions, String> {
+        let mut versions = Versions {
+            all: vec![self.version(contents.change.iter(), &main.files, &main.moved)],
+            at: vec![At::WorkingCopy],
+        };
+        let mut seen: HashSet<&File> = history.bases.values().flatten().collect();
+        seen.extend(&contents.change);
+        for Written { commit, files } in &history.commits {
+            let new = files.iter().filter(|file| seen.insert(*file));
+            let new: Vec<&File> = new.filter(|file| !self.found(file).is_empty()).collect();
+            if new.is_empty() {
+                continue;
+            }
+            // A change that merged main since then had an older one beside it.
+            let base = history.base(project, main, commit);
+            let at = At::Commit(commit.clone());
+            let moved = moved(project.renames(&base, &at)?);
+            let version = self.version(new.into_iter(), &history.bases[&base], &moved);
+            versions.all.push(version);
+            versions.at.push(at);
+        }
+        let staged = contents.staged.iter().filter(|file| !seen.contains(file));
+        let staged: Vec<&File> = staged.filter(|file| !self.found(file).is_empty()).collect();
+        if !staged.is_empty() {
+            let moved = moved(project.renames(&main.commit, &At::Index)?);
+            let version = self.version(staged.into_iter(), &main.files, &moved);
+            versions.all.push(version);
+            versions.at.push(At::Index);
+        }
+        Ok(versions)
+    }
+
+    /// The findings in some files, beside those of the same files on main.
+    fn version<'a>(
+        &self,
+        files: impl Iterator<Item = &'a File>,
+        main: &[File],
+        moved: &BTreeMap<String, String>,
+    ) -> Version<Secret> {
+        let on_main: HashMap<&str, &File> =
+            main.iter().map(|file| (file.name.as_str(), file)).collect();
+        let mut version = Version {
+            found: Vec::new(),
+            main: Vec::new(),
+        };
+        for file in files {
+            version.found.extend_from_slice(self.found(file));
+            let old = moved.get(&file.name).unwrap_or(&file.name);
+            let old = on_main.get(old.as_str());
+            let old = old.map_or(&[][..], |old| self.found(old));
+            version.main.extend(old.iter().cloned().map(|mut secret| {
+                secret.finding.file.clone_from(&file.name);
+                secret
+            }));
+        }
+        version
+    }
+}
+
+/// The change as it is, then what its commits wrote before, then what is staged.
+pub struct Versions {
+    pub all: Vec<Version<Secret>>,
+    pub at: Vec<At>,
+}

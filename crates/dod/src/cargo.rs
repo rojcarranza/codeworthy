@@ -341,6 +341,7 @@ fn read(
             continue;
         }
         let span = span.map(|span| outermost(span, workspace, tree));
+        let is_named = message.code.is_some();
         let check = message.code.map_or(message.message, |code| code.code);
         let file = span.as_ref().map_or(String::new(), |span| {
             named(&span.file_name, workspace, tree)
@@ -356,6 +357,7 @@ fn read(
                 file,
                 line: text.map_or("", |text| text.text.trim()).into(),
             },
+            is_named,
             at: span.as_ref().map_or(0, |span| span.line_start),
             shown: message.rendered.unwrap_or_default(),
         };
