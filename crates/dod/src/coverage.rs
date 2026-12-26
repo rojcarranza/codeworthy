@@ -207,8 +207,10 @@ impl<'a> Coverage<'a> {
         };
         let is_untested = |line: &Changed, hits: &Hits| reach(line, hits) == Reach::Untested;
         let untested = named(&is_untested);
-        let left_out =
-            named(&|line, hits| is_untested(line, hits) && !hits.contains_key(&line.line));
+        let is_built = !hits.is_empty();
+        let left_out = named(&|line, hits| {
+            is_built && is_untested(line, hits) && !hits.contains_key(&line.line)
+        });
         let untold = untold(files, &covered);
 
         if status == Status::DoesNotApply {
@@ -252,6 +254,11 @@ impl<'a> Coverage<'a> {
         let hits = || tracked.clone().filter_map(|name| hits.get(name)).flatten();
         let ran = hits().filter(|(_, times)| **times > 0).count();
         let of = hits().count();
+        if of == 0 {
+            return "No line of the whole project was noted, which only a test that cargo-nextest \
+                    runs does"
+                .into();
+        }
         format!(
             "Of the whole project's, {ran} of {of} ran ({})",
             percent(ran, of)
@@ -412,8 +419,8 @@ fn ranges(lines: impl Iterator<Item = usize>) -> String {
 
 fn too_few(lines: Share, whole: &str, untested: &str, left_out: &str) -> Fix {
     let mut write = format!(
-        "a test of the unit, integration or property layer that runs these lines, or take them \
-         out: {untested}"
+        "a test that cargo-nextest runs in the unit, integration or property layer and that \
+         reaches these lines, or take them out: {untested}"
     );
     if !left_out.is_empty() {
         write.push_str(&format!(

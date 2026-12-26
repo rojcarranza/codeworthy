@@ -6,6 +6,7 @@ mod common;
 mod gate;
 mod json;
 mod path;
+mod shell_tools;
 mod tested;
 
 use std::os::unix::fs::symlink;
@@ -15,6 +16,7 @@ use gate::gate;
 use json::{check_of, with_json};
 use path::on_path;
 use serde_json::json;
+use shell_tools::{BATS_LAYERS, shell_pins, version};
 use tested::{DOUBLE, llvm_cov, pins, tested, tested_beside};
 
 const CARGO_CONFIG: &str = ".cargo/config.toml";
@@ -72,8 +74,8 @@ LLVM_PROFILE_FILE = { value = \"/dev/null\", force = true }
     for line in [
         "tests run, integration: pass: tests that passed: 2",
         &format!("coverage: fail: {saw}"),
-        "  write: a test of the unit, integration or property layer that runs these lines, or take \
-         them out: src/never.rs 1 to 6",
+        "  write: a test that cargo-nextest runs in the unit, integration or property layer and \
+         that reaches these lines, or take them out: src/never.rs 1 to 6",
         "  listed: .cargo/config.toml passes `--remap-path-prefix tests/int_ran.rs=src/never.rs` to \
          the compiler, which dod does not follow",
         "  listed: .cargo/config.toml sets CARGO_LLVM_COV_FAIL_UNDER_LINES, which dod does not follow",
@@ -171,8 +173,8 @@ fn r3_a_line_that_a_mark_or_the_build_leaves_out_counts_as_untested() {
     ));
     for line in [
         "tests run, unit: pass: tests that passed: 1",
-        "  write: a test of the unit, integration or property layer that runs these lines, or take \
-         them out: src/marked.rs 2 to 4, 8 to 10, 14, 19, 24, 32 to 33",
+        "  write: a test that cargo-nextest runs in the unit, integration or property layer and \
+         that reaches these lines, or take them out: src/marked.rs 2 to 4, 8 to 10, 14, 19, 24, 32 to 33",
         "    no build of these tests holds src/marked.rs 14, 19, 24, 32, so look for a `cfg`, a \
          feature that is off, a mark that turns coverage off, or a macro that drops its code",
         "verdict: not done. Left: coverage",
@@ -220,8 +222,8 @@ fn r3_code_that_does_not_look_like_a_change_to_rust_still_counts() {
     assert!(run.out.lines().any(is_told), "{}", run.out);
     run.expect(
         1,
-        "  write: a test of the unit, integration or property layer that runs these lines, or take \
-         them out: src/lib.rs 5 to 7; src/other.txt 1 to 4, 8 to 9; src/steps.inc 1, 3 to 6; src/table.inc 1 to 4",
+        "  write: a test that cargo-nextest runs in the unit, integration or property layer and \
+         that reaches these lines, or take them out: src/lib.rs 5 to 7; src/other.txt 1 to 4, 8 to 9; src/steps.inc 1, 3 to 6; src/table.inc 1 to 4",
     );
 }
 
@@ -306,6 +308,40 @@ fn triples_two() {
         "coverage: pass: a test ran 9 of 9 changed lines of code (100.0%), and the target is \
          100%. Of the whole project's, 18 of 18 ran (100.0%)",
     );
+}
+
+// bats says how its tests ended, and nothing of the lines they reached.
+#[test]
+fn r3_a_line_of_rust_that_only_bats_reaches_counts_as_untested() {
+    let pins = format!("{}{}bats {}\n", pins(), shell_pins(), version("bats"));
+    let prints_six = "\
+@test \"the program prints six\" {
+	run cargo run --quiet
+	[ \"$output\" = 6 ]
+}
+";
+    let on_main = [
+        (".tool-versions", pins.as_str()),
+        ("AGENTS.md", BATS_LAYERS),
+        ("src/main.rs", "fn main() {\n    println!(\"6\");\n}\n"),
+        ("tests/unit/six.bats", prints_six),
+        ("tests/integration/six.bats", prints_six),
+        ("tests/property/any.sh", "#!/bin/sh\n[ \"$1\" = \"$1\" ]\n"),
+    ];
+    let change = "fn main() {\n    println!(\"{}\", 2 * 3);\n}\n";
+    let run = gate(&tested_beside(&on_main, &[("src/main.rs", change)]));
+    run.expect(1, "tests run, integration: pass: tests that passed: 1");
+    run.expect(
+        1,
+        "coverage: fail: a test ran 0 of 1 changed lines of code (0.0%), and the target is 100%. \
+         No line of the whole project was noted, which only a test that cargo-nextest runs does",
+    );
+    run.expect(
+        1,
+        "  write: a test that cargo-nextest runs in the unit, integration or property layer and \
+         that reaches these lines, or take them out: src/main.rs 2",
+    );
+    run.expect(1, "verdict: not done. Left: coverage");
 }
 
 #[test]
