@@ -48,7 +48,7 @@ pub fn seal(tree: &Tree) -> Result<Sealed, String> {
         take_out(&mut table, &name, &mut sealed);
         let folder = path.parent().unwrap_or(&tree.root);
         left.extend(includes(&table).into_iter().map(|file| folder.join(file)));
-        put(&tree.root, &name, &table.to_string())?;
+        put(&tree.root, &name, table.to_string())?;
     }
     Ok(sealed)
 }

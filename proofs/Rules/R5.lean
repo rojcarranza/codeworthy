@@ -6,15 +6,17 @@ same check, file and line text.
 Covers `new_findings`, `lint_run` and `lint_status` in `crates/core/src/lib.rs`. Two findings are
 equal exactly when those three are. Of each finding the change holds n times and main m times,
 n - m are new, so each of main's makes one of the change's old and no more. Lint lets a change
-through only when no finding, under its own settings or main's, is there more often than on main.
+through only when no finding, under its own settings or main's, is there more often than on main,
+whichever language and tool the findings are of.
 -/
 open Judge
 
 theorem R5 :
     (∀ (change main : List Finding) (finding : Finding),
       (newFindings change main).count finding = change.count finding - main.count finding) ∧
-    (∀ (tracked : List String) (pin : Pin) (own mains main : Option (List Finding)),
-      lintStatus tracked pin own mains main = Status.pass →
+    (∀ (language : Language) (tracked : List File) (pin : Pin)
+        (own mains main : Option (List Finding)),
+      lintStatus language tracked pin own mains main = Status.pass →
         ∃ own' mains' main', own = some own' ∧ mains = some mains' ∧ main = some main' ∧
           ∀ finding : Finding, own'.count finding ≤ main'.count finding ∧
             mains'.count finding ≤ main'.count finding) := by
@@ -61,7 +63,7 @@ theorem R5 :
     rcases own with _ | own <;> rcases mains with _ | mains <;>
       (try cases own) <;> (try cases mains) <;> simp_all [stricter]
   refine ⟨counted, ?_⟩
-  intro tracked pin own mains main passed
+  intro language tracked pin own mains main passed
   have ran : stricter (lintRun own main) (lintRun mains main) = some ToolRun.clean := by
     unfold lintStatus toolStatus at passed
     split at passed

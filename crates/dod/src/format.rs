@@ -1,75 +1,111 @@
-//! The format rule on Rust files: runs rustfmt under the change's settings and under main's.
+//! The format rule for any formatter: the code has to be laid out as the pinned formatter writes
+//! it, under the change's settings and under main's.
 
-use dod_core::{Pin, Status, ToolRun, stricter, tool_status};
+use dod_core::{Pin, Status, ToolRun, stricter};
 
+use crate::check::{Code, Outcome, counts};
+use crate::languages;
 use crate::report::Fix;
-use crate::rust::{Outcome, Rule, Rust, counts};
-use crate::rustfmt;
-use crate::sides::Tree;
 
-pub const RULE: Rule = Rule {
-    name: "format",
-    tool: "rustfmt",
-    programs: &["rustfmt"],
-    looser: |rust| rust.sides.change.settings.looser_formats(),
-    judge,
-};
+pub const RULE: &str = "format";
 
-fn judge(rust: &Rust, pin: Pin) -> Outcome {
-    let change = &rust.sides.change.tree;
-    if let Err(why) = &rust.sides.main {
-        return Outcome::no_main(&rust.tracked, pin, why);
+/// What a formatter gave under one side's settings.
+pub struct Formatted {
+    pub run: ToolRun,
+    /// The files it would change, by the name they have in the change.
+    pub would_change: Vec<String>,
+    /// Whether it could read every file. One that it could not is in no list.
+    pub is_complete: bool,
+    /// The commands that lay those files out.
+    pub commands: Vec<String>,
+    pub log: String,
+}
+
+impl Formatted {
+    pub fn unavailable(log: String) -> Self {
+        Self {
+            run: ToolRun::Unavailable,
+            would_change: Vec::new(),
+            is_complete: false,
+            commands: Vec::new(),
+            log,
+        }
     }
-    let own = rustfmt::check(&rust.toolchain, &change.root, &rust.files);
-    let mains = rust
-        .sides
-        .under_main
-        .as_ref()
-        .filter(|under_main| under_main.format)
-        .map(|under_main| rustfmt::check(&rust.toolchain, &under_main.tree.root, &rust.files));
-    let mains_run = mains.as_ref().map_or(own.run, |mains| mains.run);
-    let status = tool_status(&rust.tracked, pin, stricter(Some(own.run), Some(mains_run)));
 
-    let is_own = own.run != ToolRun::Clean;
+    fn fix(&self, tool: &str) -> Fix {
+        let (saw, write) = if self.commands.is_empty() {
+            (
+                format!("{tool} could not read the code"),
+                "mend the error the log names, then run dod check again".into(),
+            )
+        } else {
+            (
+                format!("{tool} would change {}", self.would_change.join(", ")),
+                format!("run {}", self.commands.join(" and ")),
+            )
+        };
+        Fix {
+            saw,
+            cause: format!(
+                "the code is not laid out as the pinned {tool} writes it, or {tool} cannot read it"
+            ),
+            write,
+        }
+    }
+}
+
+/// `mains` is `None` where main's settings are the change's own. `stops` says what may keep the
+/// tool from its work.
+pub fn judge<T>(
+    code: &Code<T>,
+    pin: Pin,
+    tool: &str,
+    own: Formatted,
+    mains: Option<Formatted>,
+    stops: &str,
+) -> Outcome {
+    let mains_run = mains.as_ref().map_or(own.run, |mains| mains.run);
+    let status = code.status(pin, stricter(Some(own.run), Some(mains_run)));
+
     let (ran, fix) = match mains {
-        Some(mains) if !is_own => {
-            let fix = mains_fix(fail_fix(change, &mains.would_change));
+        Some(mains) if own.run == ToolRun::Clean => {
+            let fix = mains_fix(tool, mains.fix(tool));
             (mains, fix)
         }
         _ => {
-            let fix = fail_fix(change, &own.would_change);
+            let fix = own.fix(tool);
             (own, fix)
         }
     };
     match status {
-        Status::Pass => Outcome {
-            counts: Some((rust.files.len(), 0)),
-            log: ran.log,
-            ..Outcome::new(
-                status,
-                format!("Rust files read by rustfmt: {}", rust.files.len()),
-            )
-        },
-        Status::Fail => {
-            let changed = ran.would_change.iter().flat_map(|(_, files)| files);
-            // A file rustfmt cannot read is in no list, so no count would be right.
-            let known = !ran.would_change.is_empty() && !ran.log.contains("error");
+        Status::Pass => {
+            let language = languages::name(code.language);
             Outcome {
-                counts: known.then(|| counts(&rust.files, changed.map(String::as_str))),
+                counts: Some((code.files.len(), 0)),
+                log: ran.log,
+                ..Outcome::new(
+                    status,
+                    format!("{language} files read by {tool}: {}", code.files.len()),
+                )
+            }
+        }
+        Status::Fail => {
+            let is_known = !ran.would_change.is_empty() && ran.is_complete;
+            let changed = ran.would_change.iter().map(String::as_str);
+            Outcome {
+                counts: is_known.then(|| counts(&code.files, changed)),
                 log: ran.log,
                 fix: Some(fix),
                 ..Outcome::new(
                     status,
-                    "rustfmt would change or cannot read the code".into(),
+                    format!("{tool} would change or cannot read the code"),
                 )
             }
         }
         _ => {
             let fix = Fix {
-                saw: "rustfmt did not do its work".into(),
-                cause: "rustfmt, or reading the edition it needs, stopped before the files were \
-                        judged"
-                    .into(),
+                saw: format!("{tool} did not do its work"),
+                cause: format!("{stops} stopped before the files were judged"),
                 write: "mend what the log names, then run dod check again".into(),
             };
             Outcome::refused(status, fix, ran.log)
@@ -78,64 +114,25 @@ fn judge(rust: &Rust, pin: Pin) -> Outcome {
 }
 
 /// For code that only main's settings refuse.
-fn mains_fix(fix: Fix) -> Fix {
+fn mains_fix(tool: &str, fix: Fix) -> Fix {
     Fix {
         saw: format!("under main's settings, {}", fix.saw),
-        cause: "the change sets rustfmt otherwise than main, and the code has to pass under both"
-            .into(),
-        write: format!("put main's rustfmt settings back, then {}", fix.write),
+        cause: format!(
+            "the change sets {tool} otherwise than main, and the code has to pass under both"
+        ),
+        write: format!("put main's {tool} settings back, then {}", fix.write),
     }
 }
 
-fn fail_fix(tree: &Tree, would_change: &[(String, Vec<String>)]) -> Fix {
-    let cause =
-        "the code is not laid out as the pinned rustfmt writes it, or rustfmt cannot read it";
-    // A project's own settings may turn formatting off, and the command would then do nothing.
-    let off = ["rustfmt.toml", ".rustfmt.toml"].iter().any(|name| {
-        tree.tracked.iter().any(|path| path == name)
-            && std::fs::read_to_string(tree.root.join(name))
-                .is_ok_and(|text| text.contains("disable_all_formatting"))
-    });
-    let config = if off {
-        " --config disable_all_formatting=false"
-    } else {
-        ""
-    };
-    let commands: Vec<String> = would_change
-        .iter()
-        .map(|(edition, files)| {
-            let files: Vec<String> = files.iter().map(|file| quoted(file)).collect();
-            format!("`rustfmt --edition {edition}{config} {}`", files.join(" "))
-        })
-        .collect();
-    let (saw, write) = if commands.is_empty() {
-        (
-            "rustfmt could not read the code".into(),
-            "mend the error the log names, then run dod check again".into(),
-        )
-    } else {
-        let files: Vec<&str> = would_change
-            .iter()
-            .flat_map(|(_, files)| files.iter().map(String::as_str))
-            .collect();
-        (
-            format!("rustfmt would change {}", files.join(", ")),
-            format!("run {}", commands.join(" and ")),
-        )
-    };
-    Fix {
-        saw,
-        cause: cause.into(),
-        write,
-    }
-}
-
-/// A file name as a shell takes it. The leading "./" keeps a "-" from reading as an option.
-fn quoted(file: &str) -> String {
+/// File names as a shell takes them. The leading "./" keeps a "-" from reading as an option.
+pub fn quoted(files: &[String]) -> String {
     let plain = |c: char| c.is_ascii_alphanumeric() || "/._-".contains(c);
-    if file.chars().all(plain) {
-        format!("./{file}")
-    } else {
-        format!("'./{}'", file.replace('\'', r"'\''"))
-    }
+    let quoted = files.iter().map(|file| {
+        if file.chars().all(plain) {
+            format!("./{file}")
+        } else {
+            format!("'./{}'", file.replace('\'', r"'\''"))
+        }
+    });
+    quoted.collect::<Vec<_>>().join(" ")
 }

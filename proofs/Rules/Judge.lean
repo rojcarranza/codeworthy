@@ -29,10 +29,30 @@ def pinState (sources : List (List String)) (found : Option String) : Pin :=
   else if sources.all (fun source => found.any (fun f => source.contains f)) then .matches
   else .differs
 
+inductive Language where
+  | rust
+  | shell
+  deriving DecidableEq
+
+structure File where
+  path : String
+  /-- The program that a `#!` first line names. -/
+  program : Option String
+  deriving DecidableEq
+
 def isRust (path : String) : Bool := path.endsWith ".rs"
 
-def toolStatus (tracked : List String) (pin : Pin) (run : Option ToolRun) : Status :=
-  if tracked.any isRust then
+def isShell (file : File) : Bool :=
+  [".sh", ".bash", ".bats", ".ksh"].any (file.path.endsWith ·) ||
+    file.program.any (["sh", "ash", "bash", "bats", "dash", "ksh"].contains ·)
+
+def Language.holds : Language → File → Bool
+  | .rust, file => isRust file.path
+  | .shell, file => isShell file
+
+def toolStatus (language : Language) (tracked : List File) (pin : Pin) (run : Option ToolRun) :
+    Status :=
+  if tracked.any language.holds then
     if pin = .matches then
       match run with
       | some .clean => .pass
@@ -68,9 +88,18 @@ def lintRun (change main : Option (List Finding)) : Option ToolRun :=
     if (newFindings change main).isEmpty then some .clean else some .findings
   | _, _ => none
 
-def lintStatus (tracked : List String) (pin : Pin) (own mains main : Option (List Finding)) :
-    Status :=
-  toolStatus tracked pin (stricter (lintRun own main) (lintRun mains main))
+def lintStatus (language : Language) (tracked : List File) (pin : Pin)
+    (own mains main : Option (List Finding)) : Status :=
+  toolStatus language tracked pin (stricter (lintRun own main) (lintRun mains main))
+
+/-- The result of a rule that several checks judge. -/
+def ruleStatus (checks : List Status) : Status :=
+  if .fail ∈ checks then .fail
+  else if .notRun ∈ checks then .notRun
+  else if .stated ∈ checks then .stated
+  else if .pass ∈ checks then .pass
+  else if .doesNotApply ∈ checks then .doesNotApply
+  else .notRun
 
 def blockStart : String := "<!-- dod:standard start -->"
 def blockEnd : String := "<!-- dod:standard end -->"

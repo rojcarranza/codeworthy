@@ -410,54 +410,54 @@ gate stated stated fail
 gate stated stated does-not-apply
 gate stated stated not-run
 gate stated stated stated
-tool matches not-started
-tool differs not-started
-tool absent not-started
-tool matches not-started src/lib.rs
-tool differs not-started src/lib.rs
-tool absent not-started src/lib.rs
-tool matches not-started README.md
-tool differs not-started README.md
-tool absent not-started README.md
-tool matches not-started README.md src/lib.rs
-tool differs not-started README.md src/lib.rs
-tool absent not-started README.md src/lib.rs
-tool matches clean
-tool differs clean
-tool absent clean
-tool matches clean src/lib.rs
-tool differs clean src/lib.rs
-tool absent clean src/lib.rs
-tool matches clean README.md
-tool differs clean README.md
-tool absent clean README.md
-tool matches clean README.md src/lib.rs
-tool differs clean README.md src/lib.rs
-tool absent clean README.md src/lib.rs
-tool matches findings
-tool differs findings
-tool absent findings
-tool matches findings src/lib.rs
-tool differs findings src/lib.rs
-tool absent findings src/lib.rs
-tool matches findings README.md
-tool differs findings README.md
-tool absent findings README.md
-tool matches findings README.md src/lib.rs
-tool differs findings README.md src/lib.rs
-tool absent findings README.md src/lib.rs
-tool matches unavailable
-tool differs unavailable
-tool absent unavailable
-tool matches unavailable src/lib.rs
-tool differs unavailable src/lib.rs
-tool absent unavailable src/lib.rs
-tool matches unavailable README.md
-tool differs unavailable README.md
-tool absent unavailable README.md
-tool matches unavailable README.md src/lib.rs
-tool differs unavailable README.md src/lib.rs
-tool absent unavailable README.md src/lib.rs
+tool rust matches not-started
+tool rust differs not-started
+tool rust absent not-started
+tool rust matches not-started src/lib.rs
+tool rust differs not-started src/lib.rs
+tool rust absent not-started src/lib.rs
+tool rust matches not-started README.md
+tool rust differs not-started README.md
+tool rust absent not-started README.md
+tool rust matches not-started README.md src/lib.rs
+tool rust differs not-started README.md src/lib.rs
+tool rust absent not-started README.md src/lib.rs
+tool rust matches clean
+tool rust differs clean
+tool rust absent clean
+tool rust matches clean src/lib.rs
+tool rust differs clean src/lib.rs
+tool rust absent clean src/lib.rs
+tool rust matches clean README.md
+tool rust differs clean README.md
+tool rust absent clean README.md
+tool rust matches clean README.md src/lib.rs
+tool rust differs clean README.md src/lib.rs
+tool rust absent clean README.md src/lib.rs
+tool rust matches findings
+tool rust differs findings
+tool rust absent findings
+tool rust matches findings src/lib.rs
+tool rust differs findings src/lib.rs
+tool rust absent findings src/lib.rs
+tool rust matches findings README.md
+tool rust differs findings README.md
+tool rust absent findings README.md
+tool rust matches findings README.md src/lib.rs
+tool rust differs findings README.md src/lib.rs
+tool rust absent findings README.md src/lib.rs
+tool rust matches unavailable
+tool rust differs unavailable
+tool rust absent unavailable
+tool rust matches unavailable src/lib.rs
+tool rust differs unavailable src/lib.rs
+tool rust absent unavailable src/lib.rs
+tool rust matches unavailable README.md
+tool rust differs unavailable README.md
+tool rust absent unavailable README.md
+tool rust matches unavailable README.md src/lib.rs
+tool rust differs unavailable README.md src/lib.rs
+tool rust absent unavailable README.md src/lib.rs
 pin - -
 pin - 1.96.0
 pin - 1.97.0
@@ -542,75 +542,503 @@ pin 1.97.0-beta.1 1.97.0-beta.1
 pin 1.97.0-beta.1 1.97
 pin 1.97.0-beta.1 1.97.0,1.97.0,1.96.0
 pin 1.97.0-beta.1 nightly
-lint matches - - -
-lint matches - - - a.rs
-lint matches - - - notes.md
-lint matches - - - notes.md a.rs
-lint matches k:a.rs:x - -
-lint matches k:a.rs:x - - a.rs
-lint matches k:a.rs:x - - notes.md
-lint matches k:a.rs:x - - notes.md a.rs
-lint matches - k:a.rs:x -
-lint matches - k:a.rs:x - a.rs
-lint matches - k:a.rs:x - notes.md
-lint matches - k:a.rs:x - notes.md a.rs
-lint matches k:a.rs:x k:a.rs:x k:a.rs:x
-lint matches k:a.rs:x k:a.rs:x k:a.rs:x a.rs
-lint matches k:a.rs:x k:a.rs:x k:a.rs:x notes.md
-lint matches k:a.rs:x k:a.rs:x k:a.rs:x notes.md a.rs
-lint matches ? - -
-lint matches ? - - a.rs
-lint matches ? - - notes.md
-lint matches ? - - notes.md a.rs
-lint matches - - ?
-lint matches - - ? a.rs
-lint matches - - ? notes.md
-lint matches - - ? notes.md a.rs
-lint differs - - -
-lint differs - - - a.rs
-lint differs - - - notes.md
-lint differs - - - notes.md a.rs
-lint differs k:a.rs:x - -
-lint differs k:a.rs:x - - a.rs
-lint differs k:a.rs:x - - notes.md
-lint differs k:a.rs:x - - notes.md a.rs
-lint differs - k:a.rs:x -
-lint differs - k:a.rs:x - a.rs
-lint differs - k:a.rs:x - notes.md
-lint differs - k:a.rs:x - notes.md a.rs
-lint differs k:a.rs:x k:a.rs:x k:a.rs:x
-lint differs k:a.rs:x k:a.rs:x k:a.rs:x a.rs
-lint differs k:a.rs:x k:a.rs:x k:a.rs:x notes.md
-lint differs k:a.rs:x k:a.rs:x k:a.rs:x notes.md a.rs
-lint differs ? - -
-lint differs ? - - a.rs
-lint differs ? - - notes.md
-lint differs ? - - notes.md a.rs
-lint differs - - ?
-lint differs - - ? a.rs
-lint differs - - ? notes.md
-lint differs - - ? notes.md a.rs
-lint absent - - -
-lint absent - - - a.rs
-lint absent - - - notes.md
-lint absent - - - notes.md a.rs
-lint absent k:a.rs:x - -
-lint absent k:a.rs:x - - a.rs
-lint absent k:a.rs:x - - notes.md
-lint absent k:a.rs:x - - notes.md a.rs
-lint absent - k:a.rs:x -
-lint absent - k:a.rs:x - a.rs
-lint absent - k:a.rs:x - notes.md
-lint absent - k:a.rs:x - notes.md a.rs
-lint absent k:a.rs:x k:a.rs:x k:a.rs:x
-lint absent k:a.rs:x k:a.rs:x k:a.rs:x a.rs
-lint absent k:a.rs:x k:a.rs:x k:a.rs:x notes.md
-lint absent k:a.rs:x k:a.rs:x k:a.rs:x notes.md a.rs
-lint absent ? - -
-lint absent ? - - a.rs
-lint absent ? - - notes.md
-lint absent ? - - notes.md a.rs
-lint absent - - ?
-lint absent - - ? a.rs
-lint absent - - ? notes.md
-lint absent - - ? notes.md a.rs
+lint rust matches - - -
+lint rust matches - - - a.rs
+lint rust matches - - - notes.md
+lint rust matches - - - notes.md a.rs
+lint rust matches k:a.rs:x - -
+lint rust matches k:a.rs:x - - a.rs
+lint rust matches k:a.rs:x - - notes.md
+lint rust matches k:a.rs:x - - notes.md a.rs
+lint rust matches - k:a.rs:x -
+lint rust matches - k:a.rs:x - a.rs
+lint rust matches - k:a.rs:x - notes.md
+lint rust matches - k:a.rs:x - notes.md a.rs
+lint rust matches k:a.rs:x k:a.rs:x k:a.rs:x
+lint rust matches k:a.rs:x k:a.rs:x k:a.rs:x a.rs
+lint rust matches k:a.rs:x k:a.rs:x k:a.rs:x notes.md
+lint rust matches k:a.rs:x k:a.rs:x k:a.rs:x notes.md a.rs
+lint rust matches ? - -
+lint rust matches ? - - a.rs
+lint rust matches ? - - notes.md
+lint rust matches ? - - notes.md a.rs
+lint rust matches - - ?
+lint rust matches - - ? a.rs
+lint rust matches - - ? notes.md
+lint rust matches - - ? notes.md a.rs
+lint rust differs - - -
+lint rust differs - - - a.rs
+lint rust differs - - - notes.md
+lint rust differs - - - notes.md a.rs
+lint rust differs k:a.rs:x - -
+lint rust differs k:a.rs:x - - a.rs
+lint rust differs k:a.rs:x - - notes.md
+lint rust differs k:a.rs:x - - notes.md a.rs
+lint rust differs - k:a.rs:x -
+lint rust differs - k:a.rs:x - a.rs
+lint rust differs - k:a.rs:x - notes.md
+lint rust differs - k:a.rs:x - notes.md a.rs
+lint rust differs k:a.rs:x k:a.rs:x k:a.rs:x
+lint rust differs k:a.rs:x k:a.rs:x k:a.rs:x a.rs
+lint rust differs k:a.rs:x k:a.rs:x k:a.rs:x notes.md
+lint rust differs k:a.rs:x k:a.rs:x k:a.rs:x notes.md a.rs
+lint rust differs ? - -
+lint rust differs ? - - a.rs
+lint rust differs ? - - notes.md
+lint rust differs ? - - notes.md a.rs
+lint rust differs - - ?
+lint rust differs - - ? a.rs
+lint rust differs - - ? notes.md
+lint rust differs - - ? notes.md a.rs
+lint rust absent - - -
+lint rust absent - - - a.rs
+lint rust absent - - - notes.md
+lint rust absent - - - notes.md a.rs
+lint rust absent k:a.rs:x - -
+lint rust absent k:a.rs:x - - a.rs
+lint rust absent k:a.rs:x - - notes.md
+lint rust absent k:a.rs:x - - notes.md a.rs
+lint rust absent - k:a.rs:x -
+lint rust absent - k:a.rs:x - a.rs
+lint rust absent - k:a.rs:x - notes.md
+lint rust absent - k:a.rs:x - notes.md a.rs
+lint rust absent k:a.rs:x k:a.rs:x k:a.rs:x
+lint rust absent k:a.rs:x k:a.rs:x k:a.rs:x a.rs
+lint rust absent k:a.rs:x k:a.rs:x k:a.rs:x notes.md
+lint rust absent k:a.rs:x k:a.rs:x k:a.rs:x notes.md a.rs
+lint rust absent ? - -
+lint rust absent ? - - a.rs
+lint rust absent ? - - notes.md
+lint rust absent ? - - notes.md a.rs
+lint rust absent - - ?
+lint rust absent - - ? a.rs
+lint rust absent - - ? notes.md
+lint rust absent - - ? notes.md a.rs
+rules
+rules -
+rules pass
+rules fail
+rules does-not-apply
+rules not-run
+rules stated
+rules pass,pass
+rules pass,fail
+rules pass,does-not-apply
+rules pass,not-run
+rules pass,stated
+rules fail,pass
+rules fail,fail
+rules fail,does-not-apply
+rules fail,not-run
+rules fail,stated
+rules does-not-apply,pass
+rules does-not-apply,fail
+rules does-not-apply,does-not-apply
+rules does-not-apply,not-run
+rules does-not-apply,stated
+rules not-run,pass
+rules not-run,fail
+rules not-run,does-not-apply
+rules not-run,not-run
+rules not-run,stated
+rules stated,pass
+rules stated,fail
+rules stated,does-not-apply
+rules stated,not-run
+rules stated,stated
+rules pass,pass,pass
+rules pass,pass,does-not-apply
+rules pass,pass,not-run
+rules pass,pass,fail
+rules pass,does-not-apply,pass
+rules pass,does-not-apply,does-not-apply
+rules pass,does-not-apply,not-run
+rules pass,does-not-apply,fail
+rules pass,not-run,pass
+rules pass,not-run,does-not-apply
+rules pass,not-run,not-run
+rules pass,not-run,fail
+rules pass,fail,pass
+rules pass,fail,does-not-apply
+rules pass,fail,not-run
+rules pass,fail,fail
+rules does-not-apply,pass,pass
+rules does-not-apply,pass,does-not-apply
+rules does-not-apply,pass,not-run
+rules does-not-apply,pass,fail
+rules does-not-apply,does-not-apply,pass
+rules does-not-apply,does-not-apply,does-not-apply
+rules does-not-apply,does-not-apply,not-run
+rules does-not-apply,does-not-apply,fail
+rules does-not-apply,not-run,pass
+rules does-not-apply,not-run,does-not-apply
+rules does-not-apply,not-run,not-run
+rules does-not-apply,not-run,fail
+rules does-not-apply,fail,pass
+rules does-not-apply,fail,does-not-apply
+rules does-not-apply,fail,not-run
+rules does-not-apply,fail,fail
+rules not-run,pass,pass
+rules not-run,pass,does-not-apply
+rules not-run,pass,not-run
+rules not-run,pass,fail
+rules not-run,does-not-apply,pass
+rules not-run,does-not-apply,does-not-apply
+rules not-run,does-not-apply,not-run
+rules not-run,does-not-apply,fail
+rules not-run,not-run,pass
+rules not-run,not-run,does-not-apply
+rules not-run,not-run,not-run
+rules not-run,not-run,fail
+rules not-run,fail,pass
+rules not-run,fail,does-not-apply
+rules not-run,fail,not-run
+rules not-run,fail,fail
+rules fail,pass,pass
+rules fail,pass,does-not-apply
+rules fail,pass,not-run
+rules fail,pass,fail
+rules fail,does-not-apply,pass
+rules fail,does-not-apply,does-not-apply
+rules fail,does-not-apply,not-run
+rules fail,does-not-apply,fail
+rules fail,not-run,pass
+rules fail,not-run,does-not-apply
+rules fail,not-run,not-run
+rules fail,not-run,fail
+rules fail,fail,pass
+rules fail,fail,does-not-apply
+rules fail,fail,not-run
+rules fail,fail,fail
+rules - -
+rules - does-not-apply
+rules - pass,pass
+rules - pass,not-run
+rules - fail,fail
+rules - fail,stated
+rules - does-not-apply,does-not-apply
+rules - not-run,pass
+rules - not-run,not-run
+rules - stated,fail
+rules - stated,stated
+rules pass -
+rules pass does-not-apply
+rules pass pass,pass
+rules pass pass,not-run
+rules pass fail,fail
+rules pass fail,stated
+rules pass does-not-apply,does-not-apply
+rules pass not-run,pass
+rules pass not-run,not-run
+rules pass stated,fail
+rules pass stated,stated
+rules fail -
+rules fail does-not-apply
+rules fail pass,pass
+rules fail pass,not-run
+rules fail fail,fail
+rules fail fail,stated
+rules fail does-not-apply,does-not-apply
+rules fail not-run,pass
+rules fail not-run,not-run
+rules fail stated,fail
+rules fail stated,stated
+rules does-not-apply -
+rules does-not-apply does-not-apply
+rules does-not-apply pass,pass
+rules does-not-apply pass,not-run
+rules does-not-apply fail,fail
+rules does-not-apply fail,stated
+rules does-not-apply does-not-apply,does-not-apply
+rules does-not-apply not-run,pass
+rules does-not-apply not-run,not-run
+rules does-not-apply stated,fail
+rules does-not-apply stated,stated
+rules not-run -
+rules not-run does-not-apply
+rules not-run pass,pass
+rules not-run pass,not-run
+rules not-run fail,fail
+rules not-run fail,stated
+rules not-run does-not-apply,does-not-apply
+rules not-run not-run,pass
+rules not-run not-run,not-run
+rules not-run stated,fail
+rules not-run stated,stated
+rules stated -
+rules stated does-not-apply
+rules stated pass,pass
+rules stated pass,not-run
+rules stated fail,fail
+rules stated fail,stated
+rules stated does-not-apply,does-not-apply
+rules stated not-run,pass
+rules stated not-run,not-run
+rules stated stated,fail
+rules stated stated,stated
+rules pass,pass -
+rules pass,pass does-not-apply
+rules pass,pass pass,pass
+rules pass,pass pass,not-run
+rules pass,pass fail,fail
+rules pass,pass fail,stated
+rules pass,pass does-not-apply,does-not-apply
+rules pass,pass not-run,pass
+rules pass,pass not-run,not-run
+rules pass,pass stated,fail
+rules pass,pass stated,stated
+rules pass,fail -
+rules pass,fail does-not-apply
+rules pass,fail pass,pass
+rules pass,fail pass,not-run
+rules pass,fail fail,fail
+rules pass,fail fail,stated
+rules pass,fail does-not-apply,does-not-apply
+rules pass,fail not-run,pass
+rules pass,fail not-run,not-run
+rules pass,fail stated,fail
+rules pass,fail stated,stated
+rules pass,does-not-apply -
+rules pass,does-not-apply does-not-apply
+rules pass,does-not-apply pass,pass
+rules pass,does-not-apply pass,not-run
+rules pass,does-not-apply fail,fail
+rules pass,does-not-apply fail,stated
+rules pass,does-not-apply does-not-apply,does-not-apply
+rules pass,does-not-apply not-run,pass
+rules pass,does-not-apply not-run,not-run
+rules pass,does-not-apply stated,fail
+rules pass,does-not-apply stated,stated
+rules pass,not-run -
+rules pass,not-run does-not-apply
+rules pass,not-run pass,pass
+rules pass,not-run pass,not-run
+rules pass,not-run fail,fail
+rules pass,not-run fail,stated
+rules pass,not-run does-not-apply,does-not-apply
+rules pass,not-run not-run,pass
+rules pass,not-run not-run,not-run
+rules pass,not-run stated,fail
+rules pass,not-run stated,stated
+rules pass,stated -
+rules pass,stated does-not-apply
+rules pass,stated pass,pass
+rules pass,stated pass,not-run
+rules pass,stated fail,fail
+rules pass,stated fail,stated
+rules pass,stated does-not-apply,does-not-apply
+rules pass,stated not-run,pass
+rules pass,stated not-run,not-run
+rules pass,stated stated,fail
+rules pass,stated stated,stated
+rules fail,pass -
+rules fail,pass does-not-apply
+rules fail,pass pass,pass
+rules fail,pass pass,not-run
+rules fail,pass fail,fail
+rules fail,pass fail,stated
+rules fail,pass does-not-apply,does-not-apply
+rules fail,pass not-run,pass
+rules fail,pass not-run,not-run
+rules fail,pass stated,fail
+rules fail,pass stated,stated
+rules fail,fail -
+rules fail,fail does-not-apply
+rules fail,fail pass,pass
+rules fail,fail pass,not-run
+rules fail,fail fail,fail
+rules fail,fail fail,stated
+rules fail,fail does-not-apply,does-not-apply
+rules fail,fail not-run,pass
+rules fail,fail not-run,not-run
+rules fail,fail stated,fail
+rules fail,fail stated,stated
+rules fail,does-not-apply -
+rules fail,does-not-apply does-not-apply
+rules fail,does-not-apply pass,pass
+rules fail,does-not-apply pass,not-run
+rules fail,does-not-apply fail,fail
+rules fail,does-not-apply fail,stated
+rules fail,does-not-apply does-not-apply,does-not-apply
+rules fail,does-not-apply not-run,pass
+rules fail,does-not-apply not-run,not-run
+rules fail,does-not-apply stated,fail
+rules fail,does-not-apply stated,stated
+rules fail,not-run -
+rules fail,not-run does-not-apply
+rules fail,not-run pass,pass
+rules fail,not-run pass,not-run
+rules fail,not-run fail,fail
+rules fail,not-run fail,stated
+rules fail,not-run does-not-apply,does-not-apply
+rules fail,not-run not-run,pass
+rules fail,not-run not-run,not-run
+rules fail,not-run stated,fail
+rules fail,not-run stated,stated
+rules fail,stated -
+rules fail,stated does-not-apply
+rules fail,stated pass,pass
+rules fail,stated pass,not-run
+rules fail,stated fail,fail
+rules fail,stated fail,stated
+rules fail,stated does-not-apply,does-not-apply
+rules fail,stated not-run,pass
+rules fail,stated not-run,not-run
+rules fail,stated stated,fail
+rules fail,stated stated,stated
+tool shell matches not-started a.sh
+tool shell matches clean a.sh
+tool shell matches findings a.sh
+tool shell matches unavailable a.sh
+tool shell differs not-started a.sh
+tool shell differs clean a.sh
+tool shell differs findings a.sh
+tool shell differs unavailable a.sh
+tool shell absent not-started a.sh
+tool shell absent clean a.sh
+tool shell absent findings a.sh
+tool shell absent unavailable a.sh
+tool shell matches not-started a@bash
+tool shell matches clean a@bash
+tool shell matches findings a@bash
+tool shell matches unavailable a@bash
+tool shell differs not-started a@bash
+tool shell differs clean a@bash
+tool shell differs findings a@bash
+tool shell differs unavailable a@bash
+tool shell absent not-started a@bash
+tool shell absent clean a@bash
+tool shell absent findings a@bash
+tool shell absent unavailable a@bash
+tool shell matches not-started a.rs
+tool shell matches clean a.rs
+tool shell matches findings a.rs
+tool shell matches unavailable a.rs
+tool shell differs not-started a.rs
+tool shell differs clean a.rs
+tool shell differs findings a.rs
+tool shell differs unavailable a.rs
+tool shell absent not-started a.rs
+tool shell absent clean a.rs
+tool shell absent findings a.rs
+tool shell absent unavailable a.rs
+tool shell matches not-started a.fish a.sh
+tool shell matches clean a.fish a.sh
+tool shell matches findings a.fish a.sh
+tool shell matches unavailable a.fish a.sh
+tool shell differs not-started a.fish a.sh
+tool shell differs clean a.fish a.sh
+tool shell differs findings a.fish a.sh
+tool shell differs unavailable a.fish a.sh
+tool shell absent not-started a.fish a.sh
+tool shell absent clean a.fish a.sh
+tool shell absent findings a.fish a.sh
+tool shell absent unavailable a.fish a.sh
+lint shell matches - - - a.sh
+lint shell matches - - k:a.sh:x a.sh
+lint shell matches - - k:a.sh:x,k:a.sh:x a.sh
+lint shell matches - - k:a.sh:y a.sh
+lint shell matches - - k:a.sh:x,k:a.sh:y a.sh
+lint shell matches - - ? a.sh
+lint shell matches - k:a.sh:x - a.sh
+lint shell matches - k:a.sh:x k:a.sh:x a.sh
+lint shell matches - k:a.sh:x,k:a.sh:x - a.sh
+lint shell matches - k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches - k:a.sh:y - a.sh
+lint shell matches - k:a.sh:y k:a.sh:y a.sh
+lint shell matches - k:a.sh:x,k:a.sh:y - a.sh
+lint shell matches - k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches - ? - a.sh
+lint shell matches - ? ? a.sh
+lint shell matches k:a.sh:x - - a.sh
+lint shell matches k:a.sh:x - k:a.sh:x a.sh
+lint shell matches k:a.sh:x k:a.sh:x - a.sh
+lint shell matches k:a.sh:x k:a.sh:x k:a.sh:x a.sh
+lint shell matches k:a.sh:x k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x k:a.sh:x k:a.sh:y a.sh
+lint shell matches k:a.sh:x k:a.sh:x k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x k:a.sh:x ? a.sh
+lint shell matches k:a.sh:x k:a.sh:x,k:a.sh:x k:a.sh:x a.sh
+lint shell matches k:a.sh:x k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x k:a.sh:y k:a.sh:x a.sh
+lint shell matches k:a.sh:x k:a.sh:y k:a.sh:y a.sh
+lint shell matches k:a.sh:x k:a.sh:x,k:a.sh:y k:a.sh:x a.sh
+lint shell matches k:a.sh:x k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x ? k:a.sh:x a.sh
+lint shell matches k:a.sh:x ? ? a.sh
+lint shell matches k:a.sh:x,k:a.sh:x - - a.sh
+lint shell matches k:a.sh:x,k:a.sh:x - k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x - a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x ? a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:y k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:y k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:x ? k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:x ? ? a.sh
+lint shell matches k:a.sh:y - - a.sh
+lint shell matches k:a.sh:y - k:a.sh:y a.sh
+lint shell matches k:a.sh:y k:a.sh:x k:a.sh:x a.sh
+lint shell matches k:a.sh:y k:a.sh:x k:a.sh:y a.sh
+lint shell matches k:a.sh:y k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:y k:a.sh:x,k:a.sh:x k:a.sh:y a.sh
+lint shell matches k:a.sh:y k:a.sh:y - a.sh
+lint shell matches k:a.sh:y k:a.sh:y k:a.sh:x a.sh
+lint shell matches k:a.sh:y k:a.sh:y k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:y k:a.sh:y k:a.sh:y a.sh
+lint shell matches k:a.sh:y k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:y k:a.sh:y ? a.sh
+lint shell matches k:a.sh:y k:a.sh:x,k:a.sh:y k:a.sh:y a.sh
+lint shell matches k:a.sh:y k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:y ? k:a.sh:y a.sh
+lint shell matches k:a.sh:y ? ? a.sh
+lint shell matches k:a.sh:x,k:a.sh:y - - a.sh
+lint shell matches k:a.sh:x,k:a.sh:y - k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:y k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y - a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:x a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y ? a.sh
+lint shell matches k:a.sh:x,k:a.sh:y ? k:a.sh:x,k:a.sh:y a.sh
+lint shell matches k:a.sh:x,k:a.sh:y ? ? a.sh
+lint shell matches ? - - a.sh
+lint shell matches ? - ? a.sh
+lint shell matches ? k:a.sh:x k:a.sh:x a.sh
+lint shell matches ? k:a.sh:x ? a.sh
+lint shell matches ? k:a.sh:x,k:a.sh:x k:a.sh:x,k:a.sh:x a.sh
+lint shell matches ? k:a.sh:x,k:a.sh:x ? a.sh
+lint shell matches ? k:a.sh:y k:a.sh:y a.sh
+lint shell matches ? k:a.sh:y ? a.sh
+lint shell matches ? k:a.sh:x,k:a.sh:y k:a.sh:x,k:a.sh:y a.sh
+lint shell matches ? k:a.sh:x,k:a.sh:y ? a.sh
+lint shell matches ? ? - a.sh
+lint shell matches ? ? k:a.sh:x a.sh
+lint shell matches ? ? k:a.sh:x,k:a.sh:x a.sh
+lint shell matches ? ? k:a.sh:y a.sh
+lint shell matches ? ? k:a.sh:x,k:a.sh:y a.sh
+lint shell matches ? ? ? a.sh
+lint shell differs - - - a.sh
+lint shell differs - - k:a.sh:x a.sh
+lint shell differs - - k:a.sh:x,k:a.sh:x a.sh
+lint shell differs - - k:a.sh:y a.sh
+lint shell differs - - k:a.sh:x,k:a.sh:y a.sh
+lint shell differs - - ? a.sh
+lint shell absent - - - a.sh
+lint shell absent - - k:a.sh:x a.sh
+lint shell absent - - k:a.sh:x,k:a.sh:x a.sh
+lint shell absent - - k:a.sh:y a.sh
+lint shell absent - - k:a.sh:x,k:a.sh:y a.sh
+lint shell absent - - ? a.sh

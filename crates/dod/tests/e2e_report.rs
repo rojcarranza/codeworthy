@@ -13,8 +13,8 @@ use serde_json::{Value, json};
 const DOCUMENTS_ONLY: &str = "\
 rule file: pass: both markers of the standard's block stand in order in AGENTS.md
   dod 0.0.0 read 1 file in {took} ms
-format: does not apply: no Rust file is tracked
-lint: does not apply: no Rust file is tracked
+format: does not apply: no Rust or Shell file is tracked
+lint: does not apply: no Rust or Shell file is tracked
 types: does not apply: no Rust file is tracked
 
 verdict: done
@@ -117,7 +117,10 @@ fn r1_code_rustfmt_cannot_read_states_a_fix_and_counts_nothing() {
         1,
         "  write: mend the error the log names, then run dod check again",
     );
-    assert_eq!(check_of(&report, "format")["failed"], Value::Null);
+    assert_eq!(
+        check_of(&report, "format", "rustfmt")["failed"],
+        Value::Null
+    );
 }
 
 // The edition of a file comes from its manifest, so one that cannot be read stops the check.
@@ -164,13 +167,13 @@ fn r1_a_tool_that_is_not_pinned_states_its_fix_in_three_parts() {
     );
 }
 
-/// Rust: 3 lines. Swift: 4. Shell, by a `#!` line with no extension: 2, and 1 in `.sh`.
+/// Rust: 3 lines. Swift: 4. Ruby, by a `#!` line with no extension: 2, and 1 in `.rb`.
 fn mixed(extra: &[(&str, &str)]) -> Sample {
     let mut files = vec![
         ("src/lib.rs", FORMATTED),
         ("app/Main.swift", "func a() {\n}\n\nfunc b() {\n}\n"),
-        ("run", "#!/usr/bin/env -S bash\necho one\n"),
-        ("two.sh", "echo two\n"),
+        ("run", "#!/usr/bin/env -S ruby\nputs 1\n"),
+        ("two.rb", "puts 2\n"),
     ];
     files.extend_from_slice(extra);
     Sample::package(&files)
@@ -181,16 +184,16 @@ fn r6_done_names_each_unjudged_language_and_its_share() {
     let (run, report) = with_json(&mixed(&[]), "check");
     run.expect(
         0,
-        "verdict: done for the languages checked: Rust. Not judged: Shell (30% of the code), Swift (40% of the code)",
+        "verdict: done for the languages checked: Rust. Not judged: Ruby (30% of the code), Swift (40% of the code)",
     );
     run.expect(
         0,
-        "not judged: no rule was checked on the code in Shell, Swift",
+        "not judged: no rule was checked on the code in Ruby, Swift",
     );
     assert_eq!(
         report["unjudged"],
         json!([
-            {"language": "Shell", "lines": 3, "share_percent": 30},
+            {"language": "Ruby", "lines": 3, "share_percent": 30},
             {"language": "Swift", "lines": 4, "share_percent": 40},
         ])
     );
@@ -240,7 +243,7 @@ fn the_json_holds_the_data_the_text_shows() {
     let commit = sample.git(&["rev-parse", "HEAD"]);
     let (run, report) = with_json(&sample, "check");
     assert_eq!(run.code, 1, "{}", run.out);
-    let check = check_of(&report, "format");
+    let check = check_of(&report, "format", "rustfmt");
     let shown = |part: &str| run.out.contains(check["fix"][part].as_str().unwrap());
     assert!(
         shown("saw") && shown("cause") && shown("write"),

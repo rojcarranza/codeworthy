@@ -2,22 +2,27 @@ import Rules.Judge
 
 /-
 R1: the gate never passes while one of its checks failed or did not run.
-Covers `exit_code`, `tool_status`, `lint_status` and `pin_state` in `crates/core/src/lib.rs`: exit
-code 0 means that no result failed or did not run, Format and Types read as pass only after a clean
-run of a tool that matches its pins, Lint only when the findings on main and those of the change
-under each side's settings are known and none is new, and a tool matches only when there is a pin
-file and every one allows the version found.
+Covers `exit_code`, `rule_status`, `tool_status`, `lint_status` and `pin_state` in
+`crates/core/src/lib.rs`: exit code 0 means that no result failed or did not run, and that no check
+of any rule did, for a rule judged by several; a check of Format or Types reads as pass only after a
+clean run of a tool that matches its pins, one of Lint only when the findings on main and those of
+the change under each side's settings are known and none is new; and a tool matches only when there
+is a pin file and every one allows the version found.
 -/
 open Judge
 
 theorem R1 :
     (∀ results : List Status, exitCode results = 0 →
       ∀ status ∈ results, status ≠ Status.fail ∧ status ≠ Status.notRun) ∧
-    (∀ (tracked : List String) (pin : Pin) (run : Option ToolRun),
-      toolStatus tracked pin run = Status.pass →
+    (∀ rules : List (List Status), exitCode (rules.map ruleStatus) = 0 →
+      ∀ checks ∈ rules, checks ≠ [] ∧
+        ∀ status ∈ checks, status ≠ Status.fail ∧ status ≠ Status.notRun) ∧
+    (∀ (language : Language) (tracked : List File) (pin : Pin) (run : Option ToolRun),
+      toolStatus language tracked pin run = Status.pass →
         pin = Pin.matches ∧ run = some ToolRun.clean) ∧
-    (∀ (tracked : List String) (pin : Pin) (own mains main : Option (List Finding)),
-      lintStatus tracked pin own mains main = Status.pass →
+    (∀ (language : Language) (tracked : List File) (pin : Pin)
+        (own mains main : Option (List Finding)),
+      lintStatus language tracked pin own mains main = Status.pass →
         pin = Pin.matches ∧ ∃ old, main = some old ∧
           (∃ found, own = some found ∧ newFindings found old = []) ∧
             ∃ found, mains = some found ∧ newFindings found old = []) ∧
@@ -25,10 +30,19 @@ theorem R1 :
       pinState sources found = Pin.matches →
         sources ≠ [] ∧
           ∀ source ∈ sources, ∃ version, found = some version ∧ version ∈ source) := by
-  have tool : ∀ (tracked : List String) (pin : Pin) (run : Option ToolRun),
-      toolStatus tracked pin run = Status.pass →
+  have gate : ∀ results : List Status, exitCode results = 0 →
+      ∀ status ∈ results, status ≠ Status.fail ∧ status ≠ Status.notRun := by
+    intro results zero status member
+    unfold exitCode done at zero
+    split at zero
+    · rename_i all
+      have ok := List.all_eq_true.mp all status member
+      cases status <;> simp_all [passing]
+    · contradiction
+  have tool : ∀ (language : Language) (tracked : List File) (pin : Pin) (run : Option ToolRun),
+      toolStatus language tracked pin run = Status.pass →
         pin = Pin.matches ∧ run = some ToolRun.clean := by
-    intro tracked pin run passed
+    intro language tracked pin run passed
     unfold toolStatus at passed
     split at passed
     · split at passed
@@ -51,15 +65,18 @@ theorem R1 :
         exact ⟨found, old, rfl, rfl, List.isEmpty_iff.mp none_new⟩
       · contradiction
     · contradiction
-  refine ⟨?_, tool, fun tracked pin own mains main passed => ?_, ?_⟩
-  · intro results zero status member
-    unfold exitCode done at zero
-    split at zero
-    · rename_i all
-      have ok := List.all_eq_true.mp all status member
-      cases status <;> simp_all [passing]
-    · contradiction
-  · obtain ⟨pinned, ran⟩ := tool tracked pin _ passed
+  refine ⟨gate, ?_, tool, fun language tracked pin own mains main passed => ?_, ?_⟩
+  · intro rules zero checks member
+    have ok := gate _ zero _ (List.mem_map_of_mem member)
+    unfold ruleStatus at ok
+    refine ⟨fun none => ?_, fun status held => ⟨fun failed => ?_, fun missed => ?_⟩⟩
+    · subst none
+      simp at ok
+    · subst failed
+      simp [held] at ok
+    · subst missed
+      by_cases failed : Status.fail ∈ checks <;> simp [held, failed] at ok
+  · obtain ⟨pinned, ran⟩ := tool language tracked pin _ passed
     obtain ⟨own_clean, mains_clean⟩ := pair _ _ ran
     obtain ⟨found, old, own_known, main_known, own_none⟩ := clean _ _ own_clean
     obtain ⟨other, same, mains_known, main_same, mains_none⟩ := clean _ _ mains_clean

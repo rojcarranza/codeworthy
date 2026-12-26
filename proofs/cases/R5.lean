@@ -2,7 +2,8 @@ import Rules.R5
 /-
 One case a line:
   new <change> <main>   the change's findings that main lacks
-  lint <pin> <own findings> <main's findings> <main> <path>...  the result of Lint
+  lint <language> <pin> <own findings> <main's findings> <main> <file>...  the result of Lint
+A tracked file is <path>, or <path>@<program> for one whose `#!` line names a program.
 A finding is <check>:<file>:<line text>, and a list of them is split by `,`.
 -/
 open Judge
@@ -13,6 +14,17 @@ def name : Status → String
   | .doesNotApply => "does-not-apply"
   | .notRun => "not-run"
   | .stated => "stated"
+
+def language : String → IO Language
+  | "rust" => pure .rust
+  | "shell" => pure .shell
+  | word => throw <| IO.userError s!"no language is named {word}"
+
+def file (word : String) : IO File :=
+  match word.splitOn "@" with
+  | [path] => pure { path, program := none }
+  | [path, program] => pure { path, program := some program }
+  | _ => throw <| IO.userError s!"no file reads {word}"
 
 def pin : String → IO Pin
   | "matches" => pure .matches
@@ -41,8 +53,9 @@ def answer (line : String) : IO String := do
     let (some change, some main) := (← findings change, ← findings main)
       | throw <| IO.userError s!"no case reads {line}"
     return words (newFindings change main)
-  | "lint" :: state :: own :: mains :: main :: tracked =>
-    return name (lintStatus tracked (← pin state) (← findings own) (← findings mains) (← findings main))
+  | "lint" :: code :: state :: own :: mains :: main :: tracked =>
+    return name (lintStatus (← language code) (← tracked.mapM file) (← pin state)
+      (← findings own) (← findings mains) (← findings main))
   | _ => throw <| IO.userError s!"no case reads {line}"
 
 partial def main : IO Unit := do

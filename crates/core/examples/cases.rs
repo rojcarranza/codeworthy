@@ -4,8 +4,9 @@
 use std::io::BufRead;
 
 use dod_core::{
-    Block, Finding, Pin, Status, ToolRun, block_state, done, exit_code, lint_status, new_findings,
-    pin_state, rule_file_status, score, stricter, tool_status,
+    Block, File, Finding, Language, Pin, Status, ToolRun, block_state, done, exit_code,
+    lint_status, new_findings, pin_state, rule_file_status, rule_status, score, stricter,
+    tool_status,
 };
 
 fn status(word: &str) -> Status {
@@ -56,6 +57,34 @@ fn pin_name(pin: Pin) -> &'static str {
     }
 }
 
+/// The checks of one rule, split by `,`. `-` is a rule with none.
+fn checks(word: &str) -> Vec<Status> {
+    match word {
+        "-" => Vec::new(),
+        _ => word.split(',').map(status).collect(),
+    }
+}
+
+fn language(word: &str) -> Language {
+    match word {
+        "rust" => Language::Rust,
+        "shell" => Language::Shell,
+        _ => panic!("no language is named {word}"),
+    }
+}
+
+/// `<path>`, or `<path>@<program>` for one whose first line names a program.
+fn file(word: &str) -> File {
+    let (path, program) = match word.split_once('@') {
+        Some((path, program)) => (path, Some(program.to_string())),
+        None => (word, None),
+    };
+    File {
+        path: path.into(),
+        program,
+    }
+}
+
 /// `-` is no pin file. Files are split by `,` and the versions of one file by `|`.
 fn sources(word: &str) -> Vec<Vec<&str>> {
     if word == "-" {
@@ -86,11 +115,13 @@ fn findings(word: &str) -> Option<Vec<Finding>> {
 }
 
 fn lint<'a>(mut words: impl Iterator<Item = &'a str>) -> &'static str {
+    let language = language(words.next().expect("a lint case names its language"));
     let state = pin(words.next().expect("a lint case names its pin state"));
     let mut side = || findings(words.next().expect("a lint case names three sides"));
     let (own, mains, main) = (side(), side(), side());
-    let tracked: Vec<&str> = words.collect();
+    let tracked: Vec<File> = words.map(file).collect();
     name(lint_status(
+        language,
         &tracked,
         state,
         own.as_deref(),
@@ -114,6 +145,30 @@ fn new<'a>(mut words: impl Iterator<Item = &'a str>) -> String {
     }
 }
 
+fn tool<'a>(mut words: impl Iterator<Item = &'a str>) -> &'static str {
+    let language = language(words.next().expect("a tool case names its language"));
+    let state = pin(words.next().expect("a tool case names its pin state"));
+    let started = run(words.next().expect("a tool case names its run"));
+    let tracked: Vec<File> = words.map(file).collect();
+    name(tool_status(language, &tracked, state, started))
+}
+
+/// The tool's run under the change's own settings, and then under main's.
+fn both<'a>(mut words: impl Iterator<Item = &'a str>) -> &'static str {
+    let language = language(words.next().expect("a tool case names its language"));
+    let state = pin(words.next().expect("a tool case names its pin state"));
+    let own = run(words.next().expect("a tool case names its own run"));
+    let mains = run(words.next().expect("a tool case names main's run"));
+    let tracked: Vec<File> = words.map(file).collect();
+    name(tool_status(language, &tracked, state, stricter(own, mains)))
+}
+
+fn verdict(results: &[Status]) -> String {
+    let verdict = if done(results) { "done" } else { "not-done" };
+    let score = score(results);
+    format!("{verdict} {} {}", score.met, score.of)
+}
+
 /// Its fields are split by ` ; `: a status, and then the rule file's lines or `unread`.
 fn rule_file(case: &str) -> String {
     let mut fields = case.split(" ; ");
@@ -133,41 +188,28 @@ fn rule_file(case: &str) -> String {
 fn answer(rule: &str, case: &str) -> String {
     let mut words = case.split_whitespace();
     let first = words.next().expect("a case has at least one word");
-    match rule {
-        "R1" if first == "gate" => {
-            let results: Vec<Status> = words.map(status).collect();
-            exit_code(&results).to_string()
-        }
-        "R1" if first == "tool" => {
-            let state = pin(words.next().expect("a tool case names its pin state"));
-            let started = run(words.next().expect("a tool case names its run"));
-            name(tool_status(&words.collect::<Vec<_>>(), state, started)).to_string()
-        }
-        "R1" if first == "pin" => {
+    let rules = |words: std::str::SplitWhitespace| -> Vec<Status> {
+        words.map(|word| rule_status(&checks(word))).collect()
+    };
+    match (rule, first) {
+        ("R1", "gate") => exit_code(&words.map(status).collect::<Vec<_>>()).to_string(),
+        ("R1", "rules") => exit_code(&rules(words)).to_string(),
+        ("R1" | "R9", "tool") => tool(words).to_string(),
+        ("R1", "pin") => {
             let found = words.next().expect("a pin case names the version found");
             let pins = sources(words.next().expect("a pin case names its pin files"));
             let found = (found != "-").then_some(found);
             pin_name(pin_state(&pins, found)).to_string()
         }
-        "R2" if first == "tool" => {
-            let state = pin(words.next().expect("a tool case names its pin state"));
-            let own = run(words.next().expect("a tool case names its own run"));
-            let mains = run(words.next().expect("a tool case names main's run"));
-            let run = stricter(own, mains);
-            name(tool_status(&words.collect::<Vec<_>>(), state, run)).to_string()
-        }
-        "R5" if first == "new" => new(words),
-        "R1" | "R2" | "R5" | "R9" if first == "lint" => lint(words).to_string(),
-        "R6" if first == "verdict" => {
-            let results: Vec<Status> = words.map(status).collect();
-            let verdict = if done(&results) { "done" } else { "not-done" };
-            let score = score(&results);
-            format!("{verdict} {} {}", score.met, score.of)
-        }
-        "R8" => rule_file(case),
-        "R9" => {
-            let started = run(words.next().expect("a case names its run"));
-            name(tool_status(&words.collect::<Vec<_>>(), pin(first), started)).to_string()
+        ("R2", "tool") => both(words).to_string(),
+        ("R5", "new") => new(words),
+        ("R1" | "R2" | "R5" | "R9", "lint") => lint(words).to_string(),
+        ("R6", "verdict") => verdict(&words.map(status).collect::<Vec<_>>()),
+        ("R6", "rules") => verdict(&rules(words)),
+        ("R8", _) => rule_file(case),
+        ("R9", "rule") => {
+            let checks = checks(words.next().expect("a rule case names its checks"));
+            name(rule_status(&checks)).to_string()
         }
         _ => panic!("no case of rule {rule} starts with {first}"),
     }
