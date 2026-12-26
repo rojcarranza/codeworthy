@@ -216,6 +216,20 @@ fn rel_1_a_version_raised_in_another_place_or_shape_refuses() {
             format!("  cause: the change raises the version to {raised}, so it is a release");
         run.expect(1, &cause);
     }
+
+    // Under its new name the package is lower than another of main's, and no longer beside its own.
+    let (old, other) = (package("one", "0.4.0"), package("other", "1.0.0"));
+    let main = [
+        ("one/Cargo.toml", old.as_str()),
+        ("other/Cargo.toml", other.as_str()),
+    ];
+    let sample = Sample::beside(&main, &[]);
+    sample.git(&["mv", "one", "two"]);
+    sample.commit(&[("two/Cargo.toml", &package("one", "0.5.0"))]);
+    sample.check().expect(
+        1,
+        "  cause: the change raises the version to 0.5.0 in two/Cargo.toml [package], so it is a release",
+    );
 }
 
 #[test]
