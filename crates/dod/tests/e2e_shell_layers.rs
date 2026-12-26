@@ -97,7 +97,9 @@ fn commands(rows: &[(&str, &str)]) -> String {
 #[test]
 fn r13_a_layer_passes_with_a_test_that_ran_and_each_property_test_runs_256_inputs() {
     // A file that starts with no `#!` is there for the tests to read, and is none.
-    let sample = scripts(&[("tests/property/help.bash", "help() {\n\techo help\n}\n")]);
+    let help = ("tests/property/help.bash", "help() {\n\techo help\n}\n");
+    // dod does not judge the coverage of Shell, so a change that edits a script would refuse.
+    let sample = scripts_beside(&[help], &[("README.md", "# Trim\n")]);
     let (run, report) = with_json(&sample, &["check"]);
     for line in [
         "tests run, static: pass: rules of the first stage that passed: 5",
