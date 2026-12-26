@@ -16,7 +16,7 @@ dod installs nothing.
 | Rust tests | cargo-nextest | `"aqua:nextest-rs/nextest/cargo-nextest" = "0.9.136"` under `[tools]` in `mise.toml` |
 | Rust property tests | proptest 1.7 or later | A tracked `Cargo.lock` |
 | Shell scripts | shfmt and shellcheck | `shfmt = "3.15.0"` and `shellcheck = "0.12.0"` under `[tools]` in `mise.toml` |
-| Shell tests | bats | `bats = "1.14.0"` under `[tools]` in `mise.toml` |
+| Shell tests | bats 1.9 or later | `bats = "1.14.0"` under `[tools]` in `mise.toml` |
 
 More: [which files count as a pin](design/checks.md#pins).
 

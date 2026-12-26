@@ -1,5 +1,6 @@
 //! Runs bats on a copy of the change, and reads the JUnit report it writes of each test.
 
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::time::Instant;
@@ -11,8 +12,15 @@ use crate::runners::{self, Ran};
 use crate::sides::Tree;
 use crate::toolchain::{find, text};
 
-/// The name bats gives its report, and the code it ends with when a test failed.
-const REPORT: &str = "report.xml";
+/// The name bats gives the report of a formatter that is not its own.
+const REPORT: &str = "report.log";
+/// Starts bats' own JUnit formatter in the C locale, and has it name each file from `/`. It pipes
+/// the report through `tr`, and that of macOS stops at a byte that is no UTF-8 in a UTF-8 locale.
+const FORMATTER: &str = "\
+#!/bin/sh
+exec env LC_ALL=C bats-format-junit --base-path /
+";
+/// The code bats ends with when a test failed.
 const FAILED: i32 = 1;
 /// What it prints first when a command chose no test.
 const NO_TESTS: &str = "1..0";
@@ -168,7 +176,7 @@ impl<'a> Bats<'a> {
                 let ran = match out.status.code() {
                     Some(_) if printed.lines().next() == Some(NO_TESTS) => Some(Ran::none()),
                     Some(code) => self
-                        .report(&store.join(REPORT), selection)
+                        .report(&store.join(REPORT))
                         .map(|tests| Ran {
                             tests,
                             milliseconds,
@@ -182,11 +190,17 @@ impl<'a> Bats<'a> {
     }
 
     fn start(&self, selection: &Selection, store: &Path) -> Result<Output, String> {
-        std::fs::create_dir_all(store).map_err(|why| format!("no temporary folder: {why}"))?;
+        let formatter = store.join("junit");
+        std::fs::create_dir_all(store)
+            .and_then(|()| std::fs::write(&formatter, FORMATTER))
+            .and_then(|()| std::fs::set_permissions(&formatter, PermissionsExt::from_mode(0o700)))
+            .map_err(|why| format!("no temporary folder: {why}"))?;
         let mut command = self.command()?;
         command
             .args(["--formatter", "tap", "--print-output-on-failure"])
-            .args(["--report-formatter", "junit", "--output"])
+            .arg("--report-formatter")
+            .arg(&formatter)
+            .arg("--output")
             .arg(store)
             .args(&selection.options)
             .args(&selection.jobs)
@@ -195,18 +209,11 @@ impl<'a> Bats<'a> {
     }
 
     /// The tests that ran, each by its file and its own name. One that was skipped did not run.
-    fn report(&self, file: &Path, selection: &Selection) -> Option<Vec<(String, Test)>> {
+    fn report(&self, file: &Path) -> Option<Vec<(String, Test)>> {
         let text = std::fs::read(file).ok()?;
         // It holds what a failed test printed, which may be any bytes.
         let text = String::from_utf8_lossy(&text);
         let report = roxmltree::Document::parse(&text).ok()?;
-        // bats names a file from the first folder it was given, or from the first file's.
-        let first = self.tree.root.join(selection.paths.first()?);
-        let from = if first.is_dir() {
-            &first
-        } else {
-            first.parent()?
-        };
         let mut tests = Vec::new();
         for case in report.descendants().filter(|n| n.has_tag_name("testcase")) {
             let has = |name| case.children().any(|n| n.has_tag_name(name));
@@ -214,7 +221,7 @@ impl<'a> Bats<'a> {
                 continue;
             }
             let suite = case.parent()?.attribute("name")?;
-            let file = from.join(suite);
+            let file = Path::new("/").join(suite);
             // A setup that failed stands there as a test of no file.
             let suite = match file.to_str() {
                 Some(name) if file.is_file() => self.plain(name),

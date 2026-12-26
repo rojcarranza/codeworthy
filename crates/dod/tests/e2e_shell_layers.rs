@@ -343,7 +343,8 @@ fn r1_a_property_test_that_cannot_start_fails() {
 
 #[test]
 fn run_2_a_stage_that_fails_is_finished_and_the_ones_after_it_are_not_started() {
-    // What it prints is no UTF-8, which a report has to hold all the same.
+    // What it prints is no UTF-8, which a report has to hold all the same. The `tr` that ends bats'
+    // own formatter stops there on macOS.
     let prints = "\n@test \"prints\" {\n\tprintf '\\xff'\n\tfalse\n}\n";
     let run = gate(&scripts(&[
         ("lib/trim.bash", WRONG),
