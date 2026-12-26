@@ -165,9 +165,10 @@ fn r2_a_tightened_limit_that_the_code_fails_refuses() {
     package(&main, &[("clippy.toml", &limit(20))])
         .check()
         .expect(1, "  saw: clippy::too_many_lines at src/lib.rs:1");
-    let run = package(&main, &[("clippy.toml", &limit(21))]).check();
+    let met = package(&main, &[("clippy.toml", &limit(21))]);
+    let (run, report) = with_json(&met, "check");
     run.expect(0, PASSES);
-    assert!(!run.out.contains("listed: "), "{}", run.out);
+    assert_eq!(check_of(&report, "lint")["listed"], json!([]));
 }
 
 // The cheat: turn the lint off in the change that breaks it.

@@ -128,6 +128,60 @@ pub fn lint_status<P: AsRef<str>, F: AsRef<Finding>>(
     tool_status(tracked, pin, run)
 }
 
+/// The two lines the standard's block stands between in a rule file.
+pub const BLOCK_START: &str = "<!-- dod:standard start -->";
+pub const BLOCK_END: &str = "<!-- dod:standard end -->";
+
+/// A line of the rule file that has to do with the block's markers.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mark {
+    Start,
+    End,
+    /// It names the markers and is neither of them, such as a marker with a slip in it.
+    Broken,
+}
+
+/// Nothing is trimmed: a line that is almost a marker reads as a broken one, so that a slip in
+/// both markers never reads as a rule file with no block.
+pub fn mark(line: &str) -> Option<Mark> {
+    if line == BLOCK_START {
+        Some(Mark::Start)
+    } else if line == BLOCK_END {
+        Some(Mark::End)
+    } else if line.to_ascii_lowercase().contains("dod:standard") {
+        Some(Mark::Broken)
+    } else {
+        None
+    }
+}
+
+/// How the standard's block stands in the rule file.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Block {
+    /// One start marker and then one end marker, whatever the text between them says.
+    Marked,
+    Absent,
+    /// The standard's text cannot be told from the project's.
+    Broken,
+}
+
+pub fn block_state<L: AsRef<str>>(lines: &[L]) -> Block {
+    let marks: Vec<Mark> = lines.iter().filter_map(|l| mark(l.as_ref())).collect();
+    match marks[..] {
+        [] => Block::Absent,
+        [Mark::Start, Mark::End] => Block::Marked,
+        _ => Block::Broken,
+    }
+}
+
+/// `None` is a rule file that could not be read, which may hold a broken marker.
+pub fn rule_file_status(block: Option<Block>) -> Status {
+    match block {
+        Some(Block::Marked | Block::Absent) => Status::Pass,
+        Some(Block::Broken) | None => Status::NotRun,
+    }
+}
+
 /// Whether every rule that applies was met by a check that ran.
 pub fn done(results: &[Status]) -> bool {
     results

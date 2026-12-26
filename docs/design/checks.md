@@ -55,7 +55,13 @@ A project sets no number: every limit is the standard's. What it can set is judg
 
 - The block's markers are `<!-- dod:standard start -->` and `<!-- dod:standard end -->`.
 - One marker missing, doubled or out of order stops the run (R8). A rule file with neither marker reads as a missing block: it is listed with the block to add, and the other checks run.
+- A marker is a whole line, with nothing before or after it. Any other line that holds `dod:standard`, in capitals or not, counts as a broken marker, so a slip in both markers cannot make the block read as missing.
+- A tracked rule file that cannot be read may hold a broken marker, so the rule reads as not run and the gate refuses. That covers a file that is not UTF-8 and a link to a file Git does not track.
+- What is listed never refuses: a missing or changed block and the points below.
 - The cap is 8,192 bytes for the whole file.
+- A second rule file is a tracked file that a coding agent reads rules from, in any folder, such as `CLAUDE.md`, a nested `AGENTS.md` or a file in `.claude/rules/`. One that is a link to `AGENTS.md`, or whose one line imports it, as in `@AGENTS.md`, is none.
+- Paths are read from links and code spans outside the block, and not from fenced code or plain text. A word is a path when it has the ending of a known kind of file or starts in a tracked top-level folder. It is there when a tracked file or folder has it, or a part of it, as in `main.rs` for `src/main.rs`.
+- The setup command, the gate and the single-file command are the lines `- Setup:`, `- Gate:` and `- Single file:`, or rows of a table, each with its command in backquotes. The gate's has to hold `dod check`, and the block's own line does. dod does not run them for this rule.
 
 ## Tests run
 

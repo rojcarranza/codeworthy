@@ -7,35 +7,9 @@ use dod_core::{Status, done, score};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 
-const LEAVES_OUT: &str = "https://github.com/rojcarranza/dod/blob/main/docs/pass-leaves-out.md";
+use crate::standard;
 
-/// The 14 rules of the first version, in the order of `docs/design/checks.md`.
-const RULES: [&str; 14] = [
-    "rule file",
-    "tests run",
-    "honest tests",
-    "fixes bring tests",
-    "coverage",
-    "format",
-    "lint",
-    "types",
-    "files",
-    "secrets",
-    "proven merge",
-    "exceptions",
-    "what was asked for",
-    "release",
-];
-/// Rules of the standard that no release of the first version checks.
-const LATER: [&str; 4] = ["documents", "dependencies", "workflow files", "agent guard"];
-const AGENT_RULES: [&str; 6] = [
-    "a failing test comes before the code",
-    "evidence comes before a claim",
-    "the cause comes before a fix",
-    "a lesson becomes a lint step or a test before a written rule",
-    "secrets live in a named store, never in the project",
-    "a project that needs crash reports has them",
-];
+const LEAVES_OUT: &str = "https://github.com/rojcarranza/dod/blob/main/docs/pass-leaves-out.md";
 
 /// Why a rule refuses, and what mends it.
 #[derive(Clone, Serialize)]
@@ -74,6 +48,32 @@ pub struct Check {
     pub older_findings: Vec<String>,
 }
 
+impl Check {
+    /// A check that was not started, because a broken marker in the rule file stopped the run.
+    pub fn stopped(rule: &'static str, language: &'static str, tool: &'static str) -> Self {
+        let fix = Fix {
+            saw: "the run stopped at the rule file".into(),
+            cause: "a marker around the standard's block is broken".into(),
+            write: "mend the rule file first, then run dod check again".into(),
+        };
+        Self {
+            rule,
+            language: Some(language),
+            status: Status::NotRun,
+            detail: fix.saw.clone(),
+            tool,
+            tool_version: None,
+            files: Vec::new(),
+            counts: None,
+            ran: None,
+            log: String::new(),
+            fix: Some(fix),
+            listed: Vec::new(),
+            older_findings: Vec::new(),
+        }
+    }
+}
+
 /// Does the work, and says when it began, in Unix milliseconds, and for how long it ran.
 pub fn timed<T>(work: impl FnOnce() -> T) -> (T, (u64, u64)) {
     let started = SystemTime::now()
@@ -108,7 +108,7 @@ pub struct Report {
     does_not_apply: Vec<&'static str>,
     languages_judged: Vec<&'static str>,
     unjudged: Vec<Unjudged>,
-    rules_for_agents: [&'static str; 6],
+    rules_for_agents: Vec<String>,
     leaves_out: &'static str,
 }
 
@@ -134,9 +134,11 @@ struct CheckEntry {
 
 #[derive(Serialize)]
 struct Rule {
-    rule: &'static str,
+    rule: String,
     /// `unchecked` for a rule this dod does not check, which the verdict and score leave out.
     result: &'static str,
+    asks: &'static str,
+    met_when: &'static str,
 }
 
 #[derive(Serialize)]
@@ -198,19 +200,17 @@ impl Report {
             })
             .collect();
 
-        let rules = RULES
-            .iter()
+        let rules = standard::rules()
+            .into_iter()
             .map(|rule| Rule {
-                rule,
                 result: judged
                     .iter()
-                    .find(|(judged, _)| judged == rule)
+                    .find(|(judged, _)| *judged == rule.name)
                     .map_or("unchecked", |(_, status)| word(*status)),
+                rule: rule.name,
+                asks: rule.asks,
+                met_when: rule.met_when,
             })
-            .chain(LATER.iter().map(|rule| Rule {
-                rule,
-                result: "unchecked",
-            }))
             .collect();
 
         Self {
@@ -230,7 +230,10 @@ impl Report {
             unjudged,
             rules,
             checks: checks.into_iter().map(entry).collect(),
-            rules_for_agents: AGENT_RULES,
+            rules_for_agents: standard::rules_for_agents()
+                .into_iter()
+                .map(|rule| rule.name)
+                .collect(),
             leaves_out: LEAVES_OUT,
         }
     }
@@ -260,6 +263,10 @@ impl Report {
                 ));
             }
             if let Some(fix) = &check.fix {
+                if let Some(rule) = self.rules.iter().find(|r| r.rule == check.rule) {
+                    out.push(format!("  asks: {}", rule.asks));
+                    out.push(format!("  met when: {}", rule.met_when));
+                }
                 out.push(format!("  saw: {}", fix.saw));
                 out.push(format!("  cause: {}", fix.cause));
                 out.push(format!("  write: {}", fix.write));
@@ -296,7 +303,7 @@ impl Report {
             .rules
             .iter()
             .filter(|r| r.result == "unchecked")
-            .map(|r| r.rule)
+            .map(|r| r.rule.as_str())
             .collect();
         out.push(format!(
             "not checked, left out of the verdict and the score ({} rules): {}",

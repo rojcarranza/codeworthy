@@ -149,7 +149,7 @@ fn r1_a_pin_file_that_cannot_be_read_is_not_run() {
     assert_eq!(run.code, 1, "{}", run.out);
     assert!(
         run.out
-            .starts_with("format: not run: mise.toml cannot be read: "),
+            .contains("\nformat: not run: mise.toml cannot be read: "),
         "{}",
         run.out
     );
