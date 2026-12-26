@@ -16,13 +16,14 @@ rule file: pass: both markers of the standard's block stand in order in AGENTS.m
 format: does not apply: no Rust or Shell file is tracked
 lint: does not apply: no Rust or Shell file is tracked
 types: does not apply: no Rust file is tracked
+release: does not apply: no Cargo.toml or VERSION file is tracked, on main or in the change
 
 verdict: done
 score: 1 of 1 rules met
-does not apply, left out of the score: format, lint, types
-not checked, left out of the verdict and the score (14 rules): tests run, \
+does not apply, left out of the score: format, lint, types, release
+not checked, left out of the verdict and the score (13 rules): tests run, \
 honest tests, fixes bring tests, coverage, files, secrets, proven merge, \
-exceptions, what was asked for, release, documents, dependencies, workflow files, agent guard
+exceptions, what was asked for, documents, dependencies, workflow files, agent guard
 rules for agents, not checked:
   - a failing test comes before the code
   - evidence comes before a claim
@@ -70,7 +71,7 @@ fn r6_a_refused_rule_keeps_the_verdict_from_done_and_states_its_fix() {
         "  cause: the code is not laid out as the pinned rustfmt writes it, or rustfmt cannot read it",
         "  write: run `rustfmt --edition 2024 ./src/lib.rs`",
         "verdict: not done. Left: format",
-        "score: 3 of 4 rules met",
+        "score: 4 of 5 rules met",
         "refused",
     ] {
         run.expect(1, line);
@@ -81,7 +82,7 @@ fn r6_a_refused_rule_keeps_the_verdict_from_done_and_states_its_fix() {
 fn r6_a_met_rule_reads_done_and_names_no_unchecked_rule_on_the_verdict_line() {
     let run = Sample::package(&[("src/lib.rs", FORMATTED)]).check();
     run.expect(0, "verdict: done");
-    run.expect(0, "score: 4 of 4 rules met");
+    run.expect(0, "score: 5 of 5 rules met");
 }
 
 // The fix has to work as written: the cheat it guards against is a command that reads nothing.
@@ -253,7 +254,7 @@ fn the_json_holds_the_data_the_text_shows() {
     assert_eq!(report["commit"], commit.trim());
     assert_eq!(report["uncommitted"], false);
     assert_eq!(report["verdict"], "not done");
-    assert_eq!(report["score"], json!({"met": 3, "of": 4}));
+    assert_eq!(report["score"], json!({"met": 4, "of": 5}));
     assert_eq!(report["left"], json!(["format"]));
     assert_eq!(check["rule"], "format");
     assert_eq!(check["result"], "fail");
@@ -272,7 +273,7 @@ fn the_json_holds_the_data_the_text_shows() {
     for rule in rules {
         let result = match rule["rule"].as_str().unwrap() {
             "format" => "fail",
-            "rule file" | "lint" | "types" => "pass",
+            "rule file" | "lint" | "types" | "release" => "pass",
             _ => "unchecked",
         };
         assert_eq!(rule["result"], result, "{rule}");

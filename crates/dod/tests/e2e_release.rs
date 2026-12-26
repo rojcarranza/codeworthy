@@ -5,7 +5,7 @@ mod common;
 mod json;
 
 use common::*;
-use json::with_json;
+use json::{check_of, with_json};
 use serde_json::json;
 
 const BEFORE: &str = "# Changelog\n\n## 1.0.0\n\nThe first release.\n";
@@ -41,7 +41,7 @@ fn raise(change: &[(&str, &str)]) -> Sample {
 
 #[test]
 fn rel_1_a_release_with_every_part_passes() {
-    let run = raise(&[CHANGELOG, NOTES]).check();
+    let (run, report) = with_json(&raise(&[CHANGELOG, NOTES]), "check");
     run.expect(
         0,
         "release: pass: no earlier tag names 1.1.0 in Cargo.toml [package], which has its \
@@ -49,6 +49,8 @@ fn rel_1_a_release_with_every_part_passes() {
     );
     run.expect(0, "score: 2 of 2 rules met");
     assert!(!run.out.contains("nothing shows whether"), "{}", run.out);
+    let read = &check_of(&report, "release", "dod")["files"];
+    assert_eq!(read, &json!([CHANGELOG.0, "Cargo.toml", NOTES.0]));
 }
 
 #[test]
@@ -398,19 +400,20 @@ fn rel_1_a_tag_misses_the_parts_that_a_change_does() {
     );
 }
 
-/// `dod release v1.1.0` on a package of version 1.1.0 whose program has this `main`.
-fn program(main: &str) -> Run {
-    let source = format!("fn main() {{\n    {main}\n}}\n");
-    let manifest = manifest("1.1.0");
-    let files = [
-        ("Cargo.toml", &*manifest),
-        ("src/main.rs", &source),
-        CHANGELOG,
-        NOTES,
-    ];
-    let sample = Sample::package(&files);
+/// `dod release v1.1.0` on a package of version 1.1.0 with these files and lines of its manifest.
+fn package_with(files: &[(&str, &str)], lines: &str) -> Run {
+    let manifest = manifest("1.1.0") + lines;
+    let mut all = vec![("Cargo.toml", &*manifest), CHANGELOG, NOTES];
+    all.extend_from_slice(files);
+    let sample = Sample::package(&all);
     sample.git(&["tag", "v1.1.0"]);
     release(&sample, "v1.1.0")
+}
+
+/// The same on a package whose program has this `main`.
+fn program(main: &str) -> Run {
+    let source = format!("fn main() {{\n    {main}\n}}\n");
+    package_with(&[("src/main.rs", &source)], "")
 }
 
 #[test]
@@ -446,6 +449,30 @@ fn rel_1_a_program_that_prints_another_version_refuses() {
         run.expect(1, &format!("release: {saw}"));
         run.expect(1, "refused");
     }
+}
+
+// The gate judged the code already, so its layout says nothing about the tag.
+#[test]
+fn rel_1_a_library_has_no_program_to_ask() {
+    for source in [FORMATTED, UNFORMATTED] {
+        let run = package_with(&[("src/lib.rs", source)], "");
+        run.expect(
+            0,
+            "release: does not apply: no package of version 1.1.0 has a program",
+        );
+        run.expect(0, "pass");
+    }
+}
+
+#[test]
+fn rel_1_a_program_that_no_build_makes_by_itself_is_listed() {
+    let source = "fn main() {\n    println!(\"extra 1.0.0\");\n}\n";
+    let lines = "[features]\nextra = []\n[[bin]]\nname = \"extra\"\npath = \"extra.rs\"\n\
+                 required-features = [\"extra\"]\n";
+    package_with(&[("extra.rs", source)], lines).expect(
+        0,
+        "  listed: extra needs a feature that is off by default, so it was not built",
+    );
 }
 
 #[test]
