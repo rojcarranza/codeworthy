@@ -16,6 +16,7 @@ Each report lists them under "not checked", and leaves them out of the verdict a
 | A project's own programs and tests | That they do no harm when dod runs the tests, or when `dod release` runs each program with `--version` |
 | cargo-nextest on the search path | Which tests ran, how each ended and how long they took, when its release is the pinned one |
 | proptest, at the version in the project's `Cargo.lock` | The number of inputs each property test tried, which dod counts in what it prints |
+| bats on the search path, and the libraries that `BATS_LIB_PATH` names | Which tests ran and how each ended, when the release of bats is the pinned one |
 | shfmt and shellcheck on the search path | The format and lint of Shell files, and the lines of a Shell function, when their release is the pinned one |
 | betterleaks on the search path | Which text is a secret, when its release is the pinned one |
 | GitHub, and `curl` on the search path | Which branch is main, which commit is its newest, what the merge rule asks, and which release of dod is the newest |
@@ -36,7 +37,6 @@ A report that says "with uncommitted changes" judged something other than the co
 
 | Rule | Built in piece |
 |---|---|
-| Tests run: the layers that name bats or `dod prop`, which read as not run | 9 |
 | Tests run: the end-to-end and model layers, which are listed | 17 |
 | Tests run: fuzz, smoke and contract tests | 18 |
 | Honest tests | 10 |
@@ -109,13 +109,15 @@ When it does, a covered line will mean that a test ran it, and not that a test w
 | Secrets | A secret of a rule that main's own `.betterleaks.toml` turned off before. It is listed |
 | Secrets | A secret in an archive that betterleaks cannot read. It is listed |
 | Tests run | A test that checks nothing, or one that is skipped, until piece 10 |
+| Tests run | A bats test that fails at first and passes when it runs again, where its file sets `BATS_TEST_RETRIES`, until piece 10 |
 | Tests run | A test that the change deletes, until piece 10 |
 | Tests run | A test that no layer's command chooses, such as one of an end-to-end layer that is not run yet |
 | Tests run | A test in the wrong layer, or one command named for two layers. dod reads what ran, not of which kind it is |
 | Tests run | A property test that prints proptest's own line for a passed input, and tries none |
 | Tests run | A property test that needs more than the 256 inputs dod has it try, whatever the project sets |
+| Tests run | A script that `dod prop` runs and that never reads its input. dod counts the runs, and not what the script does with the text |
 | Tests run | A build script, a macro or a test that changes the tools or the report while it runs |
-| Tests run | Tests that main's command found, where main named a runner that dod does not run yet. The command is listed |
+| Tests run | Tests that main's command found, where main named a command that dod does not run, such as `tlc`. The command is listed |
 | Release | A changelog entry, notes or a way to roll back of empty words, since dod only sees that text stands there |
 | Release | A project's first version, where main has none. `dod release` judges its tag |
 | Release | A version kept in another place than `Cargo.toml` or `VERSION` |

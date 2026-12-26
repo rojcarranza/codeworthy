@@ -2,7 +2,7 @@
 
 use std::process::Command;
 
-use crate::common::{LAYERS, MANIFEST, Run, Sample, installed, run};
+use crate::common::{LAYERS, MANIFEST, Sample, installed};
 
 /// Rust with a unit test, 10 lines of code. The two files after it hold 4 and 7.
 pub const DOUBLE: &str = "\
@@ -62,11 +62,6 @@ pub fn tested_beside(on_main: &[(&str, &str)], change: &[(&str, &str)]) -> Sampl
     ];
     main.extend_from_slice(on_main);
     Sample::beside(&main, change)
-}
-
-/// The whole gate, where `Sample::check` asks for its first stage alone.
-pub fn gate(sample: &Sample) -> Run {
-    run(&sample.root, &["check"], &[])
 }
 
 /// The release of the cargo-nextest that runs these samples.

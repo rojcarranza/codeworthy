@@ -5,22 +5,20 @@ use std::cell::OnceCell;
 use std::path::Path;
 
 use dod_core::{
-    File, Layer, LayerFacts, Pin, Runner, Status, Test, UNIT_MILLISECONDS, done, layer_status,
+    File, Language, Layer, LayerFacts, Pin, Status, Test, UNIT_MILLISECONDS, done, layer_status,
     left_out, stage_tests,
 };
 
 use crate::check::Outcome;
 use crate::files::text;
 use crate::layer_table::{self, Command, Row};
-use crate::nextest::{Nextest, Ran, Selection};
-use crate::proptest;
 use crate::report::{self, Check, Fix, Listed, timed};
+use crate::runners::{Ran, Runners, Selection};
 use crate::sides::Sides;
 use crate::toolchain::Toolchain;
-use crate::{languages, pins, rule_file};
+use crate::{languages, rule_file};
 
 pub const RULE: &str = "tests run";
-pub const NEXTEST: &str = "cargo-nextest";
 
 /// The layers after the static one, stage by stage.
 const STAGES: [&[Layer]; 2] = [&[Layer::Unit], &[Layer::Integration, Layer::Property]];
@@ -36,8 +34,10 @@ pub struct Project<'a> {
     pub root: &'a Path,
     pub names: &'a [String],
     pub tracked: &'a [File],
+    /// `None` when no file is tracked in a language that dod judges.
+    pub sides: Option<&'a Sides>,
     /// `None` when no Rust file is tracked.
-    pub rust: Option<(&'a Sides, &'a Toolchain)>,
+    pub toolchain: Option<&'a Toolchain>,
     /// Whether `--static` asked for no more than the first stage.
     pub only_static: bool,
 }
@@ -45,14 +45,24 @@ pub struct Project<'a> {
 /// `first` holds the other checks of the first stage, which are the static layer's tests.
 pub fn check(project: &Project, first: &[Check]) -> Judged {
     let code = languages::code(project.root, project.tracked);
+    let language = if languages::only(Language::Rust, project.tracked).is_empty() {
+        Language::Shell
+    } else {
+        Language::Rust
+    };
     let table = text(project.root, project.names, rule_file::FILE)
-        .and_then(|text| layer_table::read(text.as_deref()));
+        .and_then(|text| layer_table::read(text.as_deref(), language));
     let layers = Layers {
         project,
         code: &code,
-        files: languages::only(dod_core::Language::Rust, project.tracked),
+        runners: project.sides.map(|sides| Runners {
+            project: project.root,
+            tracked: project.tracked,
+            tree: &sides.change.tree,
+            toolchain: project.toolchain,
+        }),
         others: table.as_deref().unwrap_or_default(),
-        mains: mains(project),
+        mains: mains(project, language),
         change: OnceCell::new(),
     };
     let mut judged = Judged {
@@ -69,7 +79,9 @@ pub fn check(project: &Project, first: &[Check]) -> Judged {
         Ok(rows) => rows,
         Err(why) => {
             let status = layers.status(Layer::Static, &[], Pin::Matches, Gathered::default());
-            judged.first.push(entry(None, no_table(status, why)));
+            judged
+                .first
+                .push(entry(None, no_table(status, why, language)));
             return judged;
         }
     };
@@ -106,15 +118,15 @@ pub fn check(project: &Project, first: &[Check]) -> Judged {
 }
 
 /// The commands on main, or `None` when main is not known. A main with no table names none.
-fn mains(project: &Project) -> Option<Vec<Row>> {
-    let main = &project.rust?.0.main.as_ref().ok()?.side.tree;
+fn mains(project: &Project, language: Language) -> Option<Vec<Row>> {
+    let main = &project.sides?.main.as_ref().ok()?.side.tree;
     let text = text(&main.root, &main.tracked, rule_file::FILE)
         .ok()
         .flatten();
-    Some(layer_table::read(text.as_deref()).unwrap_or_default())
+    Some(layer_table::read(text.as_deref(), language).unwrap_or_default())
 }
 
-fn no_table(status: Status, why: &str) -> Outcome {
+fn no_table(status: Status, why: &str, language: Language) -> Outcome {
     let fix = Fix {
         saw: why.into(),
         cause: "dod runs the tests of the commands that the rule file names, and of no others"
@@ -122,10 +134,24 @@ fn no_table(status: Status, why: &str) -> Outcome {
         write: format!(
             "add a table such as this one to {}, with a command that runs tests in each layer:\n{}",
             rule_file::FILE,
-            layer_table::example().trim_end()
+            layer_table::example(language).trim_end()
         ),
     };
     Outcome::refused(status, fix, String::new())
+}
+
+/// For a command whose runner finds no test, since nothing is written in its language.
+fn no_files(layer: Layer, command: &Command, language: Language) -> Fix {
+    let language = languages::name(language);
+    Fix {
+        saw: format!(
+            "`{}` of the {} layer runs {language} tests, and no {language} file is tracked",
+            command.text,
+            layer_table::name(layer)
+        ),
+        cause: "a layer has at least one test that ran and passed".into(),
+        write: "name a command whose runner runs this project's own tests".into(),
+    }
 }
 
 /// The layers whose command is in order and that no version of dod runs so far.
@@ -172,8 +198,8 @@ struct Gathered {
 struct Layers<'a> {
     project: &'a Project<'a>,
     code: &'a [bool],
-    /// The tracked Rust files.
-    files: Vec<String>,
+    /// `None` when no file is tracked in a language that dod judges.
+    runners: Option<Runners<'a>>,
     /// The change's own table.
     others: &'a [Row],
     mains: Option<Vec<Row>>,
@@ -200,16 +226,9 @@ impl Layers<'_> {
     /// The row's command, where its runner has something in the project to run.
     fn runs<'r>(&self, row: &'r Row) -> Result<&'r Command, Fix> {
         let command = row.command.as_ref().map_err(Fix::clone)?;
-        if command.runner == Runner::Nextest && self.files.is_empty() {
-            return Err(Fix {
-                saw: format!(
-                    "`{}` of the {} layer runs Rust tests, and no Rust file is tracked",
-                    command.text,
-                    layer_table::name(row.layer)
-                ),
-                cause: "a layer has at least one test that ran and passed".into(),
-                write: "name a command whose runner runs this project's own tests".into(),
-            });
+        let is_rust = matches!(&command.selection, Some(Selection::Nextest(_)));
+        if is_rust && self.project.toolchain.is_none() {
+            return Err(no_files(row.layer, command, Language::Rust));
         }
         Ok(command)
     }
@@ -250,7 +269,7 @@ impl Layers<'_> {
             };
             Outcome::refused(status, fix, String::new())
         };
-        if let Some((sides, _)) = self.project.rust {
+        if let (Some(sides), Some(_)) = (self.project.sides, self.project.toolchain) {
             let listed = sides.change.unfollowed.iter().map(|saw| Listed {
                 saw: saw.clone(),
                 write: "take that setting out once the tests pass without it".into(),
@@ -266,12 +285,12 @@ impl Layers<'_> {
             let status = self.status(layer, &command.words, Pin::Matches, Gathered::default());
             entry(Some(layer), Outcome::refused(status, fix, String::new()))
         };
-        let (Some(selection), Some((sides, toolchain))) = (&command.selection, self.project.rust)
-        else {
+        let Some(selection) = &command.selection else {
             return not_run(Fix {
                 saw: format!("this version of dod does not run `{}`", command.text),
-                cause: "it runs the tests of cargo-nextest alone so far".into(),
-                write: "name a `cargo nextest run` command, or wait for the version that runs it"
+                cause: "it runs the tests of cargo-nextest, bats and `dod prop` so far".into(),
+                write: "name a command that starts one of those, or wait for the version that \
+                        runs this one"
                     .into(),
             });
         };
@@ -293,37 +312,32 @@ impl Layers<'_> {
             });
         }
 
-        let tree = &sides.change.tree;
-        let nextest = Nextest::new(self.project.root, toolchain, tree);
-        let state = pins::NEXTEST.judge(
-            &tree.root,
-            self.project.tracked,
-            nextest.version(),
-            RULE,
-            NEXTEST,
-        );
-        let lock = (layer == Layer::Property)
-            .then(|| proptest::pinned(tree, selection))
-            .and_then(Result::err);
+        let (Some(sides), Some(runners)) = (self.project.sides, &self.runners) else {
+            let known = Gathered {
+                tests: Some(Vec::new()),
+                mains: Some(Vec::new()),
+            };
+            let status = self.status(layer, &command.words, Pin::Matches, known);
+            let fix = no_files(layer, command, selection.language());
+            return entry(Some(layer), Outcome::refused(status, fix, String::new()));
+        };
+        let state = runners.state(selection, layer);
         let mut ran = None;
         let outcome = if let Some(fix) = state.fix {
             let status = self.status(layer, &command.words, state.pin, Gathered::default());
             Outcome::refused(status, fix, state.log)
-        } else if let Some((pin, fix)) = lock {
-            let status = self.status(layer, &command.words, pin, Gathered::default());
-            Outcome::refused(status, fix, String::new())
         } else {
-            let (outcome, took) = timed(|| self.tests(layer, command, selection, &nextest));
+            let (outcome, took) = timed(|| self.tests(layer, command, selection, runners));
             ran = Some(took);
             outcome
         };
         let mut check = entry(Some(layer), outcome);
         check.log = sides.plain(&check.log);
         Check {
-            language: Some("Rust"),
-            tool: NEXTEST,
+            language: Some(languages::name(selection.language())),
+            tool: selection.tool(),
             tool_version: state.version,
-            files: self.files.clone(),
+            files: languages::only(selection.language(), self.project.tracked),
             ran,
             ..check
         }
@@ -334,11 +348,11 @@ impl Layers<'_> {
         layer: Layer,
         command: &Command,
         selection: &Selection,
-        nextest: &Nextest,
+        runners: &Runners,
     ) -> Outcome {
-        let (ran, log) = nextest.run(selection, layer);
+        let (ran, log) = runners.run(selection, layer);
         let mut listed = Vec::new();
-        let mains = self.of_main(layer, selection, nextest, &mut listed);
+        let mains = self.of_main(layer, selection, runners, &mut listed);
         let known = Gathered {
             tests: ran.as_ref().ok().map(|ran| ran.tests.clone()),
             mains: mains.as_ref().ok().cloned(),
@@ -351,7 +365,10 @@ impl Layers<'_> {
                 match &ran {
                     Ok(ran) => faults.of_run(layer, command, ran),
                     Err(()) => faults.add(
-                        "cargo-nextest left no report of the tests that agrees with how it ended",
+                        &format!(
+                            "{} left no report of the tests that agrees with how it ended",
+                            selection.tool()
+                        ),
                         "mend what the log names",
                     ),
                 }
@@ -386,7 +403,7 @@ impl Layers<'_> {
         &self,
         layer: Layer,
         own: &Selection,
-        nextest: &Nextest,
+        runners: &Runners,
         listed: &mut Vec<Listed>,
     ) -> Result<Vec<String>, String> {
         let mains = self.mains.as_ref().ok_or("main was not found")?;
@@ -414,14 +431,14 @@ impl Layers<'_> {
                 let runs = STAGES.iter().any(|stage| stage.contains(&row.layer));
                 if let Some(selection) = command.and_then(|c| c.selection.as_ref()).filter(|_| runs)
                 {
-                    let tests = nextest.list(selection)?;
+                    let tests = runners.list(selection)?;
                     change.extend(tests.into_iter().map(|test| (row.layer, test)));
                 }
             }
             Ok(change)
         });
         change.as_ref().map_err(String::clone)?;
-        nextest.list(selection)
+        runners.list(selection)
     }
 }
 
@@ -488,7 +505,12 @@ impl Faults {
         if !untried.is_empty() {
             self.add(
                 &format!("tests that ran no generated input: {}", untried.join(", ")),
-                "use proptest's `proptest!` for them, or move them to another layer",
+                match command.selection.as_ref().map(Selection::language) {
+                    Some(Language::Shell) => {
+                        "write them as scripts that `dod prop` runs, or move them to another layer"
+                    }
+                    _ => "use proptest's `proptest!` for them, or move them to another layer",
+                },
             );
         }
     }

@@ -1,37 +1,75 @@
 //! The table under `## Test layers` in the rule file, which names one command for each layer.
 
-use dod_core::{Layer, Runner, runner};
+use dod_core::{Language, Layer, runner};
 use pulldown_cmark::{Event, Options, Parser, Tag, TagEnd};
 
 use crate::command_line;
-use crate::nextest::Selection;
 use crate::report::Fix;
 use crate::rule_file::FILE;
+use crate::runners::Selection;
 
 const HEADING: &str = "Test layers";
 const COLUMNS: [&str; 3] = ["layer", "command", "runs"];
 
 /// Every layer by its name in the table, with a command to show what one looks like.
-const LAYERS: [(Layer, &str, &str); 6] = [
-    (Layer::Static, "static", "dod check --static"),
-    (Layer::Unit, "unit", "cargo nextest run --lib --bins"),
+const LAYERS: [(Layer, &str, Example); 6] = [
+    (Layer::Static, "static", Example::same("dod check --static")),
+    (
+        Layer::Unit,
+        "unit",
+        Example {
+            rust: "cargo nextest run --lib --bins",
+            shell: "bats tests/unit",
+        },
+    ),
     (
         Layer::Integration,
         "integration",
-        "cargo nextest run --test 'int_*'",
+        Example {
+            rust: "cargo nextest run --test 'int_*'",
+            shell: "bats tests/integration",
+        },
     ),
     (
         Layer::Property,
         "property",
-        "cargo nextest run --test 'prop_*'",
+        Example {
+            rust: "cargo nextest run --test 'prop_*'",
+            shell: "dod prop tests/property",
+        },
     ),
     (
         Layer::EndToEnd,
         "end-to-end",
-        "cargo nextest run --test 'e2e_*'",
+        Example {
+            rust: "cargo nextest run --test 'e2e_*'",
+            shell: "bats tests/e2e",
+        },
     ),
-    (Layer::Model, "model", "tlc models/Sync.cfg"),
+    (Layer::Model, "model", Example::same("tlc models/Sync.cfg")),
 ];
+
+/// A command as a project in one language names it.
+struct Example {
+    rust: &'static str,
+    shell: &'static str,
+}
+
+impl Example {
+    const fn same(command: &'static str) -> Self {
+        Self {
+            rust: command,
+            shell: command,
+        }
+    }
+
+    fn of(&self, language: Language) -> &'static str {
+        match language {
+            Language::Rust => self.rust,
+            Language::Shell => self.shell,
+        }
+    }
+}
 
 pub fn name(layer: Layer) -> &'static str {
     let named = LAYERS.iter().find(|(known, ..)| *known == layer);
@@ -39,8 +77,9 @@ pub fn name(layer: Layer) -> &'static str {
 }
 
 /// The rows that a rule file with no table may start from.
-pub fn example() -> String {
-    let rows = LAYERS.map(|(_, name, command)| format!("| {name} | `{command}` | gate |\n"));
+pub fn example(language: Language) -> String {
+    let rows = LAYERS
+        .map(|(_, name, example)| format!("| {name} | `{}` | gate |\n", example.of(language)));
     format!(
         "## {HEADING}\n\n| Layer | Command | Runs |\n|---|---|---|\n{}",
         rows.concat()
@@ -53,8 +92,7 @@ pub struct Command {
     /// As the table writes it.
     pub text: String,
     pub words: Vec<String>,
-    pub runner: Runner,
-    /// The tests it chooses, for cargo-nextest.
+    /// The tests it chooses, for a runner that dod starts.
     pub selection: Option<Selection>,
 }
 
@@ -64,12 +102,13 @@ pub struct Row {
     pub command: Result<Command, Fix>,
 }
 
-/// The six layers, or why there is no table to read them from.
-pub fn read(text: Option<&str>) -> Result<Vec<Row>, String> {
+/// The six layers, or why there is no table to read them from. `language` is that of the examples.
+pub fn read(text: Option<&str>, language: Language) -> Result<Vec<Row>, String> {
     let text = text.ok_or_else(|| format!("no {FILE} is tracked"))?;
     let table = table(text)?;
     Ok(LAYERS
         .map(|(layer, name, example)| {
+            let example = example.of(language);
             let rows = table.iter().filter(|cells| cells[0].text == name);
             let command = match rows.collect::<Vec<_>>()[..] {
                 [] => Err(Fix {
@@ -192,15 +231,11 @@ fn command(
             ),
         },
     })?;
-    let selection = match runner {
-        Runner::Nextest => Some(Selection::parse(&words[3..]).map_err(refused)?),
-        _ => None,
-    };
+    let selection = Selection::parse(runner, &words).map_err(refused)?;
     place(layer, name, runs)?;
     Ok(Command {
         text: text.clone(),
         words,
-        runner,
         selection,
     })
 }

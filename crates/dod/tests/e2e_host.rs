@@ -2,6 +2,7 @@
 //! recorded answers. Every sample names its rule and expects its result and reason (TST-1, TST-2).
 
 mod common;
+mod gate;
 mod json;
 mod path;
 mod tested;
@@ -9,10 +10,11 @@ mod tested;
 use std::os::unix::fs::symlink;
 
 use common::*;
+use gate::gate;
 use json::{check_of, with_json};
 use path::{on_path, only_git};
 use serde_json::json;
-use tested::{DOUBLE, gate, tested, tested_beside};
+use tested::{DOUBLE, tested, tested_beside};
 
 const BLOCK: &str = include_str!("../../../standard/block.md");
 /// Two releases, the newest being `v0.12.0`. They are shellcheck's, since dod has none yet.

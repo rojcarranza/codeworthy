@@ -16,12 +16,14 @@ dod installs nothing.
 | Rust tests | cargo-nextest | `"aqua:nextest-rs/nextest/cargo-nextest" = "0.9.136"` under `[tools]` in `mise.toml` |
 | Rust property tests | proptest 1.7 or later | A tracked `Cargo.lock` |
 | Shell scripts | shfmt and shellcheck | `shfmt = "3.15.0"` and `shellcheck = "0.12.0"` under `[tools]` in `mise.toml` |
+| Shell tests | bats | `bats = "1.14.0"` under `[tools]` in `mise.toml` |
 
 More: [which files count as a pin](design/checks.md#pins).
 
 ## 2. Name your test commands
 
-A project with code names one command for each of six test layers, in a table in `AGENTS.md`:
+A project with code names one command for each of six test layers, in a table in `AGENTS.md`.
+For Rust:
 
 ```markdown
 ## Test layers
@@ -36,14 +38,42 @@ A project with code names one command for each of six test layers, in a table in
 | model | `tlc models/Sync.cfg` | gate |
 ```
 
+For Shell:
+
+```markdown
+## Test layers
+
+| Layer | Command | Runs |
+|---|---|---|
+| static | `dod check --static` | gate |
+| unit | `bats tests/unit` | gate |
+| integration | `bats tests/integration` | gate |
+| property | `dod prop tests/property` | gate |
+| end-to-end | `bats tests/e2e` | gate |
+| model | `tlc models/Sync.cfg` | gate |
+```
+
 - Once the rules that need no test are met, dod runs the unit layer, then the integration and property layers. It stops after a stage that fails.
 - A layer passes when at least one of its tests ran and every one passed.
-- Property tests are written with proptest, and dod counts the inputs each one tried.
+- Property tests are written with proptest, or as scripts that `dod prop` runs. dod counts the inputs each one tried.
 - The tests run with no network too.
 
-So far dod runs only `cargo nextest run` commands.
-A layer that names bats or `dod prop` reads as not run, so a project whose tests are not in Rust cannot pass yet.
-The end-to-end and model layers are only listed.
+So far the end-to-end and model layers are only listed.
+
+A property test in Shell is a script that starts with `#!` and may be started (`chmod +x`).
+`dod prop` runs it on 256 texts, the same ones each time, and hands it each as `$1`.
+The script ends with 0 when what it says holds for that text:
+
+```sh
+#!/usr/bin/env bash
+# What is trimmed once has nothing left to trim.
+source lib/trim.bash
+once=$(trim "$1")
+[ "$(trim "$once")" = "$once" ]
+```
+
+Run `dod prop tests/property` by itself from the project's root to see what each script gave.
+For one that failed, it prints a command that runs it on the same text again.
 
 More: [which options a command may use, and which settings count](design/checks.md#tests-run).
 
@@ -96,5 +126,6 @@ More: [the release rule](design/checks.md#release).
 | `--json <file>` | `dod check`, `dod report` | Also writes the report as JSON, to a file outside the project |
 
 `dod check` and `dod release` exit 0 on a pass, 1 on a refusal and 2 when dod could not judge.
+`dod prop` exits 0 when every script held for every text, 1 when one did not or none was there, and 2 when it could not start.
 `dod report` prints the same report as `dod check` and never exits 1.
 `dod check --static` is quicker, and it is not the gate.

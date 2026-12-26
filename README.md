@@ -55,6 +55,7 @@ verdict: not done. Left: format, tests run
 | `dod check --static` | Gives a quicker answer without the tests, which is not enough to merge |
 | `dod report` | Prints the same report and never refuses |
 | `dod release <tag>` | Judges the checked-out commit as the release of that tag |
+| `dod prop <file or folder>...` | Runs Shell property tests, each on 256 generated texts |
 | `dod block` | Prints the standard's text for your `AGENTS.md` |
 
 ## What a pass means

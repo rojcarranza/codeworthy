@@ -922,3 +922,198 @@ stage stated stated fail
 stage stated stated does-not-apply
 stage stated stated not-run
 stage stated stated stated
+layer unit c matches ? - - bats tests/unit
+layer unit c matches - - - bats tests/unit
+layer unit c matches p0 - - bats tests/unit
+layer unit c matches p1 - - bats tests/unit
+layer unit c matches p256 - - bats tests/unit
+layer unit c absent p256 - - bats tests/unit
+layer unit c matches f0 - - bats tests/unit
+layer unit c absent f0 - - bats tests/unit
+layer unit c matches f12 - - bats tests/unit
+layer unit c matches p256,p0 - - bats tests/unit
+layer unit c matches p256,f12 - - bats tests/unit
+layer unit c matches p0,p0 - - bats tests/unit
+layer unit c matches ? - - bats --recursive --jobs 4 tests
+layer unit c matches - - - bats --recursive --jobs 4 tests
+layer unit c matches p0 - - bats --recursive --jobs 4 tests
+layer unit c matches p1 - - bats --recursive --jobs 4 tests
+layer unit c matches p256 - - bats --recursive --jobs 4 tests
+layer unit c absent p256 - - bats --recursive --jobs 4 tests
+layer unit c matches f0 - - bats --recursive --jobs 4 tests
+layer unit c absent f0 - - bats --recursive --jobs 4 tests
+layer unit c matches f12 - - bats --recursive --jobs 4 tests
+layer unit c matches p256,p0 - - bats --recursive --jobs 4 tests
+layer unit c matches p256,f12 - - bats --recursive --jobs 4 tests
+layer unit c matches p0,p0 - - bats --recursive --jobs 4 tests
+layer unit c matches ? - - dod prop tests/property
+layer unit c matches - - - dod prop tests/property
+layer unit c matches p0 - - dod prop tests/property
+layer unit c matches p1 - - dod prop tests/property
+layer unit c matches p256 - - dod prop tests/property
+layer unit c absent p256 - - dod prop tests/property
+layer unit c matches f0 - - dod prop tests/property
+layer unit c absent f0 - - dod prop tests/property
+layer unit c matches f12 - - dod prop tests/property
+layer unit c matches p256,p0 - - dod prop tests/property
+layer unit c matches p256,f12 - - dod prop tests/property
+layer unit c matches p0,p0 - - dod prop tests/property
+layer integration c matches ? - - bats tests/unit
+layer integration c matches - - - bats tests/unit
+layer integration c matches p0 - - bats tests/unit
+layer integration c matches p1 - - bats tests/unit
+layer integration c matches p256 - - bats tests/unit
+layer integration c absent p256 - - bats tests/unit
+layer integration c matches f0 - - bats tests/unit
+layer integration c absent f0 - - bats tests/unit
+layer integration c matches f12 - - bats tests/unit
+layer integration c matches p256,p0 - - bats tests/unit
+layer integration c matches p256,f12 - - bats tests/unit
+layer integration c matches p0,p0 - - bats tests/unit
+layer integration c matches ? - - bats --recursive --jobs 4 tests
+layer integration c matches - - - bats --recursive --jobs 4 tests
+layer integration c matches p0 - - bats --recursive --jobs 4 tests
+layer integration c matches p1 - - bats --recursive --jobs 4 tests
+layer integration c matches p256 - - bats --recursive --jobs 4 tests
+layer integration c absent p256 - - bats --recursive --jobs 4 tests
+layer integration c matches f0 - - bats --recursive --jobs 4 tests
+layer integration c absent f0 - - bats --recursive --jobs 4 tests
+layer integration c matches f12 - - bats --recursive --jobs 4 tests
+layer integration c matches p256,p0 - - bats --recursive --jobs 4 tests
+layer integration c matches p256,f12 - - bats --recursive --jobs 4 tests
+layer integration c matches p0,p0 - - bats --recursive --jobs 4 tests
+layer integration c matches ? - - dod prop tests/property
+layer integration c matches - - - dod prop tests/property
+layer integration c matches p0 - - dod prop tests/property
+layer integration c matches p1 - - dod prop tests/property
+layer integration c matches p256 - - dod prop tests/property
+layer integration c absent p256 - - dod prop tests/property
+layer integration c matches f0 - - dod prop tests/property
+layer integration c absent f0 - - dod prop tests/property
+layer integration c matches f12 - - dod prop tests/property
+layer integration c matches p256,p0 - - dod prop tests/property
+layer integration c matches p256,f12 - - dod prop tests/property
+layer integration c matches p0,p0 - - dod prop tests/property
+layer property c matches ? - - bats tests/unit
+layer property c matches - - - bats tests/unit
+layer property c matches p0 - - bats tests/unit
+layer property c matches p1 - - bats tests/unit
+layer property c matches p256 - - bats tests/unit
+layer property c absent p256 - - bats tests/unit
+layer property c matches f0 - - bats tests/unit
+layer property c absent f0 - - bats tests/unit
+layer property c matches f12 - - bats tests/unit
+layer property c matches p256,p0 - - bats tests/unit
+layer property c matches p256,f12 - - bats tests/unit
+layer property c matches p0,p0 - - bats tests/unit
+layer property c matches ? - - bats --recursive --jobs 4 tests
+layer property c matches - - - bats --recursive --jobs 4 tests
+layer property c matches p0 - - bats --recursive --jobs 4 tests
+layer property c matches p1 - - bats --recursive --jobs 4 tests
+layer property c matches p256 - - bats --recursive --jobs 4 tests
+layer property c absent p256 - - bats --recursive --jobs 4 tests
+layer property c matches f0 - - bats --recursive --jobs 4 tests
+layer property c absent f0 - - bats --recursive --jobs 4 tests
+layer property c matches f12 - - bats --recursive --jobs 4 tests
+layer property c matches p256,p0 - - bats --recursive --jobs 4 tests
+layer property c matches p256,f12 - - bats --recursive --jobs 4 tests
+layer property c matches p0,p0 - - bats --recursive --jobs 4 tests
+layer property c matches ? - - dod prop tests/property
+layer property c matches - - - dod prop tests/property
+layer property c matches p0 - - dod prop tests/property
+layer property c matches p1 - - dod prop tests/property
+layer property c matches p256 - - dod prop tests/property
+layer property c absent p256 - - dod prop tests/property
+layer property c matches f0 - - dod prop tests/property
+layer property c absent f0 - - dod prop tests/property
+layer property c matches f12 - - dod prop tests/property
+layer property c matches p256,p0 - - dod prop tests/property
+layer property c matches p256,f12 - - dod prop tests/property
+layer property c matches p0,p0 - - dod prop tests/property
+layer end-to-end c matches ? - - bats tests/unit
+layer end-to-end c matches - - - bats tests/unit
+layer end-to-end c matches p0 - - bats tests/unit
+layer end-to-end c matches p1 - - bats tests/unit
+layer end-to-end c matches p256 - - bats tests/unit
+layer end-to-end c absent p256 - - bats tests/unit
+layer end-to-end c matches f0 - - bats tests/unit
+layer end-to-end c absent f0 - - bats tests/unit
+layer end-to-end c matches f12 - - bats tests/unit
+layer end-to-end c matches p256,p0 - - bats tests/unit
+layer end-to-end c matches p256,f12 - - bats tests/unit
+layer end-to-end c matches p0,p0 - - bats tests/unit
+layer end-to-end c matches ? - - bats --recursive --jobs 4 tests
+layer end-to-end c matches - - - bats --recursive --jobs 4 tests
+layer end-to-end c matches p0 - - bats --recursive --jobs 4 tests
+layer end-to-end c matches p1 - - bats --recursive --jobs 4 tests
+layer end-to-end c matches p256 - - bats --recursive --jobs 4 tests
+layer end-to-end c absent p256 - - bats --recursive --jobs 4 tests
+layer end-to-end c matches f0 - - bats --recursive --jobs 4 tests
+layer end-to-end c absent f0 - - bats --recursive --jobs 4 tests
+layer end-to-end c matches f12 - - bats --recursive --jobs 4 tests
+layer end-to-end c matches p256,p0 - - bats --recursive --jobs 4 tests
+layer end-to-end c matches p256,f12 - - bats --recursive --jobs 4 tests
+layer end-to-end c matches p0,p0 - - bats --recursive --jobs 4 tests
+layer end-to-end c matches ? - - dod prop tests/property
+layer end-to-end c matches - - - dod prop tests/property
+layer end-to-end c matches p0 - - dod prop tests/property
+layer end-to-end c matches p1 - - dod prop tests/property
+layer end-to-end c matches p256 - - dod prop tests/property
+layer end-to-end c absent p256 - - dod prop tests/property
+layer end-to-end c matches f0 - - dod prop tests/property
+layer end-to-end c absent f0 - - dod prop tests/property
+layer end-to-end c matches f12 - - dod prop tests/property
+layer end-to-end c matches p256,p0 - - dod prop tests/property
+layer end-to-end c matches p256,f12 - - dod prop tests/property
+layer end-to-end c matches p0,p0 - - dod prop tests/property
+layer model c matches ? - - bats tests/unit
+layer model c matches - - - bats tests/unit
+layer model c matches p0 - - bats tests/unit
+layer model c matches p1 - - bats tests/unit
+layer model c matches p256 - - bats tests/unit
+layer model c absent p256 - - bats tests/unit
+layer model c matches f0 - - bats tests/unit
+layer model c absent f0 - - bats tests/unit
+layer model c matches f12 - - bats tests/unit
+layer model c matches p256,p0 - - bats tests/unit
+layer model c matches p256,f12 - - bats tests/unit
+layer model c matches p0,p0 - - bats tests/unit
+layer model c matches ? - - bats --recursive --jobs 4 tests
+layer model c matches - - - bats --recursive --jobs 4 tests
+layer model c matches p0 - - bats --recursive --jobs 4 tests
+layer model c matches p1 - - bats --recursive --jobs 4 tests
+layer model c matches p256 - - bats --recursive --jobs 4 tests
+layer model c absent p256 - - bats --recursive --jobs 4 tests
+layer model c matches f0 - - bats --recursive --jobs 4 tests
+layer model c absent f0 - - bats --recursive --jobs 4 tests
+layer model c matches f12 - - bats --recursive --jobs 4 tests
+layer model c matches p256,p0 - - bats --recursive --jobs 4 tests
+layer model c matches p256,f12 - - bats --recursive --jobs 4 tests
+layer model c matches p0,p0 - - bats --recursive --jobs 4 tests
+layer model c matches ? - - dod prop tests/property
+layer model c matches - - - dod prop tests/property
+layer model c matches p0 - - dod prop tests/property
+layer model c matches p1 - - dod prop tests/property
+layer model c matches p256 - - dod prop tests/property
+layer model c absent p256 - - dod prop tests/property
+layer model c matches f0 - - dod prop tests/property
+layer model c absent f0 - - dod prop tests/property
+layer model c matches f12 - - dod prop tests/property
+layer model c matches p256,p0 - - dod prop tests/property
+layer model c matches p256,f12 - - dod prop tests/property
+layer model c matches p0,p0 - - dod prop tests/property
+prop -
+prop h
+prop f
+prop hh
+prop hf
+prop fh
+prop ff
+prop hhh
+prop hhf
+prop hfh
+prop hhhhhhhhhhhhhhhhf
+prop hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhf
+prop fhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+prop hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+prop hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh

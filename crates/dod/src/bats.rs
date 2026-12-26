@@ -1,0 +1,244 @@
+//! Runs bats on a copy of the change, and reads the JUnit report it writes of each test.
+
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
+use std::time::Instant;
+
+use dod_core::{Layer, Test};
+
+use crate::command_line::tests_at;
+use crate::runners::{self, Ran};
+use crate::sides::Tree;
+use crate::toolchain::{find, text};
+
+/// The name bats gives its report, and the code it ends with when a test failed.
+const REPORT: &str = "report.xml";
+const FAILED: i32 = 1;
+/// What it prints first when a command chose no test.
+const NO_TESTS: &str = "1..0";
+/// Where bats keeps the tests it is about to run, one a line: the file, a tab and the function.
+const CHOSEN: &str = "test_list_file.txt";
+
+/// Which tests a layer's command chooses. What would change how a test counts is refused.
+#[derive(Clone, Default, PartialEq, Eq)]
+pub struct Selection {
+    options: Vec<String>,
+    /// How many tests run at once, which only a run asks for.
+    jobs: Vec<String>,
+    /// Files, and folders of them.
+    paths: Vec<String>,
+}
+
+impl Selection {
+    /// `words` are those after `bats`.
+    pub fn parse(words: &[String]) -> Result<Self, String> {
+        const VALUED: [&str; 4] = ["-f", "--filter", "--negative-filter", "--filter-tags"];
+        const SERIAL: [&str; 2] = [
+            "--no-parallelize-across-files",
+            "--no-parallelize-within-files",
+        ];
+        let mut selection = Self::default();
+        let mut words = words.iter();
+        while let Some(word) = words.next() {
+            let is_jobs = ["-j", "--jobs"].contains(&word.as_str());
+            if !word.starts_with('-') {
+                selection.paths.push(tests_at(word)?);
+            } else if word == "--print-output-on-failure" {
+                // dod asks for it in every run.
+            } else if ["-r", "--recursive"].contains(&word.as_str()) {
+                selection.options.push(word.clone());
+            } else if SERIAL.contains(&word.as_str()) {
+                selection.jobs.push(word.clone());
+            } else if VALUED.contains(&word.as_str()) || is_jobs {
+                let value = words.next().ok_or_else(|| format!("{word} has no value"))?;
+                let options = if is_jobs {
+                    &mut selection.jobs
+                } else {
+                    &mut selection.options
+                };
+                options.extend([word.clone(), value.clone()]);
+            } else {
+                return Err(format!("{word} is not among the options dod passes on"));
+            }
+        }
+        if selection.paths.is_empty() {
+            return Err("it names no file or folder of tests".into());
+        }
+        Ok(selection)
+    }
+}
+
+pub struct Bats<'a> {
+    program: Result<PathBuf, String>,
+    tree: &'a Tree,
+}
+
+impl<'a> Bats<'a> {
+    pub fn new(project: &Path, tree: &'a Tree) -> Self {
+        Self {
+            program: find(project, "bats"),
+            tree,
+        }
+    }
+
+    /// bats with no setting of this shell. Its libraries, which `BATS_LIB_PATH` names, stay.
+    fn command(&self) -> Result<Command, String> {
+        let mut command = runners::shell(self.program.as_ref()?, &self.tree.root);
+        for (name, _) in std::env::vars_os() {
+            if name.to_string_lossy().starts_with("BATS_") && name != "BATS_LIB_PATH" {
+                command.env_remove(&name);
+            }
+        }
+        Ok(command)
+    }
+
+    /// The version in the line `Bats 1.14.0`.
+    pub fn version(&self) -> Result<String, String> {
+        let out = started(self.command()?.arg("--version"))?;
+        let printed = text(&out);
+        match printed.trim().strip_prefix("Bats ") {
+            Some(version) if out.status.success() => Ok(version.into()),
+            _ => Err(printed.trim().into()),
+        }
+    }
+
+    /// The files and folders of a command that the change has. bats reads one that is gone as an
+    /// error, where dod has to say that no test is there.
+    fn there<'s>(&self, selection: &'s Selection) -> Vec<&'s String> {
+        let paths = selection.paths.iter();
+        paths
+            .filter(|path| self.tree.root.join(path).exists())
+            .collect()
+    }
+
+    /// The tests a command would run. bats has no option that names them, so this has it count
+    /// them, and reads the list that it counted.
+    pub fn list(&self, selection: &Selection) -> Result<Vec<String>, String> {
+        let there = self.there(selection);
+        if there.is_empty() {
+            return Ok(Vec::new());
+        }
+        // bats refuses a folder that is there before it starts.
+        let folder = self.tree.target().join("bats-list");
+        std::fs::remove_dir_all(&folder).ok();
+        let mut command = self.command()?;
+        command
+            .args(["--count", "--no-tempdir-cleanup", "--tempdir"])
+            .arg(&folder)
+            .args(&selection.options)
+            .args(there);
+        let out = started(&mut command)?;
+        if !out.status.success() {
+            return Err(text(&out));
+        }
+        let chosen = std::fs::read_to_string(folder.join(CHOSEN)).unwrap_or_default();
+        let tests: Vec<String> = chosen
+            .lines()
+            .filter_map(|line| line.split_once('\t'))
+            .map(|(file, function)| format!("{} {}", self.plain(file), function.trim()))
+            .collect();
+        let counted = String::from_utf8_lossy(&out.stdout);
+        if counted.trim() != tests.len().to_string() {
+            return Err(format!(
+                "bats counted {} tests, and dod could read the names of {}",
+                counted.trim(),
+                tests.len()
+            ));
+        }
+        Ok(tests)
+    }
+
+    /// A file by its name from the root of the change.
+    fn plain<'p>(&self, file: &'p str) -> &'p str {
+        let inside = Path::new(file).strip_prefix(&self.tree.root).ok();
+        inside.and_then(Path::to_str).unwrap_or(file)
+    }
+
+    pub fn run(&self, selection: &Selection, layer: Layer) -> (Result<Ran, ()>, String) {
+        if self.there(selection).is_empty() {
+            return (Ok(Ran::none()), String::new());
+        }
+        let store = self.tree.target().join(format!("report-{layer:?}"));
+        let timer = Instant::now();
+        match self.start(selection, &store) {
+            Err(why) => (Err(()), why),
+            Ok(out) => {
+                let milliseconds = timer.elapsed().as_millis() as u64;
+                let printed = String::from_utf8_lossy(&out.stdout);
+                let ran = match out.status.code() {
+                    Some(_) if printed.lines().next() == Some(NO_TESTS) => Some(Ran::none()),
+                    Some(code) => self
+                        .report(&store.join(REPORT), selection)
+                        .map(|tests| Ran {
+                            tests,
+                            milliseconds,
+                        })
+                        .filter(|ran| ran.agrees(code, FAILED)),
+                    None => None,
+                };
+                (ran.ok_or(()), without_passed(&text(&out)))
+            }
+        }
+    }
+
+    fn start(&self, selection: &Selection, store: &Path) -> Result<Output, String> {
+        std::fs::create_dir_all(store).map_err(|why| format!("no temporary folder: {why}"))?;
+        let mut command = self.command()?;
+        command
+            .args(["--formatter", "tap", "--print-output-on-failure"])
+            .args(["--report-formatter", "junit", "--output"])
+            .arg(store)
+            .args(&selection.options)
+            .args(&selection.jobs)
+            .args(&selection.paths);
+        started(&mut command)
+    }
+
+    /// The tests that ran, each by its file and its own name. One that was skipped did not run.
+    fn report(&self, file: &Path, selection: &Selection) -> Option<Vec<(String, Test)>> {
+        let text = std::fs::read(file).ok()?;
+        // It holds what a failed test printed, which may be any bytes.
+        let text = String::from_utf8_lossy(&text);
+        let report = roxmltree::Document::parse(&text).ok()?;
+        // bats names a file from the first folder it was given, or from the first file's.
+        let first = self.tree.root.join(selection.paths.first()?);
+        let from = if first.is_dir() {
+            &first
+        } else {
+            first.parent()?
+        };
+        let mut tests = Vec::new();
+        for case in report.descendants().filter(|n| n.has_tag_name("testcase")) {
+            let has = |name| case.children().any(|n| n.has_tag_name(name));
+            if has("skipped") {
+                continue;
+            }
+            let suite = case.parent()?.attribute("name")?;
+            let file = from.join(suite);
+            // A setup that failed stands there as a test of no file.
+            let suite = match file.to_str() {
+                Some(name) if file.is_file() => self.plain(name),
+                _ => suite,
+            };
+            let test = Test {
+                passed: !has("failure") && !has("error"),
+                cases: 0,
+            };
+            tests.push((format!("{suite} {}", case.attribute("name")?), test));
+        }
+        Some(tests)
+    }
+}
+
+fn started(command: &mut Command) -> Result<Output, String> {
+    command
+        .output()
+        .map_err(|why| format!("bats did not start: {why}"))
+}
+
+/// The log without the line of each test that passed. bats writes `ok` for a skipped one too.
+fn without_passed(log: &str) -> String {
+    let passed = |line: &&str| line.starts_with("ok ") && !line.contains(" # skip");
+    let lines = log.lines().filter(|line| !passed(line));
+    lines.collect::<Vec<_>>().join("\n")
+}

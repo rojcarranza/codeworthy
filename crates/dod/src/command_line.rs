@@ -1,6 +1,8 @@
 //! Splits a command into its words as a shell does. dod starts no shell for it, so whatever only a
 //! shell can do is refused: one could end with `|| true`.
 
+use std::path::{Component, Path, PathBuf};
+
 pub fn words(command: &str) -> Result<Vec<String>, String> {
     const SHELL: &str = "|&;<>()$`\\#~\n";
     let mut words = Vec::new();
@@ -31,4 +33,32 @@ pub fn words(command: &str) -> Result<Vec<String>, String> {
     }
     words.extend(word);
     Ok(words)
+}
+
+/// Whether a path names something outside the folder it starts from.
+pub fn leads_out(path: &Path) -> bool {
+    path.is_absolute() || path.components().any(|part| part == Component::ParentDir)
+}
+
+/// A file or folder of tests that a command names.
+pub fn tests_at(word: &str) -> Result<String, String> {
+    if let Some(letter) = word.chars().find(|letter| "*?[{".contains(*letter)) {
+        return Err(format!(
+            "{word} holds {letter}, which needs a shell. Name the folder"
+        ));
+    }
+    if leads_out(Path::new(word)) {
+        return Err(format!("{word} leads out of the project"));
+    }
+    Ok(plain(Path::new(word)))
+}
+
+/// A path written the one way, whatever `./` or `/` stands at its ends, so that one test has one
+/// name.
+pub fn plain(path: &Path) -> String {
+    let parts = path.components().filter(|part| *part != Component::CurDir);
+    match parts.collect::<PathBuf>().to_string_lossy() {
+        path if path.is_empty() => ".".into(),
+        path => path.into_owned(),
+    }
 }
