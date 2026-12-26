@@ -3,6 +3,7 @@
 //! and reason (TST-1, TST-2). The cheats are the easiest ways found to have a layer pass with no
 //! test (TST-3).
 
+mod asks;
 mod common;
 mod gate;
 mod json;
@@ -11,6 +12,7 @@ mod shell_tools;
 
 use std::process::Command;
 
+use asks::asks;
 use common::*;
 use gate::gate;
 use json::{check_of, with_json};
@@ -77,7 +79,9 @@ fn scripts_beside(on_main: &[(&str, &str)], change: &[(&str, &str)]) -> Sample {
         (IN_PROPERTY, PROPERTY),
     ];
     main.extend_from_slice(on_main);
-    Sample::beside(&main, change)
+    let sample = Sample::beside(&main, change);
+    asks(&sample, "- [ ] It trims a text. Test: trims both ends\n");
+    sample
 }
 
 fn scripts(change: &[(&str, &str)]) -> Sample {
