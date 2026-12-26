@@ -1,6 +1,9 @@
 import Rules.R9
 /-
-One case a line: <pin> <run> <path>..., answered with the format result for these tracked files.
+One case a line, answered with the result for these tracked files:
+  <pin> <run> <path>...   Format or Types
+  lint <pin> <own findings> <main's findings> <main> <path>...  Lint
+A finding is <check>:<file>:<line text>, and a list of them is split by `,`.
 -/
 open Judge
 
@@ -24,10 +27,23 @@ def pin : String → IO Pin
   | "absent" => pure .absent
   | word => throw <| IO.userError s!"no pin state is named {word}"
 
+def finding (word : String) : IO Finding :=
+  match word.splitOn ":" with
+  | [check, file, line] => pure { check, file, line }
+  | _ => throw <| IO.userError s!"no finding reads {word}"
+
+/-- `?` is a side whose findings are not known, and `-` one with none. -/
+def findings : String → IO (Option (List Finding))
+  | "?" => pure none
+  | "-" => pure (some [])
+  | word => return some (← (word.splitOn ",").mapM finding)
+
 def answer (line : String) : IO String := do
   match (line.splitOn " ").filter (· ≠ "") with
+  | "lint" :: state :: own :: mains :: main :: tracked =>
+    return name (lintStatus tracked (← pin state) (← findings own) (← findings mains) (← findings main))
   | state :: run :: tracked =>
-    return name (formatStatus tracked (← pin state) (← started run))
+    return name (toolStatus tracked (← pin state) (← started run))
   | _ => throw <| IO.userError s!"no case reads {line}"
 
 partial def main : IO Unit := do

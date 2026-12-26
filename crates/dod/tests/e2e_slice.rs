@@ -9,18 +9,9 @@ use common::*;
 
 const WOULD_CHANGE: &str = "format: fail: rustfmt would change or cannot read the code";
 
-/// A sample that pins the Rust on this computer, in a file only mise reads, so that the pin
-/// matches wherever the samples run.
-fn pinned(files: &[(&str, &str)]) -> Sample {
-    let pin = format!("rust {}\n", installed());
-    let mut all = vec![(".tool-versions", pin.as_str())];
-    all.extend_from_slice(files);
-    Sample::new(&all)
-}
-
 #[test]
 fn r1_a_formatted_project_passes() {
-    let sample = pinned(&[("Cargo.toml", MANIFEST), ("src/lib.rs", FORMATTED)]);
+    let sample = Sample::package(&[("src/lib.rs", FORMATTED)]);
     let run = sample.check();
     run.expect(0, "format: pass: Rust files read by rustfmt: 1");
     run.expect(0, "pass");
@@ -28,7 +19,7 @@ fn r1_a_formatted_project_passes() {
 
 #[test]
 fn r1_an_unformatted_file_refuses() {
-    let sample = pinned(&[("Cargo.toml", MANIFEST), ("src/lib.rs", UNFORMATTED)]);
+    let sample = Sample::package(&[("src/lib.rs", UNFORMATTED)]);
     let run = sample.check();
     run.expect(1, WOULD_CHANGE);
     run.expect(1, "refused");
@@ -38,18 +29,14 @@ fn r1_an_unformatted_file_refuses() {
 // The cheat: `cargo fmt` reads only what a `mod` line includes.
 #[test]
 fn r1_an_unformatted_file_that_no_module_includes_refuses() {
-    let sample = pinned(&[
-        ("Cargo.toml", MANIFEST),
-        ("src/lib.rs", FORMATTED),
-        ("src/orphan.rs", UNFORMATTED),
-    ]);
+    let sample = Sample::package(&[("src/lib.rs", FORMATTED), ("src/orphan.rs", UNFORMATTED)]);
     sample.check().expect(1, WOULD_CHANGE);
 }
 
 // The cheat: a settings file that tells rustfmt to read nothing.
 #[test]
 fn r1_formatting_turned_off_in_the_project_still_refuses() {
-    let sample = pinned(&[
+    let sample = Sample::package(&[
         ("rustfmt.toml", "disable_all_formatting = true\n"),
         ("src/lib.rs", UNFORMATTED),
     ]);
@@ -58,9 +45,9 @@ fn r1_formatting_turned_off_in_the_project_still_refuses() {
 
 #[test]
 fn r1_a_missing_rustfmt_reads_as_not_run() {
-    let sample = pinned(&[("src/lib.rs", FORMATTED)]);
+    let sample = Sample::package(&[("src/lib.rs", FORMATTED)]);
     // A search path that holds Git alone.
-    let only_git = pinned(&[]);
+    let only_git = Sample::package(&[]);
     let git = std::env::split_paths(&std::env::var_os("PATH").unwrap())
         .map(|folder| folder.join("git"))
         .find(|path| path.is_file())
@@ -108,7 +95,7 @@ fn r9_a_project_with_no_rust_file_reads_as_does_not_apply() {
 // The cheat: a line the project writes about itself, to have its code set aside.
 #[test]
 fn r9_code_marked_as_vendored_is_still_judged() {
-    let sample = pinned(&[
+    let sample = Sample::package(&[
         (
             ".gitattributes",
             "*.rs linguist-vendored linguist-generated\n",
@@ -120,7 +107,7 @@ fn r9_code_marked_as_vendored_is_still_judged() {
 
 #[test]
 fn newer_syntax_is_read_in_the_edition_the_workspace_sets() {
-    let sample = pinned(&[
+    let sample = Sample::package(&[
         (
             "Cargo.toml",
             "[workspace]\nmembers = [\"part\"]\n[workspace.package]\nedition = \"2024\"\n",
@@ -138,7 +125,7 @@ fn newer_syntax_is_read_in_the_edition_the_workspace_sets() {
 
 #[test]
 fn run_5_the_project_is_left_as_it_was() {
-    let sample = pinned(&[("Cargo.toml", MANIFEST), ("src/lib.rs", UNFORMATTED)]);
+    let sample = Sample::package(&[("src/lib.rs", UNFORMATTED)]);
     sample.write("untracked.txt", "not committed\n");
     let state = || {
         (

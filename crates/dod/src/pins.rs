@@ -3,11 +3,15 @@
 
 use std::path::Path;
 
+use dod_core::{Pin, pin_state};
 use toml::{Table, Value};
 
+use crate::report::Fix;
+use crate::rust::Rule;
+
 /// What one pin file says about Rust.
-pub struct Source {
-    pub file: &'static str,
+struct Source {
+    file: &'static str,
     /// Every version it names, exact or not.
     named: Vec<String>,
 }
@@ -15,7 +19,7 @@ pub struct Source {
 impl Source {
     /// The names that are one release, such as `1.97.0`. `stable` or `1.97` would let two
     /// computers run two versions, so they pin nothing.
-    pub fn exact(&self) -> Vec<&str> {
+    fn exact(&self) -> Vec<&str> {
         let number = |part: &str| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit());
         let release = |v: &&str| v.split('.').count() == 3 && v.split('.').all(number);
         self.named
@@ -25,7 +29,7 @@ impl Source {
             .collect()
     }
 
-    pub fn named(&self) -> String {
+    fn named(&self) -> String {
         self.named.join(" ")
     }
 }
@@ -42,7 +46,7 @@ const FILES: [(&str, Reader); 6] = [
     (".tool-versions", tool_versions),
 ];
 
-pub fn rust(root: &Path, tracked: &[String]) -> Result<Vec<Source>, String> {
+fn rust(root: &Path, tracked: &[String]) -> Result<Vec<Source>, String> {
     let mut sources = Vec::new();
     for (file, read) in FILES {
         if !tracked.iter().any(|path| path == file) {
@@ -57,6 +61,95 @@ pub fn rust(root: &Path, tracked: &[String]) -> Result<Vec<Source>, String> {
         }
     }
     Ok(sources)
+}
+
+/// How a rule's tool stands against the pins.
+pub struct Pinned {
+    pub pin: Pin,
+    pub version: Option<String>,
+    /// Why the tool is not the pinned one, naming both versions, and what mends that.
+    pub fix: Option<Fix>,
+    /// What the tool said in place of its version.
+    pub log: String,
+}
+
+pub fn judge(
+    root: &Path,
+    tracked: &[String],
+    release: Result<String, String>,
+    rule: &Rule,
+) -> Pinned {
+    let sources = rust(root, tracked);
+    let found = release.as_deref().ok();
+    let exact: Vec<(&str, Vec<&str>)> = sources
+        .iter()
+        .flatten()
+        .map(|source| (source.file, source.exact()))
+        .filter(|(_, versions)| !versions.is_empty())
+        .collect();
+    let versions: Vec<Vec<&str>> = exact.iter().map(|(_, v)| v.clone()).collect();
+    let pin = match sources {
+        Ok(_) => pin_state(&versions, found),
+        // A file that cannot be read may pin another version, so the others do not count.
+        Err(_) => Pin::Absent,
+    };
+
+    let version = found.map(String::from);
+    let found = found.unwrap_or("no version");
+    let tool = rule.tool;
+    let unpinned = match (&sources, pin) {
+        (_, Pin::Matches) => None,
+        (Err(why), _) => Some((why.clone(), "mend that pin file and commit it".into())),
+        (Ok(_), Pin::Differs) => {
+            let pinned: Vec<String> = exact
+                .iter()
+                .map(|(file, versions)| format!("{} ({file})", versions.join(" or ")))
+                .collect();
+            let agreed = versions[0]
+                .iter()
+                .find(|version| versions.iter().all(|all| all.contains(version)));
+            let write = match agreed {
+                Some(pinned) => format!(
+                    "install Rust {pinned} with its {tool}, and have its rustc and {tool} \
+                     first on the search path"
+                ),
+                None => "make every pin file name the same Rust release".into(),
+            };
+            let saw = format!("pinned Rust {}, found {found}", pinned.join(" and "));
+            Some((saw, write))
+        }
+        (Ok(sources), Pin::Absent) => {
+            let loose: String = sources
+                .iter()
+                .map(|source| format!("; {} says {}", source.file, source.named()))
+                .collect();
+            let release = version
+                .as_deref()
+                .unwrap_or("<three numbers, such as 1.97.0>");
+            let write = format!(
+                "`channel = \"{release}\"` under `[toolchain]` in rust-toolchain.toml, \
+                 and commit it"
+            );
+            Some((
+                format!("no tracked pin file names an exact Rust version, found {found}{loose}"),
+                write,
+            ))
+        }
+    };
+    Pinned {
+        pin,
+        version,
+        fix: unpinned.map(|(saw, write)| Fix {
+            saw,
+            cause: format!(
+                "the {} check counts only from the {tool} of the Rust release that the project \
+                 pins",
+                rule.name
+            ),
+            write,
+        }),
+        log: release.err().unwrap_or_default(),
+    }
 }
 
 fn table(text: &str) -> Result<Table, String> {

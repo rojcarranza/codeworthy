@@ -18,15 +18,29 @@ pub struct Sample {
 impl Sample {
     /// main holds a readme, and the branch adds `files` in a commit of its own.
     pub fn new(files: &[(&str, &str)]) -> Self {
+        Self::beside(&[("README.md", "# Sample\n")], files)
+    }
+
+    /// A package that pins the Rust on this computer, in a file only mise reads, so that the pin
+    /// matches wherever the samples run. `files` may hold another manifest or pin.
+    pub fn package(files: &[(&str, &str)]) -> Self {
+        let pin = format!("rust {}\n", installed());
+        let mut all = vec![("Cargo.toml", MANIFEST), (".tool-versions", pin.as_str())];
+        all.extend_from_slice(files);
+        Self::new(&all)
+    }
+
+    /// main holds `main`, and the branch adds `change` in a commit of its own.
+    pub fn beside(main: &[(&str, &str)], change: &[(&str, &str)]) -> Self {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
         let next = NEXT.fetch_add(1, Ordering::Relaxed);
         let root = std::env::temp_dir().join(format!("dod-sample-{}-{next}", std::process::id()));
         std::fs::create_dir(&root).unwrap();
         let sample = Self { root };
         sample.git(&["init", "--quiet", "--initial-branch=main"]);
-        sample.commit(&[("README.md", "# Sample\n")]);
+        sample.commit(main);
         sample.git(&["switch", "--quiet", "-c", "change"]);
-        sample.commit(files);
+        sample.commit(change);
         sample
     }
 
@@ -36,7 +50,7 @@ impl Sample {
         std::fs::write(path, content).unwrap();
     }
 
-    fn commit(&self, files: &[(&str, &str)]) {
+    pub fn commit(&self, files: &[(&str, &str)]) {
         for (path, content) in files {
             self.write(path, content);
         }

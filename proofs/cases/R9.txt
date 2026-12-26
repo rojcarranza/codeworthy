@@ -1738,3 +1738,75 @@ absent unavailable a.rs/notes.md Cargo.toml
 matches unavailable a.rs/notes.md run.sh
 differs unavailable a.rs/notes.md run.sh
 absent unavailable a.rs/notes.md run.sh
+lint matches - - -
+lint matches - - - a.rs
+lint matches - - - notes.md
+lint matches - - - notes.md a.rs
+lint matches k:a.rs:x - -
+lint matches k:a.rs:x - - a.rs
+lint matches k:a.rs:x - - notes.md
+lint matches k:a.rs:x - - notes.md a.rs
+lint matches - k:a.rs:x -
+lint matches - k:a.rs:x - a.rs
+lint matches - k:a.rs:x - notes.md
+lint matches - k:a.rs:x - notes.md a.rs
+lint matches k:a.rs:x k:a.rs:x k:a.rs:x
+lint matches k:a.rs:x k:a.rs:x k:a.rs:x a.rs
+lint matches k:a.rs:x k:a.rs:x k:a.rs:x notes.md
+lint matches k:a.rs:x k:a.rs:x k:a.rs:x notes.md a.rs
+lint matches ? - -
+lint matches ? - - a.rs
+lint matches ? - - notes.md
+lint matches ? - - notes.md a.rs
+lint matches - - ?
+lint matches - - ? a.rs
+lint matches - - ? notes.md
+lint matches - - ? notes.md a.rs
+lint differs - - -
+lint differs - - - a.rs
+lint differs - - - notes.md
+lint differs - - - notes.md a.rs
+lint differs k:a.rs:x - -
+lint differs k:a.rs:x - - a.rs
+lint differs k:a.rs:x - - notes.md
+lint differs k:a.rs:x - - notes.md a.rs
+lint differs - k:a.rs:x -
+lint differs - k:a.rs:x - a.rs
+lint differs - k:a.rs:x - notes.md
+lint differs - k:a.rs:x - notes.md a.rs
+lint differs k:a.rs:x k:a.rs:x k:a.rs:x
+lint differs k:a.rs:x k:a.rs:x k:a.rs:x a.rs
+lint differs k:a.rs:x k:a.rs:x k:a.rs:x notes.md
+lint differs k:a.rs:x k:a.rs:x k:a.rs:x notes.md a.rs
+lint differs ? - -
+lint differs ? - - a.rs
+lint differs ? - - notes.md
+lint differs ? - - notes.md a.rs
+lint differs - - ?
+lint differs - - ? a.rs
+lint differs - - ? notes.md
+lint differs - - ? notes.md a.rs
+lint absent - - -
+lint absent - - - a.rs
+lint absent - - - notes.md
+lint absent - - - notes.md a.rs
+lint absent k:a.rs:x - -
+lint absent k:a.rs:x - - a.rs
+lint absent k:a.rs:x - - notes.md
+lint absent k:a.rs:x - - notes.md a.rs
+lint absent - k:a.rs:x -
+lint absent - k:a.rs:x - a.rs
+lint absent - k:a.rs:x - notes.md
+lint absent - k:a.rs:x - notes.md a.rs
+lint absent k:a.rs:x k:a.rs:x k:a.rs:x
+lint absent k:a.rs:x k:a.rs:x k:a.rs:x a.rs
+lint absent k:a.rs:x k:a.rs:x k:a.rs:x notes.md
+lint absent k:a.rs:x k:a.rs:x k:a.rs:x notes.md a.rs
+lint absent ? - -
+lint absent ? - - a.rs
+lint absent ? - - notes.md
+lint absent ? - - notes.md a.rs
+lint absent - - ?
+lint absent - - ? a.rs
+lint absent - - ? notes.md
+lint absent - - ? notes.md a.rs

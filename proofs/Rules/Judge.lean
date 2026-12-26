@@ -1,5 +1,5 @@
 /-
-A copy of the judging functions in `crates/core/src/lib.rs`, on which R1, R6 and R9 are proved.
+A copy of the judging functions in `crates/core/src/lib.rs`, on which R1, R2, R5, R6 and R9 are proved.
 Change both together. The cases in `proofs/cases/` run through both and must agree.
 -/
 namespace Judge
@@ -31,7 +31,7 @@ def pinState (sources : List (List String)) (found : Option String) : Pin :=
 
 def isRust (path : String) : Bool := path.endsWith ".rs"
 
-def formatStatus (tracked : List String) (pin : Pin) (run : Option ToolRun) : Status :=
+def toolStatus (tracked : List String) (pin : Pin) (run : Option ToolRun) : Status :=
   if tracked.any isRust then
     if pin = .matches then
       match run with
@@ -41,6 +41,36 @@ def formatStatus (tracked : List String) (pin : Pin) (run : Option ToolRun) : St
       | none => .notRun
     else .notRun
   else .doesNotApply
+
+/-- One tool's run under the change's own settings and under main's. -/
+def stricter (own mains : Option ToolRun) : Option ToolRun :=
+  match own, mains with
+  | some .findings, _ => some .findings
+  | _, some .findings => some .findings
+  | some .clean, run => run
+  | run, _ => run
+
+structure Finding where
+  check : String
+  file : String
+  line : String
+  deriving DecidableEq
+
+def newFindings : List Finding → List Finding → List Finding
+  | [], _ => []
+  | finding :: rest, main =>
+    if finding ∈ main then newFindings rest (main.erase finding)
+    else finding :: newFindings rest main
+
+def lintRun (change main : Option (List Finding)) : Option ToolRun :=
+  match change, main with
+  | some change, some main =>
+    if (newFindings change main).isEmpty then some .clean else some .findings
+  | _, _ => none
+
+def lintStatus (tracked : List String) (pin : Pin) (own mains main : Option (List Finding)) :
+    Status :=
+  toolStatus tracked pin (stricter (lintRun own main) (lintRun mains main))
 
 def passing : Status → Bool
   | .pass => true
