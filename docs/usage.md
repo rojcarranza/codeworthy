@@ -14,6 +14,7 @@ dod installs nothing.
 | Anything at all | [betterleaks](https://github.com/betterleaks/betterleaks), the secret scanner | `betterleaks = "2.0.3"` under `[tools]` in `mise.toml` |
 | Rust files | Rust | `channel = "1.97.0"` in `rust-toolchain.toml` |
 | Rust tests | cargo-nextest | `"aqua:nextest-rs/nextest/cargo-nextest" = "0.9.136"` under `[tools]` in `mise.toml` |
+| Rust tests | cargo-llvm-cov, which says which lines they ran | `"aqua:taiki-e/cargo-llvm-cov" = "0.8.7"` under `[tools]` in `mise.toml`, and `components = ["llvm-tools"]` in `rust-toolchain.toml` |
 | Rust property tests | proptest 1.7 or later | A tracked `Cargo.lock` |
 | Shell scripts | shfmt and shellcheck | `shfmt = "3.15.0"` and `shellcheck = "0.12.0"` under `[tools]` in `mise.toml` |
 | Shell tests | bats 1.9 or later | `bats = "1.14.0"` under `[tools]` in `mise.toml` |
@@ -57,7 +58,9 @@ For Shell:
 - A layer passes when at least one of its tests ran and every one passed.
 - Property tests are written with proptest, or as scripts that `dod prop` runs. dod counts the inputs each one tried.
 - The tests run with no network too.
+- The three layers together have to run at least 95% of the lines of Rust that a change adds or edits, those of the tests included. No mark, `cfg` or feature that is off takes a line out of the count. The report names each line that no test ran.
 
+A change that edits a script cannot pass yet, since dod does not judge the coverage of Shell.
 So far the end-to-end and model layers are only listed.
 
 A property test in Shell is a script that starts with `#!` and may be started (`chmod +x`).
@@ -75,7 +78,7 @@ once=$(trim "$1")
 Run `dod prop tests/property` by itself from the project's root to see what each script gave.
 For one that failed, it prints a command that runs it on the same text again.
 
-More: [which options a command may use, and which settings count](design/checks.md#tests-run).
+More: [which options a command may use, and which settings count](design/checks.md#tests-run), and [which lines count](design/checks.md#coverage).
 
 ## 3. Add the standard to AGENTS.md
 
