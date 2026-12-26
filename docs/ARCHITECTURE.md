@@ -23,6 +23,7 @@ flowchart LR
 dod reads and reports.
 It writes nothing in the project, commits nothing and pushes nothing.
 Its only writes go to a temporary folder that it removes.
+The tools it runs keep caches of their own, such as the packages cargo fetches.
 
 ## 2. Goals and non-goals
 
@@ -199,7 +200,7 @@ Those report how many tests ran, so dod never takes a command's exit code as pro
 ### The report
 
 One run gives one JSON file and one text report from the same data.
-The JSON holds the commit, the main commit, dod's version, the system, and for each check its rule, tool, tool version, result, passed and failed counts, start, duration, log and the log's checksum.
+The JSON holds the commit, the main commit, dod's version, the system, and for each check its rule, tool, tool version, result, passed and failed counts, start, duration, log, the log's checksum, what it lists and each older finding.
 It also holds the checksum of each answer the host gave.
 Two reports of one commit with the same answers differ only in times, system and logs.
 
@@ -218,7 +219,7 @@ The host job installs the newest release of dod, which is the one tool a project
 - **Settings in a change.** A change cannot loosen its own verdict, because main's settings are applied too (R2). [design/checks.md](design/checks.md#settings) says how for each setting.
 - **The host job.** It runs the workflow file of the change. A change can therefore replace the gate's steps and keep the check's name, and dod cannot stop that from inside the run. dod lists a changed gate workflow in the report, and the project's owner reads that difference before merging.
 - **Secrets.** The scanner's findings are reported with file and line, never with the secret.
-- **Network.** dod only reads from the host: the merge rule, an issue, the newest release and the runs of a layer that runs after the merge. It sends no project content.
+- **Network.** dod only reads from the host: the merge rule, an issue, the newest release and the runs of a layer that runs after the merge. It sends no project content. Cargo asks the registries a project names for a package that the computer does not hold yet.
 - **Accessibility.** The report is plain text, and no result is shown by color alone.
 - **Languages of the text.** English.
 

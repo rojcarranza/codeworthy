@@ -11,11 +11,13 @@ Each report lists them under "not checked", and leaves them out of the verdict a
 
 | Trusted | What for |
 |---|---|
-| Git | Which files are tracked, and the checked-out commit |
-| rustfmt and rustc on the search path | The format of Rust files, when their release is the pinned one |
-| The computer dod runs on | That the tools are what they say they are |
+| Git | Which files are tracked, the checked-out commit, and which commit is main |
+| rustfmt, clippy, cargo and rustc on the search path | The format, lint and types of Rust files, when their release is the pinned one |
+| The registries a project's packages come from | That a package is what the project means it to be |
+| The computer dod runs on | That the tools are what they say they are, and that nothing outside the project changes them, such as cargo's configuration in the home folder |
 
-This version asks nothing of any host.
+This version asks nothing of any host. Cargo fetches the packages that a project names and the computer does not hold.
+Without a tracked `Cargo.lock`, cargo picks their versions anew, so two runs of one commit may differ.
 
 dod reads the files as they are in the working copy.
 A report that says "with uncommitted changes" judged something other than the commit it names.
@@ -30,8 +32,7 @@ A report that says "with uncommitted changes" judged something other than the co
 | Fixes bring tests | 10 |
 | Coverage | 11, 12 |
 | Format, for Shell | 5 |
-| Lint | 4, 5 |
-| Types | 4 |
+| Lint, for Shell | 5 |
 | Files | 6 |
 | Secrets | 6 |
 | Proven merge | 13, 16 |
@@ -70,4 +71,10 @@ When it does, a covered line will mean that a test ran it, and not that a test w
 |---|---|
 | Format | Code under `#[rustfmt::skip]` |
 | Format | Code in a file that `include!` reads and whose name does not end in `.rs` |
-| Format | A project's own `rustfmt.toml` that loosens the style, such as a very wide line |
+| Format | A `rustfmt.toml` on main that loosens the style, such as a very wide line. It is listed |
+| Lint | A finding under an `#[allow]` in the source, until piece 10 |
+| Lint | A lint that main's own settings turned off before. It is listed |
+| Lint, types | Code behind a feature that is off, or behind a `cfg` for another system |
+| Lint, types | A Rust file that no build reads. It is listed |
+| Lint, types | A build script or a macro that changes the files or the tools while they run |
+| Types | An error that shows only when the program is linked |

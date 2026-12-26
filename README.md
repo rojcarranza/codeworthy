@@ -4,16 +4,19 @@ One written standard for a project, a program that proves a project meets it, an
 
 dod is being built, one piece of the [build plan](docs/BUILD-PLAN.md) at a time. There is no release yet.
 
-So far `dod check` runs rustfmt on the tracked Rust files of a Git repository, and no other rule is checked.
+So far `dod check` judges three rules, on the tracked Rust files of a Git repository: format with rustfmt, lint with clippy and types with `cargo check`.
+It judges the change beside main: a lint finding that main has too is listed, and a new one refuses. [The checks](docs/design/checks.md#format-lint-types-and-files) say how main's settings count.
 A pass therefore says little: read [what a pass leaves out](docs/pass-leaves-out.md).
 The project pins an exact Rust release in a tracked file, such as `channel = "1.97.0"` in `rust-toolchain.toml`; [the checks](docs/design/checks.md#pins) say which files count.
-Without a pin, or with a rustfmt of another release, the format check reads as not run and dod refuses.
+Without a pin, or with tools of another release, the checks read as not run and dod refuses.
 From a copy of this repository:
 
 ```sh
 cargo install --locked --path crates/dod
 cd /path/to/a/project && dod check
 ```
+
+dod builds copies of the change and of main in a temporary folder, so a check takes as long as those builds do.
 
 The report holds each rule's result, the score, the verdict, the rules it did not check, the languages it cannot judge and how to fix each refusal.
 `dod report` prints the same report without refusing.
