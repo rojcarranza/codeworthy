@@ -366,7 +366,7 @@ impl Report {
         if !self.unjudged.is_empty() {
             let names: Vec<&str> = self.unjudged.iter().map(|u| u.language.as_str()).collect();
             out.push(format!(
-                "not judged: no rule was checked on the code in {}",
+                "not judged: no rule but files and secrets was checked on the code in {}",
                 names.join(", ")
             ));
         }

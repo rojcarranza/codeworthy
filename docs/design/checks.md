@@ -38,7 +38,7 @@ A tool runs only when its version is the one the project pins. Otherwise its che
 - A version is exact when it is three numbers, such as `1.97.0`. `stable`, `1.97` or a dated nightly pins nothing, and a tool with no exact pin reads as not run.
 - A pin file that cannot be read leaves the tool not run.
 - Rust is pinned in `rust-toolchain.toml`, `rust-toolchain`, `mise.toml`, `.mise.toml`, `mise.lock` or `.tool-versions`, at the root.
-- shfmt, shellcheck and cargo-nextest are pinned in the last four of those files, by their own names or by the place mise fetches them from, such as `aqua:mvdan/sh`.
+- shfmt, shellcheck, betterleaks and cargo-nextest are pinned in the last four of those files, by their own names or by the place mise fetches them from, such as `aqua:mvdan/sh`.
 - proptest is pinned by the `Cargo.lock` that the property layer's command reads.
 - dod never runs the tool manager. Where the search path holds mise's stand-in for one of these tools, the check reads as not run and names `mise exec -- dod check`, which puts the tools themselves there.
 - rustfmt and clippy number themselves apart from Rust. Their release is that of the `rustc` on the same search path, and only when both name one commit. Cargo has to carry the release's own number.
@@ -113,11 +113,11 @@ Their commands stand in the same table, under `fuzz`, `smoke` and `contract`.
 - Settings that a linter or formatter reads from a file are applied twice, main's and the change's, and the findings of both runs count (R2). For a number in dod's own settings, the stricter value counts.
 - Types and Format judge the whole project. Lint judges the change against main. A function over 100 lines is a lint finding: clippy's `too_many_lines` for Rust, and for Shell the lines of each function in shfmt's syntax tree.
 - Code has to be laid out as main's settings and the change's both ask. So a change cannot move code to another layout by setting the formatter anew, even one as strict as the old.
-- A code file over 1,000 lines refuses and one from 500 is listed.
+- A code file over 1,000 lines refuses and one from 500 is listed. Files, below, says how dod counts.
 
 ### The two sides
 
-- Main is the project's default branch on GitHub, whatever its name and whatever branch the change is meant for. Where GitHub does not say, main is `origin/main`, `origin/master` or the default branch of `origin`, and without those the local `main` or `master`. dod takes GitHub's newest commit of it where the change holds that, and otherwise the newest commit known here that the change holds. With none, Format and Lint read as not run.
+- Main is the project's default branch on GitHub, whatever its name and whatever branch the change is meant for. Where GitHub does not say, main is `origin/main`, `origin/master` or the default branch of `origin`, and without those the local `main` or `master`. dod takes GitHub's newest commit of it where the change holds that, and otherwise the newest commit known here that the change holds. With none, Format, Lint, Files and Secrets read as not run.
 - Each side is a copy of its tracked files in the temporary folder, so a settings file that Git does not track counts for nothing. A link that leads out of the project is left out of the copy.
 - Both sides run on the toolchain that the change pins. Each has a build folder of its own, because cargo takes two copies of one package for the same package.
 - The change's build scripts and macros run, as they do in any build of it.
@@ -156,6 +156,40 @@ Where main's differ from the change's, the tool runs on the change a second time
 
 - Every tracked `Cargo.toml` has to build, with all its targets, in `cargo check`. A Rust file that no build reads is listed, since neither Types nor Lint judged it.
 - With a tracked `Cargo.lock`, cargo runs with `--locked`.
+
+### Files
+
+- dod reads what Git holds for each tracked file, and the working copy only for an edit that is not committed. So no filter or line-ending setting of one computer changes the result.
+- Every line of a code file counts, blank lines and comments too, whether it ends as on Linux, on Windows or on an old Mac. Bytes that are zero are passed over, so the two bytes that some Windows programs write for each letter change nothing for English text. A letter such as `上` holds the byte of a line end in such a file, which can then count for more lines than it has, and never for fewer. Saved as UTF-8, it counts for what it has. A document or a data file has no limit.
+- Capitals in a file's name do not keep it from being code for this rule.
+- A code file over 1,000 lines on main, under the same name or the one it moved from, is listed even when it grows. A copy of it is a new file.
+- A built file is told by the bytes it starts with, whatever its name: programs and libraries of Linux, macOS and Windows, Java classes, WebAssembly, library archives, LLVM bitcode, Android programs, RPM packages and Rust metadata.
+- Another file is a built one when it holds a zero byte and has a name that only built files have, such as `.jar`, `.pyc` or `.so.1`. After `.so.` only a version counts.
+- A built file that main has too is listed, even when its content changed.
+
+## Secrets
+
+- betterleaks scans each content that the change's commits wrote, so a secret that a later commit takes out still refuses. A merge commit counts for what none of its parents had.
+- The working copy counts too, and so does what is staged where the working copy has something else.
+- A shallow clone that is cut off at a commit of the change leaves the check not run, unless the commits it has hold a secret already.
+- dod has Git show what the commits hold, whatever `git replace` or a graft puts in its place on one computer.
+- A finding is matched with main's as a lint finding is: by its rule, its file after renames and the text of its lines. Each commit is judged beside the commit of main that it was written on.
+- A rule may ask for several parts, such as the two halves of a key. Each part counts as a finding, so a change that writes one beside a half that main has refuses. A part that only names something does not count, by the last word of its rule's name: a user name, an id, a host, an address or a public key.
+- dod writes those contents to its temporary folder and has betterleaks scan them there. A link is written as the path it holds, so nothing outside the project is read.
+- `.betterleaks.toml` at the root is the one settings file that counts. Under main's and under the change's, the findings of both count.
+- A mark in the code, a list of known secrets and the variables of the shell take no finding out. betterleaks asks no issuer whether a secret works.
+- Listed as looser: each rule of betterleaks that the file turns off or changes, and a `prefilter` or `filter` of its own.
+- Settings of the change that betterleaks cannot read leave the check not run. When it cannot read main's, that is listed, and betterleaks' own count in their place.
+- The report names a secret by its file, line and rule.
+- betterleaks does not name each half of a key, and a tool may print a piece of a secret. So where a tool's log names a file that holds a secret, the report leaves out the whole log and says so. The same goes for the text that the rule file's check quotes.
+- That holds for the files as the tools read them, in the working copy, for a link to such a file, and for a script under the name it had on main.
+- The lines that dod writes itself may name a setting or a version of such a file. In every line of the report, each run of 12 characters from a secret that betterleaks found reads `[secret]`. So does one from another word of 16 or more characters in the same file that may be the other half of a key: it has small and capital letters, with a digit or at least 32 characters, or it has letters and digits and none of `+`, `/`, `-` and `_`.
+- A run that stands in the name of a tracked file, in main's newest commit on GitHub or in the address of its merge rule is printed. The path of a file that is missing can read `[secret]` in part, where a link in such a file holds it.
+- An error that the compiler gives no code is named so, since its words quote the code.
+- A file or a program whose name holds a secret is named with `[secret]` in its place.
+- An error in a TOML file names the line and quotes none of it.
+- What betterleaks could not read, such as a broken archive, is listed.
+- Listed as an `.env` file: `.env` and `.env.<name>`, tracked or not, that no `.gitignore` of the project ignores. One with `example`, `sample`, `template`, `dist` or `defaults` in its name is there to be shared.
 
 ## Exceptions
 

@@ -133,7 +133,7 @@ fn r1_a_pin_that_is_no_exact_version_is_not_run() {
 #[test]
 fn r1_a_pin_file_git_does_not_track_pins_nothing() {
     let sample = Sample::new(&[("src/lib.rs", FORMATTED)]);
-    sample.write(".tool-versions", &format!("rust {}\n", installed()));
+    sample.write(".tool-versions", format!("rust {}\n", installed()));
     sample.check().expect(
         1,
         &format!(

@@ -1,4 +1,5 @@
-//! What every check has in common: when it is set aside, the pins, and the two sides.
+//! What the checks have in common: what one gives, and for those of code when they are set aside,
+//! the pins and the two sides.
 
 use dod_core::{File, Language, Pin, Status, ToolRun, tool_status};
 
@@ -43,14 +44,7 @@ impl<'a, T> Code<'a, T> {
 
     /// For a check that compares with main, when main could not be found.
     pub fn no_main(&self, pin: Pin, why: &str) -> Outcome {
-        let fix = Fix {
-            saw: format!("main was not found: {why}"),
-            cause: "the settings and the findings of the change are judged beside main's".into(),
-            write: "fetch the branch main with its history, such as by `git fetch --unshallow` \
-                    in a shallow clone, then run dod check again"
-                .into(),
-        };
-        Outcome::refused(self.status(pin, None), fix, String::new())
+        Outcome::no_main(self.status(pin, None), why)
     }
 }
 
@@ -100,6 +94,41 @@ impl Outcome {
             log,
             fix: Some(fix.clone()),
             ..Self::new(status, fix.saw)
+        }
+    }
+
+    /// For a rule that compares with main, when main could not be found.
+    pub fn no_main(status: Status, why: &str) -> Self {
+        let fix = Fix {
+            saw: format!("main was not found: {why}"),
+            cause: "the settings and the findings of the change are judged beside main's".into(),
+            write: "fetch the branch main with its history, such as by `git fetch --unshallow` \
+                    in a shallow clone, then run dod check again"
+                .into(),
+        };
+        Self::refused(status, fix, String::new())
+    }
+
+    /// The entry of a rule that is about no language. `files` are those it was given.
+    pub fn check(
+        self,
+        rule: &'static str,
+        (tool, version): (&'static str, Option<String>),
+        files: Vec<String>,
+        ran: Option<(u64, u64)>,
+    ) -> Check {
+        Check {
+            status: self.status,
+            detail: self.detail,
+            tool_version: version,
+            files: self.files.unwrap_or(files),
+            counts: self.counts,
+            ran,
+            log: self.log,
+            fix: self.fix,
+            listed: self.listed,
+            older_findings: self.older,
+            ..Check::new(rule, None, tool)
         }
     }
 }

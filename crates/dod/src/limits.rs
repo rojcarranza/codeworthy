@@ -1,0 +1,195 @@
+//! The files rule: how long a code file may grow, and that nothing built is kept in Git.
+
+use std::collections::HashMap;
+
+use dod_core::{FileState, Held, LISTED_LINES, MOST_LINES, Status, file_state, files_status};
+
+use crate::check::Outcome;
+use crate::contents::{Content, Contents, File, Main, Reader};
+use crate::files::Project;
+use crate::report::{Check, Fix, Listed, timed};
+use crate::{binaries, languages};
+
+/// What the report calls the rule, and what judges it.
+pub const RULE: (&str, &str) = ("files", "dod");
+
+pub fn check(project: &Project, contents: &Contents) -> Result<Check, String> {
+    let (rule, tool) = RULE;
+    let (outcome, ran) = timed(|| judge(project, contents));
+    let version = env!("CARGO_PKG_VERSION");
+    Ok(outcome?.check(
+        rule,
+        (tool, Some(version.into())),
+        contents.names(),
+        Some(ran),
+    ))
+}
+
+/// A file as the rule reads it, and what kind of built file it is.
+#[derive(Clone)]
+struct Read {
+    held: Held,
+    built: Option<String>,
+}
+
+fn judge(project: &Project, contents: &Contents) -> Result<Outcome, String> {
+    let main = match &contents.main {
+        Ok(main) => main,
+        Err(why) => return Ok(Outcome::no_main(files_status(None), why)),
+    };
+    let mut reader = Reader::open(project)?;
+    let mut known = HashMap::new();
+    let on_main: HashMap<&str, &File> = main.files.iter().map(|f| (f.name.as_str(), f)).collect();
+    let mut files = Vec::new();
+    for file in &contents.change {
+        let change = read(&mut reader, &mut known, file)?;
+        let old = on_main.get(old_name(main, &file.name));
+        let old = old
+            .map(|old| read(&mut reader, &mut known, old))
+            .transpose()?;
+        files.push((file.name.as_str(), change, old));
+    }
+    let sides: Vec<_> = files
+        .iter()
+        .map(|(_, change, old)| (change.held, old.as_ref().map(|old| old.held)))
+        .collect();
+    let in_state = |state: FileState| -> Vec<(&str, &Read)> {
+        std::iter::zip(&files, &sides)
+            .filter(|(_, (change, old))| file_state(*change, *old) == state)
+            .map(|((name, change, _), _)| (*name, change))
+            .collect()
+    };
+    let refused = in_state(FileState::Refused);
+    let status = files_status(Some(&sides));
+    let mut outcome = match status {
+        Status::Fail => fail(status, &refused),
+        _ => Outcome::new(
+            status,
+            format!("tracked files read by dod: {}", files.len()),
+        ),
+    };
+    outcome.counts = Some((files.len() - refused.len(), refused.len()));
+    let older = in_state(FileState::Older);
+    outcome.listed = listed(&in_state(FileState::Listed), &older);
+    outcome.older = older.into_iter().map(place).collect();
+    Ok(outcome)
+}
+
+/// What the file is called on main.
+fn old_name<'a>(main: &'a Main, name: &'a str) -> &'a str {
+    main.moved.get(name).map_or(name, String::as_str)
+}
+
+/// Main has most contents too, so each is read once.
+fn read(reader: &mut Reader, known: &mut HashMap<File, Read>, file: &File) -> Result<Read, String> {
+    if let Some(read) = known.get(file).filter(|_| file.content != Content::Edited) {
+        return Ok(read.clone());
+    }
+    let content = reader.read(file)?;
+    let built = binaries::kind(&file.name, &content);
+    let is_code = built.is_none() && languages::is_code(&file.name, &content);
+    let read = Read {
+        held: Held {
+            code_lines: is_code.then(|| lines(&content)),
+            is_built: built.is_some(),
+        },
+        built,
+    };
+    known.insert(file.clone(), read.clone());
+    Ok(read)
+}
+
+/// Every line counts, blank or not. It ends with a line feed, with a carriage return as on an old
+/// Mac, or with both as on Windows. The last one needs no line end.
+fn lines(content: &[u8]) -> usize {
+    // Some Windows programs write two bytes for each letter. One is zero, but not in every script:
+    // `上` holds the byte of a line end. To read the bytes in pairs would count that right, and would
+    // let a script hide its lines behind the mark that such a file starts with.
+    let text: Vec<u8> = content.iter().copied().filter(|byte| *byte != 0).collect();
+    let ends = |at: usize| match text[at] {
+        b'\n' => true,
+        b'\r' => text.get(at + 1) != Some(&b'\n'),
+        _ => false,
+    };
+    let ended = (0..text.len()).filter(|at| ends(*at)).count();
+    ended + usize::from(!text.is_empty() && !ends(text.len() - 1))
+}
+
+fn place((name, read): (&str, &Read)) -> String {
+    match (&read.built, read.held.code_lines) {
+        (Some(kind), _) => format!("{name} is {kind}"),
+        (None, lines) => format!("{name} has {} lines", lines.unwrap_or_default()),
+    }
+}
+
+fn places(files: &[(&str, &Read)]) -> String {
+    let places: Vec<String> = files.iter().copied().map(place).collect();
+    places.join(", ")
+}
+
+const SHORTEN: &str =
+    "split the file by what its parts are for, until each has at most 1,000 lines";
+const TAKE_OUT: &str = "take the built file out of Git, such as by `git rm --cached <file>`, name \
+                        it in .gitignore, and build it from its source where it is used";
+
+fn fail(status: Status, refused: &[(&str, &Read)]) -> Outcome {
+    let (built, long): (Vec<_>, Vec<_>) = refused
+        .iter()
+        .copied()
+        .partition(|(_, read)| read.held.is_built);
+    let mut found = Vec::new();
+    let mut causes = Vec::new();
+    let mut write = Vec::new();
+    if !long.is_empty() {
+        found.push(format!(
+            "code files over {MOST_LINES} lines: {}",
+            long.len()
+        ));
+        causes.push(
+            "a change takes no code file over 1,000 lines, and main has none this long there",
+        );
+        write.push(SHORTEN);
+    }
+    if !built.is_empty() {
+        found.push(format!("built files: {}", built.len()));
+        causes.push("what a compiler or packager writes has no place in Git, and main lacks it");
+        write.push(TAKE_OUT);
+    }
+    Outcome {
+        fix: Some(Fix {
+            saw: places(refused),
+            cause: causes.join("; "),
+            write: write.join("; "),
+        }),
+        ..Outcome::new(status, found.join(", "))
+    }
+}
+
+fn listed(long: &[(&str, &Read)], older: &[(&str, &Read)]) -> Vec<Listed> {
+    let (built, over): (Vec<_>, Vec<_>) = older
+        .iter()
+        .copied()
+        .partition(|(_, read)| read.held.is_built);
+    let entry = |files: &[(&str, &Read)], what: String, write: &str| {
+        (!files.is_empty()).then(|| Listed {
+            saw: format!("{what}: {}", places(files)),
+            write: write.into(),
+        })
+    };
+    [
+        entry(
+            long,
+            format!("code files from {LISTED_LINES} lines"),
+            "split the file before a change takes it over 1,000 lines",
+        ),
+        entry(
+            &over,
+            format!("code files over {MOST_LINES} lines, as on main"),
+            SHORTEN,
+        ),
+        entry(&built, "built files, as on main".into(), TAKE_OUT),
+    ]
+    .into_iter()
+    .flatten()
+    .collect()
+}

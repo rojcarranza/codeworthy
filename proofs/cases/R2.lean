@@ -5,9 +5,11 @@ One case a line, answered with the result for these tracked files:
   tool <language> <pin> <own run> <main's run> <file>...  one tool under both sides' settings
   lint <language> <pin> <own findings> <main's findings> <main> <file>...  Lint, with <main> found
                                                                           on main
+  secrets <pin> <own versions> <main's versions>  the result of Secrets
   layer cases, as `Rules/LayerCase.lean` describes them
 A tracked file is <path>, or <path>@<program> for one whose `#!` line names a program.
 A finding is <check>:<file>:<line text>, and a list of them is split by `,`.
+A version is <found>/<main>, and a list of them is split by `;`.
 -/
 open Judge
 
@@ -53,8 +55,20 @@ def findings : String → IO (Option (List Finding))
   | "-" => pure (some [])
   | word => return some (← (word.splitOn ",").mapM finding)
 
+/-- `?` is a run that did not finish. Versions are split by `;`, each `<found>/<main>`. -/
+def versions (word : String) : IO (Option (List Version)) := do
+  if word = "?" then return none
+  let version (word : String) : IO Version := do
+    let [found, main] := word.splitOn "/" | throw <| IO.userError s!"no version reads {word}"
+    let (some found, some main) := (← findings found, ← findings main)
+      | throw <| IO.userError s!"no version reads {word}"
+    return { found, main }
+  return some (← (word.splitOn ";").mapM version)
+
 def answer (line : String) : IO String := do
   match (line.splitOn " ").filter (· ≠ "") with
+  | ["secrets", state, own, mains] =>
+    return name (secretStatus (← pin state) (← versions own) (← versions mains))
   | "tool" :: code :: state :: own :: mains :: tracked =>
     return name (toolStatus (← language code) (← tracked.mapM file) (← pin state)
       (stricter (← started own) (← started mains)))

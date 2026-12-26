@@ -3,8 +3,10 @@ import Rules.R5
 One case a line:
   new <change> <main>   the change's findings that main lacks
   lint <language> <pin> <own findings> <main's findings> <main> <file>...  the result of Lint
+  secrets <pin> <own versions> <main's versions>  the result of Secrets
 A tracked file is <path>, or <path>@<program> for one whose `#!` line names a program.
 A finding is <check>:<file>:<line text>, and a list of them is split by `,`.
+A version is <found>/<main>, and a list of them is split by `;`.
 -/
 open Judge
 
@@ -47,8 +49,20 @@ def words (found : List Finding) : String :=
   if found.isEmpty then "-"
   else ",".intercalate (found.map fun f => s!"{f.check}:{f.file}:{f.line}")
 
+/-- `?` is a run that did not finish. Versions are split by `;`, each `<found>/<main>`. -/
+def versions (word : String) : IO (Option (List Version)) := do
+  if word = "?" then return none
+  let version (word : String) : IO Version := do
+    let [found, main] := word.splitOn "/" | throw <| IO.userError s!"no version reads {word}"
+    let (some found, some main) := (← findings found, ← findings main)
+      | throw <| IO.userError s!"no version reads {word}"
+    return { found, main }
+  return some (← (word.splitOn ";").mapM version)
+
 def answer (line : String) : IO String := do
   match (line.splitOn " ").filter (· ≠ "") with
+  | ["secrets", state, own, mains] =>
+    return name (secretStatus (← pin state) (← versions own) (← versions mains))
   | ["new", change, main] =>
     let (some change, some main) := (← findings change, ← findings main)
       | throw <| IO.userError s!"no case reads {line}"

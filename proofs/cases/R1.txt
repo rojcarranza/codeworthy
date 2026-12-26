@@ -1768,3 +1768,382 @@ stage stated stated fail
 stage stated stated does-not-apply
 stage stated stated not-run
 stage stated stated stated
+secrets matches ? ?
+secrets matches ? -/-
+secrets matches ? k:a.env:x/-
+secrets matches ? k:a.env:x/k:a.env:x
+secrets matches -/- ?
+secrets matches -/- -/-
+secrets matches -/- k:a.env:x/-
+secrets matches -/- k:a.env:x/k:a.env:x
+secrets matches k:a.env:x/- ?
+secrets matches k:a.env:x/- -/-
+secrets matches k:a.env:x/- k:a.env:x/-
+secrets matches k:a.env:x/- k:a.env:x/k:a.env:x
+secrets matches k:a.env:x/k:a.env:x ?
+secrets matches k:a.env:x/k:a.env:x -/-
+secrets matches k:a.env:x/k:a.env:x k:a.env:x/-
+secrets matches k:a.env:x/k:a.env:x k:a.env:x/k:a.env:x
+secrets differs ? ?
+secrets differs ? -/-
+secrets differs ? k:a.env:x/-
+secrets differs ? k:a.env:x/k:a.env:x
+secrets differs -/- ?
+secrets differs -/- -/-
+secrets differs -/- k:a.env:x/-
+secrets differs -/- k:a.env:x/k:a.env:x
+secrets differs k:a.env:x/- ?
+secrets differs k:a.env:x/- -/-
+secrets differs k:a.env:x/- k:a.env:x/-
+secrets differs k:a.env:x/- k:a.env:x/k:a.env:x
+secrets differs k:a.env:x/k:a.env:x ?
+secrets differs k:a.env:x/k:a.env:x -/-
+secrets differs k:a.env:x/k:a.env:x k:a.env:x/-
+secrets differs k:a.env:x/k:a.env:x k:a.env:x/k:a.env:x
+secrets absent ? ?
+secrets absent ? -/-
+secrets absent ? k:a.env:x/-
+secrets absent ? k:a.env:x/k:a.env:x
+secrets absent -/- ?
+secrets absent -/- -/-
+secrets absent -/- k:a.env:x/-
+secrets absent -/- k:a.env:x/k:a.env:x
+secrets absent k:a.env:x/- ?
+secrets absent k:a.env:x/- -/-
+secrets absent k:a.env:x/- k:a.env:x/-
+secrets absent k:a.env:x/- k:a.env:x/k:a.env:x
+secrets absent k:a.env:x/k:a.env:x ?
+secrets absent k:a.env:x/k:a.env:x -/-
+secrets absent k:a.env:x/k:a.env:x k:a.env:x/-
+secrets absent k:a.env:x/k:a.env:x k:a.env:x/k:a.env:x
+secrets matches -/k:a.env:x -/k:a.env:x
+secrets matches -/k:a.env:y -/k:a.env:y
+secrets matches -/k:a.env:x,k:a.env:x -/k:a.env:x,k:a.env:x
+secrets matches -/k:a.env:x,k:a.env:y -/k:a.env:x,k:a.env:y
+secrets matches -/j:b.env:x -/j:b.env:x
+secrets matches k:a.env:x/k:a.env:y k:a.env:x/k:a.env:y
+secrets matches k:a.env:x/k:a.env:x,k:a.env:x k:a.env:x/k:a.env:x,k:a.env:x
+secrets matches k:a.env:x/k:a.env:x,k:a.env:y k:a.env:x/k:a.env:x,k:a.env:y
+secrets matches k:a.env:x/j:b.env:x k:a.env:x/j:b.env:x
+secrets matches k:a.env:y/- k:a.env:y/-
+secrets matches k:a.env:y/k:a.env:x k:a.env:y/k:a.env:x
+secrets matches k:a.env:y/k:a.env:y k:a.env:y/k:a.env:y
+secrets matches k:a.env:y/k:a.env:x,k:a.env:x k:a.env:y/k:a.env:x,k:a.env:x
+secrets matches k:a.env:y/k:a.env:x,k:a.env:y k:a.env:y/k:a.env:x,k:a.env:y
+secrets matches k:a.env:y/j:b.env:x k:a.env:y/j:b.env:x
+secrets matches k:a.env:x,k:a.env:x/- k:a.env:x,k:a.env:x/-
+secrets matches k:a.env:x,k:a.env:x/k:a.env:x k:a.env:x,k:a.env:x/k:a.env:x
+secrets matches k:a.env:x,k:a.env:x/k:a.env:y k:a.env:x,k:a.env:x/k:a.env:y
+secrets matches k:a.env:x,k:a.env:x/k:a.env:x,k:a.env:x k:a.env:x,k:a.env:x/k:a.env:x,k:a.env:x
+secrets matches k:a.env:x,k:a.env:x/k:a.env:x,k:a.env:y k:a.env:x,k:a.env:x/k:a.env:x,k:a.env:y
+secrets matches k:a.env:x,k:a.env:x/j:b.env:x k:a.env:x,k:a.env:x/j:b.env:x
+secrets matches k:a.env:x,k:a.env:y/- k:a.env:x,k:a.env:y/-
+secrets matches k:a.env:x,k:a.env:y/k:a.env:x k:a.env:x,k:a.env:y/k:a.env:x
+secrets matches k:a.env:x,k:a.env:y/k:a.env:y k:a.env:x,k:a.env:y/k:a.env:y
+secrets matches k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:x k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:x
+secrets matches k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:y k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:y
+secrets matches k:a.env:x,k:a.env:y/j:b.env:x k:a.env:x,k:a.env:y/j:b.env:x
+secrets matches j:b.env:x/- j:b.env:x/-
+secrets matches j:b.env:x/k:a.env:x j:b.env:x/k:a.env:x
+secrets matches j:b.env:x/k:a.env:y j:b.env:x/k:a.env:y
+secrets matches j:b.env:x/k:a.env:x,k:a.env:x j:b.env:x/k:a.env:x,k:a.env:x
+secrets matches j:b.env:x/k:a.env:x,k:a.env:y j:b.env:x/k:a.env:x,k:a.env:y
+secrets matches j:b.env:x/j:b.env:x j:b.env:x/j:b.env:x
+secrets matches k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:y;-/- -/-
+secrets matches k:a.env:x,k:a.env:x/k:a.env:x;-/- -/-
+secrets matches -/- k:a.env:x,k:a.env:x/k:a.env:x;-/-
+secrets matches k:a.env:x/k:a.env:x,k:a.env:x;k:a.env:x/k:a.env:x -/-
+secrets matches k:a.env:x/k:a.env:x,k:a.env:x;k:a.env:x,k:a.env:x/k:a.env:x -/-
+secrets matches -/- k:a.env:x/k:a.env:x,k:a.env:x;k:a.env:x,k:a.env:x/k:a.env:x
+secrets matches -/-;-/-;-/k:a.env:x -/-
+secrets matches k:a.env:x,k:a.env:x/k:a.env:x;-/-;-/k:a.env:x -/-
+secrets matches -/- k:a.env:x,k:a.env:x/k:a.env:x;-/-;-/k:a.env:x
+secrets matches j:b.env:x/j:b.env:x;k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:y;k:a.env:x/k:a.env:x,k:a.env:x -/-
+secrets matches j:b.env:x/j:b.env:x;k:a.env:x,k:a.env:x/k:a.env:x;k:a.env:x/k:a.env:x,k:a.env:x -/-
+secrets matches -/- j:b.env:x/j:b.env:x;k:a.env:x,k:a.env:x/k:a.env:x;k:a.env:x/k:a.env:x,k:a.env:x
+secrets matches j:b.env:x/j:b.env:x;k:a.env:x/k:a.env:x;k:a.env:x/k:a.env:x -/-
+secrets matches j:b.env:x/j:b.env:x;k:a.env:x/k:a.env:x;k:a.env:x,k:a.env:x/k:a.env:x -/-
+secrets matches -/- j:b.env:x/j:b.env:x;k:a.env:x/k:a.env:x;k:a.env:x,k:a.env:x/k:a.env:x
+secrets matches -/-;k:a.env:x/k:a.env:x;k:a.env:x/k:a.env:x,k:a.env:x;-/k:a.env:x;j:b.env:x/j:b.env:x -/-
+secrets matches k:a.env:x,k:a.env:x/k:a.env:x;k:a.env:x/k:a.env:x;k:a.env:x/k:a.env:x,k:a.env:x;-/k:a.env:x;j:b.env:x/j:b.env:x -/-
+secrets matches -/- k:a.env:x,k:a.env:x/k:a.env:x;k:a.env:x/k:a.env:x;k:a.env:x/k:a.env:x,k:a.env:x;-/k:a.env:x;j:b.env:x/j:b.env:x
+secrets matches k:a.env:x/k:a.env:x,k:a.env:x;k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:y;k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:y;j:b.env:x/j:b.env:x;-/- -/-
+secrets matches k:a.env:x/k:a.env:x,k:a.env:x;k:a.env:x,k:a.env:x/k:a.env:x;k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:y;j:b.env:x/j:b.env:x;-/- -/-
+secrets matches -/- k:a.env:x/k:a.env:x,k:a.env:x;k:a.env:x,k:a.env:x/k:a.env:x;k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:y;j:b.env:x/j:b.env:x;-/-
+secrets matches -/k:a.env:x;k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:y;k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:y;j:b.env:x/j:b.env:x;j:b.env:x/j:b.env:x -/-
+secrets matches -/k:a.env:x;k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:y;k:a.env:x,k:a.env:x/k:a.env:x;j:b.env:x/j:b.env:x;j:b.env:x/j:b.env:x -/-
+secrets matches -/- -/k:a.env:x;k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:y;k:a.env:x,k:a.env:x/k:a.env:x;j:b.env:x/j:b.env:x;j:b.env:x/j:b.env:x
+secrets matches k:a.env:x/k:a.env:x;j:b.env:x/j:b.env:x;k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:y;j:b.env:x/j:b.env:x;-/- -/-
+secrets matches k:a.env:x/k:a.env:x;j:b.env:x/j:b.env:x;k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:y;k:a.env:x,k:a.env:x/k:a.env:x;-/- -/-
+secrets matches -/- k:a.env:x/k:a.env:x;j:b.env:x/j:b.env:x;k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:y;k:a.env:x,k:a.env:x/k:a.env:x;-/-
+secrets matches k:a.env:x/k:a.env:x,k:a.env:x;k:a.env:x/k:a.env:x;-/-;k:a.env:x/k:a.env:x;k:a.env:x/k:a.env:x,k:a.env:x -/-
+secrets matches k:a.env:x/k:a.env:x,k:a.env:x;k:a.env:x/k:a.env:x;-/-;k:a.env:x/k:a.env:x;k:a.env:x,k:a.env:x/k:a.env:x -/-
+secrets matches -/- k:a.env:x/k:a.env:x,k:a.env:x;k:a.env:x/k:a.env:x;-/-;k:a.env:x/k:a.env:x;k:a.env:x,k:a.env:x/k:a.env:x
+secrets matches k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:y;k:a.env:x/-;k:a.env:y/- k:a.env:x/-;-/k:a.env:y;k:a.env:y/-
+secrets matches j:b.env:x/k:a.env:x;k:a.env:y/-;j:b.env:x/k:a.env:y k:a.env:x,k:a.env:x/j:b.env:x
+secrets matches k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:x;k:a.env:x,k:a.env:x/k:a.env:x k:a.env:x/k:a.env:x;-/j:b.env:x;j:b.env:x/k:a.env:y
+secrets matches k:a.env:x/k:a.env:x;k:a.env:y/j:b.env:x k:a.env:y/-;k:a.env:x,k:a.env:y/-;j:b.env:x/-
+secrets matches k:a.env:x/k:a.env:y;k:a.env:y/k:a.env:x k:a.env:y/-
+secrets matches -/k:a.env:x;k:a.env:x,k:a.env:x/k:a.env:x,k:a.env:x k:a.env:x,k:a.env:x/j:b.env:x;k:a.env:x,k:a.env:y/-;j:b.env:x/k:a.env:x,k:a.env:x
+secrets matches k:a.env:x,k:a.env:x/-;k:a.env:x/k:a.env:y;j:b.env:x/k:a.env:x;-/k:a.env:x,k:a.env:x k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:x;k:a.env:x,k:a.env:y/k:a.env:x
+secrets matches k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:y -/j:b.env:x;k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:y
+secrets matches k:a.env:x,k:a.env:y/-;-/k:a.env:x,k:a.env:y;j:b.env:x/k:a.env:x,k:a.env:x;k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:x k:a.env:x,k:a.env:x/k:a.env:x;k:a.env:x,k:a.env:y/k:a.env:y;-/j:b.env:x;k:a.env:y/-
+secrets matches k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:y;j:b.env:x/k:a.env:x;k:a.env:x/j:b.env:x -/k:a.env:x
+secrets matches k:a.env:y/k:a.env:x,k:a.env:y k:a.env:y/-;k:a.env:y/k:a.env:x,k:a.env:y;j:b.env:x/k:a.env:y
+secrets matches k:a.env:x,k:a.env:x/k:a.env:x,k:a.env:x;j:b.env:x/k:a.env:x,k:a.env:x;k:a.env:y/k:a.env:x,k:a.env:y;k:a.env:x,k:a.env:y/k:a.env:y j:b.env:x/k:a.env:x;k:a.env:y/j:b.env:x;j:b.env:x/-;j:b.env:x/-
+secrets matches k:a.env:x/k:a.env:x,k:a.env:x;k:a.env:x,k:a.env:y/-;j:b.env:x/k:a.env:x;k:a.env:x,k:a.env:x/k:a.env:x k:a.env:x,k:a.env:x/k:a.env:y;k:a.env:x,k:a.env:x/j:b.env:x;k:a.env:x/k:a.env:x,k:a.env:y;k:a.env:x,k:a.env:y/-
+secrets matches k:a.env:x,k:a.env:x/k:a.env:y;k:a.env:x,k:a.env:y/k:a.env:x;j:b.env:x/k:a.env:x k:a.env:x,k:a.env:x/-;j:b.env:x/j:b.env:x
+secrets matches k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:y k:a.env:x/j:b.env:x
+secrets matches k:a.env:x/k:a.env:x k:a.env:x,k:a.env:x/j:b.env:x;j:b.env:x/k:a.env:x;-/k:a.env:x,k:a.env:x
+secrets matches k:a.env:x/k:a.env:x,k:a.env:x;k:a.env:y/j:b.env:x k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:x
+secrets matches -/k:a.env:x,k:a.env:y;j:b.env:x/-;k:a.env:y/k:a.env:y;k:a.env:x/- k:a.env:x,k:a.env:x/j:b.env:x;k:a.env:x/k:a.env:x,k:a.env:x;k:a.env:y/k:a.env:x,k:a.env:x
+secrets matches k:a.env:x/k:a.env:x,k:a.env:x;-/k:a.env:y;k:a.env:x/- -/k:a.env:y
+secrets matches k:a.env:x,k:a.env:y/j:b.env:x;-/k:a.env:x,k:a.env:y;-/k:a.env:x;j:b.env:x/j:b.env:x -/j:b.env:x;k:a.env:x/k:a.env:x,k:a.env:y
+secrets matches k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:y;j:b.env:x/k:a.env:x;-/k:a.env:x k:a.env:y/-;k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:y
+secrets matches k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:y;k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:y;j:b.env:x/j:b.env:x;k:a.env:y/j:b.env:x -/k:a.env:x,k:a.env:y;k:a.env:x,k:a.env:x/-;k:a.env:x,k:a.env:x/j:b.env:x;k:a.env:x,k:a.env:x/-
+secrets matches -/k:a.env:y;-/j:b.env:x;j:b.env:x/k:a.env:y k:a.env:y/j:b.env:x;k:a.env:y/j:b.env:x;j:b.env:x/-
+secrets matches k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:y;k:a.env:x,k:a.env:x/j:b.env:x;-/k:a.env:y;-/j:b.env:x k:a.env:y/k:a.env:x,k:a.env:x;j:b.env:x/k:a.env:x,k:a.env:y
+secrets matches k:a.env:x/j:b.env:x k:a.env:x,k:a.env:x/j:b.env:x;-/k:a.env:y;-/k:a.env:x,k:a.env:x
+secrets matches k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:x;k:a.env:x,k:a.env:x/k:a.env:x,k:a.env:x k:a.env:x/k:a.env:x,k:a.env:y
+secrets matches k:a.env:x,k:a.env:y/k:a.env:x k:a.env:x,k:a.env:y/j:b.env:x;j:b.env:x/k:a.env:x
+secrets matches k:a.env:x/k:a.env:y k:a.env:x,k:a.env:x/k:a.env:x,k:a.env:y
+secrets matches k:a.env:x/j:b.env:x k:a.env:x/j:b.env:x;k:a.env:x,k:a.env:x/-
+secrets matches j:b.env:x/k:a.env:y;k:a.env:x,k:a.env:y/- k:a.env:y/k:a.env:y;k:a.env:x/k:a.env:y
+secrets matches k:a.env:x/k:a.env:x,k:a.env:y;k:a.env:x,k:a.env:x/k:a.env:y;k:a.env:y/k:a.env:x,k:a.env:x;j:b.env:x/j:b.env:x k:a.env:x,k:a.env:y/-
+secrets matches k:a.env:x,k:a.env:x/k:a.env:y;k:a.env:x,k:a.env:y/- -/-;k:a.env:x,k:a.env:y/k:a.env:x;j:b.env:x/k:a.env:x,k:a.env:x;j:b.env:x/j:b.env:x
+secrets matches k:a.env:y/k:a.env:y;j:b.env:x/k:a.env:x,k:a.env:y k:a.env:y/j:b.env:x;k:a.env:x/j:b.env:x;k:a.env:x/k:a.env:x,k:a.env:x
+secrets matches k:a.env:x/k:a.env:y;k:a.env:x,k:a.env:y/- -/k:a.env:x,k:a.env:x
+secrets matches -/k:a.env:y -/k:a.env:x,k:a.env:x;k:a.env:x/k:a.env:x;j:b.env:x/k:a.env:x,k:a.env:y;k:a.env:x/-
+secrets matches -/k:a.env:y;-/k:a.env:x,k:a.env:x;j:b.env:x/k:a.env:x,k:a.env:y k:a.env:x,k:a.env:y/k:a.env:y;k:a.env:y/k:a.env:y
+secrets matches -/j:b.env:x;j:b.env:x/-;-/k:a.env:x,k:a.env:y k:a.env:x/k:a.env:x,k:a.env:y
+secrets matches k:a.env:x/k:a.env:x;k:a.env:x/k:a.env:x;k:a.env:x/j:b.env:x;-/k:a.env:x,k:a.env:x k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:x
+secrets matches k:a.env:y/k:a.env:x,k:a.env:y;k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:y;k:a.env:y/k:a.env:y j:b.env:x/k:a.env:x,k:a.env:y;k:a.env:y/k:a.env:x
+secrets matches -/-;k:a.env:y/k:a.env:x,k:a.env:y;j:b.env:x/k:a.env:x,k:a.env:x j:b.env:x/k:a.env:x,k:a.env:x;-/j:b.env:x;-/k:a.env:y
+secrets matches k:a.env:x,k:a.env:x/j:b.env:x;k:a.env:x/k:a.env:x;k:a.env:y/k:a.env:y k:a.env:x,k:a.env:x/j:b.env:x
+secrets matches k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:x;-/k:a.env:x,k:a.env:x;k:a.env:x,k:a.env:x/k:a.env:x,k:a.env:y -/k:a.env:x;-/-
+secrets matches -/k:a.env:x,k:a.env:y;j:b.env:x/k:a.env:x;-/- k:a.env:y/k:a.env:x,k:a.env:y;-/j:b.env:x;k:a.env:y/j:b.env:x;k:a.env:y/k:a.env:y
+secrets matches k:a.env:x/k:a.env:y;k:a.env:x,k:a.env:y/k:a.env:y k:a.env:y/k:a.env:x,k:a.env:x;k:a.env:x,k:a.env:y/-
+secrets matches j:b.env:x/k:a.env:x,k:a.env:x;j:b.env:x/-;k:a.env:y/j:b.env:x;k:a.env:y/k:a.env:x,k:a.env:y k:a.env:x,k:a.env:x/k:a.env:x;-/k:a.env:y
+secrets matches k:a.env:x,k:a.env:y/k:a.env:x,k:a.env:y;k:a.env:x/- k:a.env:x/-;-/-
+secrets matches k:a.env:x/k:a.env:x;k:a.env:x/k:a.env:x,k:a.env:x j:b.env:x/-;j:b.env:x/k:a.env:x;j:b.env:x/k:a.env:x,k:a.env:x;j:b.env:x/k:a.env:x,k:a.env:y
+secrets matches k:a.env:y/k:a.env:x;k:a.env:x,k:a.env:y/-;k:a.env:x/k:a.env:x,k:a.env:x;k:a.env:x,k:a.env:y/j:b.env:x k:a.env:x,k:a.env:x/k:a.env:x,k:a.env:x
+secrets matches k:a.env:y/k:a.env:x,k:a.env:y;k:a.env:x,k:a.env:x/k:a.env:y;k:a.env:x/k:a.env:y;k:a.env:x,k:a.env:x/- k:a.env:x,k:a.env:x/j:b.env:x;k:a.env:y/k:a.env:y;-/-
+secrets matches k:a.env:x/j:b.env:x;-/j:b.env:x;k:a.env:x,k:a.env:y/k:a.env:y -/j:b.env:x;k:a.env:y/-
+secrets matches k:a.env:x,k:a.env:y/k:a.env:y;k:a.env:x/k:a.env:y;k:a.env:x/k:a.env:x,k:a.env:x;j:b.env:x/k:a.env:x,k:a.env:x j:b.env:x/k:a.env:x,k:a.env:x
+secrets matches k:a.env:x,k:a.env:x/j:b.env:x;k:a.env:x,k:a.env:x/k:a.env:x,k:a.env:x;k:a.env:x,k:a.env:y/-;k:a.env:y/j:b.env:x k:a.env:y/k:a.env:x,k:a.env:y
+secrets matches -/k:a.env:y;k:a.env:x/k:a.env:x j:b.env:x/k:a.env:y;j:b.env:x/k:a.env:y
+secrets matches -/j:b.env:x k:a.env:x/k:a.env:x
+secrets matches k:a.env:x,k:a.env:x/k:a.env:x,k:a.env:y;k:a.env:x,k:a.env:x/k:a.env:x,k:a.env:x k:a.env:y/k:a.env:x,k:a.env:x;k:a.env:x/j:b.env:x
+secrets matches k:a.env:y/k:a.env:y;k:a.env:x/k:a.env:y k:a.env:x,k:a.env:y/j:b.env:x;k:a.env:x/k:a.env:x;k:a.env:x/k:a.env:y;k:a.env:x,k:a.env:y/j:b.env:x
+secrets matches k:a.env:x,k:a.env:x/j:b.env:x;k:a.env:x/k:a.env:x,k:a.env:x k:a.env:y/k:a.env:x,k:a.env:y;-/k:a.env:x,k:a.env:y;k:a.env:y/j:b.env:x
+secrets matches -/k:a.env:x,k:a.env:x j:b.env:x/-
+secrets matches k:a.env:x,k:a.env:x/k:a.env:y;-/k:a.env:x,k:a.env:x;-/-;k:a.env:y/j:b.env:x k:a.env:x,k:a.env:y/-
+secrets matches k:a.env:x/-;k:a.env:x,k:a.env:x/j:b.env:x;k:a.env:x/k:a.env:x,k:a.env:x k:a.env:x,k:a.env:x/j:b.env:x;j:b.env:x/-
+secrets matches k:a.env:x/-;-/k:a.env:x -/-
+secrets matches -/k:a.env:x;k:a.env:x/- -/-
+secrets matches k:a.env:x/k:a.env:x;k:a.env:x/- -/-
+files ?
+files -/none
+files -/-
+files -/0
+files -/499
+files -/500
+files -/501
+files -/999
+files -/1000
+files -/1001
+files -/1002
+files -/25000
+files -/-b
+files -/500b
+files -/1001b
+files 0/none
+files 0/-
+files 0/0
+files 0/499
+files 0/500
+files 0/501
+files 0/999
+files 0/1000
+files 0/1001
+files 0/1002
+files 0/25000
+files 0/-b
+files 0/500b
+files 0/1001b
+files 499/none
+files 499/-
+files 499/0
+files 499/499
+files 499/500
+files 499/501
+files 499/999
+files 499/1000
+files 499/1001
+files 499/1002
+files 499/25000
+files 499/-b
+files 499/500b
+files 499/1001b
+files 500/none
+files 500/-
+files 500/0
+files 500/499
+files 500/500
+files 500/501
+files 500/999
+files 500/1000
+files 500/1001
+files 500/1002
+files 500/25000
+files 500/-b
+files 500/500b
+files 500/1001b
+files 501/none
+files 501/-
+files 501/0
+files 501/499
+files 501/500
+files 501/501
+files 501/999
+files 501/1000
+files 501/1001
+files 501/1002
+files 501/25000
+files 501/-b
+files 501/500b
+files 501/1001b
+files 999/none
+files 999/-
+files 999/0
+files 999/499
+files 999/500
+files 999/501
+files 999/999
+files 999/1000
+files 999/1001
+files 999/1002
+files 999/25000
+files 999/-b
+files 999/500b
+files 999/1001b
+files 1000/none
+files 1000/-
+files 1000/0
+files 1000/499
+files 1000/500
+files 1000/501
+files 1000/999
+files 1000/1000
+files 1000/1001
+files 1000/1002
+files 1000/25000
+files 1000/-b
+files 1000/500b
+files 1000/1001b
+files 1001/none
+files 1001/-
+files 1001/0
+files 1001/499
+files 1001/500
+files 1001/501
+files 1001/999
+files 1001/1000
+files 1001/1001
+files 1001/1002
+files 1001/25000
+files 1001/-b
+files 1001/500b
+files 1001/1001b
+files 1002/none
+files 1002/-
+files 1002/0
+files 1002/499
+files 1002/500
+files 1002/501
+files 1002/999
+files 1002/1000
+files 1002/1001
+files 1002/1002
+files 1002/25000
+files 1002/-b
+files 1002/500b
+files 1002/1001b
+files 25000/none
+files 25000/-
+files 25000/0
+files 25000/499
+files 25000/500
+files 25000/501
+files 25000/999
+files 25000/1000
+files 25000/1001
+files 25000/1002
+files 25000/25000
+files 25000/-b
+files 25000/500b
+files 25000/1001b
+files -b/none
+files -b/-
+files -b/0
+files -b/499
+files -b/500
+files -b/501
+files -b/999
+files -b/1000
+files -b/1001
+files -b/1002
+files -b/25000
+files -b/-b
+files -b/500b
+files -b/1001b
+files 500b/none
+files 500b/-
+files 500b/0
+files 500b/499
+files 500b/500
+files 500b/501
+files 500b/999
+files 500b/1000
+files 500b/1001
+files 500b/1002
+files 500b/25000
+files 500b/-b
+files 500b/500b
+files 500b/1001b
+files 1001b/none
+files 1001b/-
+files 1001b/0
+files 1001b/499
+files 1001b/500
+files 1001b/501
+files 1001b/999
+files 1001b/1000
+files 1001b/1001
+files 1001b/1002
+files 1001b/25000
+files 1001b/-b
+files 1001b/500b
+files 1001b/1001b
+files 1001/25000 1000/none
+files 1001/1000 1000/none
+files -/none 500/none
+files -/none 1001/1000
+files 1000/none -b/-b 1001/1001
+files 1001/none -b/-b 1001/1001
+files 1001/25000 -/none 1000/none
+files 1001/25000 -b/- 1000/none
+files 1001/1001 1000/none 1001/1001
+files 1001/1001 1000/none 1001b/1001
+files 1001/25000 500/none -/none 500/none 1000/none -b/-b
+files -b/- 500/none -/none 500/none 1000/none -b/-b
+files -/none -b/-b -b/-b -/none 1001/25000 -b/-b
+files -/none 1001b/1001 -b/-b -/none 1001/25000 -b/-b
+files -/none 1001/25000 1001/1001 -/none 1001/25000 500/none
+files -/none 1001/25000 1001b/-b -/none 1001/25000 500/none
+files 1001/1001 -/none 1000/none -/none -/none -b/-b
+files 1001/1001 -/none 1000/none 1001/none -/none -b/-b
+files 1001/1001 -b/-b 1001/1001 500/none -/none -b/-b
+files 1001/1001 -b/-b 1001/1001 500/none 1001/none -b/-b
+files 500/none -b/-b 1001/1001 -b/-b 1001/25000 -b/-b
+files 500/none -b/-b 1001/1001 -b/-b 1001/25000 -b/-

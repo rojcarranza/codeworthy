@@ -237,6 +237,91 @@ pub fn rule_file_status(block: Option<Block>) -> Status {
     }
 }
 
+/// What the scanner found in one version of the change's files, and what it finds in the same files
+/// on main, under the names they have in that version.
+pub struct Version<F> {
+    pub found: Vec<F>,
+    pub main: Vec<F>,
+}
+
+/// Each version is judged beside main by itself: a secret that main has too stands in every version
+/// of its file, and one that a later commit takes out stays in the commit before.
+pub fn secret_run<F: AsRef<Finding>>(versions: Option<&[Version<F>]>) -> Option<ToolRun> {
+    let is_old = |version: &Version<F>| new_findings(&version.found, &version.main).is_empty();
+    Some(if versions?.iter().all(is_old) {
+        ToolRun::Clean
+    } else {
+        ToolRun::Findings
+    })
+}
+
+/// Secrets always applies. `own` and `mains` are what the scanner found under the change's own
+/// settings and under main's, and `None` where it did not finish.
+pub fn secret_status<F: AsRef<Finding>>(
+    pin: Pin,
+    own: Option<&[Version<F>]>,
+    mains: Option<&[Version<F>]>,
+) -> Status {
+    ran_status(pin, stricter(secret_run(own), secret_run(mains)))
+}
+
+/// A code file from this many lines is listed.
+pub const LISTED_LINES: usize = 500;
+/// A change takes no code file over this many lines.
+pub const MOST_LINES: usize = 1000;
+
+/// What the Files rule reads of one tracked file.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Held {
+    /// `None` for a file that is no code.
+    pub code_lines: Option<usize>,
+    /// Whether a compiler, linker or packager wrote it.
+    pub is_built: bool,
+}
+
+impl Held {
+    fn is_long(self) -> bool {
+        self.code_lines.is_some_and(|lines| lines > MOST_LINES)
+    }
+}
+
+/// How a file of the change stands beside the same file on main.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FileState {
+    Fine,
+    Listed,
+    /// Over the limit or built, as it is on main too.
+    Older,
+    Refused,
+}
+
+/// `main` is the file under the name it has there, or `None` when main lacks it.
+pub fn file_state(change: Held, main: Option<Held>) -> FileState {
+    let was_long = main.is_some_and(Held::is_long);
+    let was_built = main.is_some_and(|file| file.is_built);
+    if change.is_long() && !was_long || change.is_built && !was_built {
+        FileState::Refused
+    } else if change.is_long() || change.is_built {
+        FileState::Older
+    } else if change.code_lines.is_some_and(|lines| lines >= LISTED_LINES) {
+        FileState::Listed
+    } else {
+        FileState::Fine
+    }
+}
+
+/// Files always applies. `None` is a change whose main is not known, so that nothing says what the
+/// change itself brings.
+pub fn files_status(files: Option<&[(Held, Option<Held>)]>) -> Status {
+    let is_refused =
+        |&(change, main): &(Held, Option<Held>)| file_state(change, main) == FileState::Refused;
+    match files {
+        None => Status::NotRun,
+        Some(files) if files.iter().any(is_refused) => Status::Fail,
+        Some(_) => Status::Pass,
+    }
+}
+
 /// Whether a file may give the project's version.
 pub fn is_version_file(path: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or(path);

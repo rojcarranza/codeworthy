@@ -5,6 +5,7 @@
 mod common;
 mod json;
 mod path;
+mod shell_tools;
 
 use std::os::unix::fs::symlink;
 use std::process::Command;
@@ -13,6 +14,7 @@ use common::{FORMATTED, Sample, UNFORMATTED, installed, run};
 use json::{check_of, with_json};
 use path::{on_path, only_git};
 use serde_json::json;
+use shell_tools::{BATS_LAYERS, shell_pins, version};
 
 const CLEAN: &str = "#!/bin/bash\necho one\n";
 /// One finding of shellcheck, SC2086 in line 2.
@@ -26,38 +28,13 @@ const ONE_NEW: &str = "lint: fail: findings that main lacks: 1";
 const LINT_PASSES: &str = "lint: pass: Shell files read by shellcheck: 1";
 const WOULD_CHANGE: &str = "format: fail: shfmt would change or cannot read the code";
 
-/// One command for each test layer, as the rule file of a Shell project names them.
-const LAYERS: &str = "\
-## Test layers
-
-| Layer | Command | Runs |
-|---|---|---|
-| static | `dod check --static` | gate |
-| unit | `bats tests/unit` | gate |
-| integration | `bats tests/integration` | gate |
-| property | `dod prop tests/property` | gate |
-| end-to-end | `bats tests/e2e` | gate |
-| model | `tlc models/Sync.cfg` | after merge: models.yml |
-";
-
-/// The version of a tool on this computer's search path.
-fn version(tool: &str) -> String {
-    let out = Command::new(tool).arg("--version").output().unwrap();
-    let printed = String::from_utf8(out.stdout).unwrap();
-    let line = printed.lines().find_map(|l| l.strip_prefix("version: "));
-    let version = line.unwrap_or(printed.trim());
-    version.strip_prefix('v').unwrap_or(version).to_string()
-}
-
-fn pins() -> String {
-    let (shfmt, shellcheck) = (version("shfmt"), version("shellcheck"));
-    format!("shfmt {shfmt}\nshellcheck {shellcheck}\n")
-}
-
 /// A project on main and the branch's change to it. The pins match wherever the samples run.
 fn project(main: &[(&str, &str)], change: &[(&str, &str)]) -> Sample {
-    let pins = pins();
-    let mut all = vec![(".tool-versions", pins.as_str()), ("AGENTS.md", LAYERS)];
+    let pins = shell_pins();
+    let mut all = vec![
+        (".tool-versions", pins.as_str()),
+        ("AGENTS.md", BATS_LAYERS),
+    ];
     all.extend_from_slice(main);
     Sample::beside(&all, change)
 }
@@ -84,7 +61,7 @@ fn r5_a_finding_that_main_lacks_refuses() {
         "lint: pass: Shell functions measured: 0",
         "types: does not apply: no Rust file is tracked",
         "verdict: not done. Left: lint, tests run",
-        "score: 3 of 5 rules met",
+        "score: 5 of 7 rules met",
         "refused",
     ] {
         run.expect(1, line);
@@ -528,7 +505,7 @@ fn r8_a_broken_marker_stops_the_checks_of_scripts_too() {
     let (run, report) = with_json(&sample, &["check", "--static"]);
     run.expect(
         1,
-        "verdict: not done. Left: rule file, format, lint, types, proven merge, release, tests run",
+        "verdict: not done. Left: rule file, format, lint, types, files, secrets, proven merge, release, tests run",
     );
     for (rule, tool) in [
         ("format", "shfmt"),
@@ -584,7 +561,7 @@ fn r9_a_submodule_named_like_a_script_is_no_script() {
 
 #[test]
 fn r6_a_rule_is_met_only_when_the_code_in_each_language_meets_it() {
-    let pins = format!("rust {}\n{}", installed(), pins());
+    let pins = format!("rust {}\n{}", installed(), shell_pins());
     let run = |rust: &str, shell: &str| {
         Sample::package(&[
             (".tool-versions", &pins),
@@ -595,10 +572,10 @@ fn r6_a_rule_is_met_only_when_the_code_in_each_language_meets_it() {
     };
     let both = run(FORMATTED, CLEAN);
     both.expect(0, "verdict: not done. Left: tests run");
-    both.expect(0, "score: 6 of 7 rules met");
+    both.expect(0, "score: 8 of 9 rules met");
     for refused in [run(FORMATTED, PADDED), run(UNFORMATTED, CLEAN)] {
         refused.expect(1, "verdict: not done. Left: format, tests run");
-        refused.expect(1, "score: 5 of 7 rules met");
+        refused.expect(1, "score: 7 of 9 rules met");
     }
 }
 
@@ -607,7 +584,7 @@ fn r6_a_script_for_another_shell_is_named_as_not_judged() {
     let files = [
         ("one.zsh", "echo one\n"),
         ("two", "#!/usr/bin/env fish\necho two\n"),
-        ("AGENTS.md", LAYERS),
+        ("AGENTS.md", BATS_LAYERS),
     ];
     Sample::new(&files).check().expect(
         0,

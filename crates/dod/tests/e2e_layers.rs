@@ -78,7 +78,7 @@ fn r13_a_layer_passes_with_a_test_that_ran_and_each_property_test_runs_256_input
     ]);
     let (run, report) = with_json(&sample, &["check"]);
     for line in [
-        "tests run, static: pass: rules of the first stage that passed: 5",
+        "tests run, static: pass: rules of the first stage that passed: 7",
         "  listed: .cargo/config.toml sets PROPTEST_CASES, which dod does not follow",
         "  listed: dod does not run the end-to-end layer yet, `cargo nextest run --test 'e2e_*'`",
         "  listed: dod does not run the model layer yet, `tlc models/Sync.cfg`",
@@ -266,6 +266,32 @@ fn run_2_a_stage_that_fails_is_finished_and_the_ones_after_it_are_not_started() 
     }
 }
 
+// Row Secrets of the requirements, which has no secret printed: a test may print what a file of main
+// holds, and the report shows what it printed. One that the change brings keeps the tests from
+// running.
+#[test]
+fn a_secret_that_a_test_prints_is_not_printed() {
+    // In parts, so that dod's own source holds none.
+    let token = ["ghp", "aB3dE5fG7hJ9kL1mN3pQ5rS7tU9vW1xY3zA5"].join("_");
+    let line = format!("TOKEN={token}\n");
+    let secret = ("deploy.env", line.as_str());
+    let prints = with_test("assert_eq!(include_str!(\"../deploy.env\").trim(), \"TOKEN=\");");
+    let sample = package(&[secret], &[("src/lib.rs", &prints)]);
+    let (run, report) = with_json(&sample, &["check"]);
+    run.expect(
+        1,
+        "tests run, unit: fail: tests that failed: sample more::holds",
+    );
+    assert!(run.out.contains("left: \"TOKEN=[secret]\""), "{}", run.out);
+    assert!(!run.out.contains(&token), "{}", run.out);
+    assert!(!report.to_string().contains(&token), "{report}");
+
+    gate(&package(&[], &[secret, ("src/lib.rs", &prints)])).expect(
+        1,
+        "tests run, unit: not run: a stage before this one did not pass: secrets",
+    );
+}
+
 #[test]
 fn run_7_static_judges_the_first_stage_alone_and_is_no_gate() {
     // The unit test fails, which this run is not asked to see.
@@ -273,7 +299,7 @@ fn run_7_static_judges_the_first_stage_alone_and_is_no_gate() {
     let sample = package(&[], &[("src/lib.rs", &wrong)]);
     let (run, report) = with_json(&sample, &["check", "--static"]);
     for line in [
-        "tests run, static: pass: rules of the first stage that passed: 5",
+        "tests run, static: pass: rules of the first stage that passed: 7",
         "tests run, unit: not run: `--static` asks for the first stage alone",
         "verdict: not done. Left: tests run",
         "the first stage passes. The gate is `dod check`",

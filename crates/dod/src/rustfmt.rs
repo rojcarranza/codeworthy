@@ -11,6 +11,7 @@ use crate::check::{Code, Outcome, Rule};
 use crate::format::{self, Formatted, quoted};
 use crate::pins;
 use crate::sides::Tree;
+use crate::toml_text::table;
 use crate::toolchain::{Toolchain, text};
 
 pub const RULE: Rule<Toolchain> = Rule {
@@ -141,9 +142,9 @@ fn edition(root: &Path, file: &Path) -> Result<String, String> {
             continue;
         }
         let shown = manifest.display();
-        let table: toml::Table = std::fs::read_to_string(&manifest)
-            .map_err(|why| format!("{shown}: {why}"))?
-            .parse()
+        let table = std::fs::read_to_string(&manifest)
+            .map_err(|why| why.to_string())
+            .and_then(|text| table(&text))
             .map_err(|why| format!("{shown}: {why}"))?;
         let field = |outer: &str| table.get(outer)?.get("package")?.get("edition");
         let package = table.get("package").and_then(|p| p.get("edition"));

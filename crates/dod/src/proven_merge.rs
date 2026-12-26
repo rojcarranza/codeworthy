@@ -79,6 +79,18 @@ pub fn holds(project: &Project, host: &Host) -> Result<bool, Fix> {
     })
 }
 
+/// What the check names of the project there: main's newest commit, and the page of its rules.
+pub fn names(host: &Host) -> Vec<String> {
+    let newest = host.main.iter().map(|main| main.newest().to_string());
+    newest
+        .chain(host.repository.iter().map(|name| settings(name)))
+        .collect()
+}
+
+fn settings(repository: &str) -> String {
+    format!("https://github.com/{repository}/settings/rules")
+}
+
 /// `holds` is whether the branch holds main's newest commit there, or why that is not known.
 pub fn check(host: &Host, standing: &Standing, holds: &Result<bool, Fix>) -> Check {
     let status = proven_merge_status(standing.age, holds.as_ref().ok().copied());
@@ -195,7 +207,7 @@ fn listed(host: &Host, branch: &str, rule: Result<MergeRule, &Gap>) -> Vec<Liste
     if rule.missing.is_empty() {
         return Vec::new();
     }
-    let settings = format!("https://github.com/{repository}/settings/rules");
+    let settings = settings(repository);
     let missing = rule.missing.join("; ");
     vec![if main.classic() {
         Listed {

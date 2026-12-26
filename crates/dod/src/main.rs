@@ -1,15 +1,21 @@
+mod betterleaks;
+mod binaries;
 mod cargo;
 mod cargo_config;
 mod check;
 mod clippy;
 mod command_line;
+mod contents;
+mod env_files;
 mod files;
 mod format;
 mod function_lines;
 mod github;
+mod hidden;
 mod languages;
 mod layer_table;
 mod levels;
+mod limits;
 mod lint;
 mod nextest;
 mod nextest_config;
@@ -22,6 +28,10 @@ mod release;
 mod report;
 mod rule_file;
 mod rustfmt;
+mod scan;
+mod scan_folders;
+mod scanner_settings;
+mod secrets;
 mod settings;
 mod shell;
 mod shell_settings;
@@ -30,6 +40,7 @@ mod shfmt;
 mod sides;
 mod standard;
 mod tests_run;
+mod toml_text;
 mod toolchain;
 mod types;
 mod versions;
@@ -41,6 +52,7 @@ use std::process::ExitCode;
 use dod_core::{File, Language};
 
 use check::Code;
+use hidden::Hidden;
 use proven_merge::Standing;
 use report::{Check, Fix};
 use shell::Shell;
@@ -122,7 +134,7 @@ fn judge(asked: &Asked) -> Result<u8, String> {
         .map(|file| outside(&project.root, file))
         .transpose()?;
     let tracked = project.tracked()?;
-    let host = github::ask(&project);
+    let mut host = github::ask(&project);
     let standing = Standing::of(&host.releases);
     let holds = proven_merge::holds(&project, &host);
     // This computer may know an older main than GitHub does, and its settings would then judge.
@@ -147,7 +159,13 @@ fn judge(asked: &Asked) -> Result<u8, String> {
         None => proven_merge::check(&host, &standing, &holds),
     };
     let whole = (rule_file, proven);
-    let (checks, first) = checks(&project, &tracked, &files, &main, whole, stop, asked)?;
+    let mut judged = judged(&project, &tracked, &files, &main, whole, stop, asked)?;
+    judged.hide_secrets(&mut host);
+    let Judged {
+        checks,
+        first,
+        hidden,
+    } = judged;
     let code = if asked.only_static {
         first
     } else {
@@ -157,7 +175,7 @@ fn judge(asked: &Asked) -> Result<u8, String> {
         commit: project.commit(),
         main: main.ok(),
         uncommitted: project.uncommitted()?,
-        lines: languages::lines(&project.root, &files),
+        lines: hidden.keep_from_languages(languages::lines(&project.root, &files)),
         standing,
         answers: host.answers,
         only_static: asked.only_static,
@@ -189,10 +207,33 @@ fn judge_tag(tag: &str) -> Result<u8, String> {
     Ok(code)
 }
 
-/// Every check, those of one rule beside each other, and the exit code of the first stage alone.
+struct Judged {
+    /// Every check, those of one rule beside each other.
+    checks: Vec<Check>,
+    /// The exit code of the first stage alone.
+    first: u8,
+    hidden: Hidden,
+}
+
+impl Judged {
+    /// Takes every secret out of what the report is to say.
+    fn hide_secrets(&mut self, host: &mut github::Host) {
+        let names = proven_merge::names(host);
+        self.hidden.spare(names.iter().map(String::as_str));
+        for check in &mut self.checks {
+            // Its own lines name each file with a secret, and quote none.
+            if check.rule != secrets::RULE.0 {
+                self.hidden.take_quotes(check);
+            }
+            self.hidden.keep_from(check);
+        }
+        self.hidden.keep_from_answers(&mut host.answers);
+    }
+}
+
 /// `whole` holds the two checks that read no code. The others do not run when something has to
 /// `stop` the run.
-fn checks(
+fn judged(
     project: &files::Project,
     tracked: &[String],
     files: &[File],
@@ -200,7 +241,7 @@ fn checks(
     whole: (Check, Check),
     stop: Option<&Fix>,
     asked: &Asked,
-) -> Result<(Vec<Check>, u8), String> {
+) -> Result<Judged, String> {
     let is_judged = |file: &File| languages::JUDGED.iter().any(|l| l.holds(file));
     // A project with no such file needs no copy and no tool.
     let sides = if stop.is_none() && files.iter().any(is_judged) {
@@ -227,9 +268,12 @@ fn checks(
         function_lines::RULE.check(files, shell, stop),
         types::RULE.check(files, rust, stop),
     ];
-    let after_types = checks.len();
+    let mut hidden = Hidden::default();
     let mut later = Vec::new();
+    let before_proven = checks.len() + 2;
     if let Some(why) = stop {
+        let two = [limits::RULE, secrets::RULE];
+        checks.extend(two.map(|(rule, tool)| Check::stopped(rule, None, tool, why)));
         checks.push(Check::stopped(release::RULE, None, "dod", why));
         checks.push(Check::stopped(
             tests_run::RULE,
@@ -238,6 +282,11 @@ fn checks(
             why,
         ));
     } else {
+        let contents = contents::Contents::read(project, main)?;
+        checks.push(limits::check(project, &contents)?);
+        let (secrets, seen) = secrets::check(project, &contents, files)?;
+        checks.push(secrets);
+        hidden = seen;
         checks.extend(release::check(project, tracked, main)?);
         let layers = tests_run::check(
             &tests_run::Project {
@@ -255,9 +304,13 @@ fn checks(
     let first = report::code(&checks);
     // Proven merge asks GitHub, so it is no part of the first stage: the tests run with no
     // network too.
-    checks.insert(after_types, proven);
+    checks.insert(before_proven, proven);
     checks.extend(later);
-    Ok((checks, first))
+    Ok(Judged {
+        checks,
+        first,
+        hidden,
+    })
 }
 
 /// dod writes none of the project's files, so the JSON has to go elsewhere.

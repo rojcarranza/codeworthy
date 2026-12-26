@@ -10,6 +10,7 @@ use crate::cargo_config::Sealed;
 use crate::levels::Levels;
 use crate::report::Listed;
 use crate::sides::{Tree, put};
+use crate::toml_text::table;
 
 const CLIPPY: [&str; 2] = ["clippy.toml", ".clippy.toml"];
 const RUSTFMT: [&str; 2] = ["rustfmt.toml", ".rustfmt.toml"];
@@ -288,9 +289,9 @@ impl Mains {
                 continue;
             }
             let text = std::fs::read_to_string(root.join(name));
-            let mut table: Table = text
-                .map_err(|why| format!("{name}: {why}"))?
-                .parse()
+            let mut table = text
+                .map_err(|why| why.to_string())
+                .and_then(|text| table(&text))
                 .map_err(|why| format!("{name}: {why}"))?;
             match lints {
                 Some(lints) => table.insert("lints".into(), lints.clone()),

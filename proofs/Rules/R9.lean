@@ -3,15 +3,16 @@ import Rules.Judge
 /-
 R9: a rule is set aside only when the condition it names holds on the tracked files or on the
 change. The rules built so far are Types, whose condition is that no Rust file is tracked, Format and
-Lint, whose condition is that no file in Rust or Shell is, Tests run, whose condition is that no
-tracked file is code, and Release, whose condition is that no version file is tracked, on main or in
-the change.
-Covers `tool_status`, `lint_status`, `rule_status`, `layer_status`, which judges one layer of Tests
-run, and `release_status` in `crates/core/src/lib.rs`: a check of a tool is set aside only when no
-tracked file is in its language, a rule only when one of its checks is and each of the others is too
-or is a stated line, and so Format, with a check for each language, and Lint, with one for Rust and
-two for Shell, only when every tracked file is in neither; a layer only when no tracked file is code;
-and Release only when main's files are known and neither side tracks a version file.
+Lint, whose condition is that no file in Rust or Shell is, Files and Secrets, which name no condition
+and so are never set aside, Tests run, whose condition is that no tracked file is code, and Release,
+whose condition is that no version file is tracked, on main or in the change.
+Covers `tool_status`, `lint_status`, `rule_status`, `secret_status`, `files_status`, `layer_status`,
+which judges one layer of Tests run, and `release_status` in `crates/core/src/lib.rs`: a check of a
+tool is set aside only when no tracked file is in its language, a rule only when one of its checks is
+and each of the others is too or is a stated line, and so Format, with a check for each language, and
+Lint, with one for Rust and two for Shell, only when every tracked file is in neither; a layer only
+when no tracked file is code; and Release only when main's files are known and neither side tracks a
+version file.
 -/
 open Judge
 
@@ -35,6 +36,9 @@ theorem R9 :
       ruleStatus [lintStatus .rust tracked clippy a b c, lintStatus .shell tracked shellcheck d e f,
         lintStatus .shell tracked shfmt g h i] = Status.doesNotApply →
           ∀ file ∈ tracked, ∀ language : Language, language.holds file = false) ∧
+    (∀ (pin : Pin) (own mains : Option (List Version)),
+      secretStatus pin own mains ≠ Status.doesNotApply) ∧
+    (∀ files : Option (List (Held × Option Held)), filesStatus files ≠ Status.doesNotApply) ∧
     (∀ (tracked : List String) (mains : Option (List String)) (change : Option (List Release))
         (main : List Given),
       releaseStatus tracked mains change main = Status.doesNotApply →
@@ -97,7 +101,8 @@ theorem R9 :
     rcases (rule _ aside).2 _ member with is | is
     · exact tool _ _ _ _ is
     · exact absurd is (ran _ _ _ _)
-  refine ⟨tool, fun language tracked pin own mains main => tool language tracked pin _, rule, ?_, ?_, ?_, ?_⟩
+  refine ⟨tool, fun language tracked pin own mains main => tool language tracked pin _, rule, ?_, ?_,
+    fun pin own mains => applies pin _, fun files => ?_, ?_, ?_⟩
   · intro tracked rustPin shellPin rustRun shellRun aside file member language
     cases language
     · exact alone .rust tracked rustPin rustRun _ aside (by simp) file member
@@ -106,6 +111,10 @@ theorem R9 :
     cases language
     · exact alone .rust tracked clippy _ _ aside (.head _) file member
     · exact alone .shell tracked shellcheck _ _ aside (.tail _ (.head _)) file member
+  · unfold filesStatus
+    split
+    · decide
+    · split <;> decide
   · intro tracked mains change main aside
     unfold releaseStatus at aside
     split at aside

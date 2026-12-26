@@ -11,12 +11,13 @@ Each report lists them under "not checked", and leaves them out of the verdict a
 
 | Trusted | What for |
 |---|---|
-| Git | Which files are tracked, the checked-out commit, and which commits it holds |
+| Git | Which files are tracked, what they and each commit hold, the checked-out commit, and which commits it holds |
 | rustfmt, clippy, cargo and rustc on the search path | The format, lint and types of Rust files, when their release is the pinned one |
 | A project's own programs and tests | That they do no harm when dod runs the tests, or when `dod release` runs each program with `--version` |
 | cargo-nextest on the search path | Which tests ran, how each ended and how long they took, when its release is the pinned one |
 | proptest, at the version in the project's `Cargo.lock` | The number of inputs each property test tried, which dod counts in what it prints |
 | shfmt and shellcheck on the search path | The format and lint of Shell files, and the lines of a Shell function, when their release is the pinned one |
+| betterleaks on the search path | Which text is a secret, when its release is the pinned one |
 | GitHub, and `curl` on the search path | Which branch is main, which commit is its newest, what the merge rule asks, and which release of dod is the newest |
 | The registries a project's packages come from | That a package is what the project means it to be |
 | The computer dod runs on | That the tools are what they say they are, and that nothing outside the project changes them, such as cargo's configuration in the home folder |
@@ -27,7 +28,8 @@ Judging a change runs its build scripts, macros and tests, with all that the per
 dod does not hand them `GH_TOKEN` or `GITHUB_TOKEN`, but such code can still look for a token on the computer. So give dod one that can only read.
 Without a tracked `Cargo.lock`, cargo picks their versions anew, so two runs of one commit may differ.
 
-dod reads the files as they are in the working copy.
+The rule file, format, lint and types read the files as they are in the working copy.
+Files and secrets read what Git holds, and the working copy for an edit that is not committed.
 A report that says "with uncommitted changes" judged something other than the commit it names.
 
 ## Rules dod does not check
@@ -40,8 +42,6 @@ A report that says "with uncommitted changes" judged something other than the co
 | Honest tests | 10 |
 | Fixes bring tests | 10 |
 | Coverage | 11, 12 |
-| Files | 6 |
-| Secrets | 6 |
 | Proven merge, for a job that was skipped or never ran | 16 |
 | Exceptions | 10 |
 | What was asked for | 14 |
@@ -63,7 +63,8 @@ No program checks these, and they are no part of the verdict:
 ## Code dod does not judge
 
 - A language dod cannot judge is named in the report with its share of the code. The verdict can still read done, for the languages checked.
-- A language dod does not know by its extension or its `#!` line is not counted at all. That covers a file of Shell code with neither, which other scripts read.
+- Files and secrets are checked whatever the language.
+- A language dod does not know by its extension or its `#!` line is not counted at all, and its files may have any length. That covers a file of Shell code with neither, which other scripts read.
 - A submodule's files are not read.
 
 ## What a covered line does not prove
@@ -80,6 +81,7 @@ When it does, a covered line will mean that a test ran it, and not that a test w
 | Rule file | A path that is gone, where it stands in plain text or in fenced code. It is not listed |
 | Format | Code under `#[rustfmt::skip]` |
 | Format | Code in a file that `include!` reads and whose name does not end in `.rs` |
+| Format, lint | A Rust or Shell file whose ending is in capitals, such as `main.RS`, since the tools take only small letters. No line of the report names it |
 | Format | A `rustfmt.toml` on main that loosens the style, such as a very wide line. It is listed |
 | Lint | A finding under an `#[allow]` in the source, until piece 10 |
 | Lint | A lint that main's own settings turned off before. It is listed |
@@ -94,6 +96,18 @@ When it does, a covered line will mean that a test ran it, and not that a test w
 | Proven merge | A merge rule that some people may bypass, since GitHub shows that only to who may change it |
 | Proven merge | A main that moves on after dod asked. Only GitHub's own merge rule can hold that back |
 | Types | An error that shows only when the program is linked |
+| Files | A new build of a built file that main has. It is listed |
+| Files | A built file that one commit of the change adds and a later one takes out |
+| Files | A long or built file that is staged, where the working copy has another content |
+| Files | A program inside an archive such as a `.zip`, or written out as text |
+| Files | A pointer file of Git LFS, whose content is kept elsewhere |
+| Secrets | A secret that betterleaks does not take for one, such as one split over two strings, or the half of an AWS key that proves it, where no word such as `secret` stands beside it |
+| Secrets | A new user name, client id, host or address, which betterleaks reports only as a part beside a secret |
+| Secrets | A secret in a file that betterleaks skips: images, fonts, most lock files, `node_modules`, `gitleaks.toml` and a few more names |
+| Secrets | A secret in a commit message, a tag, or the name of a file or branch |
+| Secrets | A secret that only older commits of main hold |
+| Secrets | A secret of a rule that main's own `.betterleaks.toml` turned off before. It is listed |
+| Secrets | A secret in an archive that betterleaks cannot read. It is listed |
 | Tests run | A test that checks nothing, or one that is skipped, until piece 10 |
 | Tests run | A test that the change deletes, until piece 10 |
 | Tests run | A test that no layer's command chooses, such as one of an end-to-end layer that is not run yet |
@@ -108,3 +122,9 @@ When it does, a covered line will mean that a test ran it, and not that a test w
 | Release | A version raised in a folder below, while a file at the root gives the project's. `dod release` lists that program |
 | Release | A version released before, in a copy that did not fetch the tags. It is listed when the copy has no tag at all |
 | Release | A Shell program, or one behind a feature that is off, that prints another version. `dod release` lists both |
+
+While the secrets check reads as not run, dod knows no secret of the project, so what another tool printed may quote one.
+`dod release` looks for no secret, so what it prints may quote one too.
+What a tool printed without naming the file it quotes is left as it is, but for each run of 12 characters from a secret that betterleaks found, or from another long word in the same file that may be half of a key.
+A run that also stands in the name of a tracked file, in main's newest commit on GitHub or in the address of its merge rule is printed.
+A half of a key that a settings file writes in another form, such as `\u0041` for a letter, is printed as the tool reads it.

@@ -4,19 +4,68 @@ import Rules.LayerCase
 
 /-
 R1: the gate never passes while one of its checks failed or did not run.
-Covers `exit_code`, `rule_status`, `tool_status`, `lint_status`, `layer_status`, `stage_tests`,
-`pin_state`, `age` and `proven_merge_status` in `crates/core/src/lib.rs`: exit code 0 means that no
-result failed or did not run, and that no check of any rule did, for a rule judged by several; a
-check of Format or Types reads as pass only after a clean run of a tool that matches its pins, one
-of Lint only when the findings on main and those of the change under each side's settings are known
-and none is new; a test layer reads as pass only after a clean run of a pinned runner whose tests
-are known, and what main's command finds too; the first stage gives the static layer its tests only
-when each of its checks has a result, or one failed; and a tool matches only when there is a pin
-file and every one allows the version found. With Proven merge among the checks, exit code 0 also
-means that the branch holds main's newest commit on the host, that dod's releases were read, and
-that each names a version no higher than the dod that ran.
+Covers `exit_code`, `rule_status`, `tool_status`, `lint_status`, `secret_status`, `files_status`,
+`layer_status`, `stage_tests`, `pin_state`, `age` and `proven_merge_status` in
+`crates/core/src/lib.rs`: exit code 0 means that no result failed or did not run, and that no check
+of any rule did, for a rule judged by several; a check of Format or Types reads as pass only after a
+clean run of a tool that matches its pins, one of Lint only when the findings on main and those of
+the change under each side's settings are known and none is new; Secrets reads as pass only when the
+pinned scanner finished under each side's settings and found nothing new in any version, and Files
+only when main is known and each code file over 1,000 lines and each built file was one on main too;
+a test layer reads as pass only after a clean run of a pinned runner whose tests are known, and what
+main's command finds too; the first stage gives the static layer its tests only when each of its
+checks has a result, or one failed; and a tool matches only when there is a pin file and every one
+allows the version found. With Proven merge among the checks, exit code 0 also means that the branch
+holds main's newest commit on the host, that dod's releases were read, and that each names a version
+no higher than the dod that ran.
 -/
 open Judge
+
+/-- What a file that is not refused shows of main. -/
+theorem on_main (change : Held) (main : Option Held) :
+    fileState change main ≠ FileState.refused →
+      (isLong change = true → main.any isLong = true) ∧
+        (change.isBuilt = true → main.any Held.isBuilt = true) := by
+  unfold fileState
+  cases isLong change <;> cases main.any isLong <;> cases change.isBuilt <;>
+    cases main.any Held.isBuilt <;> simp
+
+/-- What Files has seen when it reads as pass. -/
+theorem files_kept (files : Option (List (Held × Option Held)))
+    (passed : filesStatus files = Status.pass) :
+    ∃ known, files = some known ∧ ∀ file ∈ known,
+      (∀ lines, file.1.codeLines = some lines → 1000 < lines →
+        ∃ old before, file.2 = some old ∧ old.codeLines = some before ∧ 1000 < before) ∧
+      (file.1.isBuilt = true → ∃ old, file.2 = some old ∧ old.isBuilt = true) := by
+  rcases files with _ | known
+  · simp [filesStatus] at passed
+  · refine ⟨known, rfl, fun file member => ?_⟩
+    have kept : fileState file.1 file.2 ≠ FileState.refused := by
+      intro refused
+      have some_refused : known.any (fun file => fileState file.1 file.2 = .refused) = true :=
+        List.any_eq_true.mpr ⟨file, member, by simp [refused]⟩
+      simp [filesStatus, some_refused] at passed
+    have both := on_main file.1 file.2 kept
+    constructor
+    · intro lines is over
+      have long : isLong file.1 = true := by
+        unfold isLong mostLines
+        rw [is]
+        exact decide_eq_true over
+      have oldLong := both.1 long
+      rcases there : file.2 with _ | old
+      · rw [there] at oldLong; contradiction
+      · rw [there] at oldLong
+        rcases has : old.codeLines with _ | before
+        · simp [isLong, has] at oldLong
+        · simp only [Option.any_some, isLong, has] at oldLong
+          exact ⟨old, before, rfl, has, of_decide_eq_true oldLong⟩
+    · intro is
+      have oldBuilt := both.2 is
+      rcases there : file.2 with _ | old
+      · rw [there] at oldBuilt; contradiction
+      · rw [there] at oldBuilt
+        exact ⟨old, rfl, oldBuilt⟩
 
 /-- A tool reads as pass only when it matches its pins and ran clean. -/
 theorem ran_clean (pin : Pin) (run : Option ToolRun) (passed : ranStatus pin run = Status.pass) :
@@ -25,6 +74,15 @@ theorem ran_clean (pin : Pin) (run : Option ToolRun) (passed : ranStatus pin run
   split at passed
   · rename_i pinned
     split at passed <;> first | exact ⟨pinned, rfl⟩ | contradiction
+  · contradiction
+
+/-- A rule that a language does not call for never reads as pass. -/
+theorem tool_clean (language : Language) (tracked : List File) (pin : Pin) (run : Option ToolRun)
+    (passed : toolStatus language tracked pin run = Status.pass) :
+    pin = Pin.matches ∧ run = some ToolRun.clean := by
+  unfold toolStatus at passed
+  split at passed
+  · exact ran_clean pin run passed
   · contradiction
 
 /-- The runs under both sides' settings are clean only when each one is. -/
@@ -65,6 +123,107 @@ theorem stage_clean (results : List Status) (tests : List Test)
       contradiction
   · contradiction
 
+/-- A clean run of Lint knows both sides and finds nothing new. -/
+theorem lint_clean (change main : Option (List Finding))
+    (ran : lintRun change main = some ToolRun.clean) :
+    ∃ found old, change = some found ∧ main = some old ∧ newFindings found old = [] := by
+  unfold lintRun at ran
+  split at ran
+  · split at ran
+    · rename_i found old none_new
+      exact ⟨found, old, rfl, rfl, List.isEmpty_iff.mp none_new⟩
+    · contradiction
+  · contradiction
+
+/-- A clean run of Secrets knows each version and finds nothing new in any. -/
+theorem secrets_clean (versions : Option (List Version))
+    (ran : secretRun versions = some ToolRun.clean) :
+    ∃ known, versions = some known ∧
+      ∀ version ∈ known, newFindings version.found version.main = [] := by
+  rcases versions with _ | known
+  · simp [secretRun] at ran
+  · refine ⟨known, rfl, fun version member => ?_⟩
+    simp only [secretRun, Option.map_some, Option.some.injEq] at ran
+    split at ran
+    · rename_i all
+      exact List.isEmpty_iff.mp (List.all_eq_true.mp all version member)
+    · contradiction
+
+/-- Exit code 0 leaves out a result that failed or did not run. -/
+theorem exit_clean (results : List Status) (zero : exitCode results = 0) :
+    ∀ status ∈ results, status ≠ Status.fail ∧ status ≠ Status.notRun := by
+  intro status member
+  unfold exitCode done at zero
+  split at zero
+  · rename_i all
+    have ok := List.all_eq_true.mp all status member
+    cases status <;> simp_all [passing]
+  · contradiction
+
+/-- Exit code 0 leaves out a rule with a check that failed or did not run. -/
+theorem rules_clean (rules : List (List Status)) (zero : exitCode (rules.map ruleStatus) = 0) :
+    ∀ checks ∈ rules, checks ≠ [] ∧
+      ∀ status ∈ checks, status ≠ Status.fail ∧ status ≠ Status.notRun := by
+  intro checks member
+  have ok := exit_clean _ zero _ (List.mem_map_of_mem member)
+  unfold ruleStatus at ok
+  refine ⟨fun none => ?_, fun status held => ⟨fun failed => ?_, fun missed => ?_⟩⟩
+  · subst none
+    simp at ok
+  · subst failed
+    simp [held] at ok
+  · subst missed
+    by_cases failed : Status.fail ∈ checks <;> simp [held, failed] at ok
+
+/-- A tool matches only when there is a pin and each pin allows the version found. -/
+theorem pin_matches (sources : List (List String)) (found : Option String)
+    (matched : pinState sources found = Pin.matches) :
+    sources ≠ [] ∧ ∀ source ∈ sources, ∃ version, found = some version ∧ version ∈ source := by
+  unfold pinState at matched
+  split at matched
+  · contradiction
+  · rename_i filled
+    split at matched
+    · rename_i all
+      refine ⟨by simpa using filled, fun source member => ?_⟩
+      have ok := List.all_eq_true.mp all source member
+      cases found <;> simp_all
+    · contradiction
+
+/-- Exit code 0 with Proven merge among the checks: the branch holds main, and no release is newer
+than the dod that ran. -/
+theorem merge_held (own : String) (released : Option (List String)) (holds : Option Bool)
+    (rules : List (List Status)) (zero : exitCode (rules.map ruleStatus) = 0) :
+    ∀ checks ∈ rules, provenMergeStatus (age own released) holds ∈ checks →
+      holds = some true ∧ ∃ mine tags, tagVersion own = some mine ∧ released = some tags ∧
+        ∀ tag ∈ tags, ∃ theirs, tagVersion tag = some theirs ∧ newer theirs mine = false := by
+  intro checks held_by member
+  obtain ⟨no_fail, no_gap⟩ := (rules_clean rules zero checks held_by).2 _ member
+  have both : age own released = .newest ∧ holds = some true := by
+    cases state : age own released <;> rcases holds with _ | _ | _ <;>
+      simp_all [provenMergeStatus]
+  obtain ⟨newest, held⟩ := both
+  refine ⟨held, ?_⟩
+  unfold age at newest
+  split at newest
+  · rename_i mine tags mine_read
+    refine ⟨mine, tags, mine_read, rfl, fun tag tag_in => ?_⟩
+    split at newest
+    · contradiction
+    · rename_i none_newer
+      split at newest
+      · contradiction
+      · rename_i all_read
+        cases theirs : tagVersion tag with
+        | none => exact absurd (List.any_eq_true.mpr ⟨tag, tag_in, by simp [theirs]⟩) all_read
+        | some theirs' =>
+          refine ⟨theirs', rfl, ?_⟩
+          cases higher : newer theirs' mine
+          · rfl
+          · exact absurd (List.any_eq_true.mpr
+              ⟨theirs', List.mem_filterMap.mpr ⟨tag, tag_in, theirs⟩, higher⟩) none_newer
+  · contradiction
+
 theorem R1 :
     (∀ results : List Status, exitCode results = 0 →
       ∀ status ∈ results, status ≠ Status.fail ∧ status ≠ Status.notRun) ∧
@@ -80,6 +239,19 @@ theorem R1 :
         pin = Pin.matches ∧ ∃ old, main = some old ∧
           (∃ found, own = some found ∧ newFindings found old = []) ∧
             ∃ found, mains = some found ∧ newFindings found old = []) ∧
+    (∀ (pin : Pin) (own mains : Option (List Version)),
+      secretStatus pin own mains = Status.pass →
+        pin = Pin.matches ∧
+          (∃ versions, own = some versions ∧
+            ∀ version ∈ versions, newFindings version.found version.main = []) ∧
+          ∃ versions, mains = some versions ∧
+            ∀ version ∈ versions, newFindings version.found version.main = []) ∧
+    (∀ files : Option (List (Held × Option Held)),
+      filesStatus files = Status.pass →
+        ∃ known, files = some known ∧ ∀ file ∈ known,
+          (∀ lines, file.1.codeLines = some lines → 1000 < lines →
+            ∃ old before, file.2 = some old ∧ old.codeLines = some before ∧ 1000 < before) ∧
+          (file.1.isBuilt = true → ∃ old, file.2 = some old ∧ old.isBuilt = true)) ∧
     (∀ (code : List Bool) (facts : LayerFacts), layerStatus code facts = Status.pass →
       facts.pin = Pin.matches ∧ testsRun facts.layer facts.tests = some ToolRun.clean ∧
         facts.mains.isSome = true) ∧
@@ -95,94 +267,23 @@ theorem R1 :
       ∀ checks ∈ rules, provenMergeStatus (age own released) holds ∈ checks →
         holds = some true ∧ ∃ mine tags, tagVersion own = some mine ∧ released = some tags ∧
           ∀ tag ∈ tags, ∃ theirs, tagVersion tag = some theirs ∧ newer theirs mine = false) := by
-  have gate : ∀ results : List Status, exitCode results = 0 →
-      ∀ status ∈ results, status ≠ Status.fail ∧ status ≠ Status.notRun := by
-    intro results zero status member
-    unfold exitCode done at zero
-    split at zero
-    · rename_i all
-      have ok := List.all_eq_true.mp all status member
-      cases status <;> simp_all [passing]
-    · contradiction
-  have tool : ∀ (language : Language) (tracked : List File) (pin : Pin) (run : Option ToolRun),
-      toolStatus language tracked pin run = Status.pass →
-        pin = Pin.matches ∧ run = some ToolRun.clean := by
-    intro language tracked pin run passed
-    unfold toolStatus at passed
-    split at passed
-    · exact ran_clean _ _ passed
-    · contradiction
-  have clean : ∀ change main : Option (List Finding), lintRun change main = some ToolRun.clean →
-      ∃ found old, change = some found ∧ main = some old ∧ newFindings found old = [] := by
-    intro change main ran
-    unfold lintRun at ran
-    split at ran
-    · split at ran
-      · rename_i found old none_new
-        exact ⟨found, old, rfl, rfl, List.isEmpty_iff.mp none_new⟩
-      · contradiction
-    · contradiction
-  have every : ∀ rules : List (List Status), exitCode (rules.map ruleStatus) = 0 →
-      ∀ checks ∈ rules, checks ≠ [] ∧
-        ∀ status ∈ checks, status ≠ Status.fail ∧ status ≠ Status.notRun := by
-    intro rules zero checks member
-    have ok := gate _ zero _ (List.mem_map_of_mem member)
-    unfold ruleStatus at ok
-    refine ⟨fun none => ?_, fun status held => ⟨fun failed => ?_, fun missed => ?_⟩⟩
-    · subst none
-      simp at ok
-    · subst failed
-      simp [held] at ok
-    · subst missed
-      by_cases failed : Status.fail ∈ checks <;> simp [held, failed] at ok
-  refine ⟨gate, every, tool, fun language tracked pin own mains main passed => ?_,
-    fun code facts passed => ?_, fun results tests known all =>
-      gate results (by simp [exitCode, stage_clean _ _ known all]), ?_, ?_⟩
-  · obtain ⟨pinned, ran⟩ := tool language tracked pin _ passed
+  refine ⟨exit_clean, rules_clean, tool_clean,
+    fun language tracked pin own mains main passed => ?_,
+    fun pin own mains passed => ?_, files_kept, fun code facts passed => ?_,
+    fun results tests known all =>
+      exit_clean results (by simp [exitCode, stage_clean _ _ known all]),
+    pin_matches, merge_held⟩
+  · obtain ⟨pinned, ran⟩ := tool_clean language tracked pin _ passed
     obtain ⟨own_clean, mains_clean⟩ := both_clean _ _ ran
-    obtain ⟨found, old, own_known, main_known, own_none⟩ := clean _ _ own_clean
-    obtain ⟨other, same, mains_known, main_same, mains_none⟩ := clean _ _ mains_clean
+    obtain ⟨found, old, own_known, main_known, own_none⟩ := lint_clean _ _ own_clean
+    obtain ⟨other, same, mains_known, main_same, mains_none⟩ := lint_clean _ _ mains_clean
     cases main_known.symm.trans main_same
     exact ⟨pinned, old, main_known, ⟨found, own_known, own_none⟩, other, mains_known, mains_none⟩
+  · obtain ⟨pinned, ran⟩ := ran_clean pin _ passed
+    obtain ⟨own_clean, mains_clean⟩ := both_clean _ _ ran
+    exact ⟨pinned, secrets_clean own own_clean, secrets_clean mains mains_clean⟩
   · obtain ⟨_, pinned, own, mains⟩ := layer_clean code facts passed
     refine ⟨pinned, own, ?_⟩
     rcases has : facts.mains with _ | mains
     · simp [keptRun, has] at mains
     · rfl
-  · intro sources found matched
-    unfold pinState at matched
-    split at matched
-    · contradiction
-    · rename_i filled
-      split at matched
-      · rename_i all
-        refine ⟨by simpa using filled, fun source member => ?_⟩
-        have ok := List.all_eq_true.mp all source member
-        cases found <;> simp_all
-      · contradiction
-  · intro own released holds rules zero checks held_by member
-    obtain ⟨no_fail, no_gap⟩ := (every rules zero checks held_by).2 _ member
-    have both : age own released = .newest ∧ holds = some true := by
-      cases state : age own released <;> rcases holds with _ | _ | _ <;>
-        simp_all [provenMergeStatus]
-    obtain ⟨newest, held⟩ := both
-    refine ⟨held, ?_⟩
-    unfold age at newest
-    split at newest
-    · rename_i mine tags mine_read
-      refine ⟨mine, tags, mine_read, rfl, fun tag tag_in => ?_⟩
-      split at newest
-      · contradiction
-      · rename_i none_newer
-        split at newest
-        · contradiction
-        · rename_i all_read
-          cases theirs : tagVersion tag with
-          | none => exact absurd (List.any_eq_true.mpr ⟨tag, tag_in, by simp [theirs]⟩) all_read
-          | some theirs' =>
-            refine ⟨theirs', rfl, ?_⟩
-            cases higher : newer theirs' mine
-            · rfl
-            · exact absurd (List.any_eq_true.mpr
-                ⟨theirs', List.mem_filterMap.mpr ⟨tag, tag_in, theirs⟩, higher⟩) none_newer
-    · contradiction

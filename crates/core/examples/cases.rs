@@ -5,10 +5,11 @@
 use std::io::BufRead;
 
 use dod_core::{
-    Age, Block, File, Finding, Given, Language, Layer, LayerFacts, Part, Pin, Release, Status,
-    Test, ToolRun, age, block_state, done, exit_code, is_lower, layer_status, lint_status,
-    new_findings, pin_state, proven_merge_status, release_status, rule_file_status, rule_status,
-    score, stage_tests, stricter, tool_status,
+    Age, Block, File, FileState, Finding, Given, Held, Language, Layer, LayerFacts, Part, Pin,
+    Release, Status, Test, ToolRun, Version, age, block_state, done, exit_code, file_state,
+    files_status, is_lower, layer_status, lint_status, new_findings, pin_state,
+    proven_merge_status, release_status, rule_file_status, rule_status, score, secret_status,
+    stage_tests, stricter, tool_status,
 };
 
 fn status(word: &str) -> Status {
@@ -161,6 +162,57 @@ fn lint<'a>(mut words: impl Iterator<Item = &'a str>) -> &'static str {
         mains.as_deref(),
         main.as_deref(),
     ))
+}
+
+/// `?` is a run that did not finish. Versions are split by `;`, each `<found>/<main>`.
+fn versions(word: &str) -> Option<Vec<Version<Finding>>> {
+    let version = |word: &str| {
+        let (found, main) = word.split_once('/').expect("a version has two sides");
+        Version {
+            found: findings(found).expect("a version names its findings"),
+            main: findings(main).expect("a version names main's findings"),
+        }
+    };
+    (word != "?").then(|| word.split(';').map(version).collect())
+}
+
+fn secrets<'a>(mut words: impl Iterator<Item = &'a str>) -> &'static str {
+    let state = pin(words.next().expect("a secrets case names its pin state"));
+    let mut side = || versions(words.next().expect("a secrets case names two sides"));
+    let (own, mains) = (side(), side());
+    name(secret_status(state, own.as_deref(), mains.as_deref()))
+}
+
+/// The code lines of a file, or `-` for one that is no code, and `b` after them for a built one.
+fn held(word: &str) -> Held {
+    let lines = word.strip_suffix('b').unwrap_or(word);
+    Held {
+        code_lines: (lines != "-").then(|| lines.parse().expect("a number of lines")),
+        is_built: word.ends_with('b'),
+    }
+}
+
+/// The result of Files, and how each file stands.
+fn files<'a>(words: impl Iterator<Item = &'a str>) -> String {
+    let file = |word: &str| {
+        let (change, main) = word.split_once('/').expect("a file has two sides");
+        (held(change), (main != "none").then(|| held(main)))
+    };
+    let words: Vec<&str> = words.collect();
+    if words == ["?"] {
+        return name(files_status(None)).into();
+    }
+    let files: Vec<_> = words.into_iter().map(file).collect();
+    let state = |&(change, main): &(Held, Option<Held>)| match file_state(change, main) {
+        FileState::Fine => "fine",
+        FileState::Listed => "listed",
+        FileState::Older => "older",
+        FileState::Refused => "refused",
+    };
+    std::iter::once(name(files_status(Some(&files))))
+        .chain(files.iter().map(state))
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 fn new<'a>(mut words: impl Iterator<Item = &'a str>) -> String {
@@ -358,6 +410,8 @@ fn answer(rule: &str, case: &str) -> String {
         ("R2", "tool") => both(words).to_string(),
         ("R5", "new") => new(words),
         ("R1" | "R2" | "R5" | "R9", "lint") => lint(words).to_string(),
+        ("R1" | "R2" | "R5" | "R9", "secrets") => secrets(words).to_string(),
+        ("R1" | "R9", "files") => files(words),
         ("R6", "verdict") => verdict(&words.map(status).collect::<Vec<_>>()),
         ("R6", "rules") => verdict(&rules(words)),
         ("R6", "lower") => {
