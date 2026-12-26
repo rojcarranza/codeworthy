@@ -104,6 +104,7 @@ Their commands stand in the same table, under `fuzz`, `smoke` and `contract`.
 - Each side is a copy of its tracked files in the temporary folder, so a settings file that Git does not track counts for nothing. A link that leads out of the project is left out of the copy.
 - Both sides run on the toolchain that the change pins. Each has a build folder of its own, because cargo takes two copies of one package for the same package.
 - The change's build scripts and macros run, as they do in any build of it.
+- The temporary folder is removed however the run ends, because a small process outlives a dod that is killed.
 - A main that does not build gives the findings it can, and the report says so. Its other old findings then read as new.
 
 ### Rust under main's settings

@@ -501,3 +501,43 @@ fn run_5_nothing_is_left_in_the_temporary_folder() {
     run(&sample.root, &["check"], &[("TMPDIR", folder)]).expect(1, ONE_NEW);
     assert_eq!(temporary.git(&["status", "--porcelain"]), "");
 }
+
+/// The folder dod works in, while it is there.
+fn working_in(temporary: &Sample) -> Option<std::path::PathBuf> {
+    let entries = std::fs::read_dir(&temporary.root).unwrap();
+    entries.map(|entry| entry.unwrap().path()).find(|path| {
+        path.file_name()
+            .unwrap()
+            .as_encoded_bytes()
+            .starts_with(b"dod-")
+    })
+}
+
+fn wait_until(is_so: impl Fn() -> bool) {
+    let started = std::time::Instant::now();
+    while !is_so() {
+        assert!(started.elapsed().as_secs() < 15, "it did not come in time");
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+}
+
+// docs/ARCHITECTURE.md: dod removes its temporary folder. A run stopped by hand is the usual way
+// to leave one, with the builds of two sides in it.
+#[test]
+fn a_run_that_is_killed_leaves_nothing_in_the_temporary_folder() {
+    let sample = package(&[("src/lib.rs", FORMATTED)], &[("src/lib.rs", RETURNS)]);
+    let temporary = Sample::new(&[]);
+    let mut dod = std::process::Command::new(env!("CARGO_BIN_EXE_dod"))
+        .current_dir(&sample.root)
+        .arg("check")
+        .env("TMPDIR", &temporary.root)
+        .env_remove("RUSTUP_TOOLCHAIN")
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+        .unwrap();
+    wait_until(|| working_in(&temporary).is_some_and(|at| at.join("main.target").exists()));
+    dod.kill().unwrap();
+    dod.wait().unwrap();
+    wait_until(|| working_in(&temporary).is_none());
+}

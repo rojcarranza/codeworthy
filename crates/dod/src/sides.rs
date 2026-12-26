@@ -2,7 +2,9 @@
 //! tool that builds would write in the project, and settings Git does not track would count.
 
 use std::os::unix::fs::{DirBuilderExt, symlink};
+use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
 
 use crate::cargo_config;
 use crate::files::Project;
@@ -196,7 +198,28 @@ impl Folder {
             .canonicalize()?
             .join(format!("dod-{}-{now}", std::process::id()));
         std::fs::DirBuilder::new().mode(0o700).create(&folder)?;
+        remove_when_killed(&folder);
         Ok(Self(folder))
+    }
+}
+
+/// Ctrl+C or a kill ends dod before it can remove the folder. This shell reads a pipe that closes
+/// with dod, however dod ends. It stands in a process group of its own, since Ctrl+C reaches the
+/// whole group of dod, and it looks again because a cargo that still runs makes the folder anew.
+fn remove_when_killed(folder: &Path) {
+    const WATCH: &str = "read _; for _ in 1 2 3 4 5 6 7 8 9 10; do \
+        [ -e \"$0\" ] || exit; rm -rf \"$0\"; sleep 1; done";
+    let watch = Command::new("/bin/sh")
+        .args(["-c", WATCH])
+        .arg(folder)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .process_group(0)
+        .spawn();
+    // Without a shell a run that ends by itself still removes the folder.
+    if let Ok(mut watch) = watch {
+        std::mem::forget(watch.stdin.take());
     }
 }
 
