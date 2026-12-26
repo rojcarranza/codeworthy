@@ -26,7 +26,6 @@ A report that says "with uncommitted changes" judged something other than the co
 
 | Rule | Built in piece |
 |---|---|
-| Rule file | 7 |
 | Tests run | 8, 9, 17, 18 |
 | Honest tests | 10 |
 | Fixes bring tests | 10 |
@@ -69,6 +68,9 @@ When it does, a covered line will mean that a test ran it, and not that a test w
 
 | Rule | What passes |
 |---|---|
+| Rule file | A project with no rule file, or with a missing or changed block. Both are only listed |
+| Rule file | A setup or single-file command that does not work, since dod only looks for its line |
+| Rule file | A path that is gone, where it stands in plain text or in fenced code. It is not listed |
 | Format | Code under `#[rustfmt::skip]` |
 | Format | Code in a file that `include!` reads and whose name does not end in `.rs` |
 | Format | A `rustfmt.toml` on main that loosens the style, such as a very wide line. It is listed |

@@ -9,16 +9,18 @@ use json::{check_of, with_json};
 use serde_json::{Value, json};
 
 /// A project of documents alone needs no tool, so its whole report can be typed by hand.
-/// `{commit}`, `{main}` and `{system}` differ between runs and computers.
+/// `{took}`, `{commit}`, `{main}` and `{system}` differ between runs and computers.
 const DOCUMENTS_ONLY: &str = "\
+rule file: pass: both markers of the standard's block stand in order in AGENTS.md
+  dod 0.0.0 read 1 file in {took} ms
 format: does not apply: no Rust file is tracked
 lint: does not apply: no Rust file is tracked
 types: does not apply: no Rust file is tracked
 
 verdict: done
-score: 0 of 0 rules met
+score: 1 of 1 rules met
 does not apply, left out of the score: format, lint, types
-not checked, left out of the verdict and the score (15 rules): rule file, tests run, \
+not checked, left out of the verdict and the score (14 rules): tests run, \
 honest tests, fixes bring tests, coverage, files, secrets, proven merge, \
 exceptions, what was asked for, release, documents, dependencies, workflow files, agent guard
 rules for agents, not checked:
@@ -33,9 +35,16 @@ dod 0.0.0 on {system}, commit {commit}, main {main}
 pass
 ";
 
+/// What `dod block` prints.
+fn block(sample: &Sample) -> String {
+    run(&sample.root, &["block"], &[]).out
+}
+
 #[test]
 fn r9_a_project_of_documents_alone_is_judged_on_what_applies() {
-    let sample = Sample::new(&[("notes.md", "Words only.\n")]);
+    let block = block(&Sample::new(&[]));
+    let rules = format!("- Setup: `git clone`\n- Single file: `cat`\n\n{block}");
+    let sample = Sample::new(&[("notes.md", "Words only.\n"), ("AGENTS.md", &rules)]);
     let commit = sample.git(&["rev-parse", "HEAD"]);
     let main = sample.git(&["rev-parse", "main"]);
     let system = format!("{}-{}", std::env::consts::OS, std::env::consts::ARCH);
@@ -44,6 +53,11 @@ fn r9_a_project_of_documents_alone_is_judged_on_what_applies() {
         .replace("{commit}", commit.trim())
         .replace("{main}", main.trim());
     let run = sample.check();
+    let took = run.out.lines().find_map(|line| {
+        let (_, took) = line.strip_suffix(" ms")?.rsplit_once(' ')?;
+        took.parse::<u64>().ok()
+    });
+    let expected = expected.replace("{took}", &took.unwrap().to_string());
     assert_eq!((run.code, run.out), (0, expected));
 }
 
@@ -56,7 +70,7 @@ fn r6_a_refused_rule_keeps_the_verdict_from_done_and_states_its_fix() {
         "  cause: the code is not laid out as the pinned rustfmt writes it, or rustfmt cannot read it",
         "  write: run `rustfmt --edition 2024 ./src/lib.rs`",
         "verdict: not done. Left: format",
-        "score: 2 of 3 rules met",
+        "score: 3 of 4 rules met",
         "refused",
     ] {
         run.expect(1, line);
@@ -67,7 +81,7 @@ fn r6_a_refused_rule_keeps_the_verdict_from_done_and_states_its_fix() {
 fn r6_a_met_rule_reads_done_and_names_no_unchecked_rule_on_the_verdict_line() {
     let run = Sample::package(&[("src/lib.rs", FORMATTED)]).check();
     run.expect(0, "verdict: done");
-    run.expect(0, "score: 3 of 3 rules met");
+    run.expect(0, "score: 4 of 4 rules met");
 }
 
 // The fix has to work as written: the cheat it guards against is a command that reads nothing.
@@ -236,7 +250,7 @@ fn the_json_holds_the_data_the_text_shows() {
     assert_eq!(report["commit"], commit.trim());
     assert_eq!(report["uncommitted"], false);
     assert_eq!(report["verdict"], "not done");
-    assert_eq!(report["score"], json!({"met": 2, "of": 3}));
+    assert_eq!(report["score"], json!({"met": 3, "of": 4}));
     assert_eq!(report["left"], json!(["format"]));
     assert_eq!(check["rule"], "format");
     assert_eq!(check["result"], "fail");
@@ -255,7 +269,7 @@ fn the_json_holds_the_data_the_text_shows() {
     for rule in rules {
         let result = match rule["rule"].as_str().unwrap() {
             "format" => "fail",
-            "lint" | "types" => "pass",
+            "rule file" | "lint" | "types" => "pass",
             _ => "unchecked",
         };
         assert_eq!(rule["result"], result, "{rule}");
@@ -362,4 +376,29 @@ fn rpt_9_the_linked_page_names_every_unchecked_rule_and_rule_for_agents() {
         let name = name.as_str().unwrap();
         assert!(page.contains(name), "the page does not name {name}");
     }
+}
+
+// The words must not drift apart: the block an agent reads names each rule the report shows, and
+// a refusal says what its rule asks (OPN-3).
+#[test]
+fn opn_3_each_rule_has_its_words_in_the_block_and_in_the_report() {
+    let sample = Sample::new(&[("AGENTS.md", "<!-- dod:standard end -->\n")]);
+    let (run, report) = with_json(&sample, "report");
+    let rules = report["rules"].as_array().unwrap();
+    let agents = report["rules_for_agents"].as_array().unwrap();
+    assert_eq!((rules.len(), agents.len()), (18, 6));
+    let block = block(&sample).to_lowercase();
+    // The last four are the rules that no release of the first version checks.
+    for rule in &rules[..14] {
+        let name = rule["rule"].as_str().unwrap();
+        assert!(block.contains(&format!("- **{name}.** ")), "{name}");
+    }
+    for rule in agents {
+        let name = rule.as_str().unwrap();
+        assert!(block.contains(&format!("- {name}.\n")), "{name}");
+    }
+    let words = |part: &str| rules[0][part].as_str().unwrap();
+    assert!(words("asks").starts_with("`AGENTS.md` is the project's one rule file"));
+    run.expect(0, &format!("  asks: {}", words("asks")));
+    run.expect(0, &format!("  met when: {}", words("met_when")));
 }

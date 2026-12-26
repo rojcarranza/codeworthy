@@ -7,10 +7,12 @@ mod levels;
 mod lint;
 mod pins;
 mod report;
+mod rule_file;
 mod rust;
 mod rustfmt;
 mod settings;
 mod sides;
+mod standard;
 mod toolchain;
 mod types;
 
@@ -20,12 +22,16 @@ use std::process::ExitCode;
 
 use dod_core::exit_code;
 
-const USAGE: &str = "usage: dod check|report [--json <file>]";
+const USAGE: &str = "usage: dod check|report [--json <file>], or dod block";
 /// The run could not judge, which is neither a pass nor a refusal.
 const COULD_NOT_JUDGE: u8 = 2;
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
+    if args == ["block"] {
+        print!("{}", standard::BLOCK);
+        return ExitCode::SUCCESS;
+    }
     let Some((gate, json)) = parse(&args) else {
         eprintln!("{USAGE}");
         return ExitCode::from(COULD_NOT_JUDGE);
@@ -60,11 +66,15 @@ fn judge(json: Option<&Path>) -> Result<u8, String> {
     let json = json.map(|file| outside(&project.root, file)).transpose()?;
     let tracked = project.tracked()?;
     let main = project.main();
-    let rust = gather(&project, &tracked, &main)?;
-    let checks: Vec<_> = [format::RULE, lint::RULE, types::RULE]
-        .iter()
-        .map(|rule| rule.check(&tracked, rust.as_ref()))
-        .collect();
+    let (rule_file, stops) = rule_file::check(&project.root, &tracked);
+    let rust_rules = [format::RULE, lint::RULE, types::RULE];
+    let mut checks = vec![rule_file];
+    if stops {
+        checks.extend(rust_rules.map(|rule| report::Check::stopped(rule.name, "Rust", rule.tool)));
+    } else {
+        let rust = gather(&project, &tracked, &main)?;
+        checks.extend(rust_rules.map(|rule| rule.check(&tracked, rust.as_ref())));
+    }
     let results: Vec<_> = checks.iter().map(|check| check.status).collect();
     let run = report::Run {
         commit: project.commit(),

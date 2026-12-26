@@ -43,6 +43,13 @@ const EXTENSIONS: &[(&str, &[&str])] = &[
     ("Zig", &["zig"]),
 ];
 
+pub fn of_extension(extension: &str) -> Option<&'static str> {
+    EXTENSIONS
+        .iter()
+        .find(|(_, all)| all.contains(&extension))
+        .map(|(language, _)| *language)
+}
+
 /// The non-blank lines of the tracked code, for each language.
 pub fn lines(root: &Path, tracked: &[String]) -> BTreeMap<String, u64> {
     let mut lines = BTreeMap::new();
@@ -53,10 +60,7 @@ pub fn lines(root: &Path, tracked: &[String]) -> BTreeMap<String, u64> {
             continue;
         }
         let extension = Path::new(file).extension().and_then(|e| e.to_str());
-        let by_extension = EXTENSIONS
-            .iter()
-            .find(|(_, all)| extension.is_some_and(|e| all.contains(&e)))
-            .map(|(language, _)| language.to_string());
+        let by_extension = extension.and_then(of_extension).map(String::from);
         let Some(language) = by_extension.or_else(|| shebang(&path)) else {
             continue;
         };

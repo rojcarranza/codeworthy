@@ -155,7 +155,13 @@ fn a_folder_that_is_no_repository_cannot_be_judged() {
 #[test]
 fn run_8_no_option_gets_past_the_gate() {
     let sample = Sample::new(&[("src/lib.rs", UNFORMATTED)]);
-    for args in [&[][..], &["check", "--force"], &["--help"]] {
-        run(&sample.root, args, &[]).expect(2, "usage: dod check|report [--json <file>]");
+    for args in [
+        &[][..],
+        &["check", "--force"],
+        &["--help"],
+        &["block", "--force"],
+    ] {
+        run(&sample.root, args, &[])
+            .expect(2, "usage: dod check|report [--json <file>], or dod block");
     }
 }

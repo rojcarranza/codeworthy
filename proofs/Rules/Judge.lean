@@ -1,5 +1,5 @@
 /-
-A copy of the judging functions in `crates/core/src/lib.rs`, on which R1, R2, R5, R6 and R9 are proved.
+A copy of the judging functions in `crates/core/src/lib.rs`, on which R1, R2, R5, R6, R8 and R9 are proved.
 Change both together. The cases in `proofs/cases/` run through both and must agree.
 -/
 namespace Judge
@@ -71,6 +71,39 @@ def lintRun (change main : Option (List Finding)) : Option ToolRun :=
 def lintStatus (tracked : List String) (pin : Pin) (own mains main : Option (List Finding)) :
     Status :=
   toolStatus tracked pin (stricter (lintRun own main) (lintRun mains main))
+
+def blockStart : String := "<!-- dod:standard start -->"
+def blockEnd : String := "<!-- dod:standard end -->"
+
+inductive Mark where
+  | start
+  | stop
+  | broken
+  deriving DecidableEq
+
+def mark (line : String) : Option Mark :=
+  if line = blockStart then some .start
+  else if line = blockEnd then some .stop
+  else if line.toLower.contains "dod:standard" then some .broken
+  else none
+
+inductive Block where
+  | marked
+  | absent
+  | broken
+  deriving DecidableEq
+
+def blockState (lines : List String) : Block :=
+  match lines.filterMap mark with
+  | [] => .absent
+  | [.start, .stop] => .marked
+  | _ => .broken
+
+def ruleFileStatus : Option Block → Status
+  | some .marked => .pass
+  | some .absent => .pass
+  | some .broken => .notRun
+  | none => .notRun
 
 def passing : Status → Bool
   | .pass => true

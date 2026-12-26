@@ -4,8 +4,8 @@
 use std::io::BufRead;
 
 use dod_core::{
-    Finding, Pin, Status, ToolRun, done, exit_code, lint_status, new_findings, pin_state, score,
-    stricter, tool_status,
+    Block, Finding, Pin, Status, ToolRun, block_state, done, exit_code, lint_status, new_findings,
+    pin_state, rule_file_status, score, stricter, tool_status,
 };
 
 fn status(word: &str) -> Status {
@@ -114,6 +114,22 @@ fn new<'a>(mut words: impl Iterator<Item = &'a str>) -> String {
     }
 }
 
+/// Its fields are split by ` ; `: a status, and then the rule file's lines or `unread`.
+fn rule_file(case: &str) -> String {
+    let mut fields = case.split(" ; ");
+    let beside = status(fields.next().expect("a rule file case names a status"));
+    let lines: Vec<&str> = fields.collect();
+    let block = (lines != ["unread"]).then(|| block_state(&lines));
+    let own = rule_file_status(block);
+    let state = match block {
+        Some(Block::Marked) => "marked",
+        Some(Block::Absent) => "absent",
+        Some(Block::Broken) => "broken",
+        None => "unread",
+    };
+    format!("{state} {} {}", name(own), exit_code(&[own, beside]))
+}
+
 fn answer(rule: &str, case: &str) -> String {
     let mut words = case.split_whitespace();
     let first = words.next().expect("a case has at least one word");
@@ -148,6 +164,7 @@ fn answer(rule: &str, case: &str) -> String {
             let score = score(&results);
             format!("{verdict} {} {}", score.met, score.of)
         }
+        "R8" => rule_file(case),
         "R9" => {
             let started = run(words.next().expect("a case names its run"));
             name(tool_status(&words.collect::<Vec<_>>(), pin(first), started)).to_string()
