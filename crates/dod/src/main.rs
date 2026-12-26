@@ -96,7 +96,7 @@ fn judge(json: Option<&Path>) -> Result<u8, String> {
     let json = json.map(|file| outside(&project.root, file)).transpose()?;
     let tracked = project.tracked()?;
     let host = github::ask(&project);
-    let standing = Standing::of(&host);
+    let standing = Standing::of(&host.releases);
     let holds = proven_merge::holds(&project, &host);
     // This computer may know an older main than GitHub does, and its settings would then judge.
     let main = match (&host.main, &holds) {
@@ -147,7 +147,11 @@ fn judge(json: Option<&Path>) -> Result<u8, String> {
 fn judge_tag(tag: &str) -> Result<u8, String> {
     let project = files::Project::open()?;
     let tracked = project.tracked()?;
-    let checks = release::tag(&project, &tracked, tag)?;
+    let standing = Standing::of(&github::releases(&mut Vec::new()));
+    let checks = match standing.stop().or_else(|| standing.unknown()) {
+        Some(why) => vec![Check::stopped(release::RULE, None, "dod", &why)],
+        None => release::tag(&project, &tracked, tag)?,
+    };
     let code = report::code(&checks);
     let uncommitted = project.uncommitted()?;
     print!(

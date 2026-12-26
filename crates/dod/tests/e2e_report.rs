@@ -77,7 +77,7 @@ fn r6_a_refused_rule_keeps_the_verdict_from_done_and_states_its_fix() {
         "  cause: the code is not laid out as the pinned rustfmt writes it, or rustfmt cannot read it",
         "  write: run `rustfmt --edition 2024 ./src/lib.rs`",
         "verdict: not done. Left: format",
-        "score: 4 of 5 rules met",
+        "score: 5 of 6 rules met",
         "refused",
     ] {
         run.expect(1, line);
@@ -88,7 +88,7 @@ fn r6_a_refused_rule_keeps_the_verdict_from_done_and_states_its_fix() {
 fn r6_a_met_rule_reads_done_and_names_no_unchecked_rule_on_the_verdict_line() {
     let run = Sample::package(&[("src/lib.rs", FORMATTED)]).check();
     run.expect(0, "verdict: done");
-    run.expect(0, "score: 5 of 5 rules met");
+    run.expect(0, "score: 6 of 6 rules met");
 }
 
 // The fix has to work as written: the cheat it guards against is a command that reads nothing.
@@ -260,7 +260,7 @@ fn the_json_holds_the_data_the_text_shows() {
     assert_eq!(report["commit"], commit.trim());
     assert_eq!(report["uncommitted"], false);
     assert_eq!(report["verdict"], "not done");
-    assert_eq!(report["score"], json!({"met": 4, "of": 5}));
+    assert_eq!(report["score"], json!({"met": 5, "of": 6}));
     assert_eq!(report["left"], json!(["format"]));
     assert_eq!(check["rule"], "format");
     assert_eq!(check["result"], "fail");

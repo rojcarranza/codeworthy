@@ -580,10 +580,10 @@ fn r6_a_rule_is_met_only_when_the_code_in_each_language_meets_it() {
     };
     let both = run(FORMATTED, CLEAN);
     both.expect(0, "verdict: done");
-    both.expect(0, "score: 5 of 5 rules met");
+    both.expect(0, "score: 6 of 6 rules met");
     for refused in [run(FORMATTED, PADDED), run(UNFORMATTED, CLEAN)] {
         refused.expect(1, "verdict: not done. Left: format");
-        refused.expect(1, "score: 4 of 5 rules met");
+        refused.expect(1, "score: 5 of 6 rules met");
     }
 }
 

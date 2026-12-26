@@ -1,7 +1,7 @@
 //! Proven merge: whether the branch holds main's newest commit on GitHub, and what is missing
 //! from the merge rule there, which is only listed.
 
-use dod_core::{Age, Status, proven_merge_status, version};
+use dod_core::{Age, Status, proven_merge_status, tag_version};
 
 use crate::files::Project;
 use crate::github::{Gap, Host, Rule};
@@ -13,18 +13,21 @@ pub const RULE: &str = "proven merge";
 pub struct Standing {
     pub age: Age,
     pub newest: Option<String>,
+    /// Why its releases could not be read.
+    gap: Option<Gap>,
 }
 
 impl Standing {
-    pub fn of(host: &Host) -> Self {
-        let released = host.releases.as_deref().ok();
+    pub fn of(releases: &Result<Vec<String>, Gap>) -> Self {
+        let released = releases.as_deref().ok();
         let newest = released.and_then(|tags| {
-            let known = tags.iter().filter(|tag| version(tag).is_some());
-            known.max_by_key(|tag| version(tag)).cloned()
+            let known = tags.iter().filter(|tag| tag_version(tag).is_some());
+            known.max_by_key(|tag| tag_version(tag)).cloned()
         });
         Self {
             age: dod_core::age(env!("CARGO_PKG_VERSION"), released),
             newest,
+            gap: releases.as_ref().err().cloned(),
         }
     }
 
@@ -39,7 +42,24 @@ impl Standing {
             cause: "every project answers to the newest version of the standard, so an older \
                     dod judges nothing"
                 .into(),
-            write: format!("install the release {newest} of dod, then run dod check again"),
+            write: format!("install the release {newest} of dod, then run dod again"),
+        })
+    }
+
+    /// Why the answer of a dod that may not be the newest one does not count.
+    pub fn unknown(&self) -> Option<Fix> {
+        let (why, write) = match &self.gap {
+            Some(gap) => (gap.why.as_str(), gap.write.as_str()),
+            None => (
+                "a release there names no version",
+                "name each release at https://github.com/rojcarranza/dod/releases by its \
+                 version, such as v1.2.3, then run dod again",
+            ),
+        };
+        (self.age == Age::Unknown).then(|| Fix {
+            saw: format!("dod could not learn its newest release: {why}"),
+            cause: "a newer dod may ask for more, so this one's answer does not count".into(),
+            write: write.into(),
         })
     }
 }
@@ -95,36 +115,20 @@ pub fn check(host: &Host, standing: &Standing, holds: &Result<bool, Fix>) -> Che
         }
         (_, Err(fix)) => (fix.saw.clone(), Some(fix.clone())),
         (_, Ok(true)) => {
-            let (why, write) = match &host.releases {
-                Err(gap) => (gap.why.as_str(), gap.write.as_str()),
-                Ok(_) => (
-                    "a release there names no version",
-                    "name each release at https://github.com/rojcarranza/dod/releases by its \
-                     version, such as v1.2.3, then run dod check again",
-                ),
-            };
-            let fix = Fix {
-                saw: format!("dod could not learn its newest release: {why}"),
-                cause: "a newer dod may ask for more, so this one's answer does not count".into(),
-                write: write.into(),
-            };
-            (fix.saw.clone(), Some(fix))
+            let fix = standing.unknown();
+            (
+                fix.as_ref().map_or_else(String::new, |fix| fix.saw.clone()),
+                fix,
+            )
         }
     };
     Check {
-        rule: RULE,
-        language: None,
         status,
         detail,
-        tool: "dod",
-        tool_version: Some(env!("CARGO_PKG_VERSION").into()),
-        files: Vec::new(),
-        counts: None,
         ran: Some(host.ran),
-        log: String::new(),
         fix,
         listed: listed(host, branch, rule),
-        older_findings: Vec::new(),
+        ..Check::new(RULE, None, "dod")
     }
 }
 

@@ -209,7 +209,7 @@ inductive Age where
   | unknown
   deriving DecidableEq
 
-def version (tag : String) : Option (Nat × Nat × Nat) :=
+def tagVersion (tag : String) : Option (Nat × Nat × Nat) :=
   let numbers := if tag.startsWith "v" then (tag.drop 1).toString else tag
   match numbers.splitOn "." with
   | [major, minor, patch] =>
@@ -225,10 +225,10 @@ def newer (one other : Nat × Nat × Nat) : Bool :=
       (one.2.1 = other.2.1 && one.2.2 > other.2.2)))
 
 def age (own : String) (released : Option (List String)) : Age :=
-  match version own, released with
+  match tagVersion own, released with
   | some own, some released =>
-    if (released.filterMap version).any (newer · own) then .older
-    else if released.any (version · = none) then .unknown
+    if (released.filterMap tagVersion).any (newer · own) then .older
+    else if released.any (tagVersion · = none) then .unknown
     else .newest
   | _, _ => .unknown
 

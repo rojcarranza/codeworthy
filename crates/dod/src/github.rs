@@ -35,14 +35,13 @@ impl Gap {
     fn new(why: impl Into<String>, write: &str) -> Self {
         Self {
             why: why.into(),
-            write: format!("{write}, then run dod check again"),
+            write: format!("{write}, then run dod again"),
         }
     }
 }
 
 /// What GitHub said.
 pub struct Host {
-    /// The tag of each release of dod, without drafts and trial releases.
     pub releases: Result<Vec<String>, Gap>,
     /// The project there, as `owner/name`.
     pub repository: Option<String>,
@@ -121,13 +120,7 @@ pub struct Required {
 pub fn ask(project: &Project) -> Host {
     let mut answers = Vec::new();
     let ((releases, repository, branch, main, rules), ran) = timed(|| {
-        let releases =
-            get::<Vec<Release>>(&mut answers, &format!("repos/{DOD}/releases?per_page=100")).map(
-                |releases| {
-                    let out = releases.into_iter().filter(|r| !r.draft && !r.prerelease);
-                    out.map(|release| release.tag_name).collect()
-                },
-            );
+        let releases = releases(&mut answers);
         let repository = named(project);
         let branch = repository.clone().and_then(|repository| {
             let project: Repository = get(&mut answers, &format!("repos/{repository}"))?;
@@ -159,6 +152,13 @@ pub fn ask(project: &Project) -> Host {
         answers,
         ran,
     }
+}
+
+/// The tag of each release of dod, without drafts and trial releases.
+pub fn releases(answers: &mut Vec<Answer>) -> Result<Vec<String>, Gap> {
+    let releases: Vec<Release> = get(answers, &format!("repos/{DOD}/releases?per_page=100"))?;
+    let out = releases.into_iter().filter(|r| !r.draft && !r.prerelease);
+    Ok(out.map(|release| release.tag_name).collect())
 }
 
 /// The project on GitHub that `origin` names.

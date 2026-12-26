@@ -354,7 +354,7 @@ pub enum Age {
 }
 
 /// The three numbers of a version such as `1.2.3`, or of its tag, `v1.2.3`.
-pub fn version(tag: &str) -> Option<[u64; 3]> {
+pub fn tag_version(tag: &str) -> Option<[u64; 3]> {
     let parts: Vec<&str> = tag.strip_prefix('v').unwrap_or(tag).split('.').collect();
     match parts[..] {
         [major, minor, patch] => Some([number(major)?, number(minor)?, number(patch)?]),
@@ -365,10 +365,13 @@ pub fn version(tag: &str) -> Option<[u64; 3]> {
 /// `released` holds the tag of each release, or is `None` when they could not be read. A tag that
 /// names no version may stand for a newer release, so it leaves the answer unknown.
 pub fn age<T: AsRef<str>>(own: &str, released: Option<&[T]>) -> Age {
-    let (Some(own), Some(released)) = (version(own), released) else {
+    let (Some(own), Some(released)) = (tag_version(own), released) else {
         return Age::Unknown;
     };
-    let versions: Vec<_> = released.iter().map(|tag| version(tag.as_ref())).collect();
+    let versions: Vec<_> = released
+        .iter()
+        .map(|tag| tag_version(tag.as_ref()))
+        .collect();
     if versions.iter().flatten().any(|version| *version > own) {
         Age::Older
     } else if versions.contains(&None) {

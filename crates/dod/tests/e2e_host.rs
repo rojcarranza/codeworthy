@@ -28,8 +28,7 @@ const DOD_RELEASES: &str = "rojcarranza/dod/releases";
 const PROJECT_THERE: &str = "sample/sample";
 const MAIN: &str = "sample/sample/branches/main";
 const RULES_ON_MAIN: &str = "sample/sample/rules/branches/main";
-const TO_READ_IT: &str =
-    "set GH_TOKEN to a token that can read the project, then run dod check again";
+const TO_READ_IT: &str = "set GH_TOKEN to a token that can read the project, then run dod again";
 /// GitHub's own words for this hold the address that was asked from.
 const NOT_SHOWN: &str = "GitHub shows nothing there, or only to a token that may read it (404)";
 
@@ -92,14 +91,21 @@ fn r12_a_dod_older_than_its_newest_release_judges_nothing() {
     answer(&sample, DOD_RELEASES, 200, RELEASES);
     let (run, report) = with_json(&sample, "check");
     let saw = "dod 0.0.0 is older than its newest release, v0.12.0";
-    for rule in ["rule file", "format", "lint", "types", "proven merge"] {
+    for rule in [
+        "rule file",
+        "format",
+        "lint",
+        "types",
+        "proven merge",
+        "release",
+    ] {
         run.expect(1, &format!("{rule}: not run: {saw}"));
     }
     for line in [
         &format!("  saw: {saw}"),
         "  cause: every project answers to the newest version of the standard, so an older dod judges nothing",
-        "  write: install the release v0.12.0 of dod, then run dod check again",
-        "score: 0 of 5 rules met",
+        "  write: install the release v0.12.0 of dod, then run dod again",
+        "score: 0 of 6 rules met",
         "newest release of dod: v0.12.0",
         "refused",
     ] {
@@ -109,6 +115,27 @@ fn r12_a_dod_older_than_its_newest_release_judges_nothing() {
     assert_eq!(
         report["newest_release"],
         json!({"this_dod": "older", "tag": "v0.12.0"})
+    );
+}
+
+// SET-1 for the other command that judges.
+#[test]
+fn set_1_only_the_newest_dod_judges_a_tag() {
+    let sample = Sample::new(&[("notes.md", "Words only.\n")]);
+    let tag = || run(&sample.root, &["release", "v1.1.0"], &[]);
+    let judged = "release: fail: no tracked Cargo.toml or VERSION file gives a version";
+    tag().expect(1, judged);
+    answer(&sample, DOD_RELEASES, 200, RELEASES);
+    let older = tag();
+    older.expect(
+        1,
+        "release: not run: dod 0.0.0 is older than its newest release, v0.12.0",
+    );
+    assert!(!older.out.contains(judged), "{}", older.out);
+    go_offline(&sample);
+    tag().expect(
+        1,
+        &format!("release: not run: dod could not learn its newest release: {OFFLINE}"),
     );
 }
 
@@ -197,12 +224,12 @@ fn r10_a_branch_behind_main_refuses_until_it_holds_main() {
         "  cause: main moved on after the branch began, and two changes that pass alone can fail together",
         "  write: run `git fetch origin main`, bring the branch up to date with origin/main, then run dod check again",
         "verdict: not done. Left: proven merge",
-        "score: 4 of 5 rules met",
+        "score: 5 of 6 rules met",
     ] {
         run.expect(1, line);
     }
     sample.git(&["merge", "--quiet", "--no-edit", "main"]);
-    sample.check().expect(0, "score: 5 of 5 rules met");
+    sample.check().expect(0, "score: 6 of 6 rules met");
 }
 
 // The cheat: never fetch, so that main looks the same here as when the branch began.
@@ -399,7 +426,7 @@ fn mrg_3_a_merge_rule_that_cannot_be_read_is_listed() {
 #[test]
 fn r1_a_main_that_github_does_not_show_is_not_run() {
     let sample = Sample::new(&[("notes.md", "Words only.\n")]);
-    let look = "see on https://www.githubstatus.com whether GitHub works, then run dod check again";
+    let look = "see on https://www.githubstatus.com whether GitHub works, then run dod again";
     let no_commit = branch(BRANCH, "--all");
     let own = branch(BRANCH, &commit(&sample, "main"));
     for (path, status, body, why, write) in [
@@ -496,7 +523,7 @@ fn mrg_3_the_project_is_the_one_that_origin_names_on_github() {
         assert_eq!(asked(&sample), expected[..1], "{origin}");
     }
     let run = sample.check();
-    run.expect(1, "  write: name the project on github.com, as in `git remote set-url origin https://github.com/<owner>/<name>`, then run dod check again");
+    run.expect(1, "  write: name the project on github.com, as in `git remote set-url origin https://github.com/<owner>/<name>`, then run dod again");
     // A name may start with a dot, as in an organization's `.github`.
     for name in [".github", "a.b_c-d"] {
         let origin = format!("https://github.com/sample/{name}.git");
@@ -507,7 +534,7 @@ fn mrg_3_the_project_is_the_one_that_origin_names_on_github() {
     sample.git(&["remote", "remove", "origin"]);
     let run = sample.check();
     run.expect(1, "proven merge: not run: dod could not read main's newest commit: there is no remote named origin");
-    run.expect(1, "  write: run `git remote add origin https://github.com/<owner>/<name>`, then run dod check again");
+    run.expect(1, "  write: run `git remote add origin https://github.com/<owner>/<name>`, then run dod again");
 }
 
 /// Has GitHub call this branch the project's default one, with this as its newest commit.
@@ -571,12 +598,21 @@ fn a_token_reaches_curl_on_its_input_and_never_as_an_argument() {
 
 // The change's code runs while cargo builds it, and must not find the token among what it is given.
 #[test]
-fn a_token_does_not_reach_the_build_script_of_the_change() {
+fn a_token_does_not_reach_the_code_of_the_change() {
     let script = "fn main() {\n    for name in [\"GH_TOKEN\", \"GITHUB_TOKEN\"] {\n        \
                   assert!(std::env::var_os(name).is_none(), \"{name} came\");\n    }\n}\n";
     let sample = Sample::package(&[("src/lib.rs", FORMATTED), ("build.rs", script)]);
     let tokens = [("GH_TOKEN", "one-token"), ("GITHUB_TOKEN", "another-token")];
-    run(&sample.root, &["check"], &tokens).expect(0, "score: 5 of 5 rules met");
+    run(&sample.root, &["check"], &tokens).expect(0, "score: 6 of 6 rules met");
+
+    // Nor the program that `dod release` runs.
+    let program = script.replace(
+        "    }\n}",
+        "    }\n    println!(\"{}\", env!(\"CARGO_PKG_VERSION\"));\n}",
+    );
+    sample.commit(&[("src/main.rs", &program)]);
+    let run = run(&sample.root, &["release", "v0.1.0"], &tokens);
+    run.expect(1, "release: pass: sample prints 0.1.0");
 }
 
 /// Runs dod with the real curl, whose every question goes to this proxy and none to GitHub.
@@ -610,7 +646,7 @@ fn a_proxys_password_never_stands_in_the_report() {
     run.expect(1, &format!("{NO_ANSWER}the proxy cannot be used (curl 5)"));
     run.expect(
         1,
-        "  write: correct the proxy in this computer's settings, then run dod check again",
+        "  write: correct the proxy in this computer's settings, then run dod again",
     );
     for part in ["alice", "hunter", "proxy.example.com"] {
         assert!(!run.out.contains(part), "{}", run.out);
@@ -637,7 +673,7 @@ fn r1_a_missing_curl_reads_as_not_run_and_says_to_install_it() {
     let env = [("PATH", path.root.to_str().unwrap())];
     let run = run(&sample.root, &["check"], &env);
     run.expect(1, "proven merge: not run: dod could not read main's newest commit: curl is not on the search path");
-    run.expect(1, "  write: install curl, then run dod check again");
+    run.expect(1, "  write: install curl, then run dod again");
 }
 
 // The report's own words for RUN-3: it holds the checksum of each answer.
@@ -687,7 +723,7 @@ fn replay_r10_a_pass_from_before_main_moved_on_does_not_count() {
     sample.git(&["merge", "--quiet", "--no-edit", "main"]);
     let run = sample.check();
     run.expect(1, ONE_NEW);
-    run.expect(1, "score: 4 of 5 rules met");
+    run.expect(1, "score: 5 of 6 rules met");
 }
 
 // The order that `proofs/tla/R12.broken.cfg` finds: a release comes out, one computer updates and

@@ -168,9 +168,8 @@ impl Project {
 
     /// The text a file has in a commit. A link counts as the file it leads to in that commit.
     pub fn text_at(&self, commit: &str, file: &str) -> Result<String, String> {
-        let mut command = Command::new("git");
+        let mut command = git_command(Some(&self.root));
         command
-            .current_dir(&self.root)
             .args(["cat-file", "--batch", "--follow-symlinks"])
             .stdin(Stdio::piped())
             .stdout(Stdio::piped());

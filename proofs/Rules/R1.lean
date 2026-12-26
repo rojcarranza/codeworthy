@@ -35,8 +35,8 @@ theorem R1 :
     (∀ (own : String) (released : Option (List String)) (holds : Option Bool)
         (rules : List (List Status)), exitCode (rules.map ruleStatus) = 0 →
       ∀ checks ∈ rules, provenMergeStatus (age own released) holds ∈ checks →
-        holds = some true ∧ ∃ mine tags, version own = some mine ∧ released = some tags ∧
-          ∀ tag ∈ tags, ∃ theirs, version tag = some theirs ∧ newer theirs mine = false) := by
+        holds = some true ∧ ∃ mine tags, tagVersion own = some mine ∧ released = some tags ∧
+          ∀ tag ∈ tags, ∃ theirs, tagVersion tag = some theirs ∧ newer theirs mine = false) := by
   have gate : ∀ results : List Status, exitCode results = 0 →
       ∀ status ∈ results, status ≠ Status.fail ∧ status ≠ Status.notRun := by
     intro results zero status member
@@ -120,7 +120,7 @@ theorem R1 :
         split at newest
         · contradiction
         · rename_i all_read
-          cases theirs : version tag with
+          cases theirs : tagVersion tag with
           | none => exact absurd (List.any_eq_true.mpr ⟨tag, tag_in, by simp [theirs]⟩) all_read
           | some theirs' =>
             refine ⟨theirs', rfl, ?_⟩

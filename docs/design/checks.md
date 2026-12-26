@@ -193,6 +193,7 @@ What `dod release <tag>` adds:
 - It judges the commit that is checked out, and refuses when the tag is on another. A copy without the tag is judged and listed.
 - dod builds the programs of each package with that version by the pinned Rust, in its copy of the project, and runs each with `--version`. The first version it prints has to be the package's. One that does not build, end well or end in ten seconds reads as not run.
 - Listed, and not run: a program of another version, one behind a feature that is off by default, and the scripts of a Shell project, since one that knows no `--version` would do its work.
+- A dod that is older than its newest release judges no tag, and neither does one that cannot learn which that is.
 - It prints the release rule alone, with no verdict, and exits as `dod check` does.
 
 ## Proven merge and Exceptions on the host
