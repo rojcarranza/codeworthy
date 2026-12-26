@@ -81,7 +81,7 @@ jobs:
           # It finds its own files beside the program that the link leads to.
           ln -s "../bats-core-$VERSION/bin/bats" bin/bats
 
-      - name: Install betterleaks, which the samples of secrets run
+      - name: Install cargo-llvm-cov, llvm-tools and betterleaks, which the samples run
         run: sh proofs/setup.sh "$RUNNER_TEMP/bin"
 
       - name: Tests

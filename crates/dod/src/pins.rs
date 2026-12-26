@@ -72,6 +72,18 @@ pub const BATS: Pinned = Pinned {
     is_rust: false,
 };
 
+pub const LLVM_COV: Pinned = Pinned {
+    name: "cargo-llvm-cov",
+    names: &[
+        "cargo-llvm-cov",
+        "aqua:taiki-e/cargo-llvm-cov",
+        "github:taiki-e/cargo-llvm-cov",
+        "ubi:taiki-e/cargo-llvm-cov",
+        "cargo:cargo-llvm-cov",
+    ],
+    is_rust: false,
+};
+
 pub const BETTERLEAKS: Pinned = Pinned {
     name: "betterleaks",
     names: &[

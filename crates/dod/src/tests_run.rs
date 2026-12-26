@@ -1,7 +1,7 @@
 //! The tests run rule: the layers of the rule file's table, in stages, the cheapest first. A stage
 //! that fails is finished, and the ones after it are not started.
 
-use std::cell::OnceCell;
+use std::cell::{OnceCell, RefCell};
 use std::path::Path;
 
 use dod_core::{
@@ -12,11 +12,12 @@ use dod_core::{
 use crate::check::Outcome;
 use crate::files::text;
 use crate::layer_table::{self, Command, Row};
+use crate::llvm_cov::LlvmCov;
 use crate::report::{self, Check, Fix, Listed, timed};
 use crate::runners::{Ran, Runners, Selection};
 use crate::sides::Sides;
 use crate::toolchain::Toolchain;
-use crate::{languages, rule_file};
+use crate::{languages, nextest, rule_file};
 
 pub const RULE: &str = "tests run";
 
@@ -27,6 +28,10 @@ const STAGES: [&[Layer]; 2] = [&[Layer::Unit], &[Layer::Integration, Layer::Prop
 pub struct Judged {
     pub first: Vec<Check>,
     pub later: Vec<Check>,
+    /// What cargo-nextest ran in the later stages, with the names of the tests in each.
+    pub ran: Vec<(nextest::Selection, Vec<String>)>,
+    /// Why nothing that rests on every layer can start, where one did not pass.
+    pub waits: Option<Fix>,
 }
 
 /// What the layers are judged on.
@@ -40,6 +45,8 @@ pub struct Project<'a> {
     pub toolchain: Option<&'a Toolchain>,
     /// Whether `--static` asked for no more than the first stage.
     pub only_static: bool,
+    /// What notes the lines that the tests run, where coverage is judged.
+    pub notes: Option<&'a LlvmCov<'a>>,
 }
 
 /// `first` holds the other checks of the first stage, which are the static layer's tests.
@@ -60,14 +67,18 @@ pub fn check(project: &Project, first: &[Check]) -> Judged {
             tracked: project.tracked,
             tree: &sides.change.tree,
             toolchain: project.toolchain,
+            notes: project.notes,
         }),
         others: table.as_deref().unwrap_or_default(),
         mains: mains(project, language),
         change: OnceCell::new(),
+        ran: RefCell::default(),
     };
     let mut judged = Judged {
         first: Vec::new(),
         later: Vec::new(),
+        ran: Vec::new(),
+        waits: None,
     };
     if !code.contains(&true) {
         let status = layers.status(Layer::Static, &[], Pin::Matches, Gathered::default());
@@ -82,6 +93,7 @@ pub fn check(project: &Project, first: &[Check]) -> Judged {
             judged
                 .first
                 .push(entry(None, no_table(status, why, language)));
+            judged.waits = Some(waits_for("the table of the test layers"));
             return judged;
         }
     };
@@ -114,7 +126,32 @@ pub fn check(project: &Project, first: &[Check]) -> Judged {
         }
         judged.later.extend(ran);
     }
+    let left = left(&before);
+    judged.waits = if project.only_static {
+        Some(only_static())
+    } else {
+        (!left.is_empty()).then(|| waits_for(&left))
+    };
+    judged.ran = layers.ran.take();
     judged
+}
+
+/// Why nothing of the later stages runs under `--static`.
+fn only_static() -> Fix {
+    Fix {
+        saw: "`--static` asks for the first stage alone".into(),
+        cause: "the tests run in the stages after it".into(),
+        write: "run `dod check`, which is the gate".into(),
+    }
+}
+
+fn waits_for(left: &str) -> Fix {
+    Fix {
+        saw: format!("a stage before this one did not pass: {left}"),
+        cause: "the cheapest checks run first, and a stage starts once the ones before it passed"
+            .into(),
+        write: "mend what those say, then run dod check again".into(),
+    }
 }
 
 /// The commands on main, or `None` when main is not known. A main with no table names none.
@@ -205,6 +242,7 @@ struct Layers<'a> {
     mains: Option<Vec<Row>>,
     /// Every test the change's commands choose, once a layer has to know it.
     change: OnceCell<Result<Vec<(Layer, String)>, String>>,
+    ran: RefCell<Vec<(nextest::Selection, Vec<String>)>>,
 }
 
 impl Layers<'_> {
@@ -295,21 +333,11 @@ impl Layers<'_> {
             });
         };
         if self.project.only_static {
-            return not_run(Fix {
-                saw: "`--static` asks for the first stage alone".into(),
-                cause: "the tests run in the stages after it".into(),
-                write: "run `dod check`, which is the gate".into(),
-            });
+            return not_run(only_static());
         }
         let results: Vec<Status> = before.iter().map(|(_, status)| *status).collect();
         if !done(&results) {
-            return not_run(Fix {
-                saw: format!("a stage before this one did not pass: {}", left(before)),
-                cause: "the cheapest checks run first, and a stage starts once the ones before it \
-                        passed"
-                    .into(),
-                write: "mend what those say, then run dod check again".into(),
-            });
+            return not_run(waits_for(&left(before)));
         }
 
         let (Some(sides), Some(runners)) = (self.project.sides, &self.runners) else {
@@ -384,6 +412,11 @@ impl Layers<'_> {
             }
         };
         if let Ok(ran) = &ran {
+            if let Selection::Nextest(chosen) = selection {
+                let names = ran.tests.iter().map(|(name, _)| name.clone());
+                let ran_too = (chosen.clone(), names.collect());
+                self.ran.borrow_mut().push(ran_too);
+            }
             let faulty = failed(ran).len() + untried(layer, ran).len();
             outcome.counts = Some((ran.tests.len() - faulty, faulty));
             listed.extend(slow(layer, ran));

@@ -8,6 +8,7 @@ use dod_core::{File, Language, Layer, Pin, Runner, Test};
 
 use crate::bats::{self, Bats};
 use crate::github::without_token;
+use crate::llvm_cov::LlvmCov;
 use crate::nextest::{self, Nextest};
 use crate::pins::{self, State};
 use crate::prop;
@@ -87,12 +88,14 @@ pub struct Runners<'a> {
     pub tree: &'a Tree,
     /// `None` when no Rust file is tracked.
     pub toolchain: Option<&'a Toolchain>,
+    /// What notes the lines that the tests of Rust run, where coverage is judged.
+    pub notes: Option<&'a LlvmCov<'a>>,
 }
 
 impl<'a> Runners<'a> {
     fn nextest(&self) -> Result<Nextest<'a>, String> {
         let toolchain = self.toolchain.ok_or("no Rust file is tracked")?;
-        Ok(Nextest::new(self.project, toolchain, self.tree))
+        Ok(Nextest::new(self.project, toolchain, self.tree, self.notes))
     }
 
     fn bats(&self) -> Bats<'a> {
