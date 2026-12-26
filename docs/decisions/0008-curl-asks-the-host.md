@@ -20,6 +20,7 @@ The design wants one program file, with no runtime beside it.
 
 `curl`, without the settings of whoever runs it.
 A token goes to it on its input, because other programs can read an argument.
+What went wrong is told from curl's exit code and not in its words, which may hold a proxy's password.
 A missing `curl` leaves what it would have read unknown, and the gate refuses.
 
 No option or variable points dod at another address, since that would be a way past the gate.

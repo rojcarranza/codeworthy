@@ -101,7 +101,7 @@ fn judge(json: Option<&Path>) -> Result<u8, String> {
     // This computer may know an older main than GitHub does, and its settings would then judge.
     let main = match (&host.main, &holds) {
         (Ok(main), Ok(true)) => Ok(main.newest().to_string()),
-        _ => project.main(),
+        _ => project.main(host.branch.as_deref()),
     };
     let files = languages::read(&project.root, &tracked);
     let (rule_file, stop) = match standing.stop() {

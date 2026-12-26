@@ -5,17 +5,8 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-const ORIGIN_HEAD: &str = "refs/remotes/origin/HEAD";
-
 pub struct Project {
     pub root: PathBuf,
-}
-
-pub struct MainBranch {
-    /// The ref that stands for it on this computer.
-    here: &'static str,
-    /// Its own name, which is the one it has on the host.
-    pub name: String,
 }
 
 impl Project {
@@ -58,71 +49,60 @@ impl Project {
             .collect())
     }
 
-    /// The branch that counts as main. What `origin` has comes first, since a branch named main
-    /// on this computer may be old.
-    pub fn main_branch(&self) -> Result<MainBranch, String> {
+    /// Main's newest commit that the change holds, as far as this computer knows main. `named` is
+    /// the default branch on the host, where that is known. What `origin` has comes first, since a
+    /// branch named main on this computer may be old.
+    pub fn main(&self, named: Option<&str>) -> Result<String, String> {
         const REFS: [&str; 5] = [
             "refs/remotes/origin/main",
             "refs/remotes/origin/master",
             // The branch that was checked out there, which is the default one on a host alone.
-            ORIGIN_HEAD,
+            "refs/remotes/origin/HEAD",
             "refs/heads/main",
             "refs/heads/master",
         ];
-        let known = |here: &&str| {
-            let commit = format!("{here}^{{commit}}");
+        let named = named
+            .map(|name| ["refs/remotes/origin/", "refs/heads/"].map(|at| at.to_string() + name));
+        let known = |name: &String| {
+            let commit = format!("{name}^{{commit}}");
             git(
                 Some(&self.root),
                 &["rev-parse", "--verify", "--quiet", &commit],
             )
             .is_ok()
         };
-        let here = REFS
+        let name = named
             .into_iter()
+            .flatten()
+            .chain(REFS.map(String::from))
             .find(known)
             .ok_or("there is no branch main or master, here or on origin")?;
-        let leads = match here {
-            ORIGIN_HEAD => git(Some(&self.root), &["symbolic-ref", here])?,
-            _ => here.into(),
-        };
-        let name = ["refs/remotes/origin/", "refs/heads/"]
-            .iter()
-            .find_map(|folder| leads.trim().strip_prefix(folder))
-            .ok_or("origin's HEAD leads to no branch of origin")?;
-        Ok(MainBranch {
-            here,
-            name: name.into(),
-        })
-    }
-
-    /// Main's newest commit that the change holds, as far as this computer knows main.
-    pub fn main(&self) -> Result<String, String> {
-        let name = self.main_branch()?.here;
-        git(Some(&self.root), &["merge-base", name, "HEAD"])
+        git(Some(&self.root), &["merge-base", &name, "HEAD"])
             .map(|commit| commit.trim().to_string())
             .map_err(|_| format!("the history here does not reach a commit shared with {name}"))
     }
 
     /// The addresses of the remote `origin`: as they are written, and then as Git would use them.
-    /// Its settings may send the written one to a proxy, or spell out a short name.
-    pub fn origin(&self) -> Result<Vec<String>, String> {
+    /// Its settings may send the written one to a proxy, or spell out a short name. `None` when
+    /// there is no such remote.
+    pub fn origin(&self) -> Option<Vec<String>> {
         let git = |args: &[&str]| git(Some(&self.root), args);
-        let used = git(&["remote", "get-url", "origin"])
-            .map_err(|_| "there is no remote named origin".to_string())?;
+        let used = git(&["remote", "get-url", "origin"]).ok()?;
         let written = git(&["config", "--get-all", "remote.origin.url"]).unwrap_or_default();
-        Ok(written
-            .lines()
-            .chain(used.lines())
-            .map(Into::into)
-            .collect())
+        Some(
+            written
+                .lines()
+                .chain(used.lines())
+                .map(Into::into)
+                .collect(),
+        )
     }
 
     /// Whether the change holds a commit, or `None` when the history here is cut short. A commit
     /// that this computer never fetched is one the change lacks.
     pub fn holds(&self, commit: &str) -> Option<bool> {
-        let mut ancestor = Command::new("git");
+        let mut ancestor = git_command(Some(&self.root));
         ancestor
-            .current_dir(&self.root)
             // A partial clone would ask its remote for the commit, and write in the project.
             .env("GIT_NO_LAZY_FETCH", "1")
             .args(["merge-base", "--is-ancestor", commit, "HEAD"]);
@@ -140,10 +120,9 @@ impl Project {
     pub fn export(&self, commit: &str, to: &Path) -> Result<Vec<String>, String> {
         let index = to.with_extension("index");
         let git = |args: &[&str]| {
-            let mut command = Command::new("git");
+            let mut command = git_command(Some(&self.root));
             // A split index or a file system monitor would write in the project's `.git`.
             command
-                .current_dir(&self.root)
                 .env("GIT_INDEX_FILE", &index)
                 .args(["-c", "core.splitIndex=false", "-c", "core.fsmonitor=false"])
                 .args(args);
@@ -255,11 +234,20 @@ pub fn real(root: &Path, path: &Path) -> Option<PathBuf> {
     Some(to.strip_prefix(root.canonicalize().ok()?).ok()?.into())
 }
 
-fn git(root: Option<&PathBuf>, args: &[&str]) -> Result<String, String> {
+fn git_command(root: Option<&PathBuf>) -> Command {
     let mut command = Command::new("git");
     if let Some(root) = root {
         command.current_dir(root);
     }
+    // Either would let this computer give a commit other parents or files than it has on the host.
+    command
+        .env("GIT_NO_REPLACE_OBJECTS", "1")
+        .env("GIT_GRAFT_FILE", "/dev/null");
+    command
+}
+
+fn git(root: Option<&PathBuf>, args: &[&str]) -> Result<String, String> {
+    let mut command = git_command(root);
     command.args(args);
     output(command)
 }

@@ -4,7 +4,7 @@
 use dod_core::{Age, Status, proven_merge_status, version};
 
 use crate::files::Project;
-use crate::github::{Host, Rule};
+use crate::github::{Gap, Host, Rule};
 use crate::report::{Check, Fix, Listed};
 
 pub const RULE: &str = "proven merge";
@@ -46,16 +46,10 @@ impl Standing {
 
 /// Whether the branch holds main's newest commit on GitHub, or why that is not known.
 pub fn holds(project: &Project, host: &Host) -> Result<bool, Fix> {
-    let main = host.main.as_ref().map_err(|why| Fix {
-        saw: format!("dod could not read main's newest commit: {why}"),
+    let main = host.main.as_ref().map_err(|gap| Fix {
+        saw: format!("dod could not read main's newest commit: {}", gap.why),
         cause: "only GitHub can say whether main moved on".into(),
-        write: match &host.repository {
-            Ok(_) if host.branch.is_some() => AGAIN.into(),
-            Ok(_) => "run `git fetch origin`, then run dod check again".into(),
-            Err(_) => "have the remote origin name the project on github.com, as in \
-                       `git remote add origin https://github.com/<owner>/<name>`"
-                .into(),
-        },
+        write: gap.write.clone(),
     })?;
     project.holds(main.newest()).ok_or_else(|| Fix {
         saw: "the history here is cut short, so main's newest commit may be missing from it alone"
@@ -73,7 +67,8 @@ pub fn check(host: &Host, standing: &Standing, holds: &Result<bool, Fix>) -> Che
     let rule = MergeRule::of(host);
     let (detail, fix) = match (status, holds) {
         (Status::Pass, _) => {
-            let mut detail = format!("the branch holds main's newest commit on GitHub, {main}");
+            let mut detail =
+                format!("the checked-out commit holds main's newest commit on GitHub, {main}");
             if let Some(rule) = rule.as_ref().ok().filter(|rule| !rule.checks.is_empty()) {
                 let checks = if rule.checks.len() == 1 {
                     "check"
@@ -87,7 +82,7 @@ pub fn check(host: &Host, standing: &Standing, holds: &Result<bool, Fix>) -> Che
         }
         (_, Ok(false)) => {
             let fix = Fix {
-                saw: format!("the branch lacks main's newest commit on GitHub, {main}"),
+                saw: format!("the checked-out commit lacks main's newest commit on GitHub, {main}"),
                 cause: "main moved on after the branch began, and two changes that pass alone \
                         can fail together"
                     .into(),
@@ -100,14 +95,18 @@ pub fn check(host: &Host, standing: &Standing, holds: &Result<bool, Fix>) -> Che
         }
         (_, Err(fix)) => (fix.saw.clone(), Some(fix.clone())),
         (_, Ok(true)) => {
-            let why = host.releases.as_ref().err();
-            let fix = Fix {
-                saw: format!(
-                    "dod could not learn its newest release: {}",
-                    why.map_or("a release there names no version", String::as_str)
+            let (why, write) = match &host.releases {
+                Err(gap) => (gap.why.as_str(), gap.write.as_str()),
+                Ok(_) => (
+                    "a release there names no version",
+                    "name each release at https://github.com/rojcarranza/dod/releases by its \
+                     version, such as v1.2.3, then run dod check again",
                 ),
+            };
+            let fix = Fix {
+                saw: format!("dod could not learn its newest release: {why}"),
                 cause: "a newer dod may ask for more, so this one's answer does not count".into(),
-                write: AGAIN.into(),
+                write: write.into(),
             };
             (fix.saw.clone(), Some(fix))
         }
@@ -129,9 +128,6 @@ pub fn check(host: &Host, standing: &Standing, holds: &Result<bool, Fix>) -> Che
     }
 }
 
-const AGAIN: &str = "run dod check again with a network. For a private project, or past \
-                         GitHub's limit of requests, set GH_TOKEN to a token that can read it";
-
 /// What the active rulesets ask of a merge.
 struct MergeRule<'a> {
     checks: Vec<&'a str>,
@@ -140,7 +136,7 @@ struct MergeRule<'a> {
 }
 
 impl<'a> MergeRule<'a> {
-    fn of(host: &'a Host) -> Result<Self, &'a String> {
+    fn of(host: &'a Host) -> Result<Self, &'a Gap> {
         let rules = host.rules.as_ref()?;
         let has = |kind: &str| rules.iter().any(|rule| rule.kind == kind);
         let required = |rule: &&Rule| {
@@ -178,17 +174,17 @@ impl<'a> MergeRule<'a> {
 }
 
 /// The merge rule's faults, which refuse nothing: only the project's owner can set it.
-fn listed(host: &Host, branch: &str, rule: Result<MergeRule, &String>) -> Vec<Listed> {
+fn listed(host: &Host, branch: &str, rule: Result<MergeRule, &Gap>) -> Vec<Listed> {
     // Where the branch itself could not be read, the check already says why.
-    let (Ok(repository), Ok(main)) = (&host.repository, &host.main) else {
+    let (Some(repository), Ok(main)) = (&host.repository, &host.main) else {
         return Vec::new();
     };
     let rule = match rule {
         Ok(rule) => rule,
-        Err(why) => {
+        Err(gap) => {
             return vec![Listed {
-                saw: format!("the merge rule on {branch} could not be read: {why}"),
-                write: AGAIN.into(),
+                saw: format!("the merge rule on {branch} could not be read: {}", gap.why),
+                write: gap.write.clone(),
             }];
         }
     };

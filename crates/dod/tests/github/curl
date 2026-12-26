@@ -6,7 +6,6 @@ folder=$(dirname "$0")
 printf '%s\n' "$*" >>"$folder/arguments"
 cat >"$folder/config"
 if [ -f "$folder/offline" ]; then
-	echo "curl: (6) Could not resolve host: api.github.com" >&2
 	exit 6
 fi
 for url; do :; done

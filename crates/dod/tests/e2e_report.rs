@@ -16,9 +16,9 @@ rule file: pass: both markers of the standard's block stand in order in AGENTS.m
 format: does not apply: no Rust or Shell file is tracked
 lint: does not apply: no Rust or Shell file is tracked
 types: does not apply: no Rust file is tracked
-proven merge: pass: the branch holds main's newest commit on GitHub, {main}, and a merge there \
+proven merge: pass: the checked-out commit holds main's newest commit on GitHub, {main}, and a merge there \
 needs the check plan-first
-  dod 0.0.0 read 3 answers from GitHub in {asked} ms
+  dod 0.0.0 read 4 answers from GitHub in {asked} ms
 release: does not apply: no Cargo.toml or VERSION file is tracked, on main or in the change
 
 verdict: done

@@ -3,9 +3,13 @@
 
 mod common;
 mod json;
+mod path;
+
+use std::os::unix::fs::symlink;
 
 use common::*;
 use json::{check_of, with_json};
+use path::{on_path, only_git};
 use serde_json::json;
 
 const BLOCK: &str = include_str!("../../../standard/block.md");
@@ -21,11 +25,16 @@ const BAD_CREDENTIALS: &str = include_str!("github/bad-credentials.json");
 const LIMITED: &str = r#"{"message": "API rate limit exceeded for 203.0.113.7. (But here's the good news: Authenticated requests get a higher rate limit. Check out the documentation for more details.)"}"#;
 
 const DOD_RELEASES: &str = "rojcarranza/dod/releases";
+const PROJECT_THERE: &str = "sample/sample";
 const MAIN: &str = "sample/sample/branches/main";
 const RULES_ON_MAIN: &str = "sample/sample/rules/branches/main";
+const TO_READ_IT: &str =
+    "set GH_TOKEN to a token that can read the project, then run dod check again";
+/// GitHub's own words for this hold the address that was asked from.
+const NOT_SHOWN: &str = "GitHub shows nothing there, or only to a token that may read it (404)";
 
-const NOT_HELD: &str = "the branch lacks main's newest commit on GitHub, ";
-const OFFLINE: &str = "GitHub gave no answer: curl: (6) Could not resolve host: api.github.com";
+const NOT_HELD: &str = "the checked-out commit lacks main's newest commit on GitHub, ";
+const OFFLINE: &str = "GitHub gave no answer: its name cannot be looked up (curl 6)";
 
 /// Has GitHub answer this to a path under `repos/`.
 fn answer(sample: &Sample, path: &str, status: u16, body: &str) {
@@ -64,10 +73,14 @@ fn commit(sample: &Sample, name: &str) -> String {
 
 /// Commits these files on the sample's main, which is GitHub's, and goes back to the change.
 fn main_moves_on(sample: &Sample, files: &[(&str, &str)]) -> String {
-    sample.git(&["switch", "--quiet", "main"]);
+    main_moves_on_at(sample, "main", files)
+}
+
+fn main_moves_on_at(sample: &Sample, main: &str, files: &[(&str, &str)]) -> String {
+    sample.git(&["switch", "--quiet", main]);
     sample.commit(files);
     sample.git(&["switch", "--quiet", "change"]);
-    commit(sample, "main")
+    commit(sample, main)
 }
 
 // SET-1. dod is at 0.0.0 until its first release, so any release is newer.
@@ -124,7 +137,7 @@ fn r1_a_release_that_cannot_be_read_is_not_taken_for_none() {
         .replace("v0.12.0", "nightly")
         .replace("v0.11.0", "v0.0.0");
     for (status, body, why) in [
-        (404, NOT_FOUND, "GitHub answered 404: Not Found"),
+        (404, NOT_FOUND, NOT_SHOWN),
         (200, "{}", "GitHub's answer cannot be read"),
         (200, &nightly, "a release there names no version"),
     ] {
@@ -218,6 +231,86 @@ fn r2_the_main_that_github_names_judges_and_not_the_one_this_computer_holds() {
     assert_eq!(report["main"], commit(&sample, "main"));
 }
 
+// The cheat: where the default branch is master, push the change as a branch named main too.
+#[test]
+fn r2_a_pushed_branch_named_main_does_not_stand_in_for_the_default_one() {
+    let sample = Sample::package(&[("src/lib.rs", FINDING)]);
+    sample.git(&["branch", "--quiet", "--move", "main", "master"]);
+    let newest = commit(&sample, "master");
+    let change = commit(&sample, "change");
+    default_branch(&sample, "master", &newest);
+    answer(&sample, MAIN, 200, &branch(BRANCH, &change));
+    sample.git(&["update-ref", "refs/remotes/origin/main", &change]);
+    let (run, report) = with_json(&sample, "check");
+    run.expect(1, ONE_NEW);
+    assert_eq!(report["main"], newest);
+
+    // The same beside a master that moved on, where this computer's own refs name the main.
+    main_moves_on_at(&sample, "master", &[("notes.md", "Words only.\n")]);
+    default_branch(&sample, "master", &commit(&sample, "master"));
+    let (run, report) = with_json(&sample, "check");
+    run.expect(1, ONE_NEW);
+    assert_eq!(report["main"], newest);
+}
+
+// The cheat: tell this computer's Git that the change has main's newest commit as a parent.
+#[test]
+fn r10_a_history_rewritten_on_this_computer_alone_still_refuses() {
+    let sample = Sample::new(&[("notes.md", "Words only.\n")]);
+    let newest = main_moves_on(&sample, &[("more.md", "More words.\n")]);
+    let behind = format!("proven merge: fail: {NOT_HELD}{newest}");
+    let (change, parent) = (commit(&sample, "change"), commit(&sample, "change^"));
+    sample.git(&["replace", "--graft", &change, &parent, &newest]);
+    sample.check().expect(1, &behind);
+    sample.git(&["replace", "--delete", &change]);
+    let grafts = sample.root.join(".git/info/grafts");
+    std::fs::create_dir_all(grafts.parent().unwrap()).unwrap();
+    std::fs::write(&grafts, format!("{change} {parent} {newest}\n")).unwrap();
+    sample.git(&["merge-base", "--is-ancestor", &newest, "change"]);
+    sample.check().expect(1, &behind);
+}
+
+// RUN-5: dod writes nothing in the project. In a partial clone, Git by itself fetches what it
+// lacks.
+#[test]
+fn run_5_a_partial_clone_fetches_nothing() {
+    let sample = Sample::new(&[("notes.md", "Words only.\n")]);
+    let there = Sample::new(&[]);
+    let bare = there.root.join("there.git");
+    sample.git(&["clone", "--quiet", "--bare", ".", bare.to_str().unwrap()]);
+    let at = there.root.to_str().unwrap();
+    there.commit(&[("more.md", "More words.\n")]);
+    let newest = commit(&there, "HEAD");
+    sample.git(&[
+        "-C",
+        at,
+        "push",
+        "--quiet",
+        bare.to_str().unwrap(),
+        "HEAD:refs/heads/more",
+    ]);
+    for (key, value) in [
+        ("extensions.partialClone", "origin"),
+        ("remote.origin.promisor", "true"),
+        ("remote.origin.partialCloneFilter", "blob:none"),
+        (
+            &format!("url.{}.insteadOf", bare.display()),
+            "https://github.com/sample/sample.git",
+        ),
+    ] {
+        sample.git(&["config", key, value]);
+    }
+    answer(&sample, MAIN, 200, &branch(BRANCH, &newest));
+    sample
+        .check()
+        .expect(1, &format!("proven merge: fail: {NOT_HELD}{newest}"));
+    // Git answers this from the objects here alone.
+    let here = sample.git(&["cat-file", "--batch-all-objects", "--batch-check"]);
+    assert!(!here.contains(&newest), "{here}");
+    // Shows that Git would have fetched it.
+    sample.git(&["cat-file", "-e", &newest]);
+}
+
 #[test]
 fn r1_a_history_cut_short_does_not_show_that_the_branch_holds_main() {
     let sample = Sample::new(&[("notes.md", "Words only.\n")]);
@@ -289,11 +382,12 @@ fn mrg_3_a_merge_rule_that_cannot_be_read_is_listed() {
         write.ends_with("which anyone can read, and then remove the classic protection"),
         "{write}"
     );
-    let (saw, _) = merge_rule(404, NOT_FOUND, BRANCH);
+    let (saw, write) = merge_rule(404, NOT_FOUND, BRANCH);
     assert_eq!(
         saw,
-        "the merge rule on main could not be read: GitHub answered 404: Not Found"
+        format!("the merge rule on main could not be read: {NOT_SHOWN}")
     );
+    assert_eq!(write, TO_READ_IT);
     // A report is read by others, so it must not tell where it was made.
     let (saw, _) = merge_rule(403, LIMITED, BRANCH);
     assert_eq!(
@@ -305,20 +399,43 @@ fn mrg_3_a_merge_rule_that_cannot_be_read_is_listed() {
 #[test]
 fn r1_a_main_that_github_does_not_show_is_not_run() {
     let sample = Sample::new(&[("notes.md", "Words only.\n")]);
-    for (status, body, why) in [
-        (404, NOT_FOUND, "GitHub answered 404: Not Found"),
-        (401, BAD_CREDENTIALS, "GitHub answered 401: Bad credentials"),
+    let look = "see on https://www.githubstatus.com whether GitHub works, then run dod check again";
+    let no_commit = branch(BRANCH, "--all");
+    let own = branch(BRANCH, &commit(&sample, "main"));
+    for (path, status, body, why, write) in [
+        (MAIN, 404, NOT_FOUND, NOT_SHOWN, TO_READ_IT),
         (
+            MAIN,
+            401,
+            BAD_CREDENTIALS,
+            "GitHub refused the token (401)",
+            TO_READ_IT,
+        ),
+        (
+            MAIN,
             200,
-            &branch(BRANCH, "--all"),
-            "GitHub's answer names no commit",
+            &no_commit,
+            "GitHub's answer cannot be read",
+            look,
+        ),
+        (MAIN, 502, "", "GitHub refused to answer (502)", look),
+        (PROJECT_THERE, 404, NOT_FOUND, NOT_SHOWN, TO_READ_IT),
+        (
+            PROJECT_THERE,
+            200,
+            "[]",
+            "GitHub's answer cannot be read",
+            look,
         ),
     ] {
-        answer(&sample, MAIN, status, body);
+        answer(&sample, MAIN, 200, &own);
+        answer(&sample, PROJECT_THERE, 200, PROJECT);
+        sample.check().expect(0, "pass");
+        answer(&sample, path, status, body);
         let run = sample.check();
         let saw = format!("dod could not read main's newest commit: {why}");
         run.expect(1, &format!("proven merge: not run: {saw}"));
-        run.expect(1, "  write: run dod check again with a network. For a private project, or past GitHub's limit of requests, set GH_TOKEN to a token that can read it");
+        run.expect(1, &format!("  write: {write}"));
     }
 }
 
@@ -337,6 +454,7 @@ fn mrg_3_the_project_is_the_one_that_origin_names_on_github() {
     let sample = Sample::new(&[("notes.md", "Words only.\n")]);
     let expected = [
         "https://api.github.com/repos/rojcarranza/dod/releases?per_page=100",
+        "https://api.github.com/repos/sample/sample",
         "https://api.github.com/repos/sample/sample/branches/main",
         "https://api.github.com/repos/sample/sample/rules/branches/main?per_page=100",
     ];
@@ -368,6 +486,7 @@ fn mrg_3_the_project_is_the_one_that_origin_names_on_github() {
         "https://someone:hunter2@example.com/github.com/sample.git",
         "https://github.com.example.com/sample/sample.git",
         "https://github.com/sample/../rojcarranza/dod",
+        "https://github.com/sample/..",
         "/srv/git/sample.git",
     ] {
         sample.git(&["remote", "set-url", "origin", origin]);
@@ -376,25 +495,43 @@ fn mrg_3_the_project_is_the_one_that_origin_names_on_github() {
         assert!(!run.out.contains("hunter2"), "{}", run.out);
         assert_eq!(asked(&sample), expected[..1], "{origin}");
     }
+    let run = sample.check();
+    run.expect(1, "  write: name the project on github.com, as in `git remote set-url origin https://github.com/<owner>/<name>`, then run dod check again");
+    // A name may start with a dot, as in an organization's `.github`.
+    for name in [".github", "a.b_c-d"] {
+        let origin = format!("https://github.com/sample/{name}.git");
+        sample.git(&["remote", "set-url", "origin", &origin]);
+        let project = format!("https://api.github.com/repos/sample/{name}");
+        assert_eq!(asked(&sample)[1], project);
+    }
     sample.git(&["remote", "remove", "origin"]);
-    sample.check().expect(1, "proven merge: not run: dod could not read main's newest commit: there is no remote named origin");
+    let run = sample.check();
+    run.expect(1, "proven merge: not run: dod could not read main's newest commit: there is no remote named origin");
+    run.expect(1, "  write: run `git remote add origin https://github.com/<owner>/<name>`, then run dod check again");
+}
+
+/// Has GitHub call this branch the project's default one, with this as its newest commit.
+fn default_branch(sample: &Sample, name: &str, newest: &str) {
+    let mut project: serde_json::Value = serde_json::from_str(PROJECT).unwrap();
+    project["default_branch"] = name.into();
+    answer(sample, PROJECT_THERE, 200, &project.to_string());
+    let part = name.replace('/', "%2F");
+    let there = format!("sample/sample/branches/{part}");
+    answer(sample, &there, 200, &branch(BRANCH, newest));
+    let there = format!("sample/sample/rules/branches/{part}");
+    answer(sample, &there, 200, RULES);
 }
 
 #[test]
 fn mrg_3_a_default_branch_of_another_name_is_the_one_asked_about() {
     let sample = Sample::new(&[("notes.md", "Words only.\n")]);
-    sample.git(&["update-ref", "refs/remotes/origin/line/2.x", "main"]);
-    sample.git(&[
-        "symbolic-ref",
-        "refs/remotes/origin/HEAD",
-        "refs/remotes/origin/line/2.x",
-    ]);
-    sample.git(&["branch", "--quiet", "--move", "main", "old"]);
-    let main = branch(BRANCH, &commit(&sample, "old"));
-    answer(&sample, "sample/sample/branches/line%2F2.x", 200, &main);
+    // A clone of the change alone knows no branch by that name.
+    let newest = commit(&sample, "main");
+    sample.git(&["branch", "--quiet", "--delete", "--force", "main"]);
+    default_branch(&sample, "line/2.x", &newest);
     sample.check().expect(0, "pass");
     assert_eq!(
-        asked(&sample)[1],
+        asked(&sample)[2],
         "https://api.github.com/repos/sample/sample/branches/line%2F2.x"
     );
 }
@@ -406,13 +543,20 @@ fn a_token_reaches_curl_on_its_input_and_never_as_an_argument() {
     let header = "header = \"Authorization: Bearer one-token\"";
     run(&sample.root, &["check"], &[("GITHUB_TOKEN", "one-token")]).expect(0, "pass");
     assert!(sent("config").lines().any(|line| line == header));
-    assert!(
-        !sent("arguments").contains("one-token"),
-        "{}",
-        sent("arguments")
-    );
+    let arguments = sent("arguments");
+    assert!(!arguments.contains("one-token"), "{arguments}");
+    // The first one set wins, as for GitHub's own `gh`.
+    let both = [("GITHUB_TOKEN", "another-token"), ("GH_TOKEN", "one-token")];
+    run(&sample.root, &["check"], &both).expect(0, "pass");
+    assert!(sent("config").lines().any(|line| line == header));
+    assert!(!sent("config").contains("another-token"));
     sample.check().expect(0, "pass");
     assert!(!sent("config").contains("Authorization"));
+    // A token goes to no other kind of address, wherever GitHub sends the question on to.
+    let arguments = sent("arguments");
+    let safe = arguments.matches(" --location --proto =https ").count();
+    assert_eq!(safe, arguments.matches("https://").count(), "{arguments}");
+    assert!(safe > 0);
 
     // One that would end the header could set anything else of curl.
     let asked = sent("arguments");
@@ -423,6 +567,77 @@ fn a_token_reaches_curl_on_its_input_and_never_as_an_argument() {
     );
     run.expect(1, "proven merge: not run: dod could not read main's newest commit: GH_TOKEN holds no token of GitHub");
     assert_eq!(sent("arguments"), asked);
+}
+
+// The change's code runs while cargo builds it, and must not find the token among what it is given.
+#[test]
+fn a_token_does_not_reach_the_build_script_of_the_change() {
+    let script = "fn main() {\n    for name in [\"GH_TOKEN\", \"GITHUB_TOKEN\"] {\n        \
+                  assert!(std::env::var_os(name).is_none(), \"{name} came\");\n    }\n}\n";
+    let sample = Sample::package(&[("src/lib.rs", FORMATTED), ("build.rs", script)]);
+    let tokens = [("GH_TOKEN", "one-token"), ("GITHUB_TOKEN", "another-token")];
+    run(&sample.root, &["check"], &tokens).expect(0, "score: 5 of 5 rules met");
+}
+
+/// Runs dod with the real curl, whose every question goes to this proxy and none to GitHub.
+fn with_real_curl(sample: &Sample, proxy: &str, home: &str) -> Run {
+    let path = only_git();
+    symlink(on_path("curl"), path.root.join("curl")).unwrap();
+    let env = [
+        ("PATH", path.root.to_str().unwrap()),
+        ("HOME", home),
+        ("CURL_HOME", home),
+        ("https_proxy", proxy),
+        ("no_proxy", ""),
+        ("NO_PROXY", ""),
+    ];
+    run(&sample.root, &["check"], &env)
+}
+
+const NO_ANSWER: &str =
+    "proven merge: not run: dod could not read main's newest commit: GitHub gave no answer: ";
+
+// Curl prints this address whole when it cannot read it, and a report is read by others.
+#[test]
+fn a_proxys_password_never_stands_in_the_report() {
+    let sample = Sample::new(&[("notes.md", "Words only.\n")]);
+    let home = sample.root.to_str().unwrap();
+    let run = with_real_curl(
+        &sample,
+        "http://alice:hunter#2@proxy.example.com:3128",
+        home,
+    );
+    run.expect(1, &format!("{NO_ANSWER}the proxy cannot be used (curl 5)"));
+    run.expect(
+        1,
+        "  write: correct the proxy in this computer's settings, then run dod check again",
+    );
+    for part in ["alice", "hunter", "proxy.example.com"] {
+        assert!(!run.out.contains(part), "{}", run.out);
+    }
+}
+
+// One commit gets one verdict (RUN-3), so the settings of whoever runs dod must not count.
+#[test]
+fn run_3_the_curl_settings_of_whoever_runs_dod_do_not_count() {
+    let sample = Sample::new(&[("notes.md", "Words only.\n")]);
+    let home = Sample::new(&[]);
+    let trace = home.root.join("trace");
+    home.write(".curlrc", &format!("trace = \"{}\"\n", trace.display()));
+    // Nothing listens there, so curl gives up at once.
+    let run = with_real_curl(&sample, "http://127.0.0.1:9", home.root.to_str().unwrap());
+    run.expect(1, &format!("{NO_ANSWER}no connection can be made (curl 7)"));
+    assert!(!trace.exists());
+}
+
+#[test]
+fn r1_a_missing_curl_reads_as_not_run_and_says_to_install_it() {
+    let sample = Sample::new(&[("notes.md", "Words only.\n")]);
+    let path = only_git();
+    let env = [("PATH", path.root.to_str().unwrap())];
+    let run = run(&sample.root, &["check"], &env);
+    run.expect(1, "proven merge: not run: dod could not read main's newest commit: curl is not on the search path");
+    run.expect(1, "  write: install curl, then run dod check again");
 }
 
 // The report's own words for RUN-3: it holds the checksum of each answer.
@@ -441,7 +656,7 @@ fn run_3_the_json_holds_the_checksum_of_each_answer() {
         (&json!(200), &json!(none))
     );
     assert_eq!(
-        (&answers[2]["status"], &answers[2]["sha256"]),
+        (&answers[3]["status"], &answers[3]["sha256"]),
         (&json!(404), &json!(empty))
     );
     go_offline(&sample);

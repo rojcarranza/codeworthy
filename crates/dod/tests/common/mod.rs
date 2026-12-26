@@ -12,7 +12,8 @@ pub const MANIFEST: &str =
     "[package]\nname = \"sample\"\nversion = \"0.1.0\"\nedition = \"2024\"\n";
 
 /// Answers GitHub gave on Dec 26, 2026. Of a branch and a release, only the parts about people
-/// and pages are cut.
+/// and pages are cut, and of a project only the parts that name it are kept.
+pub const PROJECT: &str = include_str!("../github/project.json");
 pub const RULES: &str = include_str!("../github/rules.json");
 pub const BRANCH: &str = include_str!("../github/branch.json");
 pub const NOT_FOUND: &str = include_str!("../github/not-found.json");
@@ -117,6 +118,7 @@ pub fn github(root: &Path) -> PathBuf {
         for (path, status, body) in [
             ("not-found", 404, NOT_FOUND),
             ("rojcarranza_dod_releases", 200, "[\n\n]\n"),
+            ("sample_sample", 200, PROJECT),
             ("sample_sample_rules_branches_main", 200, RULES),
         ] {
             std::fs::write(folder.join(path), format!("{status}\n{body}")).unwrap();

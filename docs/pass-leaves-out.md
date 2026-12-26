@@ -11,16 +11,18 @@ Each report lists them under "not checked", and leaves them out of the verdict a
 
 | Trusted | What for |
 |---|---|
-| Git | Which files are tracked, the checked-out commit, and which commit is main |
+| Git | Which files are tracked, the checked-out commit, and which commits it holds |
 | rustfmt, clippy, cargo and rustc on the search path | The format, lint and types of Rust files, when their release is the pinned one |
 | A project's own programs | That they do no harm when `dod release` builds them and runs each with `--version` |
 | shfmt and shellcheck on the search path | The format and lint of Shell files, and the lines of a Shell function, when their release is the pinned one |
-| GitHub, and `curl` on the search path | Which commit is main's newest, what the merge rule asks, and which release of dod is the newest |
+| GitHub, and `curl` on the search path | Which branch is main, which commit is its newest, what the merge rule asks, and which release of dod is the newest |
 | The registries a project's packages come from | That a package is what the project means it to be |
 | The computer dod runs on | That the tools are what they say they are, and that nothing outside the project changes them, such as cargo's configuration in the home folder |
 
 dod asks GitHub about the project that the remote `origin` names. In a fork, that is the fork and its own main.
 Cargo fetches the packages that a project names and the computer does not hold.
+Building a change runs its build scripts and macros, with all that the person who runs dod may do.
+dod does not hand them `GH_TOKEN` or `GITHUB_TOKEN`, but such code can still look for a token on the computer. So give dod one that can only read.
 Without a tracked `Cargo.lock`, cargo picks their versions anew, so two runs of one commit may differ.
 
 dod reads the files as they are in the working copy.

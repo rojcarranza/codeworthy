@@ -111,7 +111,7 @@ Their commands stand in the same table, under `fuzz`, `smoke` and `contract`.
 
 ### The two sides
 
-- Main is `origin/main`, `origin/master` or the default branch of `origin`, and without those the local `main` or `master`. dod takes GitHub's newest commit of it where the change holds that, and otherwise the newest commit known here that the change holds. With none, Format and Lint read as not run.
+- Main is the project's default branch on GitHub, whatever its name and whatever branch the change is meant for. Where GitHub does not say, main is `origin/main`, `origin/master` or the default branch of `origin`, and without those the local `main` or `master`. dod takes GitHub's newest commit of it where the change holds that, and otherwise the newest commit known here that the change holds. With none, Format and Lint read as not run.
 - Each side is a copy of its tracked files in the temporary folder, so a settings file that Git does not track counts for nothing. A link that leads out of the project is left out of the copy.
 - Both sides run on the toolchain that the change pins. Each has a build folder of its own, because cargo takes two copies of one package for the same package.
 - The change's build scripts and macros run, as they do in any build of it.
@@ -197,14 +197,17 @@ What `dod release <tag>` adds:
 
 ## Proven merge and Exceptions on the host
 
-- The project is the one that the remote `origin` names on github.com, and main is the branch that [the two sides](#the-two-sides) names. An address counts as it is written, and otherwise as Git's settings rewrite it. Any other remote, or none, leaves Proven merge not run.
-- A branch that lacks part of main's newest commit on GitHub refuses. One that holds it is judged beside that commit, whatever `origin/main` says on this computer.
+- The project is the one that the remote `origin` names on github.com, and main is its default branch there. A pushed branch that is named main is not taken for it.
+- An address counts as it is written, and otherwise as Git's settings rewrite it. dod does not read SSH's settings, so a short name for GitHub counts only where Git's `url.<address>.insteadOf` spells it out. Any other remote, or none, leaves Proven merge not run.
+- A checked-out commit that lacks main's newest commit on GitHub refuses. One that holds it is judged beside that commit, whatever `origin/main` says on this computer. A parent that `git replace` or a graft gives a commit on this computer alone does not count.
+- On GitHub, a run may check out a merge of the change and main that GitHub made. That merge holds main, and is then what dod judges.
 - With a history that is cut short, dod cannot tell, and Proven merge reads as not run.
 - A failed check refuses under its own rule, and does not count a second time here.
 - dod reads GitHub's active rulesets on the main branch with no sign-in. The rule has to require a check and an up-to-date branch, and to block deletions and force pushes. What is missing is listed, with the settings to add.
 - dod cannot know which required check runs it, so the report names those that a merge needs.
 - Where classic branch protection holds the branch and the rulesets lack something, the report says that dod cannot read it and how to move to a ruleset. A token changes nothing, because only an administrator's could read it, and two computers would then print two reports.
-- A merge rule that GitHub does not give is listed, with GitHub's reason.
+- A merge rule that GitHub does not give is listed, with the reason.
+- Why GitHub could not be read is told in dod's own words, since a report is read by others. Curl's words may hold a proxy's password, and GitHub's the address of the computer.
 
 ### dod's newest release
 

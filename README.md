@@ -13,7 +13,7 @@ One with Shell scripts pins shfmt and shellcheck, such as by `shfmt = "3.15.0"` 
 Without a pin, or with tools of another release, the checks read as not run and dod refuses.
 A change that raises the version in `Cargo.toml` or `VERSION` is a release: it needs a changelog entry, release notes and a way to roll back, as [the checks](docs/design/checks.md#release) say.
 dod asks GitHub with `curl`, for the project that the remote `origin` names there. With no network, proven merge reads as not run and dod refuses.
-A public project needs no sign-in. For a private one, or past GitHub's limit of 60 requests an hour, set `GH_TOKEN` or `GITHUB_TOKEN`.
+A public project needs no sign-in. For a private one, or past GitHub's limit of 60 requests an hour, set `GH_TOKEN` or `GITHUB_TOKEN` to a token that can only read.
 A merge rule on GitHub that is missing or weak is listed, and a dod older than its newest release judges nothing.
 A broken marker around the standard's block in `AGENTS.md` stops the run, and other faults of that file are only listed.
 From a copy of this repository:

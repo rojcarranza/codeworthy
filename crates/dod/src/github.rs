@@ -24,16 +24,33 @@ pub struct Answer {
     pub sha256: Option<String>,
 }
 
-/// What GitHub said. Each part that is not known holds why.
+/// Why something is not known, and what to do about it.
+#[derive(Clone)]
+pub struct Gap {
+    pub why: String,
+    pub write: String,
+}
+
+impl Gap {
+    fn new(why: impl Into<String>, write: &str) -> Self {
+        Self {
+            why: why.into(),
+            write: format!("{write}, then run dod check again"),
+        }
+    }
+}
+
+/// What GitHub said.
 pub struct Host {
     /// The tag of each release of dod, without drafts and trial releases.
-    pub releases: Result<Vec<String>, String>,
+    pub releases: Result<Vec<String>, Gap>,
     /// The project there, as `owner/name`.
-    pub repository: Result<String, String>,
-    /// The branch asked about, and its newest commit.
+    pub repository: Option<String>,
+    /// Its default branch, which is main whatever its name, and that branch's newest commit. Only
+    /// the host's own word counts: whoever can push may push a branch named main.
     pub branch: Option<String>,
-    pub main: Result<Branch, String>,
-    pub rules: Result<Vec<Rule>, String>,
+    pub main: Result<Branch, Gap>,
+    pub rules: Result<Vec<Rule>, Gap>,
     pub answers: Vec<Answer>,
     /// When dod began to ask, in Unix milliseconds, and for how long.
     pub ran: (u64, u64),
@@ -44,6 +61,11 @@ struct Release {
     tag_name: String,
     draft: bool,
     prerelease: bool,
+}
+
+#[derive(Deserialize)]
+struct Repository {
+    default_branch: String,
 }
 
 #[derive(Deserialize)]
@@ -106,12 +128,11 @@ pub fn ask(project: &Project) -> Host {
                     out.map(|release| release.tag_name).collect()
                 },
             );
-        let repository = project.origin().and_then(|urls| {
-            urls.iter()
-                .find_map(|url| repository(url))
-                .ok_or("the remote origin is no repository on github.com".into())
+        let repository = named(project);
+        let branch = repository.clone().and_then(|repository| {
+            let project: Repository = get(&mut answers, &format!("repos/{repository}"))?;
+            Ok(project.default_branch)
         });
-        let branch = project.main_branch().map(|branch| branch.name);
         let (main, rules) = match (&repository, &branch) {
             (Ok(repository), Ok(branch)) => {
                 let branch = encoded(branch);
@@ -121,15 +142,13 @@ pub fn ask(project: &Project) -> Host {
                     let hex = main.newest().bytes().all(|b| b.is_ascii_hexdigit());
                     // Git takes the name as an argument, so it has to be one of a commit.
                     let commit = hex && [40, 64].contains(&main.newest().len());
-                    commit
-                        .then_some(main)
-                        .ok_or("GitHub's answer names no commit".into())
+                    commit.then_some(main).ok_or_else(unreadable)
                 });
                 (main, get(&mut answers, &rules))
             }
-            (Err(why), _) | (_, Err(why)) => (Err(why.clone()), Err(why.clone())),
+            (Err(gap), _) | (_, Err(gap)) => (Err(gap.clone()), Err(gap.clone())),
         };
-        (releases, repository, branch.ok(), main, rules)
+        (releases, repository.ok(), branch.ok(), main, rules)
     });
     Host {
         releases,
@@ -140,6 +159,20 @@ pub fn ask(project: &Project) -> Host {
         answers,
         ran,
     }
+}
+
+/// The project on GitHub that `origin` names.
+fn named(project: &Project) -> Result<String, Gap> {
+    let address = "https://github.com/<owner>/<name>";
+    let urls = project.origin().ok_or_else(|| {
+        let write = format!("run `git remote add origin {address}`");
+        Gap::new("there is no remote named origin", &write)
+    })?;
+    urls.iter().find_map(|url| repository(url)).ok_or_else(|| {
+        let write =
+            format!("name the project on github.com, as in `git remote set-url origin {address}`");
+        Gap::new("the remote origin is no repository on github.com", &write)
+    })
 }
 
 /// `owner/name` from the address of a remote on github.com. An address may hold a password, so
@@ -156,7 +189,7 @@ fn repository(url: &str) -> Option<String> {
     let path = path.strip_suffix(".git").unwrap_or(path);
     let plain = |part: &str| {
         let letter = |b: u8| b.is_ascii_alphanumeric() || b"._-".contains(&b);
-        !part.is_empty() && !part.starts_with('.') && part.bytes().all(letter)
+        !["", ".", ".."].contains(&part) && part.bytes().all(letter)
     };
     let known = ["github.com", "www.github.com", "ssh.github.com"].contains(&host.as_str());
     match path.split_once('/') {
@@ -178,7 +211,7 @@ fn encoded(name: &str) -> String {
         .collect()
 }
 
-fn get<T: DeserializeOwned>(answers: &mut Vec<Answer>, path: &str) -> Result<T, String> {
+fn get<T: DeserializeOwned>(answers: &mut Vec<Answer>, path: &str) -> Result<T, Gap> {
     let asked = format!("{API}/{path}");
     let answer = curl(&asked);
     answers.push(Answer {
@@ -190,38 +223,53 @@ fn get<T: DeserializeOwned>(answers: &mut Vec<Answer>, path: &str) -> Result<T, 
     if status != 200 {
         return Err(refusal(status, &body));
     }
-    serde_json::from_slice(&body).map_err(|_| "GitHub's answer cannot be read".into())
+    serde_json::from_slice(&body).map_err(|_| unreadable())
 }
 
-/// GitHub's own words for why it did not answer.
-fn refusal(status: u16, body: &[u8]) -> String {
+const LOOK: &str = "see on https://www.githubstatus.com whether GitHub works";
+
+fn unreadable() -> Gap {
+    Gap::new("GitHub's answer cannot be read", LOOK)
+}
+
+/// In dod's own words, since GitHub's may hold the address this computer has on the internet.
+fn refusal(status: u16, body: &[u8]) -> Gap {
     #[derive(Deserialize)]
     struct Said {
         message: String,
     }
-    match serde_json::from_slice::<Said>(body) {
-        // Its message holds the address this computer has on the internet.
-        Ok(said) if said.message.starts_with("API rate limit exceeded") => {
-            "GitHub's limit of requests is used up for now".into()
-        }
-        Ok(said) => format!("GitHub answered {status}: {}", said.message),
-        Err(_) => format!("GitHub answered {status}"),
-    }
+    let limited =
+        serde_json::from_slice::<Said>(body).is_ok_and(|said| said.message.contains("rate limit"));
+    let why = match status {
+        403 | 429 if limited => "GitHub's limit of requests is used up for now".into(),
+        401 => "GitHub refused the token (401)".into(),
+        404 => "GitHub shows nothing there, or only to a token that may read it (404)".into(),
+        _ => format!("GitHub refused to answer ({status})"),
+    };
+    let write = match status {
+        500.. => LOOK,
+        _ => "set GH_TOKEN to a token that can read the project",
+    };
+    Gap::new(why, write)
 }
 
 /// The status and body of one answer, or why none came.
-fn curl(url: &str) -> Result<(u16, Vec<u8>), String> {
+fn curl(url: &str) -> Result<(u16, Vec<u8>), Gap> {
     let headers = headers()?;
-    let failed = |why: std::io::Error| format!("curl did not start: {why}");
-    // `--disable` has to come first. It leaves the settings of whoever runs dod out.
+    let failed = |why: std::io::Error| match why.kind() {
+        std::io::ErrorKind::NotFound => Gap::new("curl is not on the search path", "install curl"),
+        _ => Gap::new(format!("curl did not start: {why}"), "mend curl"),
+    };
+    // `--disable` has to come first. It leaves the settings of whoever runs dod out. GitHub sends
+    // a project's old name on to its new one, which `--location` follows.
     let mut child = Command::new("curl")
-        .args(["--disable", "--silent", "--show-error", "--location"])
+        .args(["--disable", "--silent", "--location"])
         .args(["--proto", "=https", "--connect-timeout", "5"])
         .args(["--max-time", "20", "--config", "-"])
         .args(["--write-out", "\n%{http_code}", "--", url])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
+        .stderr(Stdio::null())
         .spawn()
         .map_err(failed)?;
     if let Some(mut stdin) = child.stdin.take() {
@@ -230,20 +278,47 @@ fn curl(url: &str) -> Result<(u16, Vec<u8>), String> {
     }
     let out = child.wait_with_output().map_err(failed)?;
     if !out.status.success() {
-        let why = String::from_utf8_lossy(&out.stderr);
-        return Err(format!("GitHub gave no answer: {}", why.trim()));
+        return Err(no_answer(out.status.code().unwrap_or_default()));
     }
     let code = out.stdout.iter().rposition(|b| *b == b'\n');
     let (body, code) = out.stdout.split_at(code.unwrap_or_default());
     let code = std::str::from_utf8(code)
         .ok()
         .and_then(|c| c.trim().parse().ok());
-    Ok((code.ok_or("curl named no status")?, body.to_vec()))
+    Ok((code.ok_or_else(unreadable)?, body.to_vec()))
+}
+
+/// Why curl failed, from its exit code. Its own words would print a proxy's address, and that may
+/// hold a password.
+fn no_answer(code: i32) -> Gap {
+    let (why, write) = match code {
+        5 | 97 => (
+            "the proxy cannot be used",
+            "correct the proxy in this computer's settings",
+        ),
+        6 => ("its name cannot be looked up", "connect to a network"),
+        7 => ("no connection can be made", "connect to a network"),
+        28 => ("it took too long", "connect to a faster network"),
+        35 | 60 => (
+            "no secure connection can be made",
+            "have curl trust the certificates of this network",
+        ),
+        _ => ("curl failed", "find out why curl fails"),
+    };
+    Gap::new(format!("GitHub gave no answer: {why} (curl {code})"), write)
+}
+
+/// Keeps the token out of what a program that runs code of the change is given.
+pub fn without_token(command: &mut Command) -> &mut Command {
+    for name in TOKENS {
+        command.env_remove(name);
+    }
+    command
 }
 
 /// Curl's settings, which it reads from its input, since any program on this computer can read
 /// another one's arguments and a token must not stand there.
-fn headers() -> Result<String, String> {
+fn headers() -> Result<String, Gap> {
     let mut headers = String::from(
         "header = \"Accept: application/vnd.github+json\"\n\
          header = \"X-GitHub-Api-Version: 2022-11-28\"\n",
@@ -256,7 +331,10 @@ fn headers() -> Result<String, String> {
             .bytes()
             .all(|b| b.is_ascii_graphic() && !b"\"\\".contains(&b))
         {
-            return Err(format!("{name} holds no token of GitHub"));
+            return Err(Gap::new(
+                format!("{name} holds no token of GitHub"),
+                &format!("set {name} to a token that can read the project"),
+            ));
         }
         headers.push_str(&format!("header = \"Authorization: Bearer {token}\"\n"));
     }
