@@ -95,7 +95,7 @@ Their commands stand in the same table, under `fuzz`, `smoke` and `contract`.
 
 - Lint runs on the change and on main, and also under main's settings files on the change. A finding is matched by its lint's name, its file after renames, and the text of the flagged line with spaces trimmed. Findings that match are paired one to one, and each unpaired finding of the change is new (R5).
 - Settings that a linter or formatter reads from a file are applied twice, main's and the change's, and the findings of both runs count (R2). For a number in dod's own settings, the stricter value counts.
-- Types judge the whole change, and so does Format. Lint judges it against main. A function over 100 lines is a lint finding: clippy's `too_many_lines` for Rust, and for Shell the lines of each function in shfmt's syntax tree.
+- Types and Format judge the whole project. Lint judges the change against main. A function over 100 lines is a lint finding: clippy's `too_many_lines` for Rust, and for Shell the lines of each function in shfmt's syntax tree.
 - A code file over 1,000 lines refuses and one from 500 is listed.
 
 ### The two sides
@@ -115,7 +115,7 @@ Where main's differ from the change's, the tool runs on the change a second time
 - dod passes clippy its flags last, so no setting turns off the count of a function's lines or every warning at once. A `too-many-lines-threshold` that main holds does count, and is listed while it is over 100.
 - A denied lint is judged like any other, and stops no build.
 - Flags in cargo's configuration that turn a lint on count. Those that turn one off, and variables there that clippy reads, are taken out of the copies and listed. A build script that sets such a variable leaves Lint not run.
-- Listed as looser: each lint that a `[lints]` table allows and clippy has on by itself, a function limit over 100, any other key of `clippy.toml` that does not plainly add findings, and any key of `rustfmt.toml` that dod does not set itself, but for a `max_width` up to 100.
+- Listed as looser: each lint that a `[lints]` table allows and clippy has on by itself, a function limit over 100, any other key of `clippy.toml` that does not plainly add findings, and any key of `rustfmt.toml` but the editions, a `max_width` up to 100 and `disable_all_formatting`, which dod turns back.
 
 ### Rust types
 
