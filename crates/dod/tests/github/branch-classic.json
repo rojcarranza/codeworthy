@@ -1,0 +1,15 @@
+{
+  "name": "master",
+  "commit": {
+    "sha": "496a9db8afade4e21334133af92fabff15f7cf4e"
+  },
+  "protected": true,
+  "protection": {
+    "enabled": true,
+    "required_status_checks": {
+      "enforcement_level": "off",
+      "contexts": [],
+      "checks": []
+    }
+  }
+}

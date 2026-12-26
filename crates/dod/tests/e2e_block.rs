@@ -91,8 +91,9 @@ fn r8_each_kind_of_broken_marker_stops_the_run() {
             "format: not run: the run stopped at the rule file",
             "lint: not run: the run stopped at the rule file",
             "types: not run: the run stopped at the rule file",
+            "proven merge: not run: the run stopped at the rule file",
             "release: not run: the run stopped at the rule file",
-            "verdict: not done. Left: rule file, format, lint, types, release",
+            "verdict: not done. Left: rule file, format, lint, types, proven merge, release",
             "score: 0 of 5 rules met",
             "refused",
         ] {

@@ -70,7 +70,7 @@ fn r5_a_finding_that_main_lacks_refuses() {
         "lint: pass: Shell functions measured: 0",
         "types: does not apply: no Rust file is tracked",
         "verdict: not done. Left: lint",
-        "score: 2 of 3 rules met",
+        "score: 3 of 4 rules met",
         "refused",
     ] {
         run.expect(1, line);
@@ -513,7 +513,7 @@ fn r8_a_broken_marker_stops_the_checks_of_scripts_too() {
     let (run, report) = with_json(&sample, "check");
     run.expect(
         1,
-        "verdict: not done. Left: rule file, format, lint, types, release",
+        "verdict: not done. Left: rule file, format, lint, types, proven merge, release",
     );
     for (rule, tool) in [
         ("format", "shfmt"),

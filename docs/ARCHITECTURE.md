@@ -165,7 +165,7 @@ flowchart LR
   gaps -->|no| pr[Pull request]
 ```
 
-With no network the newest release is unknown.
+With no network the newest release is unknown, and Proven merge reads as not run.
 The report says so, and lists no change to the standard's block, so that an old dod never asks an agent to write it back (R12).
 
 ## 7. Data and interfaces
@@ -219,7 +219,7 @@ The host job installs the newest release of dod, which is the one tool a project
 - **Settings in a change.** A change cannot loosen its own verdict, because main's settings are applied too (R2). [design/checks.md](design/checks.md#settings) says how for each setting.
 - **The host job.** It runs the workflow file of the change. A change can therefore replace the gate's steps and keep the check's name, and dod cannot stop that from inside the run. dod lists a changed gate workflow in the report, and the project's owner reads that difference before merging.
 - **Secrets.** The scanner's findings are reported with file and line, never with the secret.
-- **Network.** dod only reads from the host: the merge rule, an issue, the newest release and the runs of a layer that runs after the merge. It sends no project content. Cargo asks the registries a project names for a package that the computer does not hold yet.
+- **Network.** dod only reads from the host: main's newest commit, the merge rule, an issue, the newest release and the runs of a layer that runs after the merge. It asks through `curl` ([decision 0008](decisions/0008-curl-asks-the-host.md)), and sends no project content. Cargo asks the registries a project names for a package that the computer does not hold yet.
 - **Accessibility.** The report is plain text, and no result is shown by color alone.
 - **Languages of the text.** English.
 
@@ -288,7 +288,7 @@ Deleting the bad release on GitHub makes the one before it the newest again.
 | Counting a property test's cases rests on proptest's output, and no trial has read it yet | The first piece that builds SET-6 tries it. If it fails, the piece stays open and the owner is asked |
 | Fuzz tests with bolero were not tried on stable Rust | The first piece that builds SET-7 tries it |
 | A wrong list of executable lines refuses a good change, or passes a bad one | Samples on both sides for each kind of line, and the record of wrong verdicts |
-| GitHub's API limits requests with no sign-in | dod uses a token where one is given, and a refused request reads as not run |
+| GitHub's API limits requests with no sign-in | dod uses a token where one is given, in `GH_TOKEN` or `GITHUB_TOKEN`, and a refused request reads as not run |
 | The host can be changed or bypassed by its owner | The report shows a missing or weaker merge rule |
 | A change edits the gate's workflow so that dod never runs | Nothing on the host. The owner reads a changed workflow before merging. Running main's workflow on a change's code was rejected, because it gives that code a way into main's caches |
 

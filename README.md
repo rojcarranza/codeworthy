@@ -4,7 +4,7 @@ One written standard for a project, a program that proves a project meets it, an
 
 dod is being built, one piece of the [build plan](docs/BUILD-PLAN.md) at a time. There is no release yet.
 
-So far `dod check` judges five rules of a Git repository: its rule file, the format, lint and types of its tracked code, and the parts of a release.
+So far `dod check` judges six rules of a Git repository: its rule file, the format, lint and types of its tracked code, whether the branch holds main's newest commit on GitHub, and the parts of a release.
 Rust is judged with rustfmt, clippy and `cargo check`. Shell is judged with shfmt, shellcheck and dod's own count of a function's lines, and has no types.
 It judges the change beside main: a lint finding that main has too is listed, and a new one refuses. [The checks](docs/design/checks.md#format-lint-types-and-files) say how main's settings count.
 A pass therefore says little: read [what a pass leaves out](docs/pass-leaves-out.md).
@@ -12,6 +12,9 @@ A project with Rust files pins an exact Rust release in a tracked file, such as 
 One with Shell scripts pins shfmt and shellcheck, such as by `shfmt = "3.15.0"` and `shellcheck = "0.12.0"` under `[tools]` in `mise.toml`.
 Without a pin, or with tools of another release, the checks read as not run and dod refuses.
 A change that raises the version in `Cargo.toml` or `VERSION` is a release: it needs a changelog entry, release notes and a way to roll back, as [the checks](docs/design/checks.md#release) say.
+dod asks GitHub with `curl`, for the project that the remote `origin` names there. With no network, proven merge reads as not run and dod refuses.
+A public project needs no sign-in. For a private one, or past GitHub's limit of 60 requests an hour, set `GH_TOKEN` or `GITHUB_TOKEN`.
+A merge rule on GitHub that is missing or weak is listed, and a dod older than its newest release judges nothing.
 A broken marker around the standard's block in `AGENTS.md` stops the run, and other faults of that file are only listed.
 From a copy of this repository:
 

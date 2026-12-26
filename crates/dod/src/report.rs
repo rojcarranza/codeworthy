@@ -3,10 +3,12 @@
 use std::collections::BTreeMap;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
-use dod_core::{Status, done, exit_code, rule_status, score};
+use dod_core::{Age, Status, done, exit_code, rule_status, score};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 
+use crate::github::Answer;
+use crate::proven_merge::{self, Standing};
 use crate::standard;
 
 const LEAVES_OUT: &str = "https://github.com/rojcarranza/dod/blob/main/docs/pass-leaves-out.md";
@@ -68,13 +70,14 @@ impl Check {
         }
     }
 
-    /// A check that was not started, because a broken marker in the rule file stopped the run.
-    pub fn stopped(rule: &'static str, language: Option<&'static str>, tool: &'static str) -> Self {
-        let fix = Fix {
-            saw: "the run stopped at the rule file".into(),
-            cause: "a marker around the standard's block is broken".into(),
-            write: "mend the rule file first, then run dod check again".into(),
-        };
+    /// A check that was not started, because something stopped the run.
+    pub fn stopped(
+        rule: &'static str,
+        language: Option<&'static str>,
+        tool: &'static str,
+        why: &Fix,
+    ) -> Self {
+        let fix = why.clone();
         Self {
             detail: fix.saw.clone(),
             fix: Some(fix),
@@ -121,11 +124,15 @@ pub struct Run {
     pub main: Option<String>,
     pub uncommitted: bool,
     pub lines: BTreeMap<String, u64>,
+    pub standing: Standing,
+    /// What was asked of the host, and what came back.
+    pub answers: Vec<Answer>,
 }
 
 #[derive(Serialize)]
 pub struct Report {
     dod: &'static str,
+    newest_release: NewestRelease,
     system: String,
     commit: Option<String>,
     main: Option<String>,
@@ -140,6 +147,16 @@ pub struct Report {
     unjudged: Vec<Unjudged>,
     rules_for_agents: Vec<String>,
     leaves_out: &'static str,
+    /// What the host answered, by the checksum of each answer.
+    answers: Vec<Answer>,
+}
+
+#[derive(Serialize)]
+struct NewestRelease {
+    /// `newest`, `older` or `unknown`, for the dod that wrote this report.
+    this_dod: &'static str,
+    /// `None` when no release is known.
+    tag: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -244,6 +261,14 @@ impl Report {
 
         Self {
             dod: env!("CARGO_PKG_VERSION"),
+            newest_release: NewestRelease {
+                this_dod: match run.standing.age {
+                    Age::Newest => "newest",
+                    Age::Older => "older",
+                    Age::Unknown => "unknown",
+                },
+                tag: run.standing.newest,
+            },
             system: system(),
             commit: run.commit,
             main: run.main,
@@ -264,6 +289,7 @@ impl Report {
                 .map(|rule| rule.name)
                 .collect(),
             leaves_out: LEAVES_OUT,
+            answers: run.answers,
         }
     }
 
@@ -287,7 +313,9 @@ impl Report {
             }
             let words = self.rules.iter().find(|r| r.rule == check.rule);
             let is_first = !before().any(|c| c.fix.is_some());
-            out.extend(check.lines(words.filter(|_| is_first).map(|r| (r.asks, r.met_when))));
+            let words = words.filter(|_| is_first).map(|r| (r.asks, r.met_when));
+            let answers = self.answers.iter().filter(|a| a.status.is_some()).count();
+            out.extend(check.lines(words, (check.rule == proven_merge::RULE).then_some(answers)));
         }
         out.push(String::new());
         out.push(self.verdict_line());
@@ -322,6 +350,7 @@ impl Report {
         out.push("rules for agents, not checked:".into());
         out.extend(self.rules_for_agents.iter().map(|r| format!("  - {r}")));
         out.push(format!("what a pass leaves out: {}", self.leaves_out));
+        out.push(self.release_line());
         let commit = judged_commit(self.commit.as_deref(), self.uncommitted);
         let main = match &self.main {
             Some(main) => format!("main {main}"),
@@ -351,6 +380,17 @@ impl Report {
             format!("no {} file is tracked", languages.join(" or "))
         };
         Some(format!("{}: {}: {why}", check.rule, check.result))
+    }
+
+    fn release_line(&self) -> String {
+        let newest = match (self.newest_release.this_dod, &self.newest_release.tag) {
+            ("unknown", _) => {
+                "not known, so no change to the standard's block in AGENTS.md is listed"
+            }
+            (_, Some(tag)) => tag,
+            (_, None) => "none yet",
+        };
+        format!("newest release of dod: {newest}")
     }
 
     /// Done, or exactly what is left. It names no unchecked rule.
@@ -395,7 +435,7 @@ pub fn release_text(checks: Vec<Check>, commit: Option<&str>, uncommitted: bool)
             .iter()
             .find(|rule| rule.name == check.rule && !has_fix);
         has_fix |= check.fix.is_some();
-        out.extend(entry(check).lines(words.map(|rule| (rule.asks, rule.met_when))));
+        out.extend(entry(check).lines(words.map(|rule| (rule.asks, rule.met_when)), None));
     }
     out.push(String::new());
     out.push(format!(
@@ -426,18 +466,22 @@ fn last_line(passed: bool) -> &'static str {
 }
 
 impl CheckEntry {
-    /// `words` are what the check's rule asks, and when it is met.
-    fn lines(&self, words: Option<(&str, &str)>) -> Vec<String> {
+    /// `words` are what the check's rule asks, and when it is met. `answers` is how many GitHub gave
+    /// a check that reads those and no files.
+    fn lines(&self, words: Option<(&str, &str)>, answers: Option<usize>) -> Vec<String> {
         let mut out = vec![format!("{}: {}: {}", self.rule, self.result, self.detail)];
         if let Some(took) = self.duration_ms {
             let version = self
                 .tool_version
                 .as_deref()
                 .unwrap_or("of no known version");
+            let read = match answers {
+                None => count(self.files.len(), "file"),
+                Some(answers) => format!("{} from GitHub", count(answers, "answer")),
+            };
             out.push(format!(
-                "  {} {version} read {} in {took} ms",
-                self.tool,
-                files(self.files.len())
+                "  {} {version} read {read} in {took} ms",
+                self.tool
             ));
         }
         if let Some(fix) = &self.fix {
@@ -468,18 +512,21 @@ impl CheckEntry {
     }
 }
 
-fn files(count: usize) -> String {
+fn count(count: usize, what: &str) -> String {
     match count {
-        1 => "1 file".into(),
-        count => format!("{count} files"),
+        1 => format!("1 {what}"),
+        count => format!("{count} {what}s"),
     }
 }
 
+/// The SHA-256 of some bytes, in hexadecimal.
+pub fn checksum(bytes: &[u8]) -> String {
+    let hash = Sha256::digest(bytes);
+    hash.iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
 fn entry(check: Check) -> CheckEntry {
-    let log_sha256 = Sha256::digest(check.log.as_bytes())
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect();
+    let log_sha256 = checksum(check.log.as_bytes());
     CheckEntry {
         rule: check.rule,
         language: check.language,

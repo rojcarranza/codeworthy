@@ -5,8 +5,17 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
+const ORIGIN_HEAD: &str = "refs/remotes/origin/HEAD";
+
 pub struct Project {
     pub root: PathBuf,
+}
+
+pub struct MainBranch {
+    /// The ref that stands for it on this computer.
+    here: &'static str,
+    /// Its own name, which is the one it has on the host.
+    pub name: String,
 }
 
 impl Project {
@@ -49,32 +58,81 @@ impl Project {
             .collect())
     }
 
-    /// Main's newest commit that the change holds. What `origin` has comes first, since a branch
-    /// named main on this computer may be old.
-    pub fn main(&self) -> Result<String, String> {
-        const NAMES: [&str; 5] = [
+    /// The branch that counts as main. What `origin` has comes first, since a branch named main
+    /// on this computer may be old.
+    pub fn main_branch(&self) -> Result<MainBranch, String> {
+        const REFS: [&str; 5] = [
             "refs/remotes/origin/main",
             "refs/remotes/origin/master",
             // The branch that was checked out there, which is the default one on a host alone.
-            "refs/remotes/origin/HEAD",
+            ORIGIN_HEAD,
             "refs/heads/main",
             "refs/heads/master",
         ];
-        let known = |name: &&str| {
-            let commit = format!("{name}^{{commit}}");
+        let known = |here: &&str| {
+            let commit = format!("{here}^{{commit}}");
             git(
                 Some(&self.root),
                 &["rev-parse", "--verify", "--quiet", &commit],
             )
             .is_ok()
         };
-        let name = NAMES
+        let here = REFS
             .into_iter()
             .find(known)
             .ok_or("there is no branch main or master, here or on origin")?;
+        let leads = match here {
+            ORIGIN_HEAD => git(Some(&self.root), &["symbolic-ref", here])?,
+            _ => here.into(),
+        };
+        let name = ["refs/remotes/origin/", "refs/heads/"]
+            .iter()
+            .find_map(|folder| leads.trim().strip_prefix(folder))
+            .ok_or("origin's HEAD leads to no branch of origin")?;
+        Ok(MainBranch {
+            here,
+            name: name.into(),
+        })
+    }
+
+    /// Main's newest commit that the change holds, as far as this computer knows main.
+    pub fn main(&self) -> Result<String, String> {
+        let name = self.main_branch()?.here;
         git(Some(&self.root), &["merge-base", name, "HEAD"])
             .map(|commit| commit.trim().to_string())
             .map_err(|_| format!("the history here does not reach a commit shared with {name}"))
+    }
+
+    /// The addresses of the remote `origin`: as they are written, and then as Git would use them.
+    /// Its settings may send the written one to a proxy, or spell out a short name.
+    pub fn origin(&self) -> Result<Vec<String>, String> {
+        let git = |args: &[&str]| git(Some(&self.root), args);
+        let used = git(&["remote", "get-url", "origin"])
+            .map_err(|_| "there is no remote named origin".to_string())?;
+        let written = git(&["config", "--get-all", "remote.origin.url"]).unwrap_or_default();
+        Ok(written
+            .lines()
+            .chain(used.lines())
+            .map(Into::into)
+            .collect())
+    }
+
+    /// Whether the change holds a commit, or `None` when the history here is cut short. A commit
+    /// that this computer never fetched is one the change lacks.
+    pub fn holds(&self, commit: &str) -> Option<bool> {
+        let mut ancestor = Command::new("git");
+        ancestor
+            .current_dir(&self.root)
+            // A partial clone would ask its remote for the commit, and write in the project.
+            .env("GIT_NO_LAZY_FETCH", "1")
+            .args(["merge-base", "--is-ancestor", commit, "HEAD"]);
+        if output(ancestor).is_ok() {
+            return Some(true);
+        }
+        let shallow = git(Some(&self.root), &["rev-parse", "--is-shallow-repository"]);
+        shallow
+            .is_ok_and(|cut| cut.trim() == "false")
+            .then_some(false)
     }
 
     /// Writes a commit's files under `to`, and gives their names. `git archive` would leave out

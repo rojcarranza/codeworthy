@@ -203,6 +203,41 @@ def releaseStatus (tracked : List String) (mains : Option (List String))
         if releases.isEmpty then .pass else ruleStatus releases
     else .doesNotApply
 
+inductive Age where
+  | newest
+  | older
+  | unknown
+  deriving DecidableEq
+
+def version (tag : String) : Option (Nat × Nat × Nat) :=
+  let numbers := if tag.startsWith "v" then (tag.drop 1).toString else tag
+  match numbers.splitOn "." with
+  | [major, minor, patch] =>
+    match number major, number minor, number patch with
+    | some major, some minor, some patch => some (major, minor, patch)
+    | _, _, _ => none
+  | _ => none
+
+/-- Whether the first version is the higher one. -/
+def newer (one other : Nat × Nat × Nat) : Bool :=
+  one.1 > other.1 ||
+    (one.1 = other.1 && (one.2.1 > other.2.1 ||
+      (one.2.1 = other.2.1 && one.2.2 > other.2.2)))
+
+def age (own : String) (released : Option (List String)) : Age :=
+  match version own, released with
+  | some own, some released =>
+    if (released.filterMap version).any (newer · own) then .older
+    else if released.any (version · = none) then .unknown
+    else .newest
+  | _, _ => .unknown
+
+def provenMergeStatus : Age → Option Bool → Status
+  | .older, _ => .notRun
+  | _, some false => .fail
+  | .newest, some true => .pass
+  | _, _ => .notRun
+
 def passing : Status → Bool
   | .pass => true
   | .doesNotApply => true

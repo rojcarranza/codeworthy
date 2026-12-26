@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use dod_core::{BLOCK_END, BLOCK_START, Block, Mark, block_state, mark, rule_file_status};
+use dod_core::{Age, BLOCK_END, BLOCK_START, Block, Mark, block_state, mark, rule_file_status};
 use pulldown_cmark::{Event, LinkType, Options, Parser, Tag};
 
 use crate::files::{real, text};
@@ -40,8 +40,20 @@ const COMMANDS: [(&str, &str, &str); 3] = [
     ("Single file", "check for a single file", ""),
 ];
 
-/// The check, and whether a broken marker stops the run.
-pub fn check(root: &Path, tracked: &[String]) -> (Check, bool) {
+pub const RULE: &str = "rule file";
+
+/// Why a broken marker stops the run.
+pub fn stop() -> Fix {
+    Fix {
+        saw: "the run stopped at the rule file".into(),
+        cause: "a marker around the standard's block is broken".into(),
+        write: "mend the rule file first, then run dod check again".into(),
+    }
+}
+
+/// The check, and whether a broken marker stops the run. A dod that may not be the newest one
+/// asks for no change to the block, or two computers could each ask for their own block forever.
+pub fn check(root: &Path, tracked: &[String], age: Age) -> (Check, bool) {
     let ((text, others), ran) = timed(|| (text(root, tracked, FILE), others(root, tracked)));
     let lines: Vec<&str> = match &text {
         Ok(Some(text)) => text.lines().collect(),
@@ -70,13 +82,14 @@ pub fn check(root: &Path, tracked: &[String]) -> (Check, bool) {
         ),
         (Ok(text), _) => {
             let at = lines.iter().position(|line| mark(line).is_some());
-            listed.extend(match (text, at) {
+            let block = match (text, at) {
                 (None, _) => Some(no_block(format!("no {FILE} is tracked"))),
                 (_, None) => Some(no_block(format!(
                     "{FILE} does not hold the standard's block"
                 ))),
                 (_, Some(start)) => changed(&lines, start),
-            });
+            };
+            listed.extend(block.filter(|_| age == Age::Newest));
             listed.extend(others.iter().map(|path| Listed {
                 saw: format!("{path} is a second rule file"),
                 write: format!(
@@ -94,7 +107,7 @@ pub fn check(root: &Path, tracked: &[String]) -> (Check, bool) {
         }
     };
     let check = Check {
-        rule: "rule file",
+        rule: RULE,
         language: None,
         status: rule_file_status(block),
         detail,

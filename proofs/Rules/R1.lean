@@ -2,12 +2,14 @@ import Rules.Judge
 
 /-
 R1: the gate never passes while one of its checks failed or did not run.
-Covers `exit_code`, `rule_status`, `tool_status`, `lint_status` and `pin_state` in
-`crates/core/src/lib.rs`: exit code 0 means that no result failed or did not run, and that no check
-of any rule did, for a rule judged by several; a check of Format or Types reads as pass only after a
-clean run of a tool that matches its pins, one of Lint only when the findings on main and those of
-the change under each side's settings are known and none is new; and a tool matches only when there
-is a pin file and every one allows the version found.
+Covers `exit_code`, `rule_status`, `tool_status`, `lint_status`, `pin_state`, `age` and
+`proven_merge_status` in `crates/core/src/lib.rs`: exit code 0 means that no result failed or did
+not run, and that no check of any rule did, for a rule judged by several; a check of Format or Types
+reads as pass only after a clean run of a tool that matches its pins, one of Lint only when the
+findings on main and those of the change under each side's settings are known and none is new; and a
+tool matches only when there is a pin file and every one allows the version found. With Proven merge
+among the checks, exit code 0 also means that the branch holds main's newest commit on the host,
+that dod's releases were read, and that each names a version no higher than the dod that ran.
 -/
 open Judge
 
@@ -29,7 +31,12 @@ theorem R1 :
     (∀ (sources : List (List String)) (found : Option String),
       pinState sources found = Pin.matches →
         sources ≠ [] ∧
-          ∀ source ∈ sources, ∃ version, found = some version ∧ version ∈ source) := by
+          ∀ source ∈ sources, ∃ version, found = some version ∧ version ∈ source) ∧
+    (∀ (own : String) (released : Option (List String)) (holds : Option Bool)
+        (rules : List (List Status)), exitCode (rules.map ruleStatus) = 0 →
+      ∀ checks ∈ rules, provenMergeStatus (age own released) holds ∈ checks →
+        holds = some true ∧ ∃ mine tags, version own = some mine ∧ released = some tags ∧
+          ∀ tag ∈ tags, ∃ theirs, version tag = some theirs ∧ newer theirs mine = false) := by
   have gate : ∀ results : List Status, exitCode results = 0 →
       ∀ status ∈ results, status ≠ Status.fail ∧ status ≠ Status.notRun := by
     intro results zero status member
@@ -65,8 +72,10 @@ theorem R1 :
         exact ⟨found, old, rfl, rfl, List.isEmpty_iff.mp none_new⟩
       · contradiction
     · contradiction
-  refine ⟨gate, ?_, tool, fun language tracked pin own mains main passed => ?_, ?_⟩
-  · intro rules zero checks member
+  have every : ∀ rules : List (List Status), exitCode (rules.map ruleStatus) = 0 →
+      ∀ checks ∈ rules, checks ≠ [] ∧
+        ∀ status ∈ checks, status ≠ Status.fail ∧ status ≠ Status.notRun := by
+    intro rules zero checks member
     have ok := gate _ zero _ (List.mem_map_of_mem member)
     unfold ruleStatus at ok
     refine ⟨fun none => ?_, fun status held => ⟨fun failed => ?_, fun missed => ?_⟩⟩
@@ -76,6 +85,7 @@ theorem R1 :
       simp [held] at ok
     · subst missed
       by_cases failed : Status.fail ∈ checks <;> simp [held, failed] at ok
+  refine ⟨gate, every, tool, fun language tracked pin own mains main passed => ?_, ?_, ?_⟩
   · obtain ⟨pinned, ran⟩ := tool language tracked pin _ passed
     obtain ⟨own_clean, mains_clean⟩ := pair _ _ ran
     obtain ⟨found, old, own_known, main_known, own_none⟩ := clean _ _ own_clean
@@ -93,3 +103,29 @@ theorem R1 :
         have ok := List.all_eq_true.mp all source member
         cases found <;> simp_all
       · contradiction
+  · intro own released holds rules zero checks held_by member
+    obtain ⟨no_fail, no_gap⟩ := (every rules zero checks held_by).2 _ member
+    have both : age own released = .newest ∧ holds = some true := by
+      cases state : age own released <;> rcases holds with _ | _ | _ <;>
+        simp_all [provenMergeStatus]
+    obtain ⟨newest, held⟩ := both
+    refine ⟨held, ?_⟩
+    unfold age at newest
+    split at newest
+    · rename_i mine tags mine_read
+      refine ⟨mine, tags, mine_read, rfl, fun tag tag_in => ?_⟩
+      split at newest
+      · contradiction
+      · rename_i none_newer
+        split at newest
+        · contradiction
+        · rename_i all_read
+          cases theirs : version tag with
+          | none => exact absurd (List.any_eq_true.mpr ⟨tag, tag_in, by simp [theirs]⟩) all_read
+          | some theirs' =>
+            refine ⟨theirs', rfl, ?_⟩
+            cases higher : newer theirs' mine
+            · rfl
+            · exact absurd (List.any_eq_true.mpr
+                ⟨theirs', List.mem_filterMap.mpr ⟨tag, tag_in, theirs⟩, higher⟩) none_newer
+    · contradiction

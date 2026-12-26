@@ -4,9 +4,10 @@
 use std::io::BufRead;
 
 use dod_core::{
-    Block, File, Finding, Given, Language, Part, Pin, Release, Status, ToolRun, block_state, done,
-    exit_code, is_lower, lint_status, new_findings, pin_state, release_status, rule_file_status,
-    rule_status, score, stricter, tool_status,
+    Age, Block, File, Finding, Given, Language, Part, Pin, Release, Status, ToolRun, age,
+    block_state, done, exit_code, is_lower, lint_status, new_findings, pin_state,
+    proven_merge_status, release_status, rule_file_status, rule_status, score, stricter,
+    tool_status,
 };
 
 fn status(word: &str) -> Status {
@@ -93,6 +94,37 @@ fn sources(word: &str) -> Vec<Vec<&str>> {
     word.split(',')
         .map(|file| file.split('|').collect())
         .collect()
+}
+
+/// The first word is dod's own version. `?` is releases that could not be read, and `-` is none yet.
+fn standing(own: &str, tags: &str) -> &'static str {
+    let released = match tags {
+        "?" => None,
+        "-" => Some(Vec::new()),
+        _ => Some(tags.split(',').collect::<Vec<_>>()),
+    };
+    match age(own, released.as_deref()) {
+        Age::Newest => "newest",
+        Age::Older => "older",
+        Age::Unknown => "unknown",
+    }
+}
+
+/// `?` is a branch that could not be held against main.
+fn merge(state: &str, holds: &str) -> &'static str {
+    let state = match state {
+        "newest" => Age::Newest,
+        "older" => Age::Older,
+        "unknown" => Age::Unknown,
+        _ => panic!("no release state is named {state}"),
+    };
+    let holds = match holds {
+        "yes" => Some(true),
+        "no" => Some(false),
+        "?" => None,
+        _ => panic!("no branch reads {holds}"),
+    };
+    name(proven_merge_status(state, holds))
 }
 
 /// `?` is a side whose findings are not known, and `-` one with none.
@@ -250,6 +282,12 @@ fn answer(rule: &str, case: &str) -> String {
             let pins = sources(words.next().expect("a pin case names its pin files"));
             let found = (found != "-").then_some(found);
             pin_name(pin_state(&pins, found)).to_string()
+        }
+        ("R1", "release" | "merge") => {
+            let mut word = || words.next().expect("a case about the host has two words");
+            let (one, other) = (word(), word());
+            let answer = if first == "release" { standing } else { merge };
+            answer(one, other).to_string()
         }
         ("R2", "tool") => both(words).to_string(),
         ("R5", "new") => new(words),

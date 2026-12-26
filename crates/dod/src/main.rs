@@ -5,12 +5,14 @@ mod clippy;
 mod files;
 mod format;
 mod function_lines;
+mod github;
 mod languages;
 mod levels;
 mod lint;
 mod notes;
 mod pins;
 mod programs;
+mod proven_merge;
 mod release;
 mod report;
 mod rule_file;
@@ -33,7 +35,8 @@ use std::process::ExitCode;
 use dod_core::{File, Language};
 
 use check::Code;
-use report::Check;
+use proven_merge::Standing;
+use report::{Check, Fix};
 use shell::Shell;
 use toolchain::Toolchain;
 
@@ -92,15 +95,36 @@ fn judge(json: Option<&Path>) -> Result<u8, String> {
     let project = files::Project::open()?;
     let json = json.map(|file| outside(&project.root, file)).transpose()?;
     let tracked = project.tracked()?;
-    let main = project.main();
+    let host = github::ask(&project);
+    let standing = Standing::of(&host);
+    let holds = proven_merge::holds(&project, &host);
+    // This computer may know an older main than GitHub does, and its settings would then judge.
+    let main = match (&host.main, &holds) {
+        (Ok(main), Ok(true)) => Ok(main.newest().to_string()),
+        _ => project.main(),
+    };
     let files = languages::read(&project.root, &tracked);
-    let (rule_file, stops) = rule_file::check(&project.root, &tracked);
+    let (rule_file, stop) = match standing.stop() {
+        Some(why) => (
+            Check::stopped(rule_file::RULE, None, "dod", &why),
+            Some(why),
+        ),
+        None => {
+            let (check, broken) = rule_file::check(&project.root, &tracked, standing.age);
+            (check, broken.then(rule_file::stop))
+        }
+    };
+    let stop = stop.as_ref();
     let mut checks = vec![rule_file];
-    checks.extend(code_checks(&project, &tracked, &files, &main, stops)?);
-    if stops {
-        checks.push(Check::stopped(release::RULE, None, "dod"));
-    } else {
-        checks.extend(release::check(&project, &tracked, &main)?);
+    checks.extend(code_checks(&project, &tracked, &files, &main, stop)?);
+    match stop {
+        Some(why) => checks.extend(
+            [proven_merge::RULE, release::RULE].map(|rule| Check::stopped(rule, None, "dod", why)),
+        ),
+        None => {
+            checks.push(proven_merge::check(&host, &standing, &holds));
+            checks.extend(release::check(&project, &tracked, &main)?);
+        }
     }
     let code = report::code(&checks);
     let run = report::Run {
@@ -108,6 +132,8 @@ fn judge(json: Option<&Path>) -> Result<u8, String> {
         main: main.ok(),
         uncommitted: project.uncommitted()?,
         lines: languages::lines(&project.root, &files),
+        standing,
+        answers: host.answers,
     };
     let report = report::Report::new(run, checks);
     if let Some(file) = json {
@@ -131,18 +157,18 @@ fn judge_tag(tag: &str) -> Result<u8, String> {
     Ok(code)
 }
 
-/// Every check of the code, those of one rule beside each other. None of them runs when the rule
-/// file `stops` the run.
+/// Every check of the code, those of one rule beside each other. None of them runs when something
+/// has to `stop` the run.
 fn code_checks(
     project: &files::Project,
     tracked: &[String],
     files: &[File],
     main: &Result<String, String>,
-    stops: bool,
+    stop: Option<&Fix>,
 ) -> Result<Vec<Check>, String> {
     let is_judged = |file: &File| languages::JUDGED.iter().any(|l| l.holds(file));
     // A project with no such file needs no copy and no tool.
-    let sides = if !stops && files.iter().any(is_judged) {
+    let sides = if stop.is_none() && files.iter().any(is_judged) {
         Some(sides::Sides::open(project, tracked, main)?)
     } else {
         None
@@ -157,12 +183,12 @@ fn code_checks(
     }
     let (rust, shell) = (rust.as_ref(), shell.as_ref());
     Ok(vec![
-        rustfmt::RULE.check(files, rust, stops),
-        shfmt::RULE.check(files, shell, stops),
-        clippy::RULE.check(files, rust, stops),
-        shellcheck::RULE.check(files, shell, stops),
-        function_lines::RULE.check(files, shell, stops),
-        types::RULE.check(files, rust, stops),
+        rustfmt::RULE.check(files, rust, stop),
+        shfmt::RULE.check(files, shell, stop),
+        clippy::RULE.check(files, rust, stop),
+        shellcheck::RULE.check(files, shell, stop),
+        function_lines::RULE.check(files, shell, stop),
+        types::RULE.check(files, rust, stop),
     ])
 }
 
