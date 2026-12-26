@@ -13,6 +13,7 @@ Each report lists them under "not checked", and leaves them out of the verdict a
 |---|---|
 | Git | Which files are tracked, the checked-out commit, and which commit is main |
 | rustfmt, clippy, cargo and rustc on the search path | The format, lint and types of Rust files, when their release is the pinned one |
+| shfmt and shellcheck on the search path | The format and lint of Shell files, and the lines of a Shell function, when their release is the pinned one |
 | The registries a project's packages come from | That a package is what the project means it to be |
 | The computer dod runs on | That the tools are what they say they are, and that nothing outside the project changes them, such as cargo's configuration in the home folder |
 
@@ -30,8 +31,6 @@ A report that says "with uncommitted changes" judged something other than the co
 | Honest tests | 10 |
 | Fixes bring tests | 10 |
 | Coverage | 11, 12 |
-| Format, for Shell | 5 |
-| Lint, for Shell | 5 |
 | Files | 6 |
 | Secrets | 6 |
 | Proven merge | 13, 16 |
@@ -56,7 +55,7 @@ No program checks these, and they are no part of the verdict:
 ## Code dod does not judge
 
 - A language dod cannot judge is named in the report with its share of the code. The verdict can still read done, for the languages checked.
-- A language dod does not know by its extension or its `#!` line is not counted at all.
+- A language dod does not know by its extension or its `#!` line is not counted at all. That covers a file of Shell code with neither, which other scripts read.
 - A submodule's files are not read.
 
 ## What a covered line does not prove
@@ -76,6 +75,10 @@ When it does, a covered line will mean that a test ran it, and not that a test w
 | Format | A `rustfmt.toml` on main that loosens the style, such as a very wide line. It is listed |
 | Lint | A finding under an `#[allow]` in the source, until piece 10 |
 | Lint | A lint that main's own settings turned off before. It is listed |
+| Lint | A finding under a `# shellcheck disable` in a script, until piece 10 |
+| Lint | A long run of Shell code outside any function, since only functions are measured |
+| Lint | A Shell function kept short by joining its commands with `&&` or `|` on one line, which shfmt leaves as it is |
+| Lint | A longer version of a function that was over 100 lines on main. It is listed |
 | Lint, types | Code behind a feature that is off, or behind a `cfg` for another system |
 | Lint, types | A Rust file that no build reads. It is listed |
 | Lint, types | A build script or a macro that changes the files or the tools while they run |

@@ -6,6 +6,8 @@ This page adds the tool, the condition under which the rule does not apply, and 
 
 "Own code" is every tracked file that is code: by its extension, or by a `#!` first line.
 No line a project writes about itself, such as a mark for vendored code, takes a file out.
+Shell is a file that ends in `.sh`, `.bash`, `.bats` or `.ksh`, and one whose `#!` line names `sh`, `ash`, `bash`, `bats`, `dash` or `ksh`, whatever its ending.
+Fish and Zsh are languages of their own, which dod does not judge.
 
 ## The 14 rules
 
@@ -36,6 +38,8 @@ A tool runs only when its version is the one the project pins. Otherwise its che
 - A version is exact when it is three numbers, such as `1.97.0`. `stable`, `1.97` or a dated nightly pins nothing, and a tool with no exact pin reads as not run.
 - A pin file that cannot be read leaves the tool not run.
 - Rust is pinned in `rust-toolchain.toml`, `rust-toolchain`, `mise.toml`, `.mise.toml`, `mise.lock` or `.tool-versions`, at the root.
+- shfmt and shellcheck are pinned in the last four of those files, by their own names or by the place mise fetches them from, such as `aqua:mvdan/sh`.
+- dod never runs the tool manager. Where the search path holds mise's stand-in for shfmt or shellcheck, the check reads as not run and names `mise exec -- dod check`, which puts the tools themselves there.
 - rustfmt and clippy number themselves apart from Rust. Their release is that of the `rustc` on the same search path, and only when both name one commit. Cargo has to carry the release's own number.
 
 ## Settings
@@ -102,6 +106,7 @@ Their commands stand in the same table, under `fuzz`, `smoke` and `contract`.
 - Lint runs on the change and on main, and also under main's settings files on the change. A finding is matched by its lint's name, its file after renames, and the text of the flagged line with spaces trimmed. Findings that match are paired one to one, and each unpaired finding of the change is new (R5).
 - Settings that a linter or formatter reads from a file are applied twice, main's and the change's, and the findings of both runs count (R2). For a number in dod's own settings, the stricter value counts.
 - Types and Format judge the whole project. Lint judges the change against main. A function over 100 lines is a lint finding: clippy's `too_many_lines` for Rust, and for Shell the lines of each function in shfmt's syntax tree.
+- Code has to be laid out as main's settings and the change's both ask. So a change cannot move code to another layout by setting the formatter anew, even one as strict as the old.
 - A code file over 1,000 lines refuses and one from 500 is listed.
 
 ### The two sides
@@ -123,6 +128,23 @@ Where main's differ from the change's, the tool runs on the change a second time
 - A denied lint is judged like any other, and stops no build.
 - Flags in cargo's configuration that turn a lint on count. Those that turn one off, and variables there that clippy reads, are taken out of the copies and listed. A build script that sets such a variable leaves Lint not run.
 - Listed as looser: each lint that a `[lints]` table allows and clippy has on by itself, a function limit over 100, any other key of `clippy.toml` that does not plainly add findings, and any key of `rustfmt.toml` but the editions, a `max_width` up to 100 and `disable_all_formatting`, which dod turns back.
+
+### Shell under main's settings
+
+A project sets shellcheck in `.shellcheckrc` or `shellcheckrc`, and in the keys of `.editorconfig` that start with `shellcheck.`. It sets shfmt in `.editorconfig`.
+Where main's differ from the change's, the tool runs on the change a second time with main's in their place.
+
+- A script that moved is judged by the settings that it had on main, and a new one by those that main has for its place.
+- dod names every script to both tools, so no `ignore` in a settings file takes one out.
+- Nothing from outside the project counts: no settings file in the home folder or above the copies, and no `SHELLCHECK_OPTS`.
+- A script that shfmt cannot read refuses, and leaves Lint not run. So does one that shellcheck cannot read, such as a `.sh` file for Zsh. On main such a script gives the findings it can, and the report says so.
+- Listed as looser: each shellcheck setting but `enable`, unless it holds shellcheck's own default, and for shfmt `keep_padding` and a dialect that a file names.
+
+### The lines of a Shell function
+
+- dod counts the lines between a function's brackets, without blank lines and lines that hold a comment alone, as clippy does. A `#` in a here-document is text and counts.
+- A function within another counts for both, and a `@test` of bats is a function.
+- No setting moves the limit. shfmt splits statements joined by `;`, so Format refuses a function that hides its length on one line.
 
 ### Rust types
 
