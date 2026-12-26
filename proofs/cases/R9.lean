@@ -4,8 +4,11 @@ One case a line:
   tool <language> <pin> <run> <file>...  the result of one tool's check for these tracked files
   lint <language> <pin> <own findings> <main's findings> <main> <file>...  the same, for Lint
   rule <checks>          the result of a rule with these checks, split by `,`
+  release <tracked> <main's tracked> <releases> <main's versions>   the result of Release
 A tracked file is <path>, or <path>@<program> for one whose `#!` line names a program.
 A finding is <check>:<file>:<line text>, and a list of them is split by `,`.
+A version is <place>=<version>, and a release has its parts after a second `=`, one letter each:
+`t` there, `m` missing, `u` unread.
 -/
 open Judge
 
@@ -63,6 +66,27 @@ def findings : String → IO (Option (List Finding))
   | "-" => pure (some [])
   | word => return some (← (word.splitOn ",").mapM finding)
 
+/-- `?` is a list that is not known, and `-` one with nothing in it. -/
+def list (word : String) : Option (List String) :=
+  if word = "?" then none else if word = "-" then some [] else some (word.splitOn ",")
+
+def part : Char → IO Part
+  | 't' => pure .there
+  | 'm' => pure .missing
+  | 'u' => pure .unread
+  | letter => throw <| IO.userError s!"no part is named {letter}"
+
+def version (word : String) : IO Given :=
+  match word.splitOn "=" with
+  | [place, version] => pure { place, version }
+  | _ => throw <| IO.userError s!"no version reads {word}"
+
+def release (word : String) : IO Release :=
+  match word.splitOn "=" with
+  | [place, version, parts] =>
+    return { given := { place, version }, parts := ← parts.toList.mapM part }
+  | _ => throw <| IO.userError s!"no release reads {word}"
+
 def answer (line : String) : IO String := do
   match (line.splitOn " ").filter (· ≠ "") with
   | "lint" :: code :: state :: own :: mains :: main :: tracked =>
@@ -70,6 +94,10 @@ def answer (line : String) : IO String := do
       (← findings own) (← findings mains) (← findings main))
   | "tool" :: code :: state :: run :: tracked =>
     return name (toolStatus (← language code) (← tracked.mapM file) (← pin state) (← started run))
+  | ["release", tracked, mains, change, main] =>
+    let change ← (list change).mapM (·.mapM release)
+    let main ← ((list main).getD []).mapM version
+    return name (releaseStatus ((list tracked).getD []) (list mains) change main)
   | ["rule", word] => return name (ruleStatus (← checks word))
   | _ => throw <| IO.userError s!"no case reads {line}"
 

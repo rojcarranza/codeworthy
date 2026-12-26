@@ -162,21 +162,6 @@ pub fn lint_status<F: AsRef<Finding>>(
     tool_status(language, tracked, pin, run)
 }
 
-/// The result of a rule that several checks judge, one for each language and tool. The worst one
-/// counts, so a check that is set aside sets the rule aside only when all of them are.
-pub fn rule_status(checks: &[Status]) -> Status {
-    let worst_first = [
-        Status::Fail,
-        Status::NotRun,
-        Status::Stated,
-        Status::Pass,
-        Status::DoesNotApply,
-    ];
-    let worst = worst_first.into_iter().find(|s| checks.contains(s));
-    // Nothing shows that a rule with no check is met, or that it does not apply.
-    worst.unwrap_or(Status::NotRun)
-}
-
 /// The two lines the standard's block stands between in a rule file.
 pub const BLOCK_START: &str = "<!-- dod:standard start -->";
 pub const BLOCK_END: &str = "<!-- dod:standard end -->";
@@ -229,6 +214,131 @@ pub fn rule_file_status(block: Option<Block>) -> Status {
         Some(Block::Marked | Block::Absent) => Status::Pass,
         Some(Block::Broken) | None => Status::NotRun,
     }
+}
+
+/// The result of a rule that several checks judge, such as one for each language and tool. The
+/// worst one counts, so a check that is set aside sets the rule aside only when no other judged it.
+/// A stated line changes nothing that a program's check gave, and is never enough alone.
+pub fn rule_status(checks: &[Status]) -> Status {
+    let worst_first = [
+        Status::Fail,
+        Status::NotRun,
+        Status::Pass,
+        Status::DoesNotApply,
+        Status::Stated,
+    ];
+    let worst = worst_first.into_iter().find(|s| checks.contains(s));
+    // Nothing shows that a rule with no check is met, or that it does not apply.
+    worst.unwrap_or(Status::NotRun)
+}
+
+/// Whether a file may give the project's version.
+pub fn is_version_file(path: &str) -> bool {
+    let name = path.rsplit('/').next().unwrap_or(path);
+    name == "Cargo.toml" || name == "VERSION"
+}
+
+/// The numbers of a version, and whether it is a pre-release such as `1.2.0-rc.1`. `None` is text
+/// that has no place in the order.
+fn parse(version: &str) -> Option<(Vec<u64>, bool)> {
+    let version = version.split('+').next().unwrap_or(version);
+    let mut parts = version.split('-');
+    let number = |word: &str| {
+        let digits = word.bytes().all(|byte| byte.is_ascii_digit());
+        digits.then(|| word.parse().ok()).flatten()
+    };
+    let numbers = parts.next()?.split('.').map(number);
+    Some((numbers.collect::<Option<_>>()?, parts.next().is_some()))
+}
+
+/// Whether a version is plainly lower than another. Two pre-releases of one version have no order
+/// here, and neither has text that is no version: the caller takes both for a raise, so a slip in
+/// a version never hides a release.
+pub fn is_lower(version: &str, than: &str) -> bool {
+    let (Some((mut low, early)), Some((mut high, high_early))) = (parse(version), parse(than))
+    else {
+        return false;
+    };
+    let width = low.len().max(high.len());
+    low.resize(width, 0);
+    high.resize(width, 0);
+    low < high || low == high && early && !high_early
+}
+
+/// A version, and the place that gives it under the name that place has in the change.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Given {
+    pub place: String,
+    pub version: String,
+}
+
+/// One thing a release needs, such as its notes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Part {
+    There,
+    Missing,
+    /// It could not be read, so nothing says which of the two it is.
+    Unread,
+}
+
+/// A version of the change, and what it has of a release of that version.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Release {
+    pub given: Given,
+    pub parts: Vec<Part>,
+}
+
+/// The versions that the change raises. Each is held against main's version of the same place, or
+/// where main has no such place, against all of main's. A main with no version raises nothing.
+pub fn raised<'a>(change: &'a [Release], main: &[Given]) -> Vec<&'a Release> {
+    let is_raised = |release: &&Release| {
+        let given = &release.given;
+        let mut beside: Vec<&Given> = main.iter().filter(|m| m.place == given.place).collect();
+        if beside.is_empty() {
+            beside = main.iter().collect();
+        }
+        let above =
+            |old: &&Given| old.version != given.version && !is_lower(&given.version, &old.version);
+        !beside.is_empty() && beside.iter().all(above)
+    };
+    change.iter().filter(is_raised).collect()
+}
+
+/// Whether a release has every part. One with no part looked at shows nothing.
+pub fn parts_status(parts: &[Part]) -> Status {
+    if parts.contains(&Part::Missing) {
+        Status::Fail
+    } else if parts.contains(&Part::Unread) || parts.is_empty() {
+        Status::NotRun
+    } else {
+        Status::Pass
+    }
+}
+
+/// `mains` holds main's tracked files, or `None` when main is not known. `change` is `None` when a
+/// file that gives the change's version could not be read.
+pub fn release_status<P: AsRef<str>>(
+    tracked: &[P],
+    mains: Option<&[P]>,
+    change: Option<&[Release]>,
+    main: &[Given],
+) -> Status {
+    let Some(mains) = mains else {
+        return Status::NotRun;
+    };
+    let mut names = tracked.iter().chain(mains);
+    if !names.any(|path| is_version_file(path.as_ref())) {
+        return Status::DoesNotApply;
+    }
+    let Some(change) = change else {
+        return Status::NotRun;
+    };
+    let raised = raised(change, main);
+    let releases: Vec<Status> = raised.iter().map(|r| parts_status(&r.parts)).collect();
+    if releases.is_empty() {
+        return Status::Pass;
+    }
+    rule_status(&releases)
 }
 
 /// Whether every rule that applies was met by a check that ran.

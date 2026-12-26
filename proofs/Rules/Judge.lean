@@ -92,15 +92,6 @@ def lintStatus (language : Language) (tracked : List File) (pin : Pin)
     (own mains main : Option (List Finding)) : Status :=
   toolStatus language tracked pin (stricter (lintRun own main) (lintRun mains main))
 
-/-- The result of a rule that several checks judge. -/
-def ruleStatus (checks : List Status) : Status :=
-  if .fail ∈ checks then .fail
-  else if .notRun ∈ checks then .notRun
-  else if .stated ∈ checks then .stated
-  else if .pass ∈ checks then .pass
-  else if .doesNotApply ∈ checks then .doesNotApply
-  else .notRun
-
 def blockStart : String := "<!-- dod:standard start -->"
 def blockEnd : String := "<!-- dod:standard end -->"
 
@@ -133,6 +124,84 @@ def ruleFileStatus : Option Block → Status
   | some .absent => .pass
   | some .broken => .notRun
   | none => .notRun
+
+/-- The result of a rule that several checks judge. -/
+def ruleStatus (checks : List Status) : Status :=
+  if .fail ∈ checks then .fail
+  else if .notRun ∈ checks then .notRun
+  else if .pass ∈ checks then .pass
+  else if .doesNotApply ∈ checks then .doesNotApply
+  else if .stated ∈ checks then .stated
+  else .notRun
+
+def isVersionFile (path : String) : Bool :=
+  let name := (path.splitOn "/").getLastD path
+  name == "Cargo.toml" || name == "VERSION"
+
+/-- Rust reads a number into 64 bits, and one that does not fit is no number. -/
+def number (word : String) : Option Nat :=
+  let digits := word.toList
+  let value := digits.foldl (fun value digit => value * 10 + (digit.toNat - '0'.toNat)) 0
+  if digits ≠ [] ∧ digits.all Char.isDigit ∧ value < 2 ^ 64 then some value else none
+
+/-- The numbers of a version, and whether it is a pre-release. -/
+def parse (version : String) : Option (List Nat × Bool) :=
+  let parts := ((version.splitOn "+").headD "").splitOn "-"
+  return (← ((parts.headD "").splitOn ".").mapM number, 1 < parts.length)
+
+/-- One number after the other, where a number that is not there counts as zero. -/
+def less : List Nat → List Nat → Bool
+  | _, [] => false
+  | [], high :: rest => 0 < high || less [] rest
+  | low :: lows, high :: highs => low < high || low == high && less lows highs
+
+def isLower (version than : String) : Bool :=
+  match parse version, parse than with
+  | some (low, early), some (high, highEarly) =>
+    less low high || !less high low && early && !highEarly
+  | _, _ => false
+
+structure Given where
+  place : String
+  version : String
+  deriving DecidableEq
+
+inductive Part where
+  | there
+  | missing
+  | unread
+  deriving DecidableEq
+
+structure Release where
+  given : Given
+  parts : List Part
+
+def isRaised (new : Given) (main : List Given) : Bool :=
+  let same := main.filter (·.place == new.place)
+  let beside := if same.isEmpty then main else same
+  !beside.isEmpty &&
+    beside.all (fun old => old.version != new.version && !isLower new.version old.version)
+
+def raised (change : List Release) (main : List Given) : List Release :=
+  change.filter (fun release => isRaised release.given main)
+
+def partsStatus (parts : List Part) : Status :=
+  if .missing ∈ parts then .fail
+  else if .unread ∈ parts ∨ parts = [] then .notRun
+  else .pass
+
+def releaseStatus (tracked : List String) (mains : Option (List String))
+    (change : Option (List Release)) (main : List Given) : Status :=
+  match mains with
+  | none => .notRun
+  | some mains =>
+    if (tracked ++ mains).any isVersionFile then
+      match change with
+      | none => .notRun
+      | some change =>
+        let releases := (raised change main).map (fun release => partsStatus release.parts)
+        if releases.isEmpty then .pass else ruleStatus releases
+    else .doesNotApply
 
 def passing : Status → Bool
   | .pass => true

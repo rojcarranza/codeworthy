@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
-use dod_core::{Status, done, rule_status, score};
+use dod_core::{Status, done, exit_code, rule_status, score};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 
@@ -49,27 +49,36 @@ pub struct Check {
 }
 
 impl Check {
+    /// A check that says nothing yet, and so counts as not run.
+    pub fn new(rule: &'static str, language: Option<&'static str>, tool: &'static str) -> Self {
+        Self {
+            rule,
+            language,
+            status: Status::NotRun,
+            detail: String::new(),
+            tool,
+            tool_version: (tool == "dod").then(|| env!("CARGO_PKG_VERSION").into()),
+            files: Vec::new(),
+            counts: None,
+            ran: None,
+            log: String::new(),
+            fix: None,
+            listed: Vec::new(),
+            older_findings: Vec::new(),
+        }
+    }
+
     /// A check that was not started, because a broken marker in the rule file stopped the run.
-    pub fn stopped(rule: &'static str, language: &'static str, tool: &'static str) -> Self {
+    pub fn stopped(rule: &'static str, language: Option<&'static str>, tool: &'static str) -> Self {
         let fix = Fix {
             saw: "the run stopped at the rule file".into(),
             cause: "a marker around the standard's block is broken".into(),
             write: "mend the rule file first, then run dod check again".into(),
         };
         Self {
-            rule,
-            language: Some(language),
-            status: Status::NotRun,
             detail: fix.saw.clone(),
-            tool,
-            tool_version: None,
-            files: Vec::new(),
-            counts: None,
-            ran: None,
-            log: String::new(),
             fix: Some(fix),
-            listed: Vec::new(),
-            older_findings: Vec::new(),
+            ..Self::new(rule, language, tool)
         }
     }
 }
@@ -97,6 +106,12 @@ pub fn results(checks: &[Check]) -> Vec<(&'static str, Status)> {
     rules
         .map(|(rule, statuses)| (rule, rule_status(&statuses)))
         .collect()
+}
+
+/// What the gate counts: one result for each rule.
+pub fn code(checks: &[Check]) -> u8 {
+    let results: Vec<Status> = results(checks).iter().map(|(_, s)| *s).collect();
+    exit_code(&results)
 }
 
 /// What a run knows beside its checks.
@@ -229,7 +244,7 @@ impl Report {
 
         Self {
             dod: env!("CARGO_PKG_VERSION"),
-            system: format!("{}-{}", std::env::consts::OS, std::env::consts::ARCH),
+            system: system(),
             commit: run.commit,
             main: run.main,
             uncommitted: run.uncommitted,
@@ -270,47 +285,9 @@ impl Report {
             if check.duration_ms.is_none() && before().any(|c| c.detail == check.detail) {
                 continue;
             }
-            out.push(format!(
-                "{}: {}: {}",
-                check.rule, check.result, check.detail
-            ));
-            if let Some(took) = check.duration_ms {
-                let version = check
-                    .tool_version
-                    .as_deref()
-                    .unwrap_or("of no known version");
-                out.push(format!(
-                    "  {} {version} read {} in {took} ms",
-                    check.tool,
-                    files(check.files.len())
-                ));
-            }
-            if let Some(fix) = &check.fix {
-                let is_first = !before().any(|c| c.fix.is_some());
-                let rule = self.rules.iter().find(|r| r.rule == check.rule);
-                if let Some(rule) = rule.filter(|_| is_first) {
-                    out.push(format!("  asks: {}", rule.asks));
-                    out.push(format!("  met when: {}", rule.met_when));
-                }
-                out.push(format!("  saw: {}", fix.saw));
-                out.push(format!("  cause: {}", fix.cause));
-                out.push(format!("  write: {}", fix.write));
-            }
-            for listed in &check.listed {
-                out.push(format!("  listed: {}", listed.saw.replace('\n', "\n    ")));
-                let write = listed.write.replace('\n', "\n      ");
-                out.push(format!("    write: {write}"));
-            }
-            if !check.older_findings.is_empty() {
-                out.push(format!(
-                    "  older findings, which main has too: {}",
-                    check.older_findings.len()
-                ));
-            }
-            if !check.log.trim().is_empty() {
-                out.push("  log:".into());
-                out.extend(check.log.trim_end().lines().map(|l| format!("    {l}")));
-            }
+            let words = self.rules.iter().find(|r| r.rule == check.rule);
+            let is_first = !before().any(|c| c.fix.is_some());
+            out.extend(check.lines(words.filter(|_| is_first).map(|r| (r.asks, r.met_when))));
         }
         out.push(String::new());
         out.push(self.verdict_line());
@@ -345,11 +322,7 @@ impl Report {
         out.push("rules for agents, not checked:".into());
         out.extend(self.rules_for_agents.iter().map(|r| format!("  - {r}")));
         out.push(format!("what a pass leaves out: {}", self.leaves_out));
-        let commit = match &self.commit {
-            Some(commit) if self.uncommitted => format!("commit {commit} with uncommitted changes"),
-            Some(commit) => format!("commit {commit}"),
-            None => "no commit yet".into(),
-        };
+        let commit = judged_commit(self.commit.as_deref(), self.uncommitted);
         let main = match &self.main {
             Some(main) => format!("main {main}"),
             None => "no main found".into(),
@@ -358,14 +331,7 @@ impl Report {
             "dod {} on {}, {commit}, {main}",
             self.dod, self.system
         ));
-        out.push(
-            if self.verdict == "done" {
-                "pass"
-            } else {
-                "refused"
-            }
-            .into(),
-        );
+        out.push(last_line(self.verdict == "done").into());
         out.push(String::new());
         out.join("\n")
     }
@@ -379,12 +345,12 @@ impl Report {
         }
         let mut languages: Vec<&str> = checks().filter_map(|other| other.language).collect();
         languages.dedup();
-        Some(format!(
-            "{}: {}: no {} file is tracked",
-            check.rule,
-            check.result,
-            languages.join(" or ")
-        ))
+        let why = if languages.is_empty() {
+            check.detail.clone()
+        } else {
+            format!("no {} file is tracked", languages.join(" or "))
+        };
+        Some(format!("{}: {}: {why}", check.rule, check.result))
     }
 
     /// Done, or exactly what is left. It names no unchecked rule.
@@ -415,6 +381,90 @@ impl Report {
             line.push_str(&format!(". Not judged: {unjudged}"));
         }
         line
+    }
+}
+
+/// What `dod release` prints: the checks of the one rule it judges, with no verdict on the others.
+pub fn release_text(checks: Vec<Check>, commit: Option<&str>, uncommitted: bool) -> String {
+    let passed = code(&checks) == 0;
+    let rules = standard::rules();
+    let mut out = Vec::new();
+    let mut has_fix = false;
+    for check in checks {
+        let words = rules
+            .iter()
+            .find(|rule| rule.name == check.rule && !has_fix);
+        has_fix |= check.fix.is_some();
+        out.extend(entry(check).lines(words.map(|rule| (rule.asks, rule.met_when))));
+    }
+    out.push(String::new());
+    out.push(format!(
+        "dod {} on {}, {}",
+        env!("CARGO_PKG_VERSION"),
+        system(),
+        judged_commit(commit, uncommitted)
+    ));
+    out.push(last_line(passed).into());
+    out.push(String::new());
+    out.join("\n")
+}
+
+fn system() -> String {
+    format!("{}-{}", std::env::consts::OS, std::env::consts::ARCH)
+}
+
+fn judged_commit(commit: Option<&str>, uncommitted: bool) -> String {
+    match commit {
+        Some(commit) if uncommitted => format!("commit {commit} with uncommitted changes"),
+        Some(commit) => format!("commit {commit}"),
+        None => "no commit yet".into(),
+    }
+}
+
+fn last_line(passed: bool) -> &'static str {
+    if passed { "pass" } else { "refused" }
+}
+
+impl CheckEntry {
+    /// `words` are what the check's rule asks, and when it is met.
+    fn lines(&self, words: Option<(&str, &str)>) -> Vec<String> {
+        let mut out = vec![format!("{}: {}: {}", self.rule, self.result, self.detail)];
+        if let Some(took) = self.duration_ms {
+            let version = self
+                .tool_version
+                .as_deref()
+                .unwrap_or("of no known version");
+            out.push(format!(
+                "  {} {version} read {} in {took} ms",
+                self.tool,
+                files(self.files.len())
+            ));
+        }
+        if let Some(fix) = &self.fix {
+            if let Some((asks, met_when)) = words {
+                out.push(format!("  asks: {asks}"));
+                out.push(format!("  met when: {met_when}"));
+            }
+            out.push(format!("  saw: {}", fix.saw));
+            out.push(format!("  cause: {}", fix.cause));
+            out.push(format!("  write: {}", fix.write));
+        }
+        for listed in &self.listed {
+            out.push(format!("  listed: {}", listed.saw.replace('\n', "\n    ")));
+            let write = listed.write.replace('\n', "\n      ");
+            out.push(format!("    write: {write}"));
+        }
+        if !self.older_findings.is_empty() {
+            out.push(format!(
+                "  older findings, which main has too: {}",
+                self.older_findings.len()
+            ));
+        }
+        if !self.log.trim().is_empty() {
+            out.push("  log:".into());
+            out.extend(self.log.trim_end().lines().map(|l| format!("    {l}")));
+        }
+        out
     }
 }
 

@@ -1,11 +1,12 @@
 //! The rule file, `AGENTS.md`: whether a marker around the standard's block is broken, which
 //! stops the run, and what is only listed.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use dod_core::{BLOCK_END, BLOCK_START, Block, Mark, block_state, mark, rule_file_status};
 use pulldown_cmark::{Event, LinkType, Options, Parser, Tag};
 
+use crate::files::{real, text};
 use crate::report::{Check, Fix, Listed, timed};
 use crate::{languages, standard};
 
@@ -41,7 +42,7 @@ const COMMANDS: [(&str, &str, &str); 3] = [
 
 /// The check, and whether a broken marker stops the run.
 pub fn check(root: &Path, tracked: &[String]) -> (Check, bool) {
-    let ((text, others), ran) = timed(|| (read(root, tracked), others(root, tracked)));
+    let ((text, others), ran) = timed(|| (text(root, tracked, FILE), others(root, tracked)));
     let lines: Vec<&str> = match &text {
         Ok(Some(text)) => text.lines().collect(),
         Ok(None) | Err(_) => Vec::new(),
@@ -108,27 +109,6 @@ pub fn check(root: &Path, tracked: &[String]) -> (Check, bool) {
         older_findings: Vec::new(),
     };
     (check, block == Some(Block::Broken))
-}
-
-/// The tracked rule file's text, or `None` where there is none. A link counts as the file it
-/// leads to, which has to be tracked too, or two computers could read two texts.
-fn read(root: &Path, tracked: &[String]) -> Result<Option<String>, String> {
-    if !tracked.iter().any(|path| path == FILE) {
-        return Ok(None);
-    }
-    let path = real(root, Path::new(FILE)).ok_or("it leads to no file of the project")?;
-    if !tracked.iter().any(|tracked| Path::new(tracked) == path) {
-        return Err(format!("Git does not track {}", path.display()));
-    }
-    std::fs::read_to_string(root.join(path))
-        .map(Some)
-        .map_err(|why| why.to_string())
-}
-
-/// Where a path of the project leads once every link is followed, from the root.
-fn real(root: &Path, path: &Path) -> Option<PathBuf> {
-    let to = root.join(path).canonicalize().ok()?;
-    Some(to.strip_prefix(root.canonicalize().ok()?).ok()?.into())
 }
 
 /// The tracked rule files beside `AGENTS.md` that do not only lead to it.
