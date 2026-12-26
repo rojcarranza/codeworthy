@@ -4,7 +4,7 @@ One written standard for a project, a program that proves a project meets it, an
 
 dod is being built, one piece of the [build plan](docs/BUILD-PLAN.md) at a time. There is no release yet.
 
-So far `dod check` judges six rules of a Git repository: its rule file, the format, lint and types of its tracked code, whether the branch holds main's newest commit on GitHub, and the parts of a release.
+So far `dod check` judges seven rules of a Git repository: its rule file, the format, lint and types of its tracked code, whether the branch holds main's newest commit on GitHub, the parts of a release, and its test layers.
 Rust is judged with rustfmt, clippy and `cargo check`. Shell is judged with shfmt, shellcheck and dod's own count of a function's lines, and has no types.
 It judges the change beside main: a lint finding that main has too is listed, and a new one refuses. [The checks](docs/design/checks.md#format-lint-types-and-files) say how main's settings count.
 A pass therefore says little: read [what a pass leaves out](docs/pass-leaves-out.md).
@@ -16,6 +16,7 @@ dod asks GitHub with `curl`, for the project that the remote `origin` names ther
 A public project needs no sign-in. For a private one, or past GitHub's limit of 60 requests an hour, set `GH_TOKEN` or `GITHUB_TOKEN` to a token that can only read.
 A merge rule on GitHub that is missing or weak is listed, and a dod older than its newest release judges nothing.
 A broken marker around the standard's block in `AGENTS.md` stops the run, and other faults of that file are only listed.
+Once the rules that need no test are met, dod runs the tests, as [below](#test-layers). They run with no network too.
 From a copy of this repository:
 
 ```sh
@@ -23,15 +24,39 @@ cargo install --locked --path crates/dod
 cd /path/to/a/project && dod check
 ```
 
-dod builds copies of the change and of main in a temporary folder, so a check takes as long as those builds do.
+dod builds copies of the change and of main in a temporary folder and runs the tests in the change's copy, so a check takes as long as those do.
 
 The report holds each rule's result, the score, the verdict, the rules it did not check, the languages it cannot judge and how to fix each refusal.
 `dod report` prints the same report without refusing.
+`dod check --static` refuses only on the rules that need neither a test nor GitHub. It is quicker, and it is not the gate.
 With `--json <file>`, either command also writes the report as JSON, to a file outside the project.
 `dod release <tag>` judges the checked-out commit as the release of that tag: the tag names the version in the files, every part is there, and each Rust program prints that version.
 `dod block` prints the standard's block for a project's `AGENTS.md`.
 
 `dod check` and `dod release` exit 0 on a pass, 1 on a refusal and 2 when it could not judge.
+
+### Test layers
+
+A project with code names one command for each of six test layers, in a table in `AGENTS.md`:
+
+```markdown
+## Test layers
+
+| Layer | Command | Runs |
+|---|---|---|
+| static | `dod check --static` | gate |
+| unit | `cargo nextest run --lib --bins` | gate |
+| integration | `cargo nextest run --test 'int_*'` | gate |
+| property | `cargo nextest run --test 'prop_*'` | gate |
+| end-to-end | `cargo nextest run --test 'e2e_*'` | gate |
+| model | `tlc models/Sync.cfg` | gate |
+```
+
+dod runs the unit layer first, then the integration and property layers, and stops after a stage that fails.
+A layer passes when at least one of its tests ran and every one passed. Property tests are written with proptest, and dod counts the inputs each one tried.
+So far dod runs only `cargo nextest run` commands. A layer that names bats or `dod prop` reads as not run, so a project whose tests are not in Rust cannot pass the gate yet. The end-to-end and model layers are only listed.
+Pin cargo-nextest beside the other tools, such as by `"aqua:nextest-rs/nextest/cargo-nextest" = "0.9.136"` under `[tools]` in `mise.toml`, and track a `Cargo.lock` with proptest 1.7 or later.
+[The checks](docs/design/checks.md#tests-run) say which options a command may use and which settings count.
 
 | Document | What it holds |
 |---|---|

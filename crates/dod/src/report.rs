@@ -434,7 +434,10 @@ impl Report {
         if !self.left.is_empty() {
             line.push_str(&format!(". Left: {}", self.left.join(", ")));
         } else if !unjudged.is_empty() {
-            let checked = self.languages_judged.join(", ");
+            let checked = match self.languages_judged.join(", ") {
+                none if none.is_empty() => "none".into(),
+                checked => checked,
+            };
             line.push_str(&format!(" for the languages checked: {checked}"));
         }
         if !unjudged.is_empty() {

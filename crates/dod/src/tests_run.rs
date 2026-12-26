@@ -363,7 +363,7 @@ impl Layers<'_> {
                     ),
                 }
                 let why = mains.as_ref().err().map_or("", String::as_str);
-                Outcome::refused(status, faults.fix(), format!("{log}{why}"))
+                Outcome::refused(status, faults.fix(layer), format!("{log}{why}"))
             }
         };
         if let Ok(ran) = &ran {
@@ -488,7 +488,7 @@ impl Faults {
         if !untried.is_empty() {
             self.add(
                 &format!("tests that ran no generated input: {}", untried.join(", ")),
-                "write them with proptest's `proptest!`, or move them to another layer",
+                "use proptest's `proptest!` for them, or move them to another layer",
             );
         }
     }
@@ -506,12 +506,18 @@ impl Faults {
         }
     }
 
-    fn fix(self) -> Fix {
+    fn fix(self, layer: Layer) -> Fix {
         Fix {
             saw: self.saw.join("; "),
-            cause: "a layer passes when a test of it ran, every one passed, and none that main's \
-                    command runs is left out"
-                .into(),
+            cause: format!(
+                "a layer passes when a test of it ran, every one passed{}, and none that main's \
+                 command runs is left out",
+                if layer == Layer::Property {
+                    " on generated inputs"
+                } else {
+                    ""
+                }
+            ),
             write: format!("{}, then run dod check again", self.write.join("; ")),
         }
     }
