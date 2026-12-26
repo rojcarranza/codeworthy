@@ -86,6 +86,11 @@ pub fn tool_status(language: Language, tracked: &[File], pin: Pin, run: Option<T
     if !tracked.iter().any(|file| language.holds(file)) {
         return Status::DoesNotApply;
     }
+    ran_status(pin, run)
+}
+
+/// What a tool's run says for a rule that applies.
+fn ran_status(pin: Pin, run: Option<ToolRun>) -> Status {
     if pin != Pin::Matches {
         return Status::NotRun;
     }
@@ -392,6 +397,137 @@ pub fn proven_merge_status(age: Age, holds: Option<bool>) -> Status {
         _ => Status::NotRun,
     }
 }
+
+/// The kinds of test that the rule file names a command for, one each.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Layer {
+    Static,
+    Unit,
+    Integration,
+    Property,
+    EndToEnd,
+    Model,
+}
+
+/// The programs that say themselves how many tests ran. An exit code alone never does.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Runner {
+    /// dod's own first stage.
+    Static,
+    Nextest,
+    Bats,
+    Tlc,
+    Prop,
+}
+
+/// The runner that a command starts, or `None` when no report would say what it ran.
+pub fn runner<W: AsRef<str>>(layer: Layer, command: &[W]) -> Option<Runner> {
+    let words: Vec<&str> = command.iter().map(AsRef::as_ref).collect();
+    match (layer, &words[..]) {
+        (Layer::Static, ["dod", "check", "--static"]) => Some(Runner::Static),
+        (Layer::Static, _) => None,
+        (_, ["cargo", "nextest", "run", ..]) => Some(Runner::Nextest),
+        (_, ["bats", ..]) => Some(Runner::Bats),
+        (_, ["tlc", ..]) => Some(Runner::Tlc),
+        (_, ["dod", "prop", ..]) => Some(Runner::Prop),
+        _ => None,
+    }
+}
+
+/// One test, as its runner reported it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Test {
+    pub passed: bool,
+    /// The generated inputs it held for.
+    pub cases: usize,
+}
+
+/// What a layer's tests say together. A layer with none that passed is at fault, and so is a
+/// property test that tried no input.
+pub fn tests_run(layer: Layer, tests: Option<&[Test]>) -> Option<ToolRun> {
+    let tests = tests?;
+    let is_sound = |test: &Test| test.passed && (layer != Layer::Property || test.cases > 0);
+    Some(if !tests.is_empty() && tests.iter().all(is_sound) {
+        ToolRun::Clean
+    } else {
+        ToolRun::Findings
+    })
+}
+
+/// The static layer's tests are the checks of the first stage. `None` when one did not run and
+/// none failed.
+pub fn stage_tests(results: &[Status]) -> Option<Vec<Test>> {
+    let test = |status: &Status| match status {
+        Status::Pass => Some(Test {
+            passed: true,
+            cases: 0,
+        }),
+        Status::Fail => Some(Test {
+            passed: false,
+            cases: 0,
+        }),
+        Status::DoesNotApply | Status::NotRun | Status::Stated => None,
+    };
+    (done(results) || results.contains(&Status::Fail))
+        .then(|| results.iter().filter_map(test).collect())
+}
+
+/// The tests that main's command for a layer finds on the change and that the change leaves out.
+/// Another layer may run them, but only the property layer counts the inputs of a property test.
+pub fn left_out<'a, T: PartialEq>(
+    layer: Layer,
+    mains: &'a [T],
+    change: &[(Layer, T)],
+) -> Vec<&'a T> {
+    let runs = |test: &T| {
+        change.iter().any(|(in_layer, name)| {
+            name == test && (layer != Layer::Property || *in_layer == Layer::Property)
+        })
+    };
+    mains.iter().filter(|test| !runs(test)).collect()
+}
+
+/// What was gathered about one layer.
+pub struct LayerFacts<'a, W, T> {
+    pub layer: Layer,
+    /// The words of its command. There are none where the table names no command dod can run.
+    pub command: &'a [W],
+    pub pin: Pin,
+    /// `None` when the runner did not start, or left no report that agrees with how it ended.
+    pub tests: Option<&'a [Test]>,
+    /// What main's command for this layer finds on the change, or `None` when that is not known.
+    pub mains: Option<&'a [T]>,
+    /// What the change's commands run, each with its layer.
+    pub change: &'a [(Layer, T)],
+}
+
+/// Judges one layer of Tests run. `code` says of every tracked file whether it is code, so that no
+/// caller decides by itself that the rule is set aside.
+pub fn layer_status<W: AsRef<str>, T: PartialEq>(
+    code: &[bool],
+    facts: &LayerFacts<W, T>,
+) -> Status {
+    if !code.contains(&true) {
+        return Status::DoesNotApply;
+    }
+    if runner(facts.layer, facts.command).is_none() {
+        return Status::Fail;
+    }
+    let kept = facts.mains.map(|mains| {
+        if left_out(facts.layer, mains, facts.change).is_empty() {
+            ToolRun::Clean
+        } else {
+            ToolRun::Findings
+        }
+    });
+    ran_status(
+        facts.pin,
+        stricter(tests_run(facts.layer, facts.tests), kept),
+    )
+}
+
+/// The unit layer is listed when its tests took longer than this.
+pub const UNIT_MILLISECONDS: u64 = 60_000;
 
 /// Whether every rule that applies was met by a check that ran.
 pub fn done(results: &[Status]) -> bool {

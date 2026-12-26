@@ -3,13 +3,15 @@ import Rules.Judge
 /-
 R9: a rule is set aside only when the condition it names holds on the tracked files or on the
 change. The rules built so far are Types, whose condition is that no Rust file is tracked, Format and
-Lint, whose condition is that no file in Rust or Shell is, and Release, whose condition is that no
-version file is tracked, on main or in the change.
-Covers `tool_status`, `lint_status`, `rule_status` and `release_status` in `crates/core/src/lib.rs`:
-a check is set aside only when no tracked file is in its language, a rule only when one of its checks
-is and each of the others is too or is a stated line, and so Format, with a check for each language,
-and Lint, with one for Rust and two for Shell, only when every tracked file is in neither; and
-Release only when main's files are known and neither side tracks a version file.
+Lint, whose condition is that no file in Rust or Shell is, Tests run, whose condition is that no
+tracked file is code, and Release, whose condition is that no version file is tracked, on main or in
+the change.
+Covers `tool_status`, `lint_status`, `rule_status`, `layer_status`, which judges one layer of Tests
+run, and `release_status` in `crates/core/src/lib.rs`: a check of a tool is set aside only when no
+tracked file is in its language, a rule only when one of its checks is and each of the others is too
+or is a stated line, and so Format, with a check for each language, and Lint, with one for Rust and
+two for Shell, only when every tracked file is in neither; a layer only when no tracked file is code;
+and Release only when main's files are known and neither side tracks a version file.
 -/
 open Judge
 
@@ -36,16 +38,22 @@ theorem R9 :
     (∀ (tracked : List String) (mains : Option (List String)) (change : Option (List Release))
         (main : List Given),
       releaseStatus tracked mains change main = Status.doesNotApply →
-        ∃ names, mains = some names ∧ ∀ path ∈ tracked ++ names, isVersionFile path = false) := by
+        ∃ names, mains = some names ∧ ∀ path ∈ tracked ++ names, isVersionFile path = false) ∧
+    (∀ (code : List Bool) (facts : LayerFacts), layerStatus code facts = Status.doesNotApply →
+      ∀ is_code ∈ code, is_code = false) := by
+  have applies : ∀ (pin : Pin) (run : Option ToolRun), ranStatus pin run ≠ Status.doesNotApply := by
+    intro pin run
+    unfold ranStatus
+    split
+    · split <;> decide
+    · decide
   have tool : ∀ (language : Language) (tracked : List File) (pin : Pin) (run : Option ToolRun),
       toolStatus language tracked pin run = Status.doesNotApply →
         ∀ file ∈ tracked, language.holds file = false := by
     intro language tracked pin run aside file member
     unfold toolStatus at aside
     split at aside
-    · split at aside
-      · split at aside <;> contradiction
-      · contradiction
+    · exact absurd aside (applies pin run)
     · rename_i none
       cases held : language.holds file
       · rfl
@@ -53,7 +61,7 @@ theorem R9 :
   have ran : ∀ (language : Language) (tracked : List File) (pin : Pin) (run : Option ToolRun),
       toolStatus language tracked pin run ≠ Status.stated := by
     intro language tracked pin run
-    unfold toolStatus
+    unfold toolStatus ranStatus
     split
     · split
       · split <;> simp
@@ -89,7 +97,7 @@ theorem R9 :
     rcases (rule _ aside).2 _ member with is | is
     · exact tool _ _ _ _ is
     · exact absurd is (ran _ _ _ _)
-  refine ⟨tool, fun language tracked pin own mains main => tool language tracked pin _, rule, ?_, ?_, ?_⟩
+  refine ⟨tool, fun language tracked pin own mains main => tool language tracked pin _, rule, ?_, ?_, ?_, ?_⟩
   · intro tracked rustPin shellPin rustRun shellRun aside file member language
     cases language
     · exact alone .rust tracked rustPin rustRun _ aside (by simp) file member
@@ -115,3 +123,13 @@ theorem R9 :
         cases version : isVersionFile path
         · rfl
         · exact absurd (List.any_eq_true.mpr ⟨path, member, version⟩) none
+  · intro code facts aside is_code member
+    unfold layerStatus at aside
+    split at aside
+    · split at aside
+      · contradiction
+      · exact absurd aside (applies facts.pin _)
+    · rename_i none
+      cases is_code
+      · rfl
+      · exact absurd (by simpa using member) none

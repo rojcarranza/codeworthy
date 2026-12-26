@@ -10,7 +10,7 @@ use crate::files::{real, text};
 use crate::report::{Check, Fix, Listed, timed};
 use crate::{languages, standard};
 
-const FILE: &str = "AGENTS.md";
+pub const FILE: &str = "AGENTS.md";
 const CAP: usize = 8192;
 
 /// The files coding agents read rules from, in whichever folder they stand.

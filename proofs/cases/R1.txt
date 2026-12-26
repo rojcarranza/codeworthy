@@ -1289,3 +1289,482 @@ merge older ?
 merge unknown yes
 merge unknown no
 merge unknown ?
+layer unit c matches ? ? unit:a cargo nextest run --lib
+layer unit c matches ? - unit:a cargo nextest run --lib
+layer unit c matches ? a unit:a cargo nextest run --lib
+layer unit c differs ? ? unit:a cargo nextest run --lib
+layer unit c differs ? - unit:a cargo nextest run --lib
+layer unit c differs ? a unit:a cargo nextest run --lib
+layer unit c absent ? ? unit:a cargo nextest run --lib
+layer unit c absent ? - unit:a cargo nextest run --lib
+layer unit c absent ? a unit:a cargo nextest run --lib
+layer unit c matches - ? unit:a cargo nextest run --lib
+layer unit c matches - - unit:a cargo nextest run --lib
+layer unit c matches - a unit:a cargo nextest run --lib
+layer unit c differs - ? unit:a cargo nextest run --lib
+layer unit c differs - - unit:a cargo nextest run --lib
+layer unit c differs - a unit:a cargo nextest run --lib
+layer unit c absent - ? unit:a cargo nextest run --lib
+layer unit c absent - - unit:a cargo nextest run --lib
+layer unit c absent - a unit:a cargo nextest run --lib
+layer unit c matches p0 ? unit:a cargo nextest run --lib
+layer unit c matches p0 - unit:a cargo nextest run --lib
+layer unit c matches p0 a unit:a cargo nextest run --lib
+layer unit c differs p0 ? unit:a cargo nextest run --lib
+layer unit c differs p0 - unit:a cargo nextest run --lib
+layer unit c differs p0 a unit:a cargo nextest run --lib
+layer unit c absent p0 ? unit:a cargo nextest run --lib
+layer unit c absent p0 - unit:a cargo nextest run --lib
+layer unit c absent p0 a unit:a cargo nextest run --lib
+layer unit c matches p7 ? unit:a cargo nextest run --lib
+layer unit c matches p7 - unit:a cargo nextest run --lib
+layer unit c matches p7 a unit:a cargo nextest run --lib
+layer unit c differs p7 ? unit:a cargo nextest run --lib
+layer unit c differs p7 - unit:a cargo nextest run --lib
+layer unit c differs p7 a unit:a cargo nextest run --lib
+layer unit c absent p7 ? unit:a cargo nextest run --lib
+layer unit c absent p7 - unit:a cargo nextest run --lib
+layer unit c absent p7 a unit:a cargo nextest run --lib
+layer unit c matches f0 ? unit:a cargo nextest run --lib
+layer unit c matches f0 - unit:a cargo nextest run --lib
+layer unit c matches f0 a unit:a cargo nextest run --lib
+layer unit c differs f0 ? unit:a cargo nextest run --lib
+layer unit c differs f0 - unit:a cargo nextest run --lib
+layer unit c differs f0 a unit:a cargo nextest run --lib
+layer unit c absent f0 ? unit:a cargo nextest run --lib
+layer unit c absent f0 - unit:a cargo nextest run --lib
+layer unit c absent f0 a unit:a cargo nextest run --lib
+layer unit c matches p7,f7 ? unit:a cargo nextest run --lib
+layer unit c matches p7,f7 - unit:a cargo nextest run --lib
+layer unit c matches p7,f7 a unit:a cargo nextest run --lib
+layer unit c differs p7,f7 ? unit:a cargo nextest run --lib
+layer unit c differs p7,f7 - unit:a cargo nextest run --lib
+layer unit c differs p7,f7 a unit:a cargo nextest run --lib
+layer unit c absent p7,f7 ? unit:a cargo nextest run --lib
+layer unit c absent p7,f7 - unit:a cargo nextest run --lib
+layer unit c absent p7,f7 a unit:a cargo nextest run --lib
+layer integration c matches ? ? unit:a cargo nextest run --lib
+layer integration c matches ? - unit:a cargo nextest run --lib
+layer integration c matches ? a unit:a cargo nextest run --lib
+layer integration c differs ? ? unit:a cargo nextest run --lib
+layer integration c differs ? - unit:a cargo nextest run --lib
+layer integration c differs ? a unit:a cargo nextest run --lib
+layer integration c absent ? ? unit:a cargo nextest run --lib
+layer integration c absent ? - unit:a cargo nextest run --lib
+layer integration c absent ? a unit:a cargo nextest run --lib
+layer integration c matches - ? unit:a cargo nextest run --lib
+layer integration c matches - - unit:a cargo nextest run --lib
+layer integration c matches - a unit:a cargo nextest run --lib
+layer integration c differs - ? unit:a cargo nextest run --lib
+layer integration c differs - - unit:a cargo nextest run --lib
+layer integration c differs - a unit:a cargo nextest run --lib
+layer integration c absent - ? unit:a cargo nextest run --lib
+layer integration c absent - - unit:a cargo nextest run --lib
+layer integration c absent - a unit:a cargo nextest run --lib
+layer integration c matches p0 ? unit:a cargo nextest run --lib
+layer integration c matches p0 - unit:a cargo nextest run --lib
+layer integration c matches p0 a unit:a cargo nextest run --lib
+layer integration c differs p0 ? unit:a cargo nextest run --lib
+layer integration c differs p0 - unit:a cargo nextest run --lib
+layer integration c differs p0 a unit:a cargo nextest run --lib
+layer integration c absent p0 ? unit:a cargo nextest run --lib
+layer integration c absent p0 - unit:a cargo nextest run --lib
+layer integration c absent p0 a unit:a cargo nextest run --lib
+layer integration c matches p7 ? unit:a cargo nextest run --lib
+layer integration c matches p7 - unit:a cargo nextest run --lib
+layer integration c matches p7 a unit:a cargo nextest run --lib
+layer integration c differs p7 ? unit:a cargo nextest run --lib
+layer integration c differs p7 - unit:a cargo nextest run --lib
+layer integration c differs p7 a unit:a cargo nextest run --lib
+layer integration c absent p7 ? unit:a cargo nextest run --lib
+layer integration c absent p7 - unit:a cargo nextest run --lib
+layer integration c absent p7 a unit:a cargo nextest run --lib
+layer integration c matches f0 ? unit:a cargo nextest run --lib
+layer integration c matches f0 - unit:a cargo nextest run --lib
+layer integration c matches f0 a unit:a cargo nextest run --lib
+layer integration c differs f0 ? unit:a cargo nextest run --lib
+layer integration c differs f0 - unit:a cargo nextest run --lib
+layer integration c differs f0 a unit:a cargo nextest run --lib
+layer integration c absent f0 ? unit:a cargo nextest run --lib
+layer integration c absent f0 - unit:a cargo nextest run --lib
+layer integration c absent f0 a unit:a cargo nextest run --lib
+layer integration c matches p7,f7 ? unit:a cargo nextest run --lib
+layer integration c matches p7,f7 - unit:a cargo nextest run --lib
+layer integration c matches p7,f7 a unit:a cargo nextest run --lib
+layer integration c differs p7,f7 ? unit:a cargo nextest run --lib
+layer integration c differs p7,f7 - unit:a cargo nextest run --lib
+layer integration c differs p7,f7 a unit:a cargo nextest run --lib
+layer integration c absent p7,f7 ? unit:a cargo nextest run --lib
+layer integration c absent p7,f7 - unit:a cargo nextest run --lib
+layer integration c absent p7,f7 a unit:a cargo nextest run --lib
+layer property c matches ? ? unit:a cargo nextest run --lib
+layer property c matches ? - unit:a cargo nextest run --lib
+layer property c matches ? a unit:a cargo nextest run --lib
+layer property c differs ? ? unit:a cargo nextest run --lib
+layer property c differs ? - unit:a cargo nextest run --lib
+layer property c differs ? a unit:a cargo nextest run --lib
+layer property c absent ? ? unit:a cargo nextest run --lib
+layer property c absent ? - unit:a cargo nextest run --lib
+layer property c absent ? a unit:a cargo nextest run --lib
+layer property c matches - ? unit:a cargo nextest run --lib
+layer property c matches - - unit:a cargo nextest run --lib
+layer property c matches - a unit:a cargo nextest run --lib
+layer property c differs - ? unit:a cargo nextest run --lib
+layer property c differs - - unit:a cargo nextest run --lib
+layer property c differs - a unit:a cargo nextest run --lib
+layer property c absent - ? unit:a cargo nextest run --lib
+layer property c absent - - unit:a cargo nextest run --lib
+layer property c absent - a unit:a cargo nextest run --lib
+layer property c matches p0 ? unit:a cargo nextest run --lib
+layer property c matches p0 - unit:a cargo nextest run --lib
+layer property c matches p0 a unit:a cargo nextest run --lib
+layer property c differs p0 ? unit:a cargo nextest run --lib
+layer property c differs p0 - unit:a cargo nextest run --lib
+layer property c differs p0 a unit:a cargo nextest run --lib
+layer property c absent p0 ? unit:a cargo nextest run --lib
+layer property c absent p0 - unit:a cargo nextest run --lib
+layer property c absent p0 a unit:a cargo nextest run --lib
+layer property c matches p7 ? unit:a cargo nextest run --lib
+layer property c matches p7 - unit:a cargo nextest run --lib
+layer property c matches p7 a unit:a cargo nextest run --lib
+layer property c differs p7 ? unit:a cargo nextest run --lib
+layer property c differs p7 - unit:a cargo nextest run --lib
+layer property c differs p7 a unit:a cargo nextest run --lib
+layer property c absent p7 ? unit:a cargo nextest run --lib
+layer property c absent p7 - unit:a cargo nextest run --lib
+layer property c absent p7 a unit:a cargo nextest run --lib
+layer property c matches f0 ? unit:a cargo nextest run --lib
+layer property c matches f0 - unit:a cargo nextest run --lib
+layer property c matches f0 a unit:a cargo nextest run --lib
+layer property c differs f0 ? unit:a cargo nextest run --lib
+layer property c differs f0 - unit:a cargo nextest run --lib
+layer property c differs f0 a unit:a cargo nextest run --lib
+layer property c absent f0 ? unit:a cargo nextest run --lib
+layer property c absent f0 - unit:a cargo nextest run --lib
+layer property c absent f0 a unit:a cargo nextest run --lib
+layer property c matches p7,f7 ? unit:a cargo nextest run --lib
+layer property c matches p7,f7 - unit:a cargo nextest run --lib
+layer property c matches p7,f7 a unit:a cargo nextest run --lib
+layer property c differs p7,f7 ? unit:a cargo nextest run --lib
+layer property c differs p7,f7 - unit:a cargo nextest run --lib
+layer property c differs p7,f7 a unit:a cargo nextest run --lib
+layer property c absent p7,f7 ? unit:a cargo nextest run --lib
+layer property c absent p7,f7 - unit:a cargo nextest run --lib
+layer property c absent p7,f7 a unit:a cargo nextest run --lib
+layer static c matches ? ? unit:a dod check --static
+layer static c matches ? - unit:a dod check --static
+layer static c matches ? a unit:a dod check --static
+layer static c differs ? ? unit:a dod check --static
+layer static c differs ? - unit:a dod check --static
+layer static c differs ? a unit:a dod check --static
+layer static c absent ? ? unit:a dod check --static
+layer static c absent ? - unit:a dod check --static
+layer static c absent ? a unit:a dod check --static
+layer static c matches - ? unit:a dod check --static
+layer static c matches - - unit:a dod check --static
+layer static c matches - a unit:a dod check --static
+layer static c differs - ? unit:a dod check --static
+layer static c differs - - unit:a dod check --static
+layer static c differs - a unit:a dod check --static
+layer static c absent - ? unit:a dod check --static
+layer static c absent - - unit:a dod check --static
+layer static c absent - a unit:a dod check --static
+layer static c matches p0 ? unit:a dod check --static
+layer static c matches p0 - unit:a dod check --static
+layer static c matches p0 a unit:a dod check --static
+layer static c differs p0 ? unit:a dod check --static
+layer static c differs p0 - unit:a dod check --static
+layer static c differs p0 a unit:a dod check --static
+layer static c absent p0 ? unit:a dod check --static
+layer static c absent p0 - unit:a dod check --static
+layer static c absent p0 a unit:a dod check --static
+layer static c matches p7 ? unit:a dod check --static
+layer static c matches p7 - unit:a dod check --static
+layer static c matches p7 a unit:a dod check --static
+layer static c differs p7 ? unit:a dod check --static
+layer static c differs p7 - unit:a dod check --static
+layer static c differs p7 a unit:a dod check --static
+layer static c absent p7 ? unit:a dod check --static
+layer static c absent p7 - unit:a dod check --static
+layer static c absent p7 a unit:a dod check --static
+layer static c matches f0 ? unit:a dod check --static
+layer static c matches f0 - unit:a dod check --static
+layer static c matches f0 a unit:a dod check --static
+layer static c differs f0 ? unit:a dod check --static
+layer static c differs f0 - unit:a dod check --static
+layer static c differs f0 a unit:a dod check --static
+layer static c absent f0 ? unit:a dod check --static
+layer static c absent f0 - unit:a dod check --static
+layer static c absent f0 a unit:a dod check --static
+layer static c matches p7,f7 ? unit:a dod check --static
+layer static c matches p7,f7 - unit:a dod check --static
+layer static c matches p7,f7 a unit:a dod check --static
+layer static c differs p7,f7 ? unit:a dod check --static
+layer static c differs p7,f7 - unit:a dod check --static
+layer static c differs p7,f7 a unit:a dod check --static
+layer static c absent p7,f7 ? unit:a dod check --static
+layer static c absent p7,f7 - unit:a dod check --static
+layer static c absent p7,f7 a unit:a dod check --static
+layer end-to-end c matches ? ? unit:a cargo nextest run --lib
+layer end-to-end c matches ? - unit:a cargo nextest run --lib
+layer end-to-end c matches ? a unit:a cargo nextest run --lib
+layer end-to-end c differs ? ? unit:a cargo nextest run --lib
+layer end-to-end c differs ? - unit:a cargo nextest run --lib
+layer end-to-end c differs ? a unit:a cargo nextest run --lib
+layer end-to-end c absent ? ? unit:a cargo nextest run --lib
+layer end-to-end c absent ? - unit:a cargo nextest run --lib
+layer end-to-end c absent ? a unit:a cargo nextest run --lib
+layer end-to-end c matches - ? unit:a cargo nextest run --lib
+layer end-to-end c matches - - unit:a cargo nextest run --lib
+layer end-to-end c matches - a unit:a cargo nextest run --lib
+layer end-to-end c differs - ? unit:a cargo nextest run --lib
+layer end-to-end c differs - - unit:a cargo nextest run --lib
+layer end-to-end c differs - a unit:a cargo nextest run --lib
+layer end-to-end c absent - ? unit:a cargo nextest run --lib
+layer end-to-end c absent - - unit:a cargo nextest run --lib
+layer end-to-end c absent - a unit:a cargo nextest run --lib
+layer end-to-end c matches p0 ? unit:a cargo nextest run --lib
+layer end-to-end c matches p0 - unit:a cargo nextest run --lib
+layer end-to-end c matches p0 a unit:a cargo nextest run --lib
+layer end-to-end c differs p0 ? unit:a cargo nextest run --lib
+layer end-to-end c differs p0 - unit:a cargo nextest run --lib
+layer end-to-end c differs p0 a unit:a cargo nextest run --lib
+layer end-to-end c absent p0 ? unit:a cargo nextest run --lib
+layer end-to-end c absent p0 - unit:a cargo nextest run --lib
+layer end-to-end c absent p0 a unit:a cargo nextest run --lib
+layer end-to-end c matches p7 ? unit:a cargo nextest run --lib
+layer end-to-end c matches p7 - unit:a cargo nextest run --lib
+layer end-to-end c matches p7 a unit:a cargo nextest run --lib
+layer end-to-end c differs p7 ? unit:a cargo nextest run --lib
+layer end-to-end c differs p7 - unit:a cargo nextest run --lib
+layer end-to-end c differs p7 a unit:a cargo nextest run --lib
+layer end-to-end c absent p7 ? unit:a cargo nextest run --lib
+layer end-to-end c absent p7 - unit:a cargo nextest run --lib
+layer end-to-end c absent p7 a unit:a cargo nextest run --lib
+layer end-to-end c matches f0 ? unit:a cargo nextest run --lib
+layer end-to-end c matches f0 - unit:a cargo nextest run --lib
+layer end-to-end c matches f0 a unit:a cargo nextest run --lib
+layer end-to-end c differs f0 ? unit:a cargo nextest run --lib
+layer end-to-end c differs f0 - unit:a cargo nextest run --lib
+layer end-to-end c differs f0 a unit:a cargo nextest run --lib
+layer end-to-end c absent f0 ? unit:a cargo nextest run --lib
+layer end-to-end c absent f0 - unit:a cargo nextest run --lib
+layer end-to-end c absent f0 a unit:a cargo nextest run --lib
+layer end-to-end c matches p7,f7 ? unit:a cargo nextest run --lib
+layer end-to-end c matches p7,f7 - unit:a cargo nextest run --lib
+layer end-to-end c matches p7,f7 a unit:a cargo nextest run --lib
+layer end-to-end c differs p7,f7 ? unit:a cargo nextest run --lib
+layer end-to-end c differs p7,f7 - unit:a cargo nextest run --lib
+layer end-to-end c differs p7,f7 a unit:a cargo nextest run --lib
+layer end-to-end c absent p7,f7 ? unit:a cargo nextest run --lib
+layer end-to-end c absent p7,f7 - unit:a cargo nextest run --lib
+layer end-to-end c absent p7,f7 a unit:a cargo nextest run --lib
+layer model c matches ? ? unit:a tlc models/Sync.cfg
+layer model c matches ? - unit:a tlc models/Sync.cfg
+layer model c matches ? a unit:a tlc models/Sync.cfg
+layer model c differs ? ? unit:a tlc models/Sync.cfg
+layer model c differs ? - unit:a tlc models/Sync.cfg
+layer model c differs ? a unit:a tlc models/Sync.cfg
+layer model c absent ? ? unit:a tlc models/Sync.cfg
+layer model c absent ? - unit:a tlc models/Sync.cfg
+layer model c absent ? a unit:a tlc models/Sync.cfg
+layer model c matches - ? unit:a tlc models/Sync.cfg
+layer model c matches - - unit:a tlc models/Sync.cfg
+layer model c matches - a unit:a tlc models/Sync.cfg
+layer model c differs - ? unit:a tlc models/Sync.cfg
+layer model c differs - - unit:a tlc models/Sync.cfg
+layer model c differs - a unit:a tlc models/Sync.cfg
+layer model c absent - ? unit:a tlc models/Sync.cfg
+layer model c absent - - unit:a tlc models/Sync.cfg
+layer model c absent - a unit:a tlc models/Sync.cfg
+layer model c matches p0 ? unit:a tlc models/Sync.cfg
+layer model c matches p0 - unit:a tlc models/Sync.cfg
+layer model c matches p0 a unit:a tlc models/Sync.cfg
+layer model c differs p0 ? unit:a tlc models/Sync.cfg
+layer model c differs p0 - unit:a tlc models/Sync.cfg
+layer model c differs p0 a unit:a tlc models/Sync.cfg
+layer model c absent p0 ? unit:a tlc models/Sync.cfg
+layer model c absent p0 - unit:a tlc models/Sync.cfg
+layer model c absent p0 a unit:a tlc models/Sync.cfg
+layer model c matches p7 ? unit:a tlc models/Sync.cfg
+layer model c matches p7 - unit:a tlc models/Sync.cfg
+layer model c matches p7 a unit:a tlc models/Sync.cfg
+layer model c differs p7 ? unit:a tlc models/Sync.cfg
+layer model c differs p7 - unit:a tlc models/Sync.cfg
+layer model c differs p7 a unit:a tlc models/Sync.cfg
+layer model c absent p7 ? unit:a tlc models/Sync.cfg
+layer model c absent p7 - unit:a tlc models/Sync.cfg
+layer model c absent p7 a unit:a tlc models/Sync.cfg
+layer model c matches f0 ? unit:a tlc models/Sync.cfg
+layer model c matches f0 - unit:a tlc models/Sync.cfg
+layer model c matches f0 a unit:a tlc models/Sync.cfg
+layer model c differs f0 ? unit:a tlc models/Sync.cfg
+layer model c differs f0 - unit:a tlc models/Sync.cfg
+layer model c differs f0 a unit:a tlc models/Sync.cfg
+layer model c absent f0 ? unit:a tlc models/Sync.cfg
+layer model c absent f0 - unit:a tlc models/Sync.cfg
+layer model c absent f0 a unit:a tlc models/Sync.cfg
+layer model c matches p7,f7 ? unit:a tlc models/Sync.cfg
+layer model c matches p7,f7 - unit:a tlc models/Sync.cfg
+layer model c matches p7,f7 a unit:a tlc models/Sync.cfg
+layer model c differs p7,f7 ? unit:a tlc models/Sync.cfg
+layer model c differs p7,f7 - unit:a tlc models/Sync.cfg
+layer model c differs p7,f7 a unit:a tlc models/Sync.cfg
+layer model c absent p7,f7 ? unit:a tlc models/Sync.cfg
+layer model c absent p7,f7 - unit:a tlc models/Sync.cfg
+layer model c absent p7,f7 a unit:a tlc models/Sync.cfg
+stage pass
+stage fail
+stage does-not-apply
+stage not-run
+stage stated
+stage pass pass
+stage pass fail
+stage pass does-not-apply
+stage pass not-run
+stage pass stated
+stage fail pass
+stage fail fail
+stage fail does-not-apply
+stage fail not-run
+stage fail stated
+stage does-not-apply pass
+stage does-not-apply fail
+stage does-not-apply does-not-apply
+stage does-not-apply not-run
+stage does-not-apply stated
+stage not-run pass
+stage not-run fail
+stage not-run does-not-apply
+stage not-run not-run
+stage not-run stated
+stage stated pass
+stage stated fail
+stage stated does-not-apply
+stage stated not-run
+stage stated stated
+stage pass pass pass
+stage pass pass fail
+stage pass pass does-not-apply
+stage pass pass not-run
+stage pass pass stated
+stage pass fail pass
+stage pass fail fail
+stage pass fail does-not-apply
+stage pass fail not-run
+stage pass fail stated
+stage pass does-not-apply pass
+stage pass does-not-apply fail
+stage pass does-not-apply does-not-apply
+stage pass does-not-apply not-run
+stage pass does-not-apply stated
+stage pass not-run pass
+stage pass not-run fail
+stage pass not-run does-not-apply
+stage pass not-run not-run
+stage pass not-run stated
+stage pass stated pass
+stage pass stated fail
+stage pass stated does-not-apply
+stage pass stated not-run
+stage pass stated stated
+stage fail pass pass
+stage fail pass fail
+stage fail pass does-not-apply
+stage fail pass not-run
+stage fail pass stated
+stage fail fail pass
+stage fail fail fail
+stage fail fail does-not-apply
+stage fail fail not-run
+stage fail fail stated
+stage fail does-not-apply pass
+stage fail does-not-apply fail
+stage fail does-not-apply does-not-apply
+stage fail does-not-apply not-run
+stage fail does-not-apply stated
+stage fail not-run pass
+stage fail not-run fail
+stage fail not-run does-not-apply
+stage fail not-run not-run
+stage fail not-run stated
+stage fail stated pass
+stage fail stated fail
+stage fail stated does-not-apply
+stage fail stated not-run
+stage fail stated stated
+stage does-not-apply pass pass
+stage does-not-apply pass fail
+stage does-not-apply pass does-not-apply
+stage does-not-apply pass not-run
+stage does-not-apply pass stated
+stage does-not-apply fail pass
+stage does-not-apply fail fail
+stage does-not-apply fail does-not-apply
+stage does-not-apply fail not-run
+stage does-not-apply fail stated
+stage does-not-apply does-not-apply pass
+stage does-not-apply does-not-apply fail
+stage does-not-apply does-not-apply does-not-apply
+stage does-not-apply does-not-apply not-run
+stage does-not-apply does-not-apply stated
+stage does-not-apply not-run pass
+stage does-not-apply not-run fail
+stage does-not-apply not-run does-not-apply
+stage does-not-apply not-run not-run
+stage does-not-apply not-run stated
+stage does-not-apply stated pass
+stage does-not-apply stated fail
+stage does-not-apply stated does-not-apply
+stage does-not-apply stated not-run
+stage does-not-apply stated stated
+stage not-run pass pass
+stage not-run pass fail
+stage not-run pass does-not-apply
+stage not-run pass not-run
+stage not-run pass stated
+stage not-run fail pass
+stage not-run fail fail
+stage not-run fail does-not-apply
+stage not-run fail not-run
+stage not-run fail stated
+stage not-run does-not-apply pass
+stage not-run does-not-apply fail
+stage not-run does-not-apply does-not-apply
+stage not-run does-not-apply not-run
+stage not-run does-not-apply stated
+stage not-run not-run pass
+stage not-run not-run fail
+stage not-run not-run does-not-apply
+stage not-run not-run not-run
+stage not-run not-run stated
+stage not-run stated pass
+stage not-run stated fail
+stage not-run stated does-not-apply
+stage not-run stated not-run
+stage not-run stated stated
+stage stated pass pass
+stage stated pass fail
+stage stated pass does-not-apply
+stage stated pass not-run
+stage stated pass stated
+stage stated fail pass
+stage stated fail fail
+stage stated fail does-not-apply
+stage stated fail not-run
+stage stated fail stated
+stage stated does-not-apply pass
+stage stated does-not-apply fail
+stage stated does-not-apply does-not-apply
+stage stated does-not-apply not-run
+stage stated does-not-apply stated
+stage stated not-run pass
+stage stated not-run fail
+stage stated not-run does-not-apply
+stage stated not-run not-run
+stage stated not-run stated
+stage stated stated pass
+stage stated stated fail
+stage stated stated does-not-apply
+stage stated stated not-run
+stage stated stated stated

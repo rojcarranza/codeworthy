@@ -1,0 +1,236 @@
+//! The table under `## Test layers` in the rule file, which names one command for each layer.
+
+use dod_core::{Layer, Runner, runner};
+use pulldown_cmark::{Event, Options, Parser, Tag, TagEnd};
+
+use crate::command_line;
+use crate::nextest::Selection;
+use crate::report::Fix;
+use crate::rule_file::FILE;
+
+const HEADING: &str = "Test layers";
+const COLUMNS: [&str; 3] = ["layer", "command", "runs"];
+
+/// Every layer by its name in the table, with a command to show what one looks like.
+const LAYERS: [(Layer, &str, &str); 6] = [
+    (Layer::Static, "static", "dod check --static"),
+    (Layer::Unit, "unit", "cargo nextest run --lib --bins"),
+    (
+        Layer::Integration,
+        "integration",
+        "cargo nextest run --test 'int_*'",
+    ),
+    (
+        Layer::Property,
+        "property",
+        "cargo nextest run --test 'prop_*'",
+    ),
+    (
+        Layer::EndToEnd,
+        "end-to-end",
+        "cargo nextest run --test 'e2e_*'",
+    ),
+    (Layer::Model, "model", "tlc models/Sync.cfg"),
+];
+
+pub fn name(layer: Layer) -> &'static str {
+    let named = LAYERS.iter().find(|(known, ..)| *known == layer);
+    named.map_or("", |(_, name, _)| name)
+}
+
+/// The rows that a rule file with no table may start from.
+pub fn example() -> String {
+    let rows = LAYERS.map(|(_, name, command)| format!("| {name} | `{command}` | gate |\n"));
+    format!(
+        "## {HEADING}\n\n| Layer | Command | Runs |\n|---|---|---|\n{}",
+        rows.concat()
+    )
+}
+
+/// A command that dod can start, or whose runner it knows and does not start yet.
+#[derive(Clone, PartialEq, Eq)]
+pub struct Command {
+    /// As the table writes it.
+    pub text: String,
+    pub words: Vec<String>,
+    pub runner: Runner,
+    /// The tests it chooses, for cargo-nextest.
+    pub selection: Option<Selection>,
+}
+
+pub struct Row {
+    pub layer: Layer,
+    /// Or why dod runs none, and what mends that.
+    pub command: Result<Command, Fix>,
+}
+
+/// The six layers, or why there is no table to read them from.
+pub fn read(text: Option<&str>) -> Result<Vec<Row>, String> {
+    let text = text.ok_or_else(|| format!("no {FILE} is tracked"))?;
+    let table = table(text)?;
+    Ok(LAYERS
+        .map(|(layer, name, example)| {
+            let rows = table.iter().filter(|cells| cells[0].text == name);
+            let command = match rows.collect::<Vec<_>>()[..] {
+                [] => Err(Fix {
+                    saw: format!("the table has no row for the {name} layer"),
+                    cause: "a project names a command for each of the six layers".into(),
+                    write: format!("add the row | {name} | `{example}` | gate |"),
+                }),
+                [cells] => command(layer, name, example, cells),
+                _ => Err(Fix {
+                    saw: format!("the table has more than one row for the {name} layer"),
+                    cause: "dod cannot tell which command counts".into(),
+                    write: "keep one row, with one command that runs all of the layer".into(),
+                }),
+            };
+            Row { layer, command }
+        })
+        .into())
+}
+
+/// A cell's plain text, in small letters, and its code spans.
+#[derive(Clone, Default)]
+struct Cell {
+    text: String,
+    code: Vec<String>,
+}
+
+/// The rows of the first table under the heading, each with its three cells in the order above.
+fn table(text: &str) -> Result<Vec<[Cell; 3]>, String> {
+    let mut heading = None;
+    let mut inside = false;
+    let mut cells: Vec<Cell> = Vec::new();
+    let mut columns: Option<[usize; 3]> = None;
+    let mut rows = Vec::new();
+    for event in Parser::new_ext(text, Options::ENABLE_TABLES) {
+        match event {
+            Event::Start(Tag::Heading { .. }) if inside => break,
+            Event::Start(Tag::Heading { .. }) => heading = Some(String::new()),
+            Event::End(TagEnd::Heading(_)) => {
+                inside = heading.take().is_some_and(|name| name.trim() == HEADING);
+            }
+            Event::Start(Tag::TableHead | Tag::TableRow) => cells.clear(),
+            Event::Start(Tag::TableCell) => cells.push(Cell::default()),
+            Event::Text(words) => {
+                if let Some(heading) = &mut heading {
+                    heading.push_str(&words);
+                } else if let Some(cell) = cells.last_mut() {
+                    cell.text.push_str(&words.to_lowercase());
+                }
+            }
+            Event::Code(code) => {
+                if let Some(cell) = cells.last_mut() {
+                    cell.code.push(code.into_string());
+                }
+            }
+            Event::End(TagEnd::TableHead) if inside => {
+                let at = |column| cells.iter().position(|cell| cell.text.trim() == column);
+                let [Some(layer), Some(command), Some(runs)] = COLUMNS.map(at) else {
+                    return Err(format!(
+                        "the table under `## {HEADING}` in {FILE} lacks one of the columns Layer, \
+                         Command and Runs"
+                    ));
+                };
+                columns = Some([layer, command, runs]);
+            }
+            Event::End(TagEnd::TableRow) if inside => {
+                let cell = |at: usize| {
+                    let mut cell = cells.get(at).cloned().unwrap_or_default();
+                    cell.text = cell.text.trim().into();
+                    cell
+                };
+                rows.extend(columns.map(|columns| columns.map(cell)));
+            }
+            Event::End(TagEnd::Table) if inside => return Ok(rows),
+            _ => {}
+        }
+    }
+    Err(if inside {
+        format!("no table stands under `## {HEADING}` in {FILE}")
+    } else {
+        format!("{FILE} has no heading `## {HEADING}`")
+    })
+}
+
+fn command(
+    layer: Layer,
+    name: &str,
+    example: &str,
+    [_, command, runs]: &[Cell; 3],
+) -> Result<Command, Fix> {
+    let [text] = &command.code[..] else {
+        let saw = match command.code.len() {
+            0 => format!("the {name} layer names no command in backquotes"),
+            _ => format!("the {name} layer names more than one command"),
+        };
+        return Err(Fix {
+            saw,
+            cause: "a layer is one command, which dod starts itself".into(),
+            write: format!("name one command there, such as `{example}`"),
+        });
+    };
+    let refused = |why: String| Fix {
+        saw: format!("dod cannot start `{text}` of the {name} layer: {why}"),
+        cause: "dod starts the runner itself, with no shell, and reads the runner's own report"
+            .into(),
+        write: format!("name a command such as `{example}`"),
+    };
+    let words = command_line::words(text).map_err(refused)?;
+    let runner = runner(layer, &words).ok_or_else(|| Fix {
+        saw: match layer {
+            Layer::Static => format!("the {name} layer's command is `{text}`"),
+            _ => format!("`{text}` of the {name} layer starts no runner dod knows"),
+        },
+        cause: "a layer counts by the tests its runner reports, and never by an exit code alone"
+            .into(),
+        write: match layer {
+            Layer::Static => format!("name `{example}`, dod's own first stage"),
+            _ => format!(
+                "name a command that starts with `cargo nextest run`, `bats`, `tlc` or `dod \
+                 prop`, such as `{example}`"
+            ),
+        },
+    })?;
+    let selection = match runner {
+        Runner::Nextest => Some(Selection::parse(&words[3..]).map_err(refused)?),
+        _ => None,
+    };
+    place(layer, name, runs)?;
+    Ok(Command {
+        text: text.clone(),
+        words,
+        runner,
+        selection,
+    })
+}
+
+/// Only the last two layers may run after the merge.
+fn place(layer: Layer, name: &str, runs: &Cell) -> Result<(), Fix> {
+    let text = match &runs.code[..] {
+        [code] if runs.text.is_empty() => code.to_lowercase(),
+        _ => runs.text.clone(),
+    };
+    let after = text.strip_prefix("after merge:");
+    let may_wait = matches!(layer, Layer::EndToEnd | Layer::Model);
+    if text == "gate" || may_wait && after.is_some_and(|workflow| !workflow.trim().is_empty()) {
+        return Ok(());
+    }
+    let says = match text.as_str() {
+        "" => "nothing".into(),
+        text => format!("`{text}`"),
+    };
+    Err(Fix {
+        saw: format!("the Runs column says {says} for the {name} layer"),
+        cause: if may_wait {
+            "the layer runs in the gate, or after the merge in a workflow with a name".into()
+        } else {
+            "the gate runs this layer on every change".into()
+        },
+        write: if may_wait {
+            "write `gate`, or `after merge: <workflow>`".into()
+        } else {
+            "write `gate`".into()
+        },
+    })
+}
