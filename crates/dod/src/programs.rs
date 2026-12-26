@@ -8,6 +8,7 @@ use dod_core::{File, Language, Part, Status, parts_status};
 
 use crate::cargo::{self, Program};
 use crate::files::Project;
+use crate::github::without_token;
 use crate::report::{Check, Fix, Listed, timed};
 use crate::sides::{Sides, Tree};
 use crate::toolchain::Toolchain;
@@ -173,7 +174,8 @@ fn printed(program: &Path, folder: &Path) -> Result<String, String> {
     let failed = |why: std::io::Error| format!("did not start: {why}");
     let said = folder.join("said.txt");
     let out = std::fs::File::create(&said).map_err(failed)?;
-    let mut child = Command::new(program)
+    let mut command = Command::new(program);
+    let mut child = without_token(&mut command)
         .arg("--version")
         .current_dir(folder)
         .stdin(Stdio::null())

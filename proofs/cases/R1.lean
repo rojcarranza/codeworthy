@@ -6,6 +6,8 @@ One case a line:
   tool <language> <pin> <run> <file>...  the result of one tool's check for these tracked files
   lint <language> <pin> <own findings> <main's findings> <main> <file>...  the same, for Lint
   pin <found> <sources>  how the version found stands against the pin files
+  release <own> <tags>   how a dod of this version stands against its releases
+  merge <release> <holds>  the result of Proven merge
 A tracked file is <path>, or <path>@<program> for one whose `#!` line names a program.
 A finding is <check>:<file>:<line text>, and a list of them is split by `,`.
 -/
@@ -77,6 +79,28 @@ def pinName : Pin → String
   | .differs => "differs"
   | .absent => "absent"
 
+/-- `?` is releases that could not be read, and `-` is none yet. -/
+def released (word : String) : Option (List String) :=
+  if word = "?" then none else if word = "-" then some [] else some (word.splitOn ",")
+
+def releaseName : Age → String
+  | .newest => "newest"
+  | .older => "older"
+  | .unknown => "unknown"
+
+def release : String → IO Age
+  | "newest" => pure .newest
+  | "older" => pure .older
+  | "unknown" => pure .unknown
+  | word => throw <| IO.userError s!"no release state is named {word}"
+
+/-- `?` is a branch that could not be held against main. -/
+def holds : String → IO (Option Bool)
+  | "yes" => pure (some true)
+  | "no" => pure (some false)
+  | "?" => pure none
+  | word => throw <| IO.userError s!"no branch reads {word}"
+
 def answer (line : String) : IO String := do
   match (line.splitOn " ").filter (· ≠ "") with
   | "gate" :: words => return toString (exitCode (← words.mapM status))
@@ -87,6 +111,8 @@ def answer (line : String) : IO String := do
   | "tool" :: code :: state :: run :: tracked =>
     return name (toolStatus (← language code) (← tracked.mapM file) (← pin state) (← started run))
   | ["pin", version, pins] => return pinName (pinState (sources pins) (found version))
+  | ["release", own, tags] => return releaseName (age own (released tags))
+  | ["merge", state, held] => return name (provenMergeStatus (← release state) (← holds held))
   | _ => throw <| IO.userError s!"no case reads {line}"
 
 partial def main : IO Unit := do

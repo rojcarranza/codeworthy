@@ -1,0 +1,15 @@
+{
+  "name": "main",
+  "commit": {
+    "sha": "fec9592b046df676f7c268af67bdcfcd6b6f56fa"
+  },
+  "protected": true,
+  "protection": {
+    "enabled": false,
+    "required_status_checks": {
+      "enforcement_level": "off",
+      "contexts": [],
+      "checks": []
+    }
+  }
+}

@@ -49,10 +49,11 @@ impl Project {
             .collect())
     }
 
-    /// Main's newest commit that the change holds. What `origin` has comes first, since a branch
-    /// named main on this computer may be old.
-    pub fn main(&self) -> Result<String, String> {
-        const NAMES: [&str; 5] = [
+    /// Main's newest commit that the change holds, as far as this computer knows main. `named` is
+    /// the default branch on the host, where that is known. What `origin` has comes first, since a
+    /// branch named main on this computer may be old.
+    pub fn main(&self, named: Option<&str>) -> Result<String, String> {
+        const REFS: [&str; 5] = [
             "refs/remotes/origin/main",
             "refs/remotes/origin/master",
             // The branch that was checked out there, which is the default one on a host alone.
@@ -60,7 +61,9 @@ impl Project {
             "refs/heads/main",
             "refs/heads/master",
         ];
-        let known = |name: &&str| {
+        let named = named
+            .map(|name| ["refs/remotes/origin/", "refs/heads/"].map(|at| at.to_string() + name));
+        let known = |name: &String| {
             let commit = format!("{name}^{{commit}}");
             git(
                 Some(&self.root),
@@ -68,13 +71,48 @@ impl Project {
             )
             .is_ok()
         };
-        let name = NAMES
+        let name = named
             .into_iter()
+            .flatten()
+            .chain(REFS.map(String::from))
             .find(known)
             .ok_or("there is no branch main or master, here or on origin")?;
-        git(Some(&self.root), &["merge-base", name, "HEAD"])
+        git(Some(&self.root), &["merge-base", &name, "HEAD"])
             .map(|commit| commit.trim().to_string())
             .map_err(|_| format!("the history here does not reach a commit shared with {name}"))
+    }
+
+    /// The addresses of the remote `origin`: as they are written, and then as Git would use them.
+    /// Its settings may send the written one to a proxy, or spell out a short name. `None` when
+    /// there is no such remote.
+    pub fn origin(&self) -> Option<Vec<String>> {
+        let git = |args: &[&str]| git(Some(&self.root), args);
+        let used = git(&["remote", "get-url", "origin"]).ok()?;
+        let written = git(&["config", "--get-all", "remote.origin.url"]).unwrap_or_default();
+        Some(
+            written
+                .lines()
+                .chain(used.lines())
+                .map(Into::into)
+                .collect(),
+        )
+    }
+
+    /// Whether the change holds a commit, or `None` when the history here is cut short. A commit
+    /// that this computer never fetched is one the change lacks.
+    pub fn holds(&self, commit: &str) -> Option<bool> {
+        let mut ancestor = git_command(Some(&self.root));
+        ancestor
+            // A partial clone would ask its remote for the commit, and write in the project.
+            .env("GIT_NO_LAZY_FETCH", "1")
+            .args(["merge-base", "--is-ancestor", commit, "HEAD"]);
+        if output(ancestor).is_ok() {
+            return Some(true);
+        }
+        let shallow = git(Some(&self.root), &["rev-parse", "--is-shallow-repository"]);
+        shallow
+            .is_ok_and(|cut| cut.trim() == "false")
+            .then_some(false)
     }
 
     /// Writes a commit's files under `to`, and gives their names. `git archive` would leave out
@@ -82,10 +120,9 @@ impl Project {
     pub fn export(&self, commit: &str, to: &Path) -> Result<Vec<String>, String> {
         let index = to.with_extension("index");
         let git = |args: &[&str]| {
-            let mut command = Command::new("git");
+            let mut command = git_command(Some(&self.root));
             // A split index or a file system monitor would write in the project's `.git`.
             command
-                .current_dir(&self.root)
                 .env("GIT_INDEX_FILE", &index)
                 .args(["-c", "core.splitIndex=false", "-c", "core.fsmonitor=false"])
                 .args(args);
@@ -131,9 +168,8 @@ impl Project {
 
     /// The text a file has in a commit. A link counts as the file it leads to in that commit.
     pub fn text_at(&self, commit: &str, file: &str) -> Result<String, String> {
-        let mut command = Command::new("git");
+        let mut command = git_command(Some(&self.root));
         command
-            .current_dir(&self.root)
             .args(["cat-file", "--batch", "--follow-symlinks"])
             .stdin(Stdio::piped())
             .stdout(Stdio::piped());
@@ -197,11 +233,20 @@ pub fn real(root: &Path, path: &Path) -> Option<PathBuf> {
     Some(to.strip_prefix(root.canonicalize().ok()?).ok()?.into())
 }
 
-fn git(root: Option<&PathBuf>, args: &[&str]) -> Result<String, String> {
+fn git_command(root: Option<&PathBuf>) -> Command {
     let mut command = Command::new("git");
     if let Some(root) = root {
         command.current_dir(root);
     }
+    // Either would let this computer give a commit other parents or files than it has on the host.
+    command
+        .env("GIT_NO_REPLACE_OBJECTS", "1")
+        .env("GIT_GRAFT_FILE", "/dev/null");
+    command
+}
+
+fn git(root: Option<&PathBuf>, args: &[&str]) -> Result<String, String> {
+    let mut command = git_command(root);
     command.args(args);
     output(command)
 }

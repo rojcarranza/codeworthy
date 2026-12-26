@@ -105,12 +105,12 @@ impl Outcome {
 }
 
 impl<T> Rule<T> {
-    /// `code` is `None` when no tracked file is in the check's language. Nothing is judged when the
-    /// rule file `stops` the run.
-    pub fn check(&self, tracked: &[File], code: Option<&Code<T>>, stops: bool) -> Check {
+    /// `code` is `None` when no tracked file is in the check's language. Nothing is judged when
+    /// something has to `stop` the run.
+    pub fn check(&self, tracked: &[File], code: Option<&Code<T>>, stop: Option<&Fix>) -> Check {
         let language = languages::name(self.language);
-        if stops {
-            return Check::stopped(self.name, Some(language), self.tool);
+        if let Some(why) = stop {
+            return Check::stopped(self.name, Some(language), self.tool, why);
         }
         let mut check = Check {
             status: tool_status(self.language, tracked, Pin::Absent, None),

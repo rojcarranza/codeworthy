@@ -9,21 +9,23 @@ use json::{check_of, with_json};
 use serde_json::{Value, json};
 
 /// A project of documents alone needs no tool, so its whole report can be typed by hand.
-/// `{took}`, `{commit}`, `{main}` and `{system}` differ between runs and computers.
+/// `{took}`, `{asked}`, `{commit}`, `{main}` and `{system}` differ between runs and computers.
 const DOCUMENTS_ONLY: &str = "\
 rule file: pass: both markers of the standard's block stand in order in AGENTS.md
   dod 0.0.0 read 1 file in {took} ms
 format: does not apply: no Rust or Shell file is tracked
 lint: does not apply: no Rust or Shell file is tracked
 types: does not apply: no Rust file is tracked
+proven merge: pass: the checked-out commit holds main's newest commit on GitHub, {main}, and a merge there \
+needs the check plan-first
+  dod 0.0.0 read 4 answers from GitHub in {asked} ms
 release: does not apply: no Cargo.toml or VERSION file is tracked, on main or in the change
 
 verdict: done
-score: 1 of 1 rules met
+score: 2 of 2 rules met
 does not apply, left out of the score: format, lint, types, release
-not checked, left out of the verdict and the score (13 rules): tests run, \
-honest tests, fixes bring tests, coverage, files, secrets, proven merge, \
-exceptions, what was asked for, documents, dependencies, workflow files, agent guard
+not checked, left out of the verdict and the score (12 rules): tests run, \
+honest tests, fixes bring tests, coverage, files, secrets, exceptions, what was asked for, documents, dependencies, workflow files, agent guard
 rules for agents, not checked:
   - a failing test comes before the code
   - evidence comes before a claim
@@ -32,6 +34,7 @@ rules for agents, not checked:
   - secrets live in a named store, never in the project
   - a project that needs crash reports has them
 what a pass leaves out: https://github.com/rojcarranza/dod/blob/main/docs/pass-leaves-out.md
+newest release of dod: none yet
 dod 0.0.0 on {system}, commit {commit}, main {main}
 pass
 ";
@@ -54,11 +57,14 @@ fn r9_a_project_of_documents_alone_is_judged_on_what_applies() {
         .replace("{commit}", commit.trim())
         .replace("{main}", main.trim());
     let run = sample.check();
-    let took = run.out.lines().find_map(|line| {
+    let mut times = run.out.lines().filter_map(|line| {
         let (_, took) = line.strip_suffix(" ms")?.rsplit_once(' ')?;
         took.parse::<u64>().ok()
     });
-    let expected = expected.replace("{took}", &took.unwrap().to_string());
+    let mut time = || times.next().unwrap().to_string();
+    let expected = expected
+        .replace("{took}", &time())
+        .replace("{asked}", &time());
     assert_eq!((run.code, run.out), (0, expected));
 }
 
@@ -71,7 +77,7 @@ fn r6_a_refused_rule_keeps_the_verdict_from_done_and_states_its_fix() {
         "  cause: the code is not laid out as the pinned rustfmt writes it, or rustfmt cannot read it",
         "  write: run `rustfmt --edition 2024 ./src/lib.rs`",
         "verdict: not done. Left: format",
-        "score: 4 of 5 rules met",
+        "score: 5 of 6 rules met",
         "refused",
     ] {
         run.expect(1, line);
@@ -82,7 +88,7 @@ fn r6_a_refused_rule_keeps_the_verdict_from_done_and_states_its_fix() {
 fn r6_a_met_rule_reads_done_and_names_no_unchecked_rule_on_the_verdict_line() {
     let run = Sample::package(&[("src/lib.rs", FORMATTED)]).check();
     run.expect(0, "verdict: done");
-    run.expect(0, "score: 5 of 5 rules met");
+    run.expect(0, "score: 6 of 6 rules met");
 }
 
 // The fix has to work as written: the cheat it guards against is a command that reads nothing.
@@ -254,7 +260,7 @@ fn the_json_holds_the_data_the_text_shows() {
     assert_eq!(report["commit"], commit.trim());
     assert_eq!(report["uncommitted"], false);
     assert_eq!(report["verdict"], "not done");
-    assert_eq!(report["score"], json!({"met": 4, "of": 5}));
+    assert_eq!(report["score"], json!({"met": 5, "of": 6}));
     assert_eq!(report["left"], json!(["format"]));
     assert_eq!(check["rule"], "format");
     assert_eq!(check["result"], "fail");
@@ -273,7 +279,7 @@ fn the_json_holds_the_data_the_text_shows() {
     for rule in rules {
         let result = match rule["rule"].as_str().unwrap() {
             "format" => "fail",
-            "rule file" | "lint" | "types" | "release" => "pass",
+            "rule file" | "lint" | "types" | "proven merge" | "release" => "pass",
             _ => "unchecked",
         };
         assert_eq!(rule["result"], result, "{rule}");
@@ -308,6 +314,11 @@ fn run_3_two_checkouts_of_one_commit_give_one_report() {
     let copy = Sample::new(&[]);
     let there = copy.root.join("copy");
     sample.git(&["clone", "--quiet", ".", there.to_str().unwrap()]);
+    // Both are checkouts of one project on GitHub, which gives both the same answers.
+    let origin = sample.git(&["remote", "get-url", "origin"]);
+    let at = there.to_str().unwrap();
+    sample.git(&["-C", at, "remote", "set-url", "origin", origin.trim()]);
+    std::os::unix::fs::symlink(github(&sample.root), there.with_extension("github")).unwrap();
     let folder = Sample::new(&[]);
     let report = |at: &std::path::Path, name: &str| {
         let file = folder.root.join(name);

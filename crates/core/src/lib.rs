@@ -238,15 +238,17 @@ pub fn is_version_file(path: &str) -> bool {
     name == "Cargo.toml" || name == "VERSION"
 }
 
+/// `None` is a word that is no number, or one too long to hold.
+fn number(word: &str) -> Option<u64> {
+    let digits = word.bytes().all(|byte| byte.is_ascii_digit());
+    digits.then(|| word.parse().ok()).flatten()
+}
+
 /// The numbers of a version, and whether it is a pre-release such as `1.2.0-rc.1`. `None` is text
 /// that has no place in the order.
 fn parse(version: &str) -> Option<(Vec<u64>, bool)> {
     let version = version.split('+').next().unwrap_or(version);
     let mut parts = version.split('-');
-    let number = |word: &str| {
-        let digits = word.bytes().all(|byte| byte.is_ascii_digit());
-        digits.then(|| word.parse().ok()).flatten()
-    };
     let numbers = parts.next()?.split('.').map(number);
     Some((numbers.collect::<Option<_>>()?, parts.next().is_some()))
 }
@@ -339,6 +341,56 @@ pub fn release_status<P: AsRef<str>>(
         return Status::Pass;
     }
     rule_status(&releases)
+}
+
+/// How the dod that runs stands against its releases on GitHub.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Age {
+    /// None is newer, which holds too while there is no release yet.
+    Newest,
+    Older,
+    /// The releases could not be read, so a newer one may be out.
+    Unknown,
+}
+
+/// The three numbers of a version such as `1.2.3`, or of its tag, `v1.2.3`.
+pub fn tag_version(tag: &str) -> Option<[u64; 3]> {
+    let parts: Vec<&str> = tag.strip_prefix('v').unwrap_or(tag).split('.').collect();
+    match parts[..] {
+        [major, minor, patch] => Some([number(major)?, number(minor)?, number(patch)?]),
+        _ => None,
+    }
+}
+
+/// `released` holds the tag of each release, or is `None` when they could not be read. A tag that
+/// names no version may stand for a newer release, so it leaves the answer unknown.
+pub fn age<T: AsRef<str>>(own: &str, released: Option<&[T]>) -> Age {
+    let (Some(own), Some(released)) = (tag_version(own), released) else {
+        return Age::Unknown;
+    };
+    let versions: Vec<_> = released
+        .iter()
+        .map(|tag| tag_version(tag.as_ref()))
+        .collect();
+    if versions.iter().flatten().any(|version| *version > own) {
+        Age::Older
+    } else if versions.contains(&None) {
+        Age::Unknown
+    } else {
+        Age::Newest
+    }
+}
+
+/// `holds` says whether the branch holds main's newest commit on the host, or is `None` when
+/// that could not be learned.
+pub fn proven_merge_status(age: Age, holds: Option<bool>) -> Status {
+    match (age, holds) {
+        // An older dod answers to an old standard, so it judges nothing.
+        (Age::Older, _) => Status::NotRun,
+        (_, Some(false)) => Status::Fail,
+        (Age::Newest, Some(true)) => Status::Pass,
+        _ => Status::NotRun,
+    }
 }
 
 /// Whether every rule that applies was met by a check that ran.

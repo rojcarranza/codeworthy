@@ -47,7 +47,7 @@ fn rel_1_a_release_with_every_part_passes() {
         "release: pass: no earlier tag names 1.1.0 in Cargo.toml [package], which has its \
          changelog entry, notes and way to roll back",
     );
-    run.expect(0, "score: 2 of 2 rules met");
+    run.expect(0, "score: 3 of 3 rules met");
     assert!(!run.out.contains("nothing shows whether"), "{}", run.out);
     let read = &check_of(&report, "release", "dod")["files"];
     assert_eq!(read, &json!([CHANGELOG.0, "Cargo.toml", NOTES.0]));
@@ -278,7 +278,7 @@ const CRASH_LINE: &str = "release: stated: line 4 of docs/releases/1.1.0.md says
 fn rpt_4_a_line_about_crash_reports_prints_as_stated_and_never_counts() {
     let (run, report) = with_json(&raise(&[CHANGELOG, (NOTES.0, CRASHES)]), "check");
     run.expect(0, CRASH_LINE);
-    run.expect(0, "score: 2 of 2 rules met");
+    run.expect(0, "score: 3 of 3 rules met");
     let checks = report["checks"].as_array().unwrap();
     let results: Vec<_> = checks
         .iter()
@@ -289,7 +289,7 @@ fn rpt_4_a_line_about_crash_reports_prints_as_stated_and_never_counts() {
 
     let run = raise(&[(NOTES.0, CRASHES)]).check();
     run.expect(1, CRASH_LINE);
-    run.expect(1, "score: 1 of 2 rules met");
+    run.expect(1, "score: 2 of 3 rules met");
 
     let headed = format!("{}\n## Crash reports\n\nNone since 1.0.0.\n", NOTES.1);
     raise(&[CHANGELOG, (NOTES.0, &headed)]).check().expect(

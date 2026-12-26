@@ -11,6 +11,13 @@ pub const UNFORMATTED: &str = "pub fn one()->u32{1}\n";
 pub const MANIFEST: &str =
     "[package]\nname = \"sample\"\nversion = \"0.1.0\"\nedition = \"2024\"\n";
 
+/// Answers GitHub gave on Dec 26, 2026. Of a branch and a release, only the parts about people
+/// and pages are cut, and of a project only the parts that name it are kept.
+pub const PROJECT: &str = include_str!("../github/project.json");
+pub const RULES: &str = include_str!("../github/rules.json");
+pub const BRANCH: &str = include_str!("../github/branch.json");
+pub const NOT_FOUND: &str = include_str!("../github/not-found.json");
+
 pub struct Sample {
     pub root: PathBuf,
 }
@@ -30,6 +37,9 @@ impl Sample {
         Self::new(&all)
     }
 
+    /// The project is on GitHub as `sample/sample`, where the sample's own main is the newest, its
+    /// merge rule lacks nothing and dod has no release yet, unless a sample names another answer.
+    ///
     /// main holds `main`, and the branch adds `change` in a commit of its own.
     pub fn beside(main: &[(&str, &str)], change: &[(&str, &str)]) -> Self {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
@@ -38,6 +48,12 @@ impl Sample {
         std::fs::create_dir(&root).unwrap();
         let sample = Self { root };
         sample.git(&["init", "--quiet", "--initial-branch=main"]);
+        sample.git(&[
+            "remote",
+            "add",
+            "origin",
+            "https://github.com/sample/sample.git",
+        ]);
         sample.commit(main);
         sample.git(&["switch", "--quiet", "-c", "change"]);
         sample.commit(change);
@@ -88,7 +104,48 @@ impl Sample {
 impl Drop for Sample {
     fn drop(&mut self) {
         std::fs::remove_dir_all(&self.root).ok();
+        std::fs::remove_dir_all(self.root.with_extension("github")).ok();
     }
+}
+
+/// The folder of the answers GitHub gives a project, with the stand-in for curl that reads them.
+pub fn github(root: &Path) -> PathBuf {
+    let folder = root.with_extension("github");
+    if !folder.exists() {
+        std::fs::create_dir(&folder).unwrap();
+        let curl = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/github/curl");
+        std::os::unix::fs::symlink(curl, folder.join("curl")).unwrap();
+        for (path, status, body) in [
+            ("not-found", 404, NOT_FOUND),
+            ("rojcarranza_dod_releases", 200, "[\n\n]\n"),
+            ("sample_sample", 200, PROJECT),
+            ("sample_sample_rules_branches_main", 200, RULES),
+        ] {
+            std::fs::write(folder.join(path), format!("{status}\n{body}")).unwrap();
+        }
+    }
+    folder
+}
+
+/// GitHub's main is the sample's own as it is now, unless the sample names another answer.
+fn answer_main(root: &Path, github: &Path) {
+    let out = Command::new("git")
+        .current_dir(root)
+        .args(["rev-parse", "--verify", "--quiet", "refs/heads/main"])
+        .output()
+        .unwrap();
+    if out.status.success() {
+        let newest = String::from_utf8(out.stdout).unwrap();
+        let answer = format!("200\n{}", branch(BRANCH, newest.trim()));
+        std::fs::write(github.join("sample_sample_branches_main.own"), answer).unwrap();
+    }
+}
+
+/// A recorded answer about a branch, with another commit as its newest.
+pub fn branch(recorded: &str, newest: &str) -> String {
+    let mut answer: serde_json::Value = serde_json::from_str(recorded).unwrap();
+    answer["commit"]["sha"] = newest.into();
+    answer.to_string()
 }
 
 pub struct Run {
@@ -108,9 +165,17 @@ impl Run {
 }
 
 pub fn run(at: &Path, args: &[&str], env: &[(&str, &str)]) -> Run {
+    let github = github(at);
+    answer_main(at, &github);
+    let path = std::env::var_os("PATH").unwrap();
+    let path = std::env::join_paths([github].into_iter().chain(std::env::split_paths(&path)));
     let out = Command::new(env!("CARGO_BIN_EXE_dod"))
         .current_dir(at)
         .args(args)
+        .env("PATH", path.unwrap())
+        // Whoever runs the tests may have a token, and a sample names its own.
+        .env_remove("GH_TOKEN")
+        .env_remove("GITHUB_TOKEN")
         // Cargo sets this for its tests, and it overrides a project's toolchain file.
         .env_remove("RUSTUP_TOOLCHAIN")
         .envs(env.iter().copied())
