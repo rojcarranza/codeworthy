@@ -9,6 +9,7 @@ use dod_core::{File, Language, Part, Status, parts_status};
 use crate::cargo::{self, Program};
 use crate::files::Project;
 use crate::github::without_token;
+use crate::issues::Issue;
 use crate::report::{Check, Fix, Listed, timed};
 use crate::sides::{Sides, Tree};
 use crate::toolchain::Toolchain;
@@ -63,6 +64,7 @@ pub fn check(project: &Project, tracked: &[String], versions: &[String]) -> Resu
     let found = toolchain.release(&tree.root, &[TOOL]);
     let pinned = pins::RUST.judge(&tree.root, &read, found, release::RULE, TOOL);
     check.tool_version = pinned.version;
+    check.issues.extend(pinned.issue);
     if let Some(fix) = pinned.fix {
         check.status = parts_status(&[Part::Unread]);
         check.detail = fix.saw.clone();
@@ -104,6 +106,11 @@ pub fn check(project: &Project, tracked: &[String], versions: &[String]) -> Resu
         }
         .into(),
     };
+    let issues = asked.saw.into_iter().map(|saw| Issue {
+        code: check.log.clone(),
+        ..Issue::of(&Fix { saw, ..fix.clone() })
+    });
+    check.issues = issues.collect();
     check.detail = fix.saw.clone();
     check.fix = Some(fix);
     Ok(check)

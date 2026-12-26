@@ -8,6 +8,7 @@ use dod_core::{
 };
 
 use crate::files::{At, Project, text};
+use crate::issues::Issue;
 use crate::notes::Document;
 use crate::programs;
 use crate::report::{Check, Fix, Listed, timed};
@@ -19,6 +20,8 @@ const CHANGELOG: &str = "CHANGELOG.md";
 /// Something a release needs that is not there or cannot be read, and what mends it.
 struct Need {
     part: Part,
+    /// The file that it belongs in, where dod knows it.
+    file: Option<String>,
     saw: String,
     write: String,
 }
@@ -72,6 +75,7 @@ impl<'a> Files<'a> {
         });
         needs.push(earlier.map(|tag| Need {
             part: Part::Missing,
+            file: None,
             saw: format!("the earlier tag {tag} names {version} already"),
             write: "give the release a version that no tag names".into(),
         }));
@@ -94,7 +98,14 @@ impl<'a> Files<'a> {
     fn changelog(&self, version: &str, found: &mut Found) -> Option<Need> {
         let write =
             format!("put what changed for users under a heading `## {version}` in {CHANGELOG}");
-        let need = |part, saw| Some(Need { part, saw, write });
+        let need = |part, saw| {
+            Some(Need {
+                part,
+                file: Some(CHANGELOG.into()),
+                saw,
+                write,
+            })
+        };
         let text = match text(&self.project.root, self.tracked, CHANGELOG) {
             Ok(Some(text)) => text,
             Ok(None) => return need(Part::Missing, format!("no {CHANGELOG} is tracked")),
@@ -120,6 +131,7 @@ impl<'a> Files<'a> {
         let need = |part, saw, write: &str| {
             Some(Need {
                 part,
+                file: Some(file.clone()),
                 saw,
                 write: format!("{write} in {file}"),
             })
@@ -294,11 +306,11 @@ fn judge(
                 "the change raises the version to {}, so it is a release",
                 names(&new)
             );
-            let fix = check.fix.take();
-            let fix = fix
-                .or_else(|| unread(&change))
-                .unwrap_or_else(|| mend(&found.needs, cause));
-            check.fix.insert(fix).saw.clone()
+            if check.fix.is_none() {
+                let fault = unread(&change).unwrap_or_else(|| mend(&found.needs, cause));
+                (check.fix, check.issues) = (Some(fault.0), fault.1);
+            }
+            check.fix.iter().map(|fix| fix.saw.as_str()).collect()
         }
     };
     check.files = found.files.into_iter().collect();
@@ -314,32 +326,44 @@ fn bare(given: &Given) -> Release {
 }
 
 /// `None` when every file that may give a version was read.
-fn unread(versions: &Versions) -> Option<Fix> {
-    let whys = versions
-        .unread
-        .iter()
-        .map(|(file, why)| format!("{file} cannot be read: {why}"));
-    let files: Vec<&str> = versions
-        .unread
-        .iter()
-        .map(|(file, _)| file.as_str())
-        .collect();
-    (!files.is_empty()).then(|| Fix {
-        saw: whys.collect::<Vec<_>>().join("; "),
-        cause: "the file may hold a new version, and dod cannot tell".into(),
-        write: format!("mend {}, then run dod again", files.join(" and ")),
-    })
+fn unread(versions: &Versions) -> Option<(Fix, Vec<Issue>)> {
+    let cause = "the file may hold a new version, and dod cannot tell";
+    let mend = |files: &str, saw: String| Fix {
+        saw,
+        cause: cause.into(),
+        write: format!("mend {files}, then run dod again"),
+    };
+    let unread = versions.unread.iter();
+    let unread = unread.map(|(file, why)| (file, format!("{file} cannot be read: {why}")));
+    let (files, whys): (Vec<&str>, Vec<String>) =
+        unread.map(|(file, why)| (file.as_str(), why)).unzip();
+    let issues = std::iter::zip(&files, &whys);
+    let issues = issues.map(|(file, why)| Issue::of(&mend(file, why.clone())).at(*file));
+    let issues = issues.collect();
+    let whole = mend(&files.join(" and "), whys.join("; "));
+    (!files.is_empty()).then_some((whole, issues))
 }
 
-fn mend(needs: &[Need], cause: String) -> Fix {
+/// What mends all of them, and each by itself.
+fn mend(needs: &[Need], cause: String) -> (Fix, Vec<Issue>) {
     let mut writes: Vec<&str> = needs.iter().map(|need| need.write.as_str()).collect();
     writes.dedup();
     let saws: Vec<&str> = needs.iter().map(|need| need.saw.as_str()).collect();
-    Fix {
+    let issues = needs.iter().map(|need| Issue {
+        file: need.file.clone(),
+        ..Issue::of(&Fix {
+            saw: need.saw.clone(),
+            cause: cause.clone(),
+            write: need.write.clone(),
+        })
+    });
+    let issues = issues.collect();
+    let fix = Fix {
         saw: saws.join("; "),
         cause,
         write: writes.join("; "),
-    }
+    };
+    (fix, issues)
 }
 
 fn with_stated(check: Check, stated: Vec<String>) -> Vec<Check> {
@@ -381,6 +405,7 @@ fn judge_tag(
     if given.at_root || judged.is_empty() {
         found.needs.extend(others.iter().map(|other| Need {
             part: Part::Missing,
+            file: other.place.split(' ').next().map(String::from),
             saw: format!(
                 "the tag {tag} does not name {}, which {} gives",
                 other.version, other.place
@@ -391,6 +416,7 @@ fn judge_tag(
     if given.given.is_empty() && given.unread.is_empty() {
         found.needs.push(Need {
             part: Part::Missing,
+            file: None,
             saw: "no tracked Cargo.toml or VERSION file gives a version".into(),
             write: "write the version in one of them".into(),
         });
@@ -398,6 +424,7 @@ fn judge_tag(
     match (project.tagged(tag), project.commit()) {
         (Some(tagged), Some(head)) if tagged != head => found.needs.push(Need {
             part: Part::Missing,
+            file: None,
             saw: format!("the tag {tag} is on commit {tagged}, and {head} is checked out"),
             write: "check out the tag, then run dod release again".into(),
         }),
@@ -417,8 +444,9 @@ fn judge_tag(
     let versions: BTreeSet<String> = judged.iter().map(|given| given.version.clone()).collect();
     let versions: Vec<String> = versions.into_iter().collect();
     let cause = format!("{tag} is the tag of a release, and a release has all its parts");
-    let fix =
+    let fault =
         unread(&given).or_else(|| (!found.needs.is_empty()).then(|| mend(&found.needs, cause)));
+    let (fix, issues) = fault.unzip();
     let detail = match &fix {
         Some(fix) => fix.saw.clone(),
         None => format!(
@@ -431,6 +459,7 @@ fn judge_tag(
         status: parts_status(&parts),
         detail,
         fix,
+        issues: issues.unwrap_or_default(),
         files: found.files.into_iter().collect(),
         listed: found.listed,
         ..Check::new(RULE, None, "dod")

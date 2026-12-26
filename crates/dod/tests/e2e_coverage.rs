@@ -6,6 +6,7 @@ mod common;
 mod gate;
 mod json;
 mod path;
+mod refused;
 mod shell_tools;
 mod tested;
 
@@ -15,6 +16,7 @@ use common::*;
 use gate::gate;
 use json::{check_of, with_json};
 use path::on_path;
+use refused::Refused;
 use serde_json::json;
 use shell_tools::{BATS_LAYERS, shell_pins, version};
 use tested::{DOUBLE, llvm_cov, pins, tested, tested_beside};
@@ -76,11 +78,12 @@ LLVM_PROFILE_FILE = { value = \"/dev/null\", force = true }
         &format!("coverage: fail: {saw}"),
         "  write: a test that cargo-nextest runs in the unit, integration or property layer and \
          that reaches these lines, or take them out: src/never.rs 1 to 6",
-        "  listed: .cargo/config.toml passes `--remap-path-prefix tests/int_ran.rs=src/never.rs` to \
+        "  ·   .cargo/config.toml passes `--remap-path-prefix tests/int_ran.rs=src/never.rs` to \
          the compiler, which dod does not follow",
-        "  listed: .cargo/config.toml sets CARGO_LLVM_COV_FAIL_UNDER_LINES, which dod does not follow",
-        "  listed: .cargo/config.toml sets LLVM_PROFILE_FILE, which dod does not follow",
-        "verdict: not done. Left: coverage",
+        "  ·   .cargo/config.toml sets CARGO_LLVM_COV_FAIL_UNDER_LINES, which dod does not follow",
+        "  ·   .cargo/config.toml sets LLVM_PROFILE_FILE, which dod does not follow",
+        "✗ coverage  1 to fix",
+        "   1  src/never.rs:1  no test runs lines 1 to 6",
         "refused",
     ] {
         run.expect(1, line);
@@ -108,8 +111,8 @@ fn r4_95_of_100_changed_lines_pass_and_the_other_5_are_named() {
     for line in [
         "coverage: pass: a test ran 95 of 100 changed lines of code (95.0%), and the target is \
          100%. Of the whole project's, 104 of 119 ran (87.3%)",
-        "  listed: changed lines of code that no test ran: src/never.rs 1 to 5",
-        "score: 10 of 10 rules met",
+        "  ·   changed lines of code that no test ran: src/never.rs 1 to 5",
+        "done  10 of 10 rules met",
         "pass",
     ] {
         run.expect(0, line);
@@ -177,7 +180,7 @@ fn r3_a_line_that_a_mark_or_the_build_leaves_out_counts_as_untested() {
          that reaches these lines, or take them out: src/marked.rs 2 to 4, 8 to 10, 14, 19, 24, 32 to 33",
         "    no build of these tests holds src/marked.rs 14, 19, 24, 32, so look for a `cfg`, a \
          feature that is off, a mark that turns coverage off, or a macro that drops its code",
-        "verdict: not done. Left: coverage",
+        "✗ coverage  1 to fix",
     ] {
         run.expect(1, line);
     }
@@ -253,7 +256,7 @@ proptest! {
     for line in [
         "coverage: pass: a test ran 6 of 6 changed lines of code (100.0%), and the target is \
          100%. Of the whole project's, 15 of 15 ran (100.0%)",
-        "  listed: changed lines that count neither way: tests/prop_half.rs 6 to 7, in a test that \
+        "  ·   changed lines that count neither way: tests/prop_half.rs 6 to 7, in a test that \
          a macro wrote",
         "pass",
     ] {
@@ -341,7 +344,7 @@ fn r3_a_line_of_rust_that_only_bats_reaches_counts_as_untested() {
         "  write: a test that cargo-nextest runs in the unit, integration or property layer and \
          that reaches these lines, or take them out: src/main.rs 2",
     );
-    run.expect(1, "verdict: not done. Left: coverage");
+    run.refuses(1, &["coverage"]);
 }
 
 #[test]
@@ -376,7 +379,7 @@ macro_rules! size {
         "coverage: does not apply: the change adds no line of code but src/shapes.rs 12 to 17, in \
          the definition of a macro",
     );
-    run.expect(0, "score: 9 of 9 rules met");
+    run.expect(0, "done  9 of 9 rules met");
 }
 
 /// A package whose unit tests are its only ones, so that its samples run fast.

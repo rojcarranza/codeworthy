@@ -45,6 +45,27 @@ impl Project {
         Ok(!git(Some(&self.root), &status)?.is_empty())
     }
 
+    /// What differs from the commit, in the files and in what is staged.
+    pub fn edits(&self, commit: Option<&str>) -> Result<String, String> {
+        // Git knows this tree, which holds nothing, in every repository.
+        const EMPTY: &str = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
+        let mut edits = String::new();
+        for staged in [&[][..], &["--cached"]] {
+            let mut command = command(Some(&self.root));
+            command
+                .args(["--no-optional-locks", "diff", "--no-ext-diff"])
+                .args(["--no-textconv", "--no-color", "--binary"])
+                .args(staged)
+                .arg(commit.unwrap_or(EMPTY));
+            let out = feed(&mut command, b"").map_err(|why| why.to_string())?;
+            if !out.status.success() {
+                return Err(String::from_utf8_lossy(&out.stderr).trim().to_string());
+            }
+            edits.push_str(&String::from_utf8_lossy(&out.stdout));
+        }
+        Ok(edits)
+    }
+
     /// Every tracked file that is still there, relative to the root.
     pub fn tracked(&self) -> Result<Vec<String>, String> {
         let all = git(Some(&self.root), &["ls-files", "-z"])?;

@@ -3,9 +3,10 @@
 
 use dod_core::{File, Language, Pin, Status, ToolRun, tool_status};
 
+use crate::issues::Issue;
 use crate::report::{Check, Fix, Listed, timed};
 use crate::sides::Sides;
-use crate::{languages, pins};
+use crate::{languages, pins, progress};
 
 /// The code in one language, gathered once for all of its checks.
 pub struct Code<'a, T> {
@@ -70,6 +71,8 @@ pub struct Outcome {
     pub counts: Option<(usize, usize)>,
     pub log: String,
     pub fix: Option<Fix>,
+    /// What there is to fix. A refusal with none here is one by itself.
+    pub issues: Vec<Issue>,
     pub listed: Vec<Listed>,
     pub older: Vec<String>,
 }
@@ -83,6 +86,7 @@ impl Outcome {
             counts: None,
             log: String::new(),
             fix: None,
+            issues: Vec::new(),
             listed: Vec::new(),
             older: Vec::new(),
         }
@@ -126,6 +130,7 @@ impl Outcome {
             ran,
             log: self.log,
             fix: self.fix,
+            issues: self.issues,
             listed: self.listed,
             older_findings: self.older,
             ..Check::new(rule, None, tool)
@@ -153,6 +158,7 @@ impl<T> Rule<T> {
         check.listed = (self.looser)(code);
 
         let root = &code.sides.change.tree.root;
+        progress::on(self.name, self.tool);
         let state = self
             .pinned
             .judge(root, tracked, (self.version)(code), self.name, self.tool);
@@ -160,6 +166,7 @@ impl<T> Rule<T> {
             check.status = code.status(state.pin, None);
             check.detail = fix.saw.clone();
             check.fix = Some(fix);
+            check.issues.extend(state.issue);
             state.log
         } else {
             let (outcome, ran) = timed(|| (self.judge)(code, state.pin));
@@ -169,12 +176,14 @@ impl<T> Rule<T> {
             check.counts = outcome.counts;
             check.ran = Some(ran);
             check.fix = outcome.fix;
+            check.issues = outcome.issues;
             check.listed.extend(outcome.listed);
             check.older_findings = outcome.older;
             outcome.log
         };
         check.tool_version = state.version;
         check.log = code.sides.plain(&log);
+        code.sides.plain_issues(&mut check.issues);
         check
     }
 }

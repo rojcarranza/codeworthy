@@ -139,7 +139,8 @@ fn read(shell: &Shell, batch: &Batch, linted: &mut Linted) -> Result<(), String>
         if !seen.insert((comment.code, name.clone(), at, end)) {
             continue;
         }
-        let line = line(&from_root, comment.line);
+        let whole = line(&from_root, comment.line);
+        let line = whole.trim().to_string();
         let check = format!("SC{}", comment.code);
         let shown = format!(
             "{name}:{}:{}: {check} ({}): {}\n    {line}\n",
@@ -157,6 +158,9 @@ fn read(shell: &Shell, batch: &Batch, linted: &mut Linted) -> Result<(), String>
             },
             is_named: true,
             at: comment.line,
+            column: Some(comment.column),
+            words: comment.message,
+            code: marked(&whole, comment.line, comment.column),
             shown,
         });
     }
@@ -167,9 +171,16 @@ fn read(shell: &Shell, batch: &Batch, linted: &mut Linted) -> Result<(), String>
 fn line(file: &std::path::Path, number: usize) -> String {
     let text = std::fs::read(file).unwrap_or_default();
     let mut lines = text.split(|byte| *byte == b'\n');
-    let line = lines
-        .nth(number.saturating_sub(1))
-        .unwrap_or_default()
-        .trim_ascii();
+    let line = lines.nth(number.saturating_sub(1)).unwrap_or_default();
     String::from_utf8_lossy(line).into_owned()
+}
+
+/// A line of code with its number, and a mark under the column that is meant.
+fn marked(line: &str, number: usize, column: usize) -> String {
+    let code = line.trim_end();
+    let start = code.trim_start();
+    let cut = code.chars().count() - start.chars().count();
+    let margin = " ".repeat(number.to_string().len());
+    let before = " ".repeat(column.saturating_sub(cut + 1));
+    format!("{number} | {start}\n{margin} | {before}^")
 }

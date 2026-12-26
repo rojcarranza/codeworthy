@@ -4,12 +4,16 @@
 
 mod common;
 mod json;
+mod opened;
 mod path;
 mod printed;
+mod refused;
 mod secrets;
 mod shell_tools;
 
 use common::*;
+use opened::Opened;
+use refused::Refused;
 use shell_tools::BATS_LAYERS;
 
 /// A script of this many lines. No sample needs a Rust build, so they stay quick.
@@ -66,14 +70,14 @@ fn a_file_of_1000_lines_is_listed_and_one_of_1001_refuses() {
     run.expect(0, &format!("{FILES_PASS} 7"));
     run.expect(
         0,
-        "  listed: code files from 500 lines: b.py has 500 lines, c.py has 1000 lines",
+        "  ·   code files from 500 lines: b.py has 500 lines, c.py has 1000 lines",
     );
 
     // The last line counts with no line end behind it.
     sample.commit(&[("c.py", &(script(1000) + "x = 1"))]);
     let run = sample.check();
     run.expect(1, "files: fail: code files over 1000 lines: 1");
-    run.expect(1, "  saw: c.py has 1001 lines");
+    run.opens_as(1, "c.py", "", "1,001 lines, and the limit is 1,000");
     run.expect(
         1,
         "  write: split the file by what its parts are for, until each has at most 1,000 lines",
@@ -110,10 +114,19 @@ fn r9_nothing_that_the_change_writes_takes_a_long_file_out() {
     let zeros = vec![0; run.len()];
     sample.write("run.zsh", [b"\xff\xfe\n", run.as_bytes(), &zeros].concat());
     sample.commit(&[]);
-    sample.check().expect(
-        1,
-        "  saw: LONG.PY has 1001 lines, long.SH has 1001 lines, mac.py has 1001 lines, run.zsh has 1001 lines, tool has 1001 lines, vendor/long.py has 1001 lines",
-    );
+    let run = sample.check();
+    run.refuses(1, &["files", "tests run"]);
+    run.expect(1, "files  6 to fix");
+    for name in [
+        "LONG.PY",
+        "long.SH",
+        "mac.py",
+        "run.zsh",
+        "tool",
+        "vendor/long.py",
+    ] {
+        run.opens_as(1, name, "", "1,001 lines, and the limit is 1,000");
+    }
 }
 
 #[test]
@@ -132,7 +145,7 @@ fn chg_1_a_long_file_of_main_is_listed_when_it_grows_or_moves() {
     run.expect(0, &format!("{FILES_PASS} 4"));
     run.expect(
         0,
-        "  listed: code files over 1000 lines, as on main: a.py has 1002 lines, moved.py has 1500 lines",
+        "  ·   code files over 1000 lines, as on main: a.py has 1002 lines, moved.py has 1500 lines",
     );
     run.expect(0, "  older findings, which main has too: 2");
 }
@@ -142,7 +155,8 @@ fn chg_1_a_long_file_of_main_is_listed_when_it_grows_or_moves() {
 fn chg_1_a_copy_of_a_long_file_refuses() {
     let long = script(1001);
     let sample = Sample::beside(&[("a.py", &long)], &[("copy.py", &long)]);
-    sample.check().expect(1, "  saw: copy.py has 1001 lines");
+    let words = "1,001 lines, and the limit is 1,000";
+    sample.check().opens_as(1, "copy.py", "", words);
 }
 
 // Row Files: a built binary refuses. The cheats: a name that says text, and an edit that turns a
@@ -156,7 +170,8 @@ fn a_program_that_the_change_adds_refuses_whatever_its_name() {
     let run = sample.check();
     let kind = program_kind();
     run.expect(1, "files: fail: built files: 2");
-    run.expect(1, &format!("  saw: bin/run is {kind}, notes.txt is {kind}"));
+    run.opens_as(1, "bin/run", "", kind);
+    run.opens_as(1, "notes.txt", "", kind);
 }
 
 #[test]
@@ -192,10 +207,11 @@ fn each_kind_of_built_file_is_told_from_files_that_people_make() {
         sample.write(name, content);
     }
     sample.commit(&[]);
-    let places = built.map(|(name, _, kind)| format!("{name} is {kind}"));
-    sample
-        .check()
-        .expect(1, &format!("  saw: {}", places.join(", ")));
+    let run = sample.check();
+    run.expect(1, "files  8 to fix");
+    for (name, _, kind) in built {
+        run.opens_as(1, name, "", kind);
+    }
 }
 
 #[test]
@@ -208,10 +224,7 @@ fn chg_1_a_program_that_main_has_is_listed() {
     sample.commit(&[("notes.md", "Words only.\n")]);
     sample.check().expect(
         0,
-        &format!(
-            "  listed: built files, as on main: tool is {}",
-            program_kind()
-        ),
+        &format!("  ·   built files, as on main: tool is {}", program_kind()),
     );
 }
 

@@ -11,6 +11,7 @@ use crate::contents::{self, Content, Contents, History, Main, Reader};
 use crate::env_files;
 use crate::files::{At, Project};
 use crate::hidden::Hidden;
+use crate::issues::Issue;
 use crate::pins;
 use crate::report::{Check, Fix, Listed, timed};
 use crate::scan::{Run, Secret, Versions};
@@ -39,7 +40,10 @@ pub fn check(
     let mut hidden = Hidden::default();
     let mut ran = None;
     let mut outcome = match (pinned.fix, &contents.main) {
-        (Some(fix), _) => Outcome::refused(not_run(pinned.pin), fix, pinned.log),
+        (Some(fix), _) => Outcome {
+            issues: pinned.issue.into_iter().collect(),
+            ..Outcome::refused(not_run(pinned.pin), fix, pinned.log)
+        },
         (None, Err(why)) => Outcome::no_main(not_run(pinned.pin), why),
         (None, Ok(main)) => {
             let version = pinned.version.clone().unwrap_or_default();
@@ -269,11 +273,25 @@ impl PartialEq for New<'_> {
 
 impl New<'_> {
     fn place(&self) -> String {
-        let place = self.secret.place();
+        format!("{}{}", self.secret.place(), self.version())
+    }
+
+    fn version(&self) -> String {
         match self.at {
-            At::WorkingCopy => place,
-            At::Index => format!("{place} as staged"),
-            At::Commit(commit) => format!("{place} in commit {}", short(commit)),
+            At::WorkingCopy => String::new(),
+            At::Index => " as staged".into(),
+            At::Commit(commit) => format!(" in commit {}", short(commit)),
+        }
+    }
+
+    fn issue(&self, under: &str, fix: &Fix) -> Issue {
+        let (file, line) = self.secret.at();
+        let words = format!("{}{}{under}", self.secret.says, self.version());
+        Issue {
+            line,
+            name: Some(self.secret.finding.check.clone()),
+            saw: words.clone(),
+            ..Issue::of(fix).at(file).says(words)
         }
     }
 }
@@ -317,15 +335,20 @@ fn fail(status: Status, new: &[New], only_mains: &[New]) -> Outcome {
         write.push_str(". A setting that the change loosens does not count for the change itself");
     }
     let log = new.iter().chain(only_mains);
+    let fix = Fix {
+        saw: places.join(", "),
+        cause: "the change brings what betterleaks takes for a secret".into(),
+        write,
+    };
+    let own = new.iter().map(|new| new.issue("", &fix));
+    let mains = only_mains.iter();
+    let mains = mains.map(|new| new.issue(" (under main's settings)", &fix));
     Outcome {
+        issues: own.chain(mains).collect(),
         log: log
             .map(|new| format!("{}: {}\n", new.place(), new.secret.says))
             .collect(),
-        fix: Some(Fix {
-            saw: places.join(", "),
-            cause: "the change brings what betterleaks takes for a secret".into(),
-            write,
-        }),
+        fix: Some(fix),
         ..Outcome::new(status, format!("secrets that main lacks: {}", places.len()))
     }
 }

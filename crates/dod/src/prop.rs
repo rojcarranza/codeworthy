@@ -1,6 +1,7 @@
 //! `dod prop`: property tests that are scripts. dod starts each one once for every text that it
 //! makes from a fixed seed, and counts the texts that the script held for.
 
+use std::collections::BTreeMap;
 use std::io::Read;
 use std::path::Path;
 use std::time::Instant;
@@ -69,23 +70,28 @@ pub fn run(root: &Path, selection: &Selection) -> (Ran, String) {
     let texts = texts();
     let mut tests = Vec::new();
     let mut log = String::new();
+    let mut said = BTreeMap::new();
     for path in &selection.paths {
         if !root.join(path).exists() {
-            log.push_str(&format!("{path}: no such file or folder\n"));
+            let why = format!("{path}: no such file or folder\n");
+            log.push_str(&why);
+            said.insert(path.clone(), why);
             tests.push((path.clone(), prop_test(&[])));
         }
     }
     for name in list(root, selection) {
         let mut held = Vec::new();
         for text in &texts {
-            let said = ask(&root.join(&name), root, text);
-            held.push(said.is_ok());
-            if let Err(said) = said {
+            let ended = ask(&root.join(&name), root, text);
+            held.push(ended.is_ok());
+            if let Err(printed) = ended {
                 let quoted = quoted(text);
-                log.push_str(&format!(
-                    "input {} of {CASES} failed, and this runs it again: {name} {quoted}\n{said}\n",
+                let why = format!(
+                    "input {} of {CASES} failed, and this runs it again: {name} {quoted}\n{printed}\n",
                     held.len()
-                ));
+                );
+                log.push_str(&why);
+                said.insert(name.clone(), why);
                 break;
             }
         }
@@ -93,6 +99,7 @@ pub fn run(root: &Path, selection: &Selection) -> (Ran, String) {
     }
     let ran = Ran {
         tests,
+        said,
         milliseconds: timer.elapsed().as_millis() as u64,
     };
     (ran, log)

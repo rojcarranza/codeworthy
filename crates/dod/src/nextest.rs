@@ -1,5 +1,6 @@
 //! Runs cargo-nextest on a copy of the change, and reads the report it writes of each test.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
@@ -332,6 +333,7 @@ fn report(store: &Path) -> Option<Ran> {
     let report = roxmltree::Document::parse(&text).ok()?;
     let seconds: f64 = report.root_element().attribute("time")?.parse().ok()?;
     let mut tests = Vec::new();
+    let mut said = BTreeMap::new();
     for case in report.descendants().filter(|n| n.has_tag_name("testcase")) {
         let target = case.parent()?.attribute("name")?;
         // It stands beside the tests, and is none.
@@ -345,11 +347,19 @@ fn report(store: &Path) -> Option<Ran> {
         let printed = part("system-err").and_then(|n| n.text()).unwrap_or("");
         let cases = printed.lines().filter(|line| line.trim() == CASE_PASSED);
         let name = format!("{target} {}", case.attribute("name")?);
+        if !passed {
+            let texts = ["system-err", "system-out", "failure", "error"].map(|name| {
+                let text = part(name).and_then(|part| part.text());
+                text.unwrap_or_default()
+            });
+            said.insert(name.clone(), plain(&texts.join("\n")));
+        }
         let cases = cases.count();
         tests.push((name, Test { passed, cases }));
     }
     Some(Ran {
         tests,
+        said,
         milliseconds: (seconds * 1000.0) as u64,
     })
 }

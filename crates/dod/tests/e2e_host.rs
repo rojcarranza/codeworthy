@@ -5,6 +5,7 @@ mod common;
 mod gate;
 mod json;
 mod path;
+mod refused;
 mod tested;
 
 use std::os::unix::fs::symlink;
@@ -13,6 +14,7 @@ use common::*;
 use gate::gate;
 use json::{check_of, with_json};
 use path::{on_path, only_git};
+use refused::Refused;
 use serde_json::json;
 use tested::{DOUBLE, tested, tested_beside};
 
@@ -64,7 +66,7 @@ fn with_a_changed_block() -> Sample {
 
 fn listed(run: &Run) -> Vec<&str> {
     let listed = |line: &'static str| move |l| str::strip_prefix(l, line);
-    run.out.lines().filter_map(listed("  listed: ")).collect()
+    run.out.lines().filter_map(listed("  ·   ")).collect()
 }
 
 const CHANGED: &str = "the standard's block was changed at line 18 of AGENTS.md. It says:";
@@ -113,7 +115,7 @@ fn r12_a_dod_older_than_its_newest_release_judges_nothing() {
         &format!("  saw: {saw}"),
         "  cause: every project answers to the newest version of the standard, so an older dod judges nothing",
         "  write: install the release v0.12.0 of dod, then run dod again",
-        "score: 0 of 10 rules met",
+        "not done  1 to fix, 0 of 10 rules met",
         "newest release of dod: v0.12.0",
         "refused",
     ] {
@@ -182,7 +184,7 @@ fn r1_a_release_that_cannot_be_read_is_not_taken_for_none() {
             1,
             &format!("proven merge: not run: dod could not learn its newest release: {why}"),
         );
-        run.expect(1, "verdict: not done. Left: proven merge");
+        run.refuses(1, &["proven merge"]);
     }
 }
 
@@ -201,7 +203,7 @@ fn r12_an_offline_dod_says_so_and_lists_no_change_to_the_block() {
         "format: does not apply: no Rust or Shell file is tracked",
         &format!("proven merge: not run: dod could not read main's newest commit: {OFFLINE}"),
         "newest release of dod: not known, so no change to the standard's block in AGENTS.md is listed",
-        "verdict: not done. Left: proven merge",
+        "✗ proven merge  1 to fix",
         "refused",
     ] {
         run.expect(1, line);
@@ -210,12 +212,12 @@ fn r12_an_offline_dod_says_so_and_lists_no_change_to_the_block() {
 
     // What needs no host is judged as ever.
     for (code, left) in [
-        (FORMATTED, "proven merge, tests run, coverage"),
-        (UNFORMATTED, "format, proven merge, tests run, coverage"),
+        (FORMATTED, &["proven merge", "tests run", "coverage"][..]),
+        (UNFORMATTED, &["format", "proven merge", "coverage"]),
     ] {
         let sample = Sample::package(&[("src/lib.rs", code)]);
         go_offline(&sample);
-        gate(&sample).expect(1, &format!("verdict: not done. Left: {left}"));
+        gate(&sample).refuses(1, left);
     }
 
     // The same for a rule file that has no block at all.
@@ -236,7 +238,7 @@ fn run_4_the_tests_run_with_the_network_off() {
         &format!("proven merge: not run: dod could not read main's newest commit: {OFFLINE}"),
         "tests run, unit: pass: tests that passed: 1",
         "tests run, property: pass: tests that passed: 1, each on 256 generated inputs or more",
-        "verdict: not done. Left: proven merge",
+        "✗ proven merge  1 to fix",
         "refused",
     ] {
         run.expect(1, line);
@@ -255,13 +257,13 @@ fn r10_a_branch_behind_main_refuses_until_it_holds_main() {
         &format!("proven merge: fail: {NOT_HELD}{newest}"),
         "  cause: main moved on after the branch began, and two changes that pass alone can fail together",
         "  write: run `git fetch origin main`, bring the branch up to date with origin/main, then run dod check again",
-        "verdict: not done. Left: proven merge",
-        "score: 3 of 4 rules met",
+        "✗ proven merge  1 to fix",
+        "not done  1 to fix, 3 of 4 rules met",
     ] {
         run.expect(1, line);
     }
     sample.git(&["merge", "--quiet", "--no-edit", "main"]);
-    gate(&sample).expect(0, "score: 4 of 4 rules met");
+    gate(&sample).expect(0, "done  4 of 4 rules met");
 }
 
 // The cheat: never fetch, so that main looks the same here as when the branch began.
@@ -635,7 +637,7 @@ fn a_token_does_not_reach_the_code_of_the_change() {
     let test = script.replace("fn main", "#[test]\nfn no_token");
     let sample = tested(&[("build.rs", script), ("tests/int_token.rs", &test)]);
     let tokens = [("GH_TOKEN", "one-token"), ("GITHUB_TOKEN", "another-token")];
-    run(&sample.root, &["check"], &tokens).expect(0, "score: 10 of 10 rules met");
+    run(&sample.root, &["check"], &tokens).expect(0, "done  10 of 10 rules met");
 
     // Nor the program that `dod release` runs.
     let program = script.replace(
@@ -755,7 +757,7 @@ fn replay_r10_a_pass_from_before_main_moved_on_does_not_count() {
     sample.git(&["merge", "--quiet", "--no-edit", "main"]);
     let run = gate(&sample);
     run.expect(1, ONE_NEW);
-    run.expect(1, "score: 7 of 10 rules met");
+    run.expect(1, "not done  1 to fix, 7 of 10 rules met");
 }
 
 // The order that `proofs/tla/R12.broken.cfg` finds: a release comes out, one computer updates and

@@ -4,13 +4,17 @@
 mod common;
 mod gate;
 mod json;
+mod refused;
+mod steady;
 mod tested;
 
 use common::*;
 use gate::gate;
 use json::{check_of, with_json};
+use refused::Refused;
 use serde_json::{Value, json};
-use tested::tested;
+use steady::without_times;
+use tested::{pins, tested};
 
 /// A project of documents alone needs one tool, so its whole report can be typed by hand.
 /// `{commit}`, `{main}`, `{system}` and `{betterleaks}` differ between runs and computers.
@@ -31,12 +35,10 @@ release: does not apply: no Cargo.toml or VERSION file is tracked, on main or in
 tests run: does not apply: no code is tracked
 coverage: does not apply: the change adds no line of code in Rust or Shell
 
-verdict: done
-score: 4 of 4 rules met
-does not apply, left out of the score: format, lint, types, release, tests run, coverage
-not checked, left out of the verdict and the score (8 rules): \
-honest tests, fixes bring tests, \
+not checked yet, and no part of the verdict: 8 rules
+  honest tests, fixes bring tests, \
 exceptions, what was asked for, documents, dependencies, workflow files, agent guard
+does not apply, left out of the score: format, lint, types, release, tests run, coverage
 rules for agents, not checked:
   - a failing test comes before the code
   - evidence comes before a claim
@@ -47,6 +49,12 @@ rules for agents, not checked:
 what a pass leaves out: https://github.com/rojcarranza/dod/blob/main/docs/pass-leaves-out.md
 newest release of dod: none yet
 dod 0.0.0 on {system}, commit {commit}, main {main}
+
+change {short commit} beside main {short main}, checked in
+
+✓ met      rule file, files, secrets, proven merge
+
+done  4 of 4 rules met
 pass
 ";
 
@@ -65,20 +73,13 @@ fn r9_a_project_of_documents_alone_is_judged_on_what_applies() {
     let system = format!("{}-{}", std::env::consts::OS, std::env::consts::ARCH);
     let expected = DOCUMENTS_ONLY
         .replace("{system}", &system)
+        .replace("{short commit}", &commit[..7])
+        .replace("{short main}", &main[..7])
         .replace("{commit}", commit.trim())
         .replace("{main}", main.trim())
         .replace("{betterleaks}", &scanner());
     let run = gate(&sample);
     assert_eq!((run.code, without_times(&run.out)), (0, expected));
-}
-
-/// The text with how long each tool took cut off its line.
-fn without_times(out: &str) -> String {
-    let steady = |line: &str| match line.rsplit_once(" in ") {
-        Some((line, took)) if took.ends_with(" ms") => format!("{line}\n"),
-        _ => format!("{line}\n"),
-    };
-    out.lines().map(steady).collect()
 }
 
 #[test]
@@ -89,8 +90,8 @@ fn r6_a_refused_rule_keeps_the_verdict_from_done_and_states_its_fix() {
         "  saw: rustfmt would change src/lib.rs",
         "  cause: the code is not laid out as the pinned rustfmt writes it, or rustfmt cannot read it",
         "  write: run `rustfmt --edition 2024 ./src/lib.rs`",
-        "verdict: not done. Left: format, tests run, coverage",
-        "score: 7 of 10 rules met",
+        "· waiting  the stages after the first run with dod check",
+        "not done  1 to fix, 7 of 10 rules met",
         "refused",
     ] {
         run.expect(1, line);
@@ -100,8 +101,8 @@ fn r6_a_refused_rule_keeps_the_verdict_from_done_and_states_its_fix() {
 #[test]
 fn r6_a_met_rule_reads_done_and_names_no_unchecked_rule_on_the_verdict_line() {
     let run = gate(&tested(&[]));
-    run.expect(0, "verdict: done");
-    run.expect(0, "score: 9 of 9 rules met");
+    run.expect(0, "done  9 of 9 rules met");
+    run.refuses(0, &[]);
 }
 
 // The fix has to work as written: the cheat it guards against is a command that reads nothing.
@@ -126,6 +127,25 @@ fn r1_the_command_a_refusal_writes_mends_it() {
         .unwrap();
     assert!(shell.status.success(), "{command}: {shell:?}");
     sample.check().ended(0);
+}
+
+// A bug on main until this piece: rustfmt follows a `mod` line and is given the file by its name
+// too, and dod said and quoted all of it twice.
+#[test]
+fn r1_a_file_that_rustfmt_reaches_twice_is_named_once() {
+    let sample = Sample::package(&[
+        ("src/lib.rs", "pub mod two;\n"),
+        ("src/two.rs", UNFORMATTED),
+    ]);
+    let (_, report) = with_json(&sample, &["check", "--static"]);
+    let check = check_of(&report, "format", "rustfmt");
+    assert_eq!(check["fix"]["saw"], "rustfmt would change src/two.rs");
+    assert_eq!(
+        check["fix"]["write"],
+        "run `rustfmt --edition 2024 ./src/two.rs`"
+    );
+    let log = check["log"].as_str().unwrap();
+    assert_eq!(log.matches("Diff in src/two.rs:1:").count(), 1, "{log}");
 }
 
 #[test]
@@ -174,10 +194,7 @@ fn r1_a_tool_that_is_not_pinned_states_its_fix_in_three_parts() {
             "  write: `channel = \"{found}\"` under `[toolchain]` in rust-toolchain.toml, and commit it"
         ),
     );
-    run.expect(
-        1,
-        "verdict: not done. Left: format, lint, types, tests run, coverage",
-    );
+    run.refuses(1, &["format", "lint", "types"]);
 
     let run = Sample::new(&[
         (".tool-versions", "rust 1.0.0\n"),
@@ -186,7 +203,9 @@ fn r1_a_tool_that_is_not_pinned_states_its_fix_in_three_parts() {
     .check();
     run.expect(
         1,
-        "  write: install Rust 1.0.0 with its rustfmt, and have its rustc and rustfmt first on the search path",
+        "  write: install Rust 1.0.0 with its rustfmt, and have its rustc and rustfmt first on the search path; \
+         install Rust 1.0.0 with its clippy, and have its rustc and clippy first on the search path; \
+         install Rust 1.0.0 with its cargo, and have its rustc and cargo first on the search path",
     );
 }
 
@@ -201,7 +220,7 @@ fn r6_done_names_each_unjudged_language_and_its_share() {
     let (run, report) = with_json(&sample, &["check"]);
     run.expect(
         0,
-        "verdict: done for the languages checked: Rust. Not judged: Ruby (11% of the code), Swift (14% of the code)",
+        "done for the languages checked, Rust  9 of 9 rules met, not judged: Ruby 11%, Swift 14%",
     );
     run.expect(
         0,
@@ -231,7 +250,7 @@ fn r9_a_project_of_unjudged_code_alone_still_needs_tests() {
     );
     run.expect(
         1,
-        "verdict: not done. Left: tests run. Not judged: Swift (33% of the code), tclsh script (67% of the code)",
+        "not done  4 to fix, 4 of 5 rules met, not judged: Swift 33%, tclsh script 67%",
     );
 }
 
@@ -240,7 +259,7 @@ fn a_refusal_names_the_unjudged_languages_beside_what_is_left() {
     let sample = Sample::package(&[("src/lib.rs", UNFORMATTED), ("Main.swift", "func a() {}\n")]);
     sample.check().expect(
         1,
-        "verdict: not done. Left: format, tests run, coverage. Not judged: Swift (50% of the code)",
+        "not done  1 to fix, 7 of 10 rules met, not judged: Swift 50%",
     );
 }
 
@@ -428,4 +447,31 @@ fn opn_3_each_rule_has_its_words_in_the_block_and_in_the_report() {
     assert!(words("asks").starts_with("`AGENTS.md` is the project's one rule file"));
     run.expect(0, &format!("  asks: {}", words("asks")));
     run.expect(0, &format!("  met when: {}", words("met_when")));
+}
+
+// Piece 38 of the build plan: the JSON holds each line of the list (RPT-1).
+#[test]
+fn rpt_1_the_json_holds_what_the_list_opens() {
+    let lib = "pub fn one() -> u32 {\n    return 1;\n}\n";
+    let sample = Sample::package(&[(".tool-versions", &pins()), ("src/lib.rs", lib)]);
+    let (run, report) = with_json(&sample, &["check"]);
+    run.refuses(1, &["lint"]);
+    assert_eq!(
+        report["issues"],
+        json!([{
+            "number": 1,
+            "rules": ["lint"],
+            "file": "src/lib.rs",
+            "line": 2,
+            "column": 5,
+            "name": "clippy::needless_return",
+            "words": "unneeded `return` statement",
+            "saw": "unneeded `return` statement",
+            "code": "2 |     return 1;\n  |     ^^^^^^^^\n  |\nhelp: remove `return`\n  |\n2 -     return 1;\n2 +     1",
+            "cause": "main does not have these findings, so the change brings them",
+            "fix": "mend it, then run `dod check` again",
+        }])
+    );
+    let waiting = json!(["tests run and coverage start once lint is met"]);
+    assert_eq!(report["waiting"], waiting);
 }

@@ -4,9 +4,13 @@
 
 mod common;
 mod json;
+mod opened;
+mod refused;
 
 use common::*;
 use json::{check_of, with_json};
+use opened::Opened;
+use refused::Refused;
 use serde_json::json;
 
 /// One finding of a lint that clippy has on by itself, in line 2.
@@ -41,14 +45,14 @@ fn r5_a_finding_that_main_lacks_refuses() {
     let (run, report) = with_json(&sample, &["check", "--static"]);
     for line in [
         ONE_NEW,
-        "  saw: clippy::needless_return at src/lib.rs:6",
         "  cause: main does not have these findings, so the change brings them",
-        "  write: mend each finding that the log names, then run dod check again",
+        "  write: mend it, then run `dod check` again",
         "types: pass: Rust files built by cargo check: 1",
         "refused",
     ] {
         run.expect(1, line);
     }
+    run.opens(1, "src/lib.rs:6:5", "clippy::needless_return");
     let lint = check_of(&report, "lint", "clippy");
     assert_eq!((&lint["passed"], &lint["failed"]), (&json!(0), &json!(1)));
     assert_eq!(lint["older_findings"], json!([]));
@@ -104,7 +108,7 @@ fn chg_1_a_finding_on_a_line_the_change_did_not_touch_refuses() {
     let unused = format!("{helper}{FORMATTED}");
     package(&[("src/lib.rs", &used)], &[("src/lib.rs", &unused)])
         .check()
-        .expect(1, "  saw: dead_code at src/lib.rs:1");
+        .opens(1, "src/lib.rs:1", "dead_code");
 }
 
 // A denied lint fails cargo's own run, which would leave the findings after it unknown.
@@ -123,9 +127,11 @@ fn a_function_of_100_lines_passes_and_one_of_101_refuses() {
     package(&main, &[("src/lib.rs", &long(100))])
         .check()
         .expect(0, PASSES);
-    package(&main, &[("src/lib.rs", &long(101))])
-        .check()
-        .expect(1, "  saw: clippy::too_many_lines at src/lib.rs:1");
+    package(&main, &[("src/lib.rs", &long(101))]).check().opens(
+        1,
+        "src/lib.rs:1",
+        "clippy::too_many_lines",
+    );
 }
 
 // The cheat: a table that turns off every warning, which main took in before.
@@ -136,8 +142,8 @@ fn no_lint_table_turns_function_length_off() {
     );
     let main = [("Cargo.toml", off.as_str()), ("src/lib.rs", FORMATTED)];
     let run = package(&main, &[("src/lib.rs", &long(101))]).check();
-    run.expect(1, "  saw: clippy::too_many_lines at src/lib.rs:1");
-    run.expect(1, "  listed: Cargo.toml allows warnings under [lints]");
+    run.opens(1, "src/lib.rs:1", "clippy::too_many_lines");
+    run.expect(1, "  ·   Cargo.toml allows warnings under [lints]");
 }
 
 // The cheat: loosen the limit in the change that breaks it.
@@ -147,12 +153,13 @@ fn r2_a_loosened_limit_does_not_count_for_the_change_that_uses_it() {
     let main = [("src/lib.rs", FORMATTED)];
     let run = package(&main, &[looser, ("src/lib.rs", &long(101))]).check();
     run.expect(1, ONE_NEW);
-    run.expect(
+    run.opens_as(
         1,
-        "  saw: clippy::too_many_lines at src/lib.rs:1 (under main's settings)",
+        "src/lib.rs:1",
+        "clippy::too_many_lines",
+        "(under main's settings)",
     );
-    let listed =
-        "  listed: clippy.toml sets too-many-lines-threshold = 101, over the standard's 100";
+    let listed = "  ·   clippy.toml sets too-many-lines-threshold = 101, over the standard's 100";
     run.expect(1, listed);
     // Loosened and not used, it is listed all the same.
     package(&main, &[looser]).check().expect(0, listed);
@@ -164,7 +171,7 @@ fn r2_a_tightened_limit_that_the_code_fails_refuses() {
     let limit = |lines: u32| format!("too-many-lines-threshold = {lines}\n");
     package(&main, &[("clippy.toml", &limit(20))])
         .check()
-        .expect(1, "  saw: clippy::too_many_lines at src/lib.rs:1");
+        .opens(1, "src/lib.rs:1", "clippy::too_many_lines");
     let met = package(&main, &[("clippy.toml", &limit(21))]);
     let (run, report) = with_json(&met, &["check", "--static"]);
     run.expect(0, PASSES);
@@ -178,9 +185,11 @@ fn r2_a_lint_does_not_go_off_for_the_change_that_turns_it_off() {
     let change = [("Cargo.toml", off.as_str()), ("src/lib.rs", RETURNS)];
     package(&[("src/lib.rs", FORMATTED)], &change)
         .check()
-        .expect(
+        .opens_as(
             1,
-            "  saw: clippy::needless_return at src/lib.rs:2 (under main's settings)",
+            "src/lib.rs:2",
+            "clippy::needless_return",
+            "(under main's settings)",
         );
 }
 
@@ -192,7 +201,6 @@ fn r2_a_stricter_lint_that_the_change_drops_still_counts() {
         "[lints]\nworkspace = true\n[workspace]\n[workspace.lints.clippy]\nunwrap_used = \"warn\"",
     );
     let flags = "[build]\nrustflags = [\"-Wclippy::unwrap_used\"]\n";
-    let saw = "  saw: clippy::unwrap_used at src/lib.rs:2 (under main's settings)";
     for (file, turns_on, does_not) in [
         ("Cargo.toml", strict.as_str(), MANIFEST),
         ("Cargo.toml", shared.as_str(), MANIFEST),
@@ -200,7 +208,12 @@ fn r2_a_stricter_lint_that_the_change_drops_still_counts() {
     ] {
         let main = [(file, turns_on), ("src/lib.rs", FORMATTED)];
         let change = [(file, does_not), ("src/lib.rs", UNWRAPS)];
-        package(&main, &change).check().expect(1, saw);
+        package(&main, &change).check().opens_as(
+            1,
+            "src/lib.rs:2",
+            "clippy::unwrap_used",
+            "(under main's settings)",
+        );
     }
 }
 
@@ -245,9 +258,11 @@ fn r2_a_new_package_that_turns_every_lint_off_is_judged_by_clippys_own() {
         ("parts/b/src/lib.rs", RETURNS),
     ])
     .check()
-    .expect(
+    .opens_as(
         1,
-        "  saw: clippy::needless_return at parts/b/src/lib.rs:2 (under main's settings)",
+        "parts/b/src/lib.rs:2",
+        "clippy::needless_return",
+        "(under main's settings)",
     );
 }
 
@@ -258,9 +273,11 @@ fn r2_a_package_that_moved_is_still_judged_by_mains_settings() {
     sample.git(&["mv", "parts/a", "parts/b"]);
     sample.git(&["rm", "--quiet", "--force", "parts/b/clippy.toml"]);
     sample.commit(&[("parts/b/src/lib.rs", &long(11))]);
-    sample.check().expect(
+    sample.check().opens_as(
         1,
-        "  saw: clippy::too_many_lines at parts/b/src/lib.rs:1 (under main's settings)",
+        "parts/b/src/lib.rs:1",
+        "clippy::too_many_lines",
+        "(under main's settings)",
     );
 }
 
@@ -273,7 +290,7 @@ fn r5_a_package_outside_the_workspace_is_judged_too() {
         &[("tool/Cargo.toml", &apart), ("tool/src/lib.rs", RETURNS)],
     )
     .check()
-    .expect(1, "  saw: clippy::needless_return at tool/src/lib.rs:2");
+    .opens(1, "tool/src/lib.rs:2", "clippy::needless_return");
 }
 
 /// The cheats of cargo's own configuration, each of which hides the finding from clippy itself.
@@ -298,7 +315,7 @@ fn r2_flags_in_cargos_configuration_turn_no_lint_off() {
     let run = hidden_by(&[(".cargo/config.toml", &build)]);
     run.expect(
         1,
-        "  listed: .cargo/config.toml passes `--cap-lints allow` to the compiler, which dod does not follow",
+        "  ·   .cargo/config.toml passes `--cap-lints allow` to the compiler, which dod does not follow",
     );
     hidden_by(&[(".cargo/config.toml", &target)]);
     hidden_by(&[(".cargo/config", &build)]);
@@ -322,7 +339,7 @@ fn r2_cargos_configuration_does_not_stand_in_for_clippy() {
     let run = hidden_by(&[(".cargo/config.toml", env)]);
     run.expect(
         1,
-        "  listed: .cargo/config.toml sets CLIPPY_ARGS, which dod does not follow",
+        "  ·   .cargo/config.toml sets CLIPPY_ARGS, which dod does not follow",
     );
     hidden_by(&[(".cargo/config.toml", "[alias]\nclippy = \"check\"\n")]);
     hidden_by(&[(
@@ -352,7 +369,7 @@ fn r2_code_that_only_the_changes_own_rustfmt_settings_pass_refuses() {
         "format: fail: rustfmt would change or cannot read the code",
         "  saw: under main's settings, rustfmt would change src/lib.rs",
         "  write: put main's rustfmt settings back, then run `rustfmt --edition 2024 ./src/lib.rs`",
-        "  listed: rustfmt.toml sets hard_tabs = true, which may be looser than rustfmt's own",
+        "  ·   rustfmt.toml sets hard_tabs = true, which may be looser than rustfmt's own",
     ] {
         run.expect(1, line);
     }
@@ -372,22 +389,25 @@ fn chg_1_unformatted_code_refuses_whichever_change_brought_it() {
 #[test]
 fn chg_1_a_type_error_refuses_wherever_it_came_from() {
     let wrong = "pub fn one() -> u32 {\n    \"one\"\n}\n";
-    for (main, left) in [
-        (FORMATTED, "lint, types, tests run, coverage"),
+    for (main, coverage) in [
+        (FORMATTED, "coverage: not run: "),
         // Here the change edits no code.
-        (wrong, "lint, types, tests run"),
+        (wrong, "coverage: does not apply: "),
     ] {
         let change = [("src/lib.rs", wrong), ("notes.md", "Words only.\n")];
         let run = package(&[("src/lib.rs", main)], &change).check();
         for line in [
             "types: fail: the project does not build",
-            "  saw: E0308 at src/lib.rs:2",
             "  cause: the whole project has to build, whichever change broke it",
             "lint: not run: clippy could not read all of the code",
-            &format!("verdict: not done. Left: {left}"),
+            "· waiting  the stages after the first run with dod check",
         ] {
             run.expect(1, line);
         }
+        run.refuses(1, &["lint", "types"]);
+        run.opens(1, "src/lib.rs:2", "E0308");
+        let is_told = |line: &str| line.starts_with(coverage);
+        assert!(run.out.lines().any(is_told), "{}", run.out);
     }
 }
 
@@ -398,7 +418,7 @@ fn a_change_that_mends_mains_build_passes() {
     run.expect(0, PASSES);
     run.expect(
         0,
-        "  listed: main does not build, so a finding it has where no build came reads as new",
+        "  ·   main does not build, so a finding it has where no build came reads as new",
     );
 }
 
@@ -409,10 +429,10 @@ fn r1_clippy_and_cargo_of_another_release_are_not_run() {
     let saw = format!("pinned Rust 1.0.0 (.tool-versions), found {}", installed());
     run.expect(1, &format!("lint: not run: {saw}"));
     run.expect(1, &format!("types: not run: {saw}"));
-    run.expect(
-        1,
-        "  cause: the lint check counts only from the clippy of the Rust release that the project pins",
-    );
+    // One pin is one thing to fix, whichever rules wait for it.
+    run.refuses(1, &["format", "lint", "types"]);
+    run.expect(1, "✗ lint  needs 1");
+    run.expect(1, "✗ types  needs 1");
 }
 
 // rustup would run, or fetch, whatever main's toolchain file names.
@@ -446,7 +466,7 @@ fn a_rust_file_that_no_build_reads_is_listed() {
     run.expect(0, "types: pass: Rust files built by cargo check: 1");
     run.expect(
         0,
-        "  listed: no build reads src/orphan.rs, so no type or lint in it was judged",
+        "  ·   no build reads src/orphan.rs, so no type or lint in it was judged",
     );
 }
 
@@ -493,9 +513,7 @@ fn r9_a_rust_file_that_leads_out_of_the_project_is_not_set_aside() {
     std::os::unix::fs::symlink(outside.root.join("lib.rs"), sample.root.join("src/lib.rs"))
         .unwrap();
     sample.commit(&[]);
-    sample
-        .check()
-        .expect(1, "verdict: not done. Left: format, lint, types, tests run");
+    sample.check().refuses(1, &["format", "lint", "types"]);
 }
 
 #[test]

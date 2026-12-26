@@ -56,6 +56,7 @@ A Check is run from the root of the repository.
 | [x] | 27 | The names scan answers no fork, removed by piece 28 | 21 | none | none | independent | Nothing: the owner dropped the scan ([decision 0007](decisions/0007-drop-the-scan-for-the-owners-names.md)) |
 | [x] | 28 | Drop the scan for the owner's names | 27 | none | `cargo nextest run --workspace --locked`, and `git grep DOD_NAMES -- . ':!docs'` finds nothing | normal | No workflow, script or sample of the scan is left, and the requirements, design and README no longer ask for it |
 | [ ] | 29 | Someone else's project | 25 | none | `dod check` of the released dod in a clone of a public project by another person | independent | A dated reading of the standard, the program and the skill finds no tool, person or address that only the owner has. The released dod judges a Rust or Shell project by another person with no change to dod, whether it passes or refuses. dod's documents hold the record of both |
+| [x] | 38 | The issue list: readable output, the arrow keys and `dod show` | 9 | none | `e2e show`, `e2e terminal`, `e2e report` | normal | On a terminal, `dod check` opens every issue in a full-screen list that the arrow keys move through, leaves a numbered list grouped by rule behind, and names the check that runs while it works. `dod show` opens an issue, a rule, a file or the whole of the last report. Anywhere else the whole report prints, with nothing cut or colored. No sample's result, score or exit code changes, and no secret is in the list, in `dod show` or in the kept report |
 
 Before piece 22, one pull request that is no piece formats `scripts/plan-first.sh` and `scripts/proofs.sh` as shfmt writes them.
 dod judges the format of a whole project, and shfmt would change both today.
@@ -111,6 +112,7 @@ flowchart TB
   p20 --> p22
   p22 --> p23[23 Attack] --> p24[24 Release workflow] --> p25[25 First release] --> p26[26 roj pilot]
   p25 --> p29[29 Someone else's project]
+  p9 --> p38[38 Issue list]
 ```
 
 ## Where each requirement is built
@@ -120,7 +122,7 @@ flowchart TB
 | RUN-1 | 1, 3, 15 |
 | RUN-2 | 1, 3 |
 | RUN-3 | 3, 16, 25 |
-| RUN-4 | 1, 2, 13, 14, 17 |
+| RUN-4 | 1, 2, 13, 14, 17, 38 |
 | RUN-5 | 1, 2 |
 | RUN-6 | 2 |
 | RUN-7 | 8 |
@@ -138,7 +140,7 @@ flowchart TB
 | MRG-1, MRG-2 | 16, 22 |
 | MRG-3 | 13 |
 | REL-1 | 15, 24 |
-| RPT-1, RPT-8 | 3, then each rule's piece, finished at 18 |
+| RPT-1, RPT-8 | 3, 38, then each rule's piece, finished at 18 |
 | RPT-4 | 3, 15 |
 | RPT-6 | 3 |
 | RPT-7 | 3, 4 |

@@ -7,6 +7,7 @@ use dod_core::{FileState, Held, LISTED_LINES, MOST_LINES, Status, file_state, fi
 use crate::check::Outcome;
 use crate::contents::{Content, Contents, File, Main, Reader};
 use crate::files::Project;
+use crate::issues::Issue;
 use crate::report::{Check, Fix, Listed, timed};
 use crate::{binaries, languages};
 
@@ -132,6 +133,41 @@ const SHORTEN: &str =
 const TAKE_OUT: &str = "take the built file out of Git, such as by `git rm --cached <file>`, name \
                         it in .gitignore, and build it from its source where it is used";
 
+const GREW: &str =
+    "a change takes no code file over 1,000 lines, and main has none this long there";
+const BUILT: &str = "what a compiler or packager writes has no place in Git, and main lacks it";
+
+fn issue((name, read): (&str, &Read)) -> Issue {
+    let (words, cause, write) = match &read.built {
+        Some(kind) => (format!("{kind}, which is built"), BUILT, TAKE_OUT),
+        None => {
+            let lines = thousands(read.held.code_lines.unwrap_or_default() as u64);
+            let most = thousands(MOST_LINES as u64);
+            let words = format!("{lines} lines, and the limit is {most}");
+            (words, GREW, SHORTEN)
+        }
+    };
+    let fix = Fix {
+        saw: words,
+        cause: cause.into(),
+        write: write.into(),
+    };
+    Issue::of(&fix).at(name)
+}
+
+/// Such as `1,101`.
+pub fn thousands(number: u64) -> String {
+    let digits = number.to_string();
+    let mut text = String::new();
+    for (at, digit) in digits.chars().enumerate() {
+        if at > 0 && (digits.len() - at).is_multiple_of(3) {
+            text.push(',');
+        }
+        text.push(digit);
+    }
+    text
+}
+
 fn fail(status: Status, refused: &[(&str, &Read)]) -> Outcome {
     let (built, long): (Vec<_>, Vec<_>) = refused
         .iter()
@@ -145,14 +181,12 @@ fn fail(status: Status, refused: &[(&str, &Read)]) -> Outcome {
             "code files over {MOST_LINES} lines: {}",
             long.len()
         ));
-        causes.push(
-            "a change takes no code file over 1,000 lines, and main has none this long there",
-        );
+        causes.push(GREW);
         write.push(SHORTEN);
     }
     if !built.is_empty() {
         found.push(format!("built files: {}", built.len()));
-        causes.push("what a compiler or packager writes has no place in Git, and main lacks it");
+        causes.push(BUILT);
         write.push(TAKE_OUT);
     }
     Outcome {
@@ -161,6 +195,7 @@ fn fail(status: Status, refused: &[(&str, &Read)]) -> Outcome {
             cause: causes.join("; "),
             write: write.join("; "),
         }),
+        issues: refused.iter().copied().map(issue).collect(),
         ..Outcome::new(status, found.join(", "))
     }
 }

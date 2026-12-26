@@ -1,5 +1,6 @@
 //! Runs bats on a copy of the change, and reads the JUnit report it writes of each test.
 
+use std::collections::BTreeMap;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -176,11 +177,7 @@ impl<'a> Bats<'a> {
                 let ran = match out.status.code() {
                     Some(_) if printed.lines().next() == Some(NO_TESTS) => Some(Ran::none()),
                     Some(code) => self
-                        .report(&store.join(REPORT))
-                        .map(|tests| Ran {
-                            tests,
-                            milliseconds,
-                        })
+                        .report(&store.join(REPORT), milliseconds)
                         .filter(|ran| ran.agrees(code, FAILED)),
                     None => None,
                 };
@@ -209,12 +206,13 @@ impl<'a> Bats<'a> {
     }
 
     /// The tests that ran, each by its file and its own name. One that was skipped did not run.
-    fn report(&self, file: &Path) -> Option<Vec<(String, Test)>> {
+    fn report(&self, file: &Path, milliseconds: u64) -> Option<Ran> {
         let text = std::fs::read(file).ok()?;
         // It holds what a failed test printed, which may be any bytes.
         let text = String::from_utf8_lossy(&text);
         let report = roxmltree::Document::parse(&text).ok()?;
         let mut tests = Vec::new();
+        let mut said = BTreeMap::new();
         for case in report.descendants().filter(|n| n.has_tag_name("testcase")) {
             let has = |name| case.children().any(|n| n.has_tag_name(name));
             if has("skipped") {
@@ -231,9 +229,19 @@ impl<'a> Bats<'a> {
                 passed: !has("failure") && !has("error"),
                 cases: 0,
             };
-            tests.push((format!("{suite} {}", case.attribute("name")?), test));
+            let name = format!("{suite} {}", case.attribute("name")?);
+            let faults = case.children().filter(|n| !test.passed && n.is_element());
+            let faults: Vec<&str> = faults.filter_map(|fault| fault.text()).collect();
+            if !faults.is_empty() {
+                said.insert(name.clone(), faults.join("\n"));
+            }
+            tests.push((name, test));
         }
-        Some(tests)
+        Some(Ran {
+            tests,
+            said,
+            milliseconds,
+        })
     }
 }
 

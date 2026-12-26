@@ -4,6 +4,7 @@
 use dod_core::{Pin, Status, ToolRun, stricter};
 
 use crate::check::{Code, Outcome, counts};
+use crate::issues::Issue;
 use crate::languages;
 use crate::report::Fix;
 
@@ -18,8 +19,46 @@ pub struct Formatted {
     pub is_complete: bool,
     /// The commands that lay those files out.
     pub commands: Vec<String>,
+    /// What it would change in each of those files.
+    pub changes: Vec<Change>,
     pub log: String,
 }
+
+/// What a formatter would change in one file.
+pub struct Change {
+    pub file: String,
+    pub parts: Vec<Part>,
+    /// The command that lays this file out alone.
+    pub command: String,
+}
+
+/// Lines that change, with some around them. The first letter of each says whether it goes, comes
+/// or stays.
+#[derive(Clone, PartialEq, Eq)]
+pub struct Part {
+    pub start: usize,
+    pub lines: Vec<String>,
+}
+
+impl Part {
+    /// The first line that changes, as the file is now.
+    fn at(&self) -> usize {
+        let same = self.lines.iter().take_while(|line| line.starts_with(' '));
+        self.start + same.count()
+    }
+}
+
+impl Change {
+    fn code(&self) -> String {
+        let parts = self.parts.iter().map(|part| match self.parts.len() {
+            1 => part.lines.join("\n"),
+            _ => format!("line {}\n{}", part.at(), part.lines.join("\n")),
+        });
+        parts.collect::<Vec<_>>().join("\n\n")
+    }
+}
+
+const UNREAD: &str = "mend the error the log names, then run dod check again";
 
 impl Formatted {
     pub fn unavailable(log: String) -> Self {
@@ -28,16 +67,14 @@ impl Formatted {
             would_change: Vec::new(),
             is_complete: false,
             commands: Vec::new(),
+            changes: Vec::new(),
             log,
         }
     }
 
     fn fix(&self, tool: &str) -> Fix {
         let (saw, write) = if self.commands.is_empty() {
-            (
-                format!("{tool} could not read the code"),
-                "mend the error the log names, then run dod check again".into(),
-            )
+            (format!("{tool} could not read the code"), UNREAD.into())
         } else {
             (
                 format!("{tool} would change {}", self.would_change.join(", ")),
@@ -51,6 +88,39 @@ impl Formatted {
             ),
             write,
         }
+    }
+
+    /// One for each file, and one for those that it could not read.
+    fn issues(&self, tool: &str) -> Vec<(Fix, Issue)> {
+        let mut issues = Vec::new();
+        for change in &self.changes {
+            let fix = Fix {
+                saw: format!("{tool} would change {}", change.file),
+                write: format!("run {}", change.command),
+                ..self.fix(tool)
+            };
+            let issue = Issue {
+                line: change.parts.first().map(Part::at),
+                code: change.code(),
+                ..Issue::of(&fix)
+                    .at(&change.file)
+                    .says(format!("{tool} would lay this out differently"))
+            };
+            issues.push((fix, issue));
+        }
+        if !self.is_complete {
+            let fix = Fix {
+                saw: format!("{tool} could not read the code"),
+                write: UNREAD.into(),
+                ..self.fix(tool)
+            };
+            let issue = Issue {
+                code: self.log.trim_end().into(),
+                ..Issue::of(&fix)
+            };
+            issues.push((fix, issue));
+        }
+        issues
     }
 }
 
@@ -67,9 +137,11 @@ pub fn judge<T>(
     let mains_run = mains.as_ref().map_or(own.run, |mains| mains.run);
     let status = code.status(pin, stricter(Some(own.run), Some(mains_run)));
 
+    let mut under = "";
     let (ran, fix) = match mains {
         Some(mains) if own.run == ToolRun::Clean => {
             let fix = mains_fix(tool, mains.fix(tool));
+            under = " under main's settings";
             (mains, fix)
         }
         _ => {
@@ -92,9 +164,26 @@ pub fn judge<T>(
         Status::Fail => {
             let is_known = !ran.would_change.is_empty() && ran.is_complete;
             let changed = ran.would_change.iter().map(String::as_str);
+            let issues = ran.issues(tool).into_iter();
+            let issues = issues
+                .map(|(fix, issue)| {
+                    if under.is_empty() {
+                        return issue;
+                    }
+                    let Fix { saw, cause, write } = mains_fix(tool, fix);
+                    Issue {
+                        words: format!("{}{under}", issue.words),
+                        saw,
+                        cause,
+                        fix: write,
+                        ..issue
+                    }
+                })
+                .collect();
             Outcome {
                 counts: is_known.then(|| counts(&code.files, changed)),
                 log: ran.log,
+                issues,
                 fix: Some(fix),
                 ..Outcome::new(
                     status,

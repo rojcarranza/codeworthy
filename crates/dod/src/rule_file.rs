@@ -7,6 +7,7 @@ use dod_core::{Age, BLOCK_END, BLOCK_START, Block, Mark, block_state, mark, rule
 use pulldown_cmark::{Event, LinkType, Options, Parser, Tag};
 
 use crate::files::{real, text};
+use crate::issues::Issue;
 use crate::report::{Check, Fix, Listed, timed};
 use crate::{languages, standard};
 
@@ -66,6 +67,7 @@ pub fn check(root: &Path, tracked: &[String], age: Age) -> (Check, bool) {
     }
 
     let mut listed = Vec::new();
+    let mut issue = None;
     let (detail, fix) = match (&text, block) {
         (Err(why), _) => {
             let fix = Fix {
@@ -74,12 +76,26 @@ pub fn check(root: &Path, tracked: &[String], age: Age) -> (Check, bool) {
                     .into(),
                 write: format!("commit {FILE} as a UTF-8 text file inside the project"),
             };
+            issue = Some(Issue::of(&fix).at(FILE));
             (fix.saw.clone(), Some(fix))
         }
-        (_, Some(Block::Broken)) => (
-            format!("a marker around the standard's block in {FILE} is broken"),
-            Some(broken(&lines)),
-        ),
+        (_, Some(Block::Broken)) => {
+            let fix = broken(&lines);
+            let mut marks = lines.iter().map(|line| mark(line));
+            // A line that is almost a marker is the one to look at first.
+            let at = (marks.clone().position(|mark| mark == Some(Mark::Broken)))
+                .or_else(|| marks.position(|mark| mark.is_some()));
+            issue = Some(Issue {
+                line: at.map(|at| at + 1),
+                ..Issue::of(&fix)
+                    .at(FILE)
+                    .says("a marker around the standard's block is broken")
+            });
+            (
+                format!("a marker around the standard's block in {FILE} is broken"),
+                Some(fix),
+            )
+        }
         (Ok(text), _) => {
             let at = lines.iter().position(|line| mark(line).is_some());
             let block = match (text, at) {
@@ -107,20 +123,14 @@ pub fn check(root: &Path, tracked: &[String], age: Age) -> (Check, bool) {
         }
     };
     let check = Check {
-        rule: RULE,
-        layer: None,
-        language: None,
         status: rule_file_status(block),
         detail,
-        tool: "dod",
-        tool_version: Some(env!("CARGO_PKG_VERSION").into()),
         files,
-        counts: None,
         ran: Some(ran),
-        log: String::new(),
         fix,
+        issues: issue.into_iter().collect(),
         listed,
-        older_findings: Vec::new(),
+        ..Check::new(RULE, None, "dod")
     };
     (check, block == Some(Block::Broken))
 }

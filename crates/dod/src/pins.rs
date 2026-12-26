@@ -6,6 +6,7 @@ use std::path::Path;
 use dod_core::{File, Pin, pin_state};
 use toml::Value;
 
+use crate::issues::Issue;
 use crate::report::Fix;
 use crate::toml_text::table;
 
@@ -140,6 +141,8 @@ pub struct State {
     pub version: Option<String>,
     /// Why the tool is not the pinned one, naming both versions, and what mends that.
     pub fix: Option<Fix>,
+    /// The same as one line of the list, at the file that has to name the version.
+    pub issue: Option<Issue>,
     /// What the tool said in place of its version.
     pub log: String,
 }
@@ -191,7 +194,11 @@ impl Pinned {
         let shown = version.unwrap_or("no version");
         let unpinned = match (&sources, pin) {
             (_, Pin::Matches) => None,
-            (Err(why), _) => Some((why.clone(), "mend that pin file and commit it".into())),
+            (Err(why), _) => {
+                let file = why.split(' ').next().unwrap_or_default();
+                let write = "mend that pin file and commit it".into();
+                Some((why.clone(), write, file, why.clone()))
+            }
             (Ok(_), Pin::Differs) => {
                 let pinned: Vec<String> = exact
                     .iter()
@@ -210,8 +217,10 @@ impl Pinned {
                     }
                     None => format!("make every pin file name the same {name} release"),
                 };
-                let saw = format!("pinned {name} {}, found {shown}", pinned.join(" and "));
-                Some((saw, write))
+                let pinned = pinned.join(" and ");
+                let words = format!("{name} {pinned} is pinned, and {shown} is here");
+                let saw = format!("pinned {name} {pinned}, found {shown}");
+                Some((saw, write, exact[0].0, words))
             }
             (Ok(sources), Pin::Absent) => {
                 let loose: String = sources
@@ -230,7 +239,13 @@ impl Pinned {
                 let saw = format!(
                     "no tracked pin file names an exact {name} version, found {shown}{loose}"
                 );
-                Some((saw, write))
+                let own = if self.is_rust {
+                    "rust-toolchain.toml"
+                } else {
+                    "mise.toml"
+                };
+                let file = sources.first().map_or(own, |source| source.file);
+                Some((saw, write, file, format!("{name} has no pinned version")))
             }
         };
         let of = if self.is_rust {
@@ -238,15 +253,29 @@ impl Pinned {
         } else {
             format!("{name} release")
         };
+        let log = found.as_ref().err().cloned().unwrap_or_default();
+        let (fix, issue) = unpinned
+            .map(|(saw, write, file, words)| {
+                let fix = Fix {
+                    saw,
+                    cause: format!(
+                        "the {rule} check counts only from the {of} that the project pins"
+                    ),
+                    write,
+                };
+                let issue = Issue {
+                    code: log.clone(),
+                    ..Issue::of(&fix).at(file).says(words)
+                };
+                (fix, issue)
+            })
+            .unzip();
         State {
             pin,
-            version: version.map(String::from),
-            fix: unpinned.map(|(saw, write)| Fix {
-                saw,
-                cause: format!("the {rule} check counts only from the {of} that the project pins"),
-                write,
-            }),
-            log: found.err().unwrap_or_default(),
+            fix,
+            issue,
+            log,
+            version: found.ok(),
         }
     }
 }

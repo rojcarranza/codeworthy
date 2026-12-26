@@ -16,7 +16,7 @@ const DOD: &str = "rojcarranza/dod";
 const TOKENS: [&str; 2] = ["GH_TOKEN", "GITHUB_TOKEN"];
 
 /// One answer, so that two reports can be held beside each other.
-#[derive(Clone, Serialize)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct Answer {
     pub asked: String,
     /// `None` when no answer came.

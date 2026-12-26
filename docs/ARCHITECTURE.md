@@ -37,7 +37,7 @@ The design adds three:
 ## 3. Constraints
 
 - macOS and Linux. Rust and Shell projects. GitHub as the host.
-- No model, no question and no typed input.
+- No model and no question. dod judges with no typed input, and reads keys only once the verdict is there, to move through the list of issues.
 - Existing tools do the checking.
 - Every system a project names must give its own pass.
 
@@ -67,11 +67,11 @@ flowchart TB
 
 | Block | What it does |
 |---|---|
-| Commands | `check` is the gate. `report` prints without refusing. `join` answers for all systems. `release` checks a tag. `block` prints the standard's block. `prop` runs one test command on many generated inputs. |
+| Commands | `check` is the gate. `report` prints without refusing. `show` opens a part of the last report, and judges nothing. `join` answers for all systems. `release` checks a tag. `block` prints the standard's block. `prop` runs one test command on many generated inputs. |
 | Gather | Reads tracked files, both sides' settings and the pins. Runs each tool and keeps its output and its log. Asks the host. |
 | Language adapters | One for each language: which files are its code, which tools check it, how to read their output, and which lines hold executable code. |
 | Judge | Pure functions. It alone decides pass, fail, does not apply, not run or stated, and the verdict. |
-| Report and hand-over | Text for a person, JSON for a machine, and ordered fixes for an agent. |
+| Report and hand-over | Text and a list to move through for a person, JSON for a machine, and ordered fixes for an agent. |
 
 dod is written in Rust, as [decision 0001](decisions/0001-rust.md) records.
 A language joins as an adapter inside the program.
@@ -201,7 +201,19 @@ Those report how many tests ran, so dod never takes a command's exit code as pro
 
 One run gives one JSON file and one text report from the same data.
 The JSON holds the commit, the main commit, dod's version, the system, whether the run judged every stage or the first alone, and for each check its rule, its test layer where it has one, tool, tool version, result, passed and failed counts, start, duration, log, the log's checksum, what it lists and each older finding.
-It also holds the checksum of each answer the host gave.
+It also holds the checksum of each answer the host gave, and each issue once: its number, the rules it keeps from being met, its place, the tool's words, the code it quotes, the cause and the fix.
+
+An issue is one thing to fix, such as one finding, one file to format or one failed test.
+The verdict reads not done exactly when there is an issue or a rule that waits for another.
+A bounded check in [issues.rs](../crates/dod/src/issues.rs) holds dod to that, and to numbers that each open the issue that carries them.
+
+How the text looks depends on where it goes:
+
+- **On a terminal,** the issues open as a full-screen list that the arrow keys move through. It leaves a numbered list behind, grouped by rule, cut at the window's width and with at most ten of each rule. While dod works, one line names the check that runs.
+- **Anywhere else,** such as a pipe, a log or a host job, the whole report prints, with every issue opened and nothing cut or colored.
+
+dod keeps the last report of each working copy for `dod show`, in the user's cache folder and never in the project.
+Only the user can read that file, and it holds no secret, as the JSON holds none.
 Two reports of one commit with the same answers differ only in times, system and logs.
 
 On the host, the workflow puts the text report in the job's summary, and in one comment that it keeps up to date where its token allows.
@@ -220,7 +232,7 @@ The host job installs the newest release of dod, which is the one tool a project
 - **The host job.** It runs the workflow file of the change. A change can therefore replace the gate's steps and keep the check's name, and dod cannot stop that from inside the run. dod lists a changed gate workflow in the report, and the project's owner reads that difference before merging.
 - **Secrets.** The scanner's findings are reported with file and line, never with the secret.
 - **Network.** dod only reads from the host: main's newest commit, the merge rule, an issue, the newest release and the runs of a layer that runs after the merge. It asks through `curl` ([decision 0008](decisions/0008-curl-asks-the-host.md)), and sends no project content. Cargo asks the registries a project names for a package that the computer does not hold yet.
-- **Accessibility.** The report is plain text, and no result is shown by color alone.
+- **Accessibility.** The report is plain text, and no result is shown by color alone. The full-screen list opens only on a terminal, and `dod show` gives the same words without it. dod uses no color with `NO_COLOR` set or on a terminal called `dumb`.
 - **Languages of the text.** English.
 
 ## 10. Tests and proofs

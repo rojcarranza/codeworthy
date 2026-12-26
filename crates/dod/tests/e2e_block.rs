@@ -2,8 +2,10 @@
 //! Every sample names its rule and expects its result and reason (TST-1, TST-2).
 
 mod common;
+mod refused;
 
 use common::*;
+use refused::Refused;
 
 const START: &str = "<!-- dod:standard start -->";
 const END: &str = "<!-- dod:standard end -->";
@@ -31,9 +33,10 @@ fn check_rules(text: &str) -> Run {
 
 /// The lines that list something of the rule file, without what to write.
 fn listed(run: &Run) -> Vec<&str> {
-    let of_rule_file = run.out.lines().take_while(|l| !l.starts_with("format: "));
+    let next = "  ·   dod does not run the ";
+    let of_rule_file = run.out.lines().take_while(|line| !line.starts_with(next));
     of_rule_file
-        .filter_map(|line| line.strip_prefix("  listed: "))
+        .filter_map(|line| line.strip_prefix("  ·   "))
         .collect()
 }
 
@@ -47,7 +50,7 @@ fn block_prints_the_standards_block_and_a_project_that_adds_it_has_nothing_liste
         0,
         "rule file: pass: both markers of the standard's block stand in order in AGENTS.md",
     );
-    run.expect(0, "score: 8 of 10 rules met");
+    run.expect(0, "not done  0 to fix, 8 of 10 rules met");
     assert_eq!(listed(&run), [""; 0], "{}", run.out);
 }
 
@@ -97,12 +100,13 @@ fn r8_each_kind_of_broken_marker_stops_the_run() {
             "proven merge: not run: the run stopped at the rule file",
             "release: not run: the run stopped at the rule file",
             "tests run: not run: the run stopped at the rule file",
-            "verdict: not done. Left: rule file, format, lint, types, files, secrets, proven merge, release, tests run, coverage",
-            "score: 0 of 10 rules met",
+            "· waiting  the other 9 rules start once that is fixed",
+            "not done  1 to fix, 0 of 10 rules met",
             "refused",
         ] {
             run.expect(1, line);
         }
+        run.refuses(1, &["rule file"]);
         assert_eq!(listed(&run), [""; 0], "{}", run.out);
     }
 }
@@ -142,10 +146,10 @@ fn set_5_a_changed_block_is_listed_with_the_right_text_beside_it() {
     // The block starts at line 6 of the sample, and the Lint rule is on its line 17.
     assert!(
         run.out.contains(
-            "  listed: the standard's block was changed at line 22 of AGENTS.md. It says:\n      \
-             - **Lint.** The change adds no finding, and no function is over 200 lines.\n    \
-             The standard says:\n      \
-             - **Lint.** The change adds no finding, and no function is over 100 lines.\n    \
+            "  ·   the standard's block was changed at line 22 of AGENTS.md. It says:\n        \
+             - **Lint.** The change adds no finding, and no function is over 200 lines.\n      \
+             The standard says:\n        \
+             - **Lint.** The change adds no finding, and no function is over 100 lines.\n      \
              write: put what `dod block` prints in place of lines 6 to 41 of AGENTS.md\n"
         ),
         "{}",
@@ -157,15 +161,15 @@ fn set_5_a_changed_block_is_listed_with_the_right_text_beside_it() {
     let run = check_rules(&rules("").replace(gate, ""));
     assert!(
         run.out.contains(
-            "  listed: the standard's block was changed at line 12 of AGENTS.md. It says:\n      \
-             nothing\n    \
-             The standard says:\n      \
+            "  ·   the standard's block was changed at line 12 of AGENTS.md. It says:\n        \
+             nothing\n      \
+             The standard says:\n        \
              - Gate: `dod check`\n"
         ),
         "{}",
         run.out
     );
-    run.expect(0, "  listed: AGENTS.md names no gate");
+    run.expect(0, "  ·   AGENTS.md names no gate");
 }
 
 #[test]
@@ -179,8 +183,8 @@ fn set_5_a_rule_file_with_neither_marker_is_listed_with_the_block_to_add() {
         listed(&run),
         ["AGENTS.md does not hold the standard's block"]
     );
-    let block: String = BLOCK.lines().map(|l| format!("      {l}\n")).collect();
-    let write = format!("    write: add this to AGENTS.md, as `dod block` prints it:\n{block}");
+    let block: String = BLOCK.lines().map(|l| format!("        {l}\n")).collect();
+    let write = format!("      write: add this to AGENTS.md, as `dod block` prints it:\n{block}");
     assert!(run.out.contains(&write), "{}", run.out);
     run.expect(0, "format: pass: Rust files read by rustfmt: 1");
 
@@ -192,7 +196,7 @@ fn set_5_a_rule_file_with_neither_marker_is_listed_with_the_block_to_add() {
         1,
         "rule file: pass: no AGENTS.md is tracked, so no marker is broken",
     );
-    run.expect(1, "  listed: no AGENTS.md is tracked");
+    run.expect(1, "  ·   no AGENTS.md is tracked");
 }
 
 #[test]
@@ -297,10 +301,13 @@ fn a_missing_setup_gate_or_single_file_command_is_listed() {
     );
     run.expect(
         0,
-        "    write: add a line to AGENTS.md: - Setup: `<command>`",
+        "      write: add a line to AGENTS.md: - Setup: `<command>`",
     );
 
     let run = check_rules(&format!("{COMMANDS}- Gate: `make check`\n\n{LAYERS}"));
-    run.expect(0, "  listed: AGENTS.md names no gate");
-    run.expect(0, "    write: add a line to AGENTS.md: - Gate: `dod check`");
+    run.expect(0, "  ·   AGENTS.md names no gate");
+    run.expect(
+        0,
+        "      write: add a line to AGENTS.md: - Gate: `dod check`",
+    );
 }

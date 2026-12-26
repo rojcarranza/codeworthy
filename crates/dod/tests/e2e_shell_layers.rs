@@ -103,7 +103,7 @@ fn r13_a_layer_passes_with_a_test_that_ran_and_each_property_test_runs_256_input
     let (run, report) = with_json(&sample, &["check"]);
     for line in [
         "tests run, static: pass: rules of the first stage that passed: 5",
-        "  listed: dod does not run the end-to-end layer yet, `bats tests/e2e`",
+        "  ·   dod does not run the end-to-end layer yet, `bats tests/e2e`",
         "tests run, unit: pass: tests that passed: 1",
         "tests run, integration: pass: tests that passed: 1",
         "tests run, property: pass: tests that passed: 1, each on 256 generated inputs or more",

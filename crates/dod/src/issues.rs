@@ -1,0 +1,392 @@
+//! What there is to fix: one issue for each thing, whichever checks it keeps from passing, and
+//! what the rules that have none of their own wait for.
+
+use dod_core::{Status, done};
+use serde::{Deserialize, Serialize};
+
+use crate::report::{Check, Fix, results};
+use crate::tests_run;
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Issue {
+    /// Its place in the list, counted from 1.
+    pub number: usize,
+    /// The rules that it keeps from being met. The list shows it under the first.
+    pub rules: Vec<String>,
+    /// From the project's root.
+    pub file: Option<String>,
+    pub line: Option<usize>,
+    pub column: Option<usize>,
+    /// What the tool calls it, such as `clippy::ptr_arg`, or the name of a test.
+    pub name: Option<String>,
+    /// The tool's own words, on one line.
+    pub words: String,
+    pub saw: String,
+    /// What the tool quotes: code, a difference, or what a test printed.
+    pub code: String,
+    pub cause: String,
+    pub fix: String,
+}
+
+impl Issue {
+    pub fn of(fix: &Fix) -> Self {
+        Self {
+            words: fix.saw.clone(),
+            saw: fix.saw.clone(),
+            cause: fix.cause.clone(),
+            fix: fix.write.clone(),
+            ..Self::default()
+        }
+    }
+
+    pub fn at(self, file: impl Into<String>) -> Self {
+        Self {
+            file: Some(file.into()),
+            ..self
+        }
+    }
+
+    /// The words for its line in the list, where what was seen names the place again.
+    pub fn says(self, words: impl Into<String>) -> Self {
+        Self {
+            words: words.into(),
+            ..self
+        }
+    }
+
+    /// Such as `src/parse.rs:4:20`, or nothing for one that stands in no file.
+    pub fn place(&self) -> String {
+        let mut place = self.file.clone().unwrap_or_default();
+        for number in [self.line, self.column].into_iter().flatten() {
+            place.push_str(&format!(":{number}"));
+        }
+        place
+    }
+
+    pub fn texts(&mut self) -> impl Iterator<Item = &mut String> {
+        let named = self.file.iter_mut().chain(&mut self.name);
+        named.chain([
+            &mut self.words,
+            &mut self.saw,
+            &mut self.code,
+            &mut self.cause,
+            &mut self.fix,
+        ])
+    }
+
+    /// Whether it is one thing with another, such as a pin that two rules need. Two findings may
+    /// say the same of two lines.
+    fn is(&self, other: &Self) -> bool {
+        let same = |a: &Self, b: &Self| (&a.file, &a.name, &a.saw) == (&b.file, &b.name, &b.saw);
+        self.line.is_none() && other.line.is_none() && same(self, other)
+    }
+}
+
+/// Why a check has nothing of its own to fix, though its rule is not met.
+#[derive(Clone, PartialEq, Eq)]
+pub enum Wait {
+    /// Something stopped the run before it.
+    Stopped,
+    /// `--static` asks for no more than the first stage.
+    Gate,
+    /// What has to pass first.
+    Stage(Vec<String>),
+}
+
+/// Whether a check is one of those that keep its rule from being met.
+fn refuses(check: &Check, rule: Status) -> bool {
+    !done(&[rule])
+        && (check.status == rule || matches!(check.status, Status::Fail | Status::NotRun))
+}
+
+/// Every issue, in the order of the list. A check that refuses and names no issue is one itself,
+/// so that no rule is refused without a line.
+pub fn all(checks: &[Check]) -> Vec<Issue> {
+    let mut issues: Vec<Issue> = Vec::new();
+    for (rule, status) in results(checks) {
+        let of_rule = checks.iter().filter(|check| check.rule == rule);
+        for check in of_rule.filter(|check| refuses(check, status) && check.waits.is_none()) {
+            let own = match &check.issues[..] {
+                [] => vec![itself(check)],
+                own => own.to_vec(),
+            };
+            for mut issue in own {
+                if let Some(known) = issues.iter_mut().find(|known| known.is(&issue)) {
+                    if !known.rules.iter().any(|known| known == rule) {
+                        known.rules.push(rule.into());
+                    }
+                    // Two tools of one release each say how to install it with themselves.
+                    if !known.fix.contains(&issue.fix) {
+                        known.fix.push_str(&format!("; {}", issue.fix));
+                    }
+                } else {
+                    issue.rules = vec![rule.into()];
+                    issue.number = issues.len() + 1;
+                    issues.push(issue);
+                }
+            }
+        }
+    }
+    issues
+}
+
+fn itself(check: &Check) -> Issue {
+    let issue = match &check.fix {
+        Some(fix) => Issue::of(fix),
+        None => Issue {
+            words: check.detail.clone(),
+            saw: check.detail.clone(),
+            ..Issue::default()
+        },
+    };
+    Issue {
+        code: check.log.clone(),
+        ..issue
+    }
+}
+
+/// What the rules wait for that are not met, in a sentence for each.
+pub fn waiting(checks: &[Check]) -> Vec<String> {
+    let rules = results(checks);
+    let waits = checks.iter().filter_map(|check| {
+        let (_, status) = rules.iter().find(|(rule, _)| *rule == check.rule)?;
+        let wait = check.waits.as_ref()?;
+        refuses(check, *status).then_some((check, wait))
+    });
+    let waits: Vec<(&Check, &Wait)> = waits.collect();
+    if waits.is_empty() {
+        return Vec::new();
+    }
+    let stopped = waits.iter().filter(|(_, wait)| **wait == Wait::Stopped);
+    let mut stopped: Vec<&str> = stopped.map(|(check, _)| check.rule).collect();
+    stopped.dedup();
+    if !stopped.is_empty() {
+        return vec![format!(
+            "the other {} rules start once that is fixed",
+            stopped.len()
+        )];
+    }
+    if waits.iter().any(|(_, wait)| **wait == Wait::Gate) {
+        return vec!["the stages after the first run with dod check".into()];
+    }
+    let mut layers = Vec::new();
+    let mut tests: Option<&[String]> = None;
+    let mut others: Vec<(&str, &[String])> = Vec::new();
+    for (check, wait) in waits {
+        let Wait::Stage(before) = wait else { continue };
+        if check.rule == tests_run::RULE {
+            tests = Some(before);
+            // The static layer says again what the rules before it did.
+            layers.extend(check.layer.filter(|layer| *layer != "static"));
+        } else {
+            others.push((check.rule, before));
+        }
+    }
+    let mut out = Vec::new();
+    if let Some(left) = tests {
+        if layers.is_empty() || layers.contains(&"unit") {
+            let mut rules = vec![tests_run::RULE];
+            let too = others.extract_if(.., |(_, before)| *before == left);
+            rules.extend(too.map(|(rule, _)| rule));
+            let starts = if rules.len() == 1 { "starts" } else { "start" };
+            out.push(format!("{} {starts} {}", and(&rules), once(left)));
+        } else {
+            out.push(format!("{} tests start {}", and(&layers), once(left)));
+        }
+    }
+    let others = others.into_iter();
+    out.extend(others.map(|(rule, left)| format!("{rule} starts {}", once(left))));
+    out
+}
+
+/// What has to be met first, in words.
+fn once(left: &[String]) -> String {
+    let of_layer = |name: &String| {
+        let layer = name.strip_prefix("the ")?.strip_suffix(" layer")?;
+        Some(layer.to_string())
+    };
+    let layers: Option<Vec<String>> = left.iter().map(of_layer).collect();
+    match layers {
+        Some(layers) => format!("once the {} tests pass", and(&layers)),
+        None => {
+            let are = if left.len() == 1 { "is" } else { "are" };
+            format!("once {} {are} met", and(left))
+        }
+    }
+}
+
+pub fn and<T: AsRef<str>>(names: &[T]) -> String {
+    let names: Vec<&str> = names.iter().map(AsRef::as_ref).collect();
+    match names.split_last() {
+        Some((last, before)) if !before.is_empty() => format!("{} and {last}", before.join(", ")),
+        _ => names.concat(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeMap;
+
+    use super::*;
+    use crate::proven_merge::Standing;
+    use crate::report::{Report, Run};
+    use crate::terminal::Line;
+    use crate::view::View;
+
+    const STATUSES: [Status; 5] = [
+        Status::Pass,
+        Status::Fail,
+        Status::NotRun,
+        Status::DoesNotApply,
+        Status::Stated,
+    ];
+
+    /// What a check names beside its status.
+    #[derive(Clone, Copy)]
+    enum Names {
+        Nothing,
+        /// This many issues of its own.
+        Own(usize),
+        /// A pin that other checks may name too.
+        Pin,
+        Stage,
+        Stopped,
+        Gate,
+    }
+
+    fn check(at: usize, rule: &'static str, status: Status, names: Names) -> Check {
+        let fix = |saw: String| Fix {
+            saw,
+            cause: "main lacks it".into(),
+            write: "mend it".into(),
+        };
+        let mut check = Check {
+            status,
+            detail: format!("detail {at}"),
+            ..Check::new(rule, None, "dod")
+        };
+        match names {
+            Names::Nothing => {}
+            Names::Own(count) => {
+                let own = (0..count).map(|own| {
+                    let issue = Issue::of(&fix(format!("own {at} {own}")));
+                    issue.at(format!("src/{at}.rs"))
+                });
+                check.issues = own.collect();
+            }
+            Names::Pin => check.issues = vec![Issue::of(&fix("no pin".into()))],
+            Names::Stage => check.waits = Some(Wait::Stage(vec!["format".into()])),
+            Names::Stopped => check.waits = Some(Wait::Stopped),
+            Names::Gate => check.waits = Some(Wait::Gate),
+        }
+        check
+    }
+
+    fn lines(lines: &[Line]) -> Vec<String> {
+        lines.iter().map(|line| line.text(false)).collect()
+    }
+
+    /// Fails where the report of these checks breaks the rule.
+    fn holds(checks: Vec<Check>, case: &str) {
+        let waits: Vec<(&str, bool)> = checks
+            .iter()
+            .map(|check| (check.rule, check.waits.is_some()))
+            .collect();
+        let run = Run {
+            commit: None,
+            main: None,
+            uncommitted: false,
+            lines: BTreeMap::new(),
+            standing: Standing::of(&Ok(Vec::new())),
+            answers: Vec::new(),
+            only_static: false,
+            code: 0,
+        };
+        let report = Report::new(run, checks, None);
+        let has_none = report.issues.is_empty() && report.waiting.is_empty();
+        assert_eq!(report.verdict == "done", has_none, "{case}");
+        for rule in &report.left {
+            let is_listed = report.issues.iter().any(|issue| issue.rules.contains(rule));
+            let waits = waits.iter().any(|(other, waits)| other == rule && *waits);
+            assert!(is_listed || waits, "{rule} is left with no reason, {case}");
+        }
+        let view = View {
+            report: &report,
+            width: None,
+        };
+        let list = lines(&view.numbered());
+        let numbered = list.iter().filter_map(|line| {
+            let (number, words) = line.strip_prefix("   ")?.split_once("  ")?;
+            Some((number.parse::<usize>().ok()?, words))
+        });
+        let numbered: Vec<(usize, &str)> = numbered.collect();
+        assert_eq!(numbered.len(), report.issues.len(), "{case}");
+        for (at, (number, line)) in numbered.into_iter().enumerate() {
+            assert_eq!(number, at + 1, "{case}");
+            let opened = view.show(&number.to_string()).ok().expect("it opens");
+            let opened = lines(&opened);
+            let saw = opened.iter().find_map(|line| line.strip_prefix("  saw: "));
+            let saw = saw.expect("it says what was seen");
+            assert!(
+                line.ends_with(saw),
+                "{number} opens {saw:?} and not {line:?}, {case}"
+            );
+        }
+    }
+
+    // The build plan's row 38: the verdict reads not done exactly when the list has a line or a
+    // rule waits, and each number opens the line that carries it. Every case is run: one, two and
+    // three checks of two rules, with each status, and each thing that a check can name.
+    #[test]
+    fn the_verdict_the_list_and_each_number_agree() {
+        let all = [
+            Names::Nothing,
+            Names::Own(1),
+            Names::Own(2),
+            Names::Pin,
+            Names::Stage,
+            Names::Stopped,
+            Names::Gate,
+        ];
+        let kinds = |names: &[Names]| -> Vec<(Status, usize)> {
+            let of = |status| (0..names.len()).map(move |name| (status, name));
+            STATUSES.into_iter().flat_map(of).collect()
+        };
+        let rules = ["format", "lint"];
+        let mut cases = 0;
+        for one in kinds(&all) {
+            holds(
+                vec![check(0, rules[0], one.0, all[one.1])],
+                &format!("{one:?}"),
+            );
+            cases += 1;
+            for two in kinds(&all) {
+                for rule in rules {
+                    let case = format!("{one:?}, {two:?} of {rule}");
+                    let checks = vec![
+                        check(0, rules[0], one.0, all[one.1]),
+                        check(1, rule, two.0, all[two.1]),
+                    ];
+                    holds(checks, &case);
+                    cases += 1;
+                }
+            }
+        }
+        let few = [Names::Nothing, Names::Own(1), Names::Pin, Names::Stage];
+        for one in kinds(&few) {
+            for two in kinds(&few) {
+                for three in kinds(&few) {
+                    let case = format!("{one:?}, {two:?}, {three:?}");
+                    let checks = vec![
+                        check(0, rules[0], one.0, few[one.1]),
+                        check(1, rules[1], two.0, few[two.1]),
+                        check(2, rules[1], three.0, few[three.1]),
+                    ];
+                    holds(checks, &case);
+                    cases += 1;
+                }
+            }
+        }
+        assert_eq!(cases, 35 + 35 * 35 * 2 + 20 * 20 * 20);
+    }
+}
