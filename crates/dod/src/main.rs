@@ -2,16 +2,21 @@ mod cargo;
 mod cargo_config;
 mod check;
 mod clippy;
+mod command_line;
 mod files;
 mod format;
 mod function_lines;
 mod github;
 mod languages;
+mod layer_table;
 mod levels;
 mod lint;
+mod nextest;
+mod nextest_config;
 mod notes;
 mod pins;
 mod programs;
+mod proptest;
 mod proven_merge;
 mod release;
 mod report;
@@ -24,6 +29,7 @@ mod shellcheck;
 mod shfmt;
 mod sides;
 mod standard;
+mod tests_run;
 mod toolchain;
 mod types;
 mod versions;
@@ -40,7 +46,8 @@ use report::{Check, Fix};
 use shell::Shell;
 use toolchain::Toolchain;
 
-const USAGE: &str = "usage: dod check|report [--json <file>], dod release <tag>, or dod block";
+const USAGE: &str = "usage: dod check [--static] [--json <file>], dod report [--json <file>], \
+                     dod release <tag>, or dod block";
 /// The run could not judge, which is neither a pass nor a refusal.
 const COULD_NOT_JUDGE: u8 = 2;
 
@@ -53,7 +60,7 @@ fn main() -> ExitCode {
     let code = match (tag(&args), parse(&args)) {
         (Some(tag), _) => judge_tag(tag),
         // `report` prints what the gate would find, without refusing.
-        (None, Some((gate, json))) => judge(json).map(|code| if gate { code } else { 0 }),
+        (None, Some(asked)) => judge(&asked).map(|code| if asked.gate { code } else { 0 }),
         (None, None) => {
             eprintln!("{USAGE}");
             return ExitCode::from(COULD_NOT_JUDGE);
@@ -76,24 +83,44 @@ fn tag(args: &[OsString]) -> Option<&str> {
     }
 }
 
-/// Whether the command is the gate, and where the JSON goes.
-fn parse(args: &[OsString]) -> Option<(bool, Option<&Path>)> {
+struct Asked<'a> {
+    /// Whether the command may refuse.
+    gate: bool,
+    /// Whether it judges the first stage alone.
+    only_static: bool,
+    /// Where the JSON goes.
+    json: Option<&'a Path>,
+}
+
+fn parse(args: &[OsString]) -> Option<Asked<'_>> {
     let (command, rest) = args.split_first()?;
     let gate = match command.to_str()? {
         "check" => true,
         "report" => false,
         _ => return None,
     };
-    match rest {
-        [] => Some((gate, None)),
-        [option, file] if option == "--json" => Some((gate, Some(Path::new(file)))),
-        _ => None,
+    let mut asked = Asked {
+        gate,
+        only_static: false,
+        json: None,
+    };
+    let mut rest = rest.iter();
+    while let Some(option) = rest.next() {
+        match option.to_str()? {
+            "--static" if gate && !asked.only_static => asked.only_static = true,
+            "--json" if asked.json.is_none() => asked.json = Some(Path::new(rest.next()?)),
+            _ => return None,
+        }
     }
+    Some(asked)
 }
 
-fn judge(json: Option<&Path>) -> Result<u8, String> {
+fn judge(asked: &Asked) -> Result<u8, String> {
     let project = files::Project::open()?;
-    let json = json.map(|file| outside(&project.root, file)).transpose()?;
+    let json = asked
+        .json
+        .map(|file| outside(&project.root, file))
+        .transpose()?;
     let tracked = project.tracked()?;
     let host = github::ask(&project);
     let standing = Standing::of(&host.releases);
@@ -115,18 +142,17 @@ fn judge(json: Option<&Path>) -> Result<u8, String> {
         }
     };
     let stop = stop.as_ref();
-    let mut checks = vec![rule_file];
-    checks.extend(code_checks(&project, &tracked, &files, &main, stop)?);
-    match stop {
-        Some(why) => checks.extend(
-            [proven_merge::RULE, release::RULE].map(|rule| Check::stopped(rule, None, "dod", why)),
-        ),
-        None => {
-            checks.push(proven_merge::check(&host, &standing, &holds));
-            checks.extend(release::check(&project, &tracked, &main)?);
-        }
-    }
-    let code = report::code(&checks);
+    let proven = match stop {
+        Some(why) => Check::stopped(proven_merge::RULE, None, "dod", why),
+        None => proven_merge::check(&host, &standing, &holds),
+    };
+    let whole = (rule_file, proven);
+    let (checks, first) = checks(&project, &tracked, &files, &main, whole, stop, asked)?;
+    let code = if asked.only_static {
+        first
+    } else {
+        report::code(&checks)
+    };
     let run = report::Run {
         commit: project.commit(),
         main: main.ok(),
@@ -134,6 +160,8 @@ fn judge(json: Option<&Path>) -> Result<u8, String> {
         lines: languages::lines(&project.root, &files),
         standing,
         answers: host.answers,
+        only_static: asked.only_static,
+        code,
     };
     let report = report::Report::new(run, checks);
     if let Some(file) = json {
@@ -161,15 +189,18 @@ fn judge_tag(tag: &str) -> Result<u8, String> {
     Ok(code)
 }
 
-/// Every check of the code, those of one rule beside each other. None of them runs when something
-/// has to `stop` the run.
-fn code_checks(
+/// Every check, those of one rule beside each other, and the exit code of the first stage alone.
+/// `whole` holds the two checks that read no code. The others do not run when something has to
+/// `stop` the run.
+fn checks(
     project: &files::Project,
     tracked: &[String],
     files: &[File],
     main: &Result<String, String>,
+    whole: (Check, Check),
     stop: Option<&Fix>,
-) -> Result<Vec<Check>, String> {
+    asked: &Asked,
+) -> Result<(Vec<Check>, u8), String> {
     let is_judged = |file: &File| languages::JUDGED.iter().any(|l| l.holds(file));
     // A project with no such file needs no copy and no tool.
     let sides = if stop.is_none() && files.iter().any(is_judged) {
@@ -186,14 +217,47 @@ fn code_checks(
         })?;
     }
     let (rust, shell) = (rust.as_ref(), shell.as_ref());
-    Ok(vec![
+    let (rule_file, proven) = whole;
+    let mut checks = vec![
+        rule_file,
         rustfmt::RULE.check(files, rust, stop),
         shfmt::RULE.check(files, shell, stop),
         clippy::RULE.check(files, rust, stop),
         shellcheck::RULE.check(files, shell, stop),
         function_lines::RULE.check(files, shell, stop),
         types::RULE.check(files, rust, stop),
-    ])
+    ];
+    let after_types = checks.len();
+    let mut later = Vec::new();
+    if let Some(why) = stop {
+        checks.push(Check::stopped(release::RULE, None, "dod", why));
+        checks.push(Check::stopped(
+            tests_run::RULE,
+            None,
+            tests_run::NEXTEST,
+            why,
+        ));
+    } else {
+        checks.extend(release::check(project, tracked, main)?);
+        let layers = tests_run::check(
+            &tests_run::Project {
+                root: &project.root,
+                names: tracked,
+                tracked: files,
+                rust: rust.map(|rust| (rust.sides, &rust.tools)),
+                only_static: asked.only_static,
+            },
+            &checks,
+        );
+        checks.extend(layers.first);
+        later = layers.later;
+    }
+    let first = report::code(&checks);
+    // Proven merge asks GitHub, so it is no part of the first stage: the tests run with no
+    // network too.
+    checks.insert(after_types, proven);
+    checks.extend(later);
+    Ok((checks, first))
 }
 
 /// dod writes none of the project's files, so the JSON has to go elsewhere.

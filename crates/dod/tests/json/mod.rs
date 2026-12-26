@@ -13,14 +13,11 @@ pub fn check_of<'a>(report: &'a Value, rule: &str, tool: &str) -> &'a Value {
 }
 
 /// Runs a command and reads back the JSON it wrote outside the sample.
-pub fn with_json(sample: &Sample, command: &str) -> (Run, Value) {
+pub fn with_json(sample: &Sample, command: &[&str]) -> (Run, Value) {
     let folder = Sample::new(&[]);
     let file = folder.root.join("report.json");
-    let run = run(
-        &sample.root,
-        &[command, "--json", file.to_str().unwrap()],
-        &[],
-    );
+    let args = [command, &["--json", file.to_str().unwrap()]].concat();
+    let run = run(&sample.root, &args, &[]);
     let text = std::fs::read_to_string(&file).unwrap_or_else(|why| panic!("{why}: {}", run.out));
     (run, serde_json::from_str(&text).unwrap())
 }

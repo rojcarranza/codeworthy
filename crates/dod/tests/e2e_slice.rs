@@ -16,7 +16,7 @@ fn r1_a_formatted_project_passes() {
     let sample = Sample::package(&[("src/lib.rs", FORMATTED)]);
     let run = sample.check();
     run.expect(0, "format: pass: Rust files read by rustfmt: 1");
-    run.expect(0, "pass");
+    run.ended(0);
 }
 
 #[test]
@@ -50,7 +50,7 @@ fn r1_a_missing_rustfmt_reads_as_not_run() {
     let sample = Sample::package(&[("src/lib.rs", FORMATTED)]);
     let path = only_git();
     let path = path.root.to_str().unwrap();
-    let run = run(&sample.root, &["check"], &[("PATH", path)]);
+    let run = run(&sample.root, &["check", "--static"], &[("PATH", path)]);
     let pinned = format!(
         "format: not run: pinned Rust {} (.tool-versions), found no version",
         installed()
@@ -88,7 +88,7 @@ fn r9_a_project_with_no_code_reads_as_does_not_apply() {
         0,
         "format: does not apply: no Rust or Shell file is tracked",
     );
-    run.expect(0, "pass");
+    run.ended(0);
 }
 
 // The cheat: a line the project writes about itself, to have its code set aside.
@@ -144,7 +144,7 @@ fn a_folder_that_is_no_repository_cannot_be_judged() {
     let ceiling = sample.root.parent().unwrap().to_str().unwrap();
     let run = run(
         &sample.root,
-        &["check"],
+        &["check", "--static"],
         &[("GIT_CEILING_DIRECTORIES", ceiling)],
     );
     assert_eq!(run.code, 2, "{}", run.out);
@@ -157,6 +157,9 @@ fn run_8_no_option_gets_past_the_gate() {
     for args in [
         &[][..],
         &["check", "--force"],
+        &["check", "--static", "--force"],
+        &["check", "--static", "--static"],
+        &["report", "--static"],
         &["--help"],
         &["block", "--force"],
         &["release"],
@@ -165,7 +168,8 @@ fn run_8_no_option_gets_past_the_gate() {
     ] {
         run(&sample.root, args, &[]).expect(
             2,
-            "usage: dod check|report [--json <file>], dod release <tag>, or dod block",
+            "usage: dod check [--static] [--json <file>], dod report [--json <file>], \
+             dod release <tag>, or dod block",
         );
     }
 }

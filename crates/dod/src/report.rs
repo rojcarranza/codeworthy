@@ -14,7 +14,7 @@ use crate::standard;
 const LEAVES_OUT: &str = "https://github.com/rojcarranza/dod/blob/main/docs/pass-leaves-out.md";
 
 /// Why a rule refuses, and what mends it.
-#[derive(Clone, Serialize)]
+#[derive(Clone, PartialEq, Eq, Serialize)]
 pub struct Fix {
     pub saw: String,
     pub cause: String,
@@ -31,6 +31,8 @@ pub struct Listed {
 /// One check as it was gathered and judged.
 pub struct Check {
     pub rule: &'static str,
+    /// The test layer that a check of Tests run is about.
+    pub layer: Option<&'static str>,
     /// `None` for a rule that is about no language.
     pub language: Option<&'static str>,
     pub status: Status,
@@ -55,6 +57,7 @@ impl Check {
     pub fn new(rule: &'static str, language: Option<&'static str>, tool: &'static str) -> Self {
         Self {
             rule,
+            layer: None,
             language,
             status: Status::NotRun,
             detail: String::new(),
@@ -127,6 +130,10 @@ pub struct Run {
     pub standing: Standing,
     /// What was asked of the host, and what came back.
     pub answers: Vec<Answer>,
+    /// Whether `--static` asked for no more than the first stage.
+    pub only_static: bool,
+    /// The exit code of a gate that holds what was asked for.
+    pub code: u8,
 }
 
 #[derive(Serialize)]
@@ -137,6 +144,8 @@ pub struct Report {
     commit: Option<String>,
     main: Option<String>,
     uncommitted: bool,
+    /// `static` for a run of the first stage alone, which is no gate.
+    stages: &'static str,
     checks: Vec<CheckEntry>,
     rules: Vec<Rule>,
     verdict: &'static str,
@@ -149,6 +158,8 @@ pub struct Report {
     leaves_out: &'static str,
     /// What the host answered, by the checksum of each answer.
     answers: Vec<Answer>,
+    #[serde(skip)]
+    last_line: &'static str,
 }
 
 #[derive(Serialize)]
@@ -162,6 +173,7 @@ struct NewestRelease {
 #[derive(Serialize)]
 struct CheckEntry {
     rule: &'static str,
+    layer: Option<&'static str>,
     language: Option<&'static str>,
     result: &'static str,
     detail: String,
@@ -273,6 +285,7 @@ impl Report {
             commit: run.commit,
             main: run.main,
             uncommitted: run.uncommitted,
+            stages: if run.only_static { "static" } else { "all" },
             verdict: if done(&results) { "done" } else { "not done" },
             left: named(|status| !done(&[status])),
             score: ScoreEntry {
@@ -290,6 +303,11 @@ impl Report {
                 .collect(),
             leaves_out: LEAVES_OUT,
             answers: run.answers,
+            last_line: if run.only_static && run.code == 0 {
+                "the first stage passes. The gate is `dod check`"
+            } else {
+                last_line(run.code == 0)
+            },
         }
     }
 
@@ -308,14 +326,19 @@ impl Report {
             }
             let before = || self.checks[..at].iter().filter(|c| c.rule == check.rule);
             // One reason, such as a broken marker, may keep every tool of a rule from running.
-            if check.duration_ms.is_none() && before().any(|c| c.detail == check.detail) {
+            let is_said = |c: &CheckEntry| c.detail == check.detail && c.layer == check.layer;
+            if check.duration_ms.is_none() && before().any(is_said) {
                 continue;
             }
             let words = self.rules.iter().find(|r| r.rule == check.rule);
             let is_first = !before().any(|c| c.fix.is_some());
             let words = words.filter(|_| is_first).map(|r| (r.asks, r.met_when));
+            // One reason keeps every layer of the later stages from running.
+            let is_new = !before().any(|c| c.fix == check.fix);
+            let fix = check.fix.as_ref().filter(|_| is_new);
             let answers = self.answers.iter().filter(|a| a.status.is_some()).count();
-            out.extend(check.lines(words, (check.rule == proven_merge::RULE).then_some(answers)));
+            let answers = (check.rule == proven_merge::RULE).then_some(answers);
+            out.extend(check.lines(words, fix, answers));
         }
         out.push(String::new());
         out.push(self.verdict_line());
@@ -360,7 +383,7 @@ impl Report {
             "dod {} on {}, {commit}, {main}",
             self.dod, self.system
         ));
-        out.push(last_line(self.verdict == "done").into());
+        out.push(self.last_line.into());
         out.push(String::new());
         out.join("\n")
     }
@@ -411,10 +434,7 @@ impl Report {
         if !self.left.is_empty() {
             line.push_str(&format!(". Left: {}", self.left.join(", ")));
         } else if !unjudged.is_empty() {
-            let checked = match self.languages_judged.join(", ") {
-                none if none.is_empty() => "none".into(),
-                checked => checked,
-            };
+            let checked = self.languages_judged.join(", ");
             line.push_str(&format!(" for the languages checked: {checked}"));
         }
         if !unjudged.is_empty() {
@@ -435,7 +455,9 @@ pub fn release_text(checks: Vec<Check>, commit: Option<&str>, uncommitted: bool)
             .iter()
             .find(|rule| rule.name == check.rule && !has_fix);
         has_fix |= check.fix.is_some();
-        out.extend(entry(check).lines(words.map(|rule| (rule.asks, rule.met_when)), None));
+        let check = entry(check);
+        let words = words.map(|rule| (rule.asks, rule.met_when));
+        out.extend(check.lines(words, check.fix.as_ref(), None));
     }
     out.push(String::new());
     out.push(format!(
@@ -466,10 +488,23 @@ fn last_line(passed: bool) -> &'static str {
 }
 
 impl CheckEntry {
-    /// `words` are what the check's rule asks, and when it is met. `answers` is how many GitHub gave
-    /// a check that reads those and no files.
-    fn lines(&self, words: Option<(&str, &str)>, answers: Option<usize>) -> Vec<String> {
-        let mut out = vec![format!("{}: {}: {}", self.rule, self.result, self.detail)];
+    /// `words` are what the check's rule asks, and when it is met. They stand above the `fix`,
+    /// which is `None` where a check before this one said it already. `answers` is how many GitHub
+    /// gave a check that reads those and no files.
+    fn lines(
+        &self,
+        words: Option<(&str, &str)>,
+        fix: Option<&Fix>,
+        answers: Option<usize>,
+    ) -> Vec<String> {
+        let layer = self.layer.map(|layer| format!(", {layer}"));
+        let mut out = vec![format!(
+            "{}{}: {}: {}",
+            self.rule,
+            layer.unwrap_or_default(),
+            self.result,
+            self.detail
+        )];
         if let Some(took) = self.duration_ms {
             let version = self
                 .tool_version
@@ -484,14 +519,14 @@ impl CheckEntry {
                 self.tool
             ));
         }
-        if let Some(fix) = &self.fix {
+        if let Some(fix) = fix {
             if let Some((asks, met_when)) = words {
                 out.push(format!("  asks: {asks}"));
                 out.push(format!("  met when: {met_when}"));
             }
             out.push(format!("  saw: {}", fix.saw));
             out.push(format!("  cause: {}", fix.cause));
-            out.push(format!("  write: {}", fix.write));
+            out.push(format!("  write: {}", fix.write.replace('\n', "\n    ")));
         }
         for listed in &self.listed {
             out.push(format!("  listed: {}", listed.saw.replace('\n', "\n    ")));
@@ -529,6 +564,7 @@ fn entry(check: Check) -> CheckEntry {
     let log_sha256 = checksum(check.log.as_bytes());
     CheckEntry {
         rule: check.rule,
+        layer: check.layer,
         language: check.language,
         result: word(check.status),
         detail: check.detail,

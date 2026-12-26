@@ -108,6 +108,7 @@ pub fn check(root: &Path, tracked: &[String], age: Age) -> (Check, bool) {
     };
     let check = Check {
         rule: RULE,
+        layer: None,
         language: None,
         status: rule_file_status(block),
         detail,
@@ -361,5 +362,9 @@ fn names_command(line: &str, label: &str, holds: &str) -> bool {
         .strip_prefix(&label.to_lowercase())
         .and_then(|rest| rest.trim_start_matches(mark).strip_prefix('`'))
         .and_then(|rest| rest.split_once('`'))
-        .is_some_and(|(command, _)| !command.trim().is_empty() && command.contains(holds))
+        .is_some_and(|(command, _)| {
+            // The first stage alone is no gate.
+            let is_part = !holds.is_empty() && command.contains("--static");
+            !command.trim().is_empty() && command.contains(holds) && !is_part
+        })
 }

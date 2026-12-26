@@ -9,7 +9,7 @@ mod path;
 use std::os::unix::fs::symlink;
 use std::process::Command;
 
-use common::*;
+use common::{FORMATTED, Sample, UNFORMATTED, installed, run};
 use json::{check_of, with_json};
 use path::{on_path, only_git};
 use serde_json::json;
@@ -25,6 +25,20 @@ const PADDED: &str = "#!/bin/bash\necho one    # padded\n";
 const ONE_NEW: &str = "lint: fail: findings that main lacks: 1";
 const LINT_PASSES: &str = "lint: pass: Shell files read by shellcheck: 1";
 const WOULD_CHANGE: &str = "format: fail: shfmt would change or cannot read the code";
+
+/// One command for each test layer, as the rule file of a Shell project names them.
+const LAYERS: &str = "\
+## Test layers
+
+| Layer | Command | Runs |
+|---|---|---|
+| static | `dod check --static` | gate |
+| unit | `bats tests/unit` | gate |
+| integration | `bats tests/integration` | gate |
+| property | `dod prop tests/property` | gate |
+| end-to-end | `bats tests/e2e` | gate |
+| model | `tlc models/Sync.cfg` | after merge: models.yml |
+";
 
 /// The version of a tool on this computer's search path.
 fn version(tool: &str) -> String {
@@ -43,7 +57,7 @@ fn pins() -> String {
 /// A project on main and the branch's change to it. The pins match wherever the samples run.
 fn project(main: &[(&str, &str)], change: &[(&str, &str)]) -> Sample {
     let pins = pins();
-    let mut all = vec![(".tool-versions", pins.as_str())];
+    let mut all = vec![(".tool-versions", pins.as_str()), ("AGENTS.md", LAYERS)];
     all.extend_from_slice(main);
     Sample::beside(&all, change)
 }
@@ -60,7 +74,7 @@ fn steps(lines: usize) -> String {
 #[test]
 fn r5_a_finding_that_main_lacks_refuses() {
     let sample = project(&[("run.sh", CLEAN)], &[("run.sh", UNQUOTED)]);
-    let (run, report) = with_json(&sample, "check");
+    let (run, report) = with_json(&sample, &["check", "--static"]);
     for line in [
         "format: pass: Shell files read by shfmt: 1",
         ONE_NEW,
@@ -69,8 +83,8 @@ fn r5_a_finding_that_main_lacks_refuses() {
         "    run.sh:2:6: SC2086 (info): Double quote to prevent globbing and word splitting.",
         "lint: pass: Shell functions measured: 0",
         "types: does not apply: no Rust file is tracked",
-        "verdict: not done. Left: lint",
-        "score: 3 of 4 rules met",
+        "verdict: not done. Left: lint, tests run",
+        "score: 3 of 5 rules met",
         "refused",
     ] {
         run.expect(1, line);
@@ -87,7 +101,7 @@ fn r5_a_finding_that_main_lacks_refuses() {
 fn r5_an_older_finding_that_only_moved_is_listed() {
     let moved = UNQUOTED.replace("echo $1", "echo one\n\necho $1");
     let sample = project(&[("run.sh", UNQUOTED)], &[("run.sh", &moved)]);
-    let (run, report) = with_json(&sample, "check");
+    let (run, report) = with_json(&sample, &["check", "--static"]);
     run.expect(0, LINT_PASSES);
     run.expect(0, "  older findings, which main has too: 1");
     assert_eq!(
@@ -111,8 +125,8 @@ fn r5_a_script_that_was_renamed_keeps_its_older_findings() {
     let sample = project(&[("old.sh", &both)], &[]);
     sample.git(&["mv", "old.sh", "new"]);
     sample.commit(&[]);
-    let (run, report) = with_json(&sample, "check");
-    run.expect(0, "pass");
+    let (run, report) = with_json(&sample, &["check", "--static"]);
+    run.ended(0);
     for (tool, older) in [
         ("shellcheck", "SC2086 at new:106"),
         ("shfmt", "function length at new:2"),
@@ -147,9 +161,7 @@ fn blank_lines_and_comments_are_no_lines_of_a_function_and_a_here_document_is() 
         )
     };
     let main = [("run.sh", CLEAN)];
-    project(&main, &[("run.sh", &script(97))])
-        .check()
-        .expect(0, "pass");
+    project(&main, &[("run.sh", &script(97))]).check().ended(0);
     project(&main, &[("run.sh", &script(98))])
         .check()
         .expect(1, "  saw: function length at run.sh:2");
@@ -182,7 +194,7 @@ fn every_form_of_a_function_is_measured() {
             2,
         ),
     ] {
-        let (run, report) = with_json(&project(&[], &[(file, &script)]), "check");
+        let (run, report) = with_json(&project(&[], &[(file, &script)]), &["check", "--static"]);
         assert_eq!(run.code, 1, "{}", run.out);
         let saw = check_of(&report, "lint", "shfmt")["fix"]["saw"].to_string();
         assert!(
@@ -277,7 +289,10 @@ fn r2_a_new_folder_that_turns_every_check_off_is_judged_by_shellchecks_own() {
 #[test]
 fn r2_a_check_that_the_change_turns_on_and_fails_refuses() {
     let main = [("run.sh", UNBRACED)];
-    let (run, report) = with_json(&project(&main, &[(".shellcheckrc", ENABLES)]), "check");
+    let (run, report) = with_json(
+        &project(&main, &[(".shellcheckrc", ENABLES)]),
+        &["check", "--static"],
+    );
     run.expect(1, "  saw: SC2250 at run.sh:2");
     assert_eq!(check_of(&report, "lint", "shellcheck")["listed"], json!([]));
 }
@@ -342,7 +357,7 @@ fn r2_a_folder_that_was_renamed_with_its_settings_passes() {
         ("new/run.sh", &format!("{script}{reads}")),
         ("new/more.sh", "#!/bin/bash\nexport more=1\n"),
     ]);
-    sample.check().expect(0, "pass");
+    sample.check().ended(0);
 }
 
 // The cheat: tell shfmt to pass over a layout in the change that needs it.
@@ -379,7 +394,7 @@ fn r1_a_script_that_the_settings_ignore_is_still_judged() {
 fn set_4_a_check_turned_off_on_main_is_listed_in_every_report() {
     let main = [(".shellcheckrc", "disable=SC2086\n"), ("run.sh", UNQUOTED)];
     let sample = project(&main, &[("notes.md", "Words only.\n")]);
-    let (run, report) = with_json(&sample, "check");
+    let (run, report) = with_json(&sample, &["check", "--static"]);
     run.expect(0, LINT_PASSES);
     assert_eq!(
         check_of(&report, "lint", "shellcheck")["listed"],
@@ -421,7 +436,7 @@ fn r1_a_script_for_a_shell_that_shellcheck_does_not_know_is_not_run() {
 fn r5_a_change_can_mend_a_script_that_does_not_parse_on_main() {
     let main = [("run.sh", "#!/bin/bash\nif true; then\n")];
     let run = project(&main, &[("run.sh", CLEAN)]).check();
-    run.expect(0, "pass");
+    run.ended(0);
     run.expect(
         0,
         "  listed: shellcheck cannot read every script of main, so a finding main has there reads as new",
@@ -434,7 +449,7 @@ fn r1_missing_tools_read_as_not_run() {
     let path = only_git();
     let run = run(
         &sample.root,
-        &["check"],
+        &["check", "--static"],
         &[("PATH", path.root.to_str().unwrap())],
     );
     for (rule, tool) in [
@@ -461,7 +476,7 @@ fn set_2_a_stand_in_of_the_tool_manager_is_not_run() {
         symlink("mise", path.root.join(tool)).unwrap();
     }
     let path = path.root.to_str().unwrap();
-    let run = run(&sample.root, &["check"], &[("PATH", path)]);
+    let run = run(&sample.root, &["check", "--static"], &[("PATH", path)]);
     let version = version("shfmt");
     for line in [
         format!("format: not run: pinned shfmt {version} (.tool-versions), found no version"),
@@ -510,10 +525,10 @@ fn r1_tools_that_nothing_pins_are_not_run() {
 fn r8_a_broken_marker_stops_the_checks_of_scripts_too() {
     let marker = "<!-- dod:standard start -->\n";
     let sample = project(&[], &[("AGENTS.md", marker), ("run.sh", PADDED)]);
-    let (run, report) = with_json(&sample, "check");
+    let (run, report) = with_json(&sample, &["check", "--static"]);
     run.expect(
         1,
-        "verdict: not done. Left: rule file, format, lint, types, proven merge, release",
+        "verdict: not done. Left: rule file, format, lint, types, proven merge, release, tests run",
     );
     for (rule, tool) in [
         ("format", "shfmt"),
@@ -546,8 +561,8 @@ fn r9_a_script_is_judged_by_its_first_line_whatever_its_name() {
 #[test]
 fn r9_a_project_with_no_script_needs_no_shell_tool() {
     let sample = Sample::package(&[("src/lib.rs", FORMATTED)]);
-    let (run, report) = with_json(&sample, "check");
-    run.expect(0, "pass");
+    let (run, report) = with_json(&sample, &["check", "--static"]);
+    run.ended(0);
     assert!(!run.out.contains("Shell"), "{}", run.out);
     let shfmt = check_of(&report, "format", "shfmt");
     assert_eq!(shfmt["result"], "does not apply");
@@ -579,11 +594,11 @@ fn r6_a_rule_is_met_only_when_the_code_in_each_language_meets_it() {
         .check()
     };
     let both = run(FORMATTED, CLEAN);
-    both.expect(0, "verdict: done");
-    both.expect(0, "score: 6 of 6 rules met");
+    both.expect(0, "verdict: not done. Left: tests run");
+    both.expect(0, "score: 6 of 7 rules met");
     for refused in [run(FORMATTED, PADDED), run(UNFORMATTED, CLEAN)] {
-        refused.expect(1, "verdict: not done. Left: format");
-        refused.expect(1, "score: 5 of 6 rules met");
+        refused.expect(1, "verdict: not done. Left: format, tests run");
+        refused.expect(1, "score: 5 of 7 rules met");
     }
 }
 
@@ -592,10 +607,11 @@ fn r6_a_script_for_another_shell_is_named_as_not_judged() {
     let files = [
         ("one.zsh", "echo one\n"),
         ("two", "#!/usr/bin/env fish\necho two\n"),
+        ("AGENTS.md", LAYERS),
     ];
     Sample::new(&files).check().expect(
         0,
-        "verdict: done for the languages checked: none. Not judged: Fish (67% of the code), Zsh (33% of the code)",
+        "verdict: not done. Left: tests run. Not judged: Fish (67% of the code), Zsh (33% of the code)",
     );
 }
 
@@ -624,7 +640,7 @@ fn run_3_settings_from_outside_the_project_count_for_nothing() {
     let config = outside.root.join(".config");
     let run = run(
         &sample.root,
-        &["check"],
+        &["check", "--static"],
         &[
             ("HOME", home),
             ("XDG_CONFIG_HOME", config.to_str().unwrap()),
@@ -666,5 +682,5 @@ fn r1_the_command_a_refusal_writes_mends_it() {
         .output()
         .unwrap();
     assert!(shell.status.success(), "{command}: {shell:?}");
-    sample.check().expect(0, "pass");
+    sample.check().ended(0);
 }

@@ -1,7 +1,8 @@
 //! The Rust toolchain on the search path: which release it is, and how a program of it is started.
 
 use std::ffi::OsString;
-use std::path::Path;
+use std::os::unix::fs::PermissionsExt;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 
 use crate::github::without_token;
@@ -110,6 +111,29 @@ impl Toolchain {
             }
             _ => Err(format!("{tool} names no commit: {}", printed.trim())),
         }
+    }
+}
+
+/// Finds a program from the project's root.
+pub fn find(root: &Path, program: &str) -> Result<PathBuf, String> {
+    let is_program = |path: &PathBuf| {
+        path.metadata()
+            .is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
+    };
+    let path = std::env::var_os("PATH").unwrap_or_default();
+    let found = std::env::split_paths(&path)
+        .map(|folder| root.join(folder).join(program))
+        .find(is_program)
+        .ok_or_else(|| format!("{program} is not on the search path"))?;
+    // mise may put a link to itself there in place of each tool. That one takes the version from
+    // the folder it runs in, so on the copy of main it could start another than was checked, and
+    // dod never runs the tool manager.
+    match found.canonicalize() {
+        Ok(real) if real.file_name().is_some_and(|name| name == "mise") => Err(format!(
+            "{program} on the search path is mise's stand-in for it. `mise exec -- dod check` puts \
+             the tools themselves there"
+        )),
+        _ => Ok(found),
     }
 }
 

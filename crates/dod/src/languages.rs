@@ -109,6 +109,15 @@ pub fn lines(root: &Path, tracked: &[File]) -> BTreeMap<String, u64> {
     lines
 }
 
+/// Whether each tracked file is code, in whatever language. A link whose name says that it is code
+/// counts, since the code may stand outside the project.
+pub fn code(root: &Path, tracked: &[File]) -> Vec<bool> {
+    tracked
+        .iter()
+        .map(|file| language(&root.join(&file.path), file).is_some())
+        .collect()
+}
+
 fn language(path: &Path, file: &File) -> Option<String> {
     let judged = JUDGED.into_iter().find(|language| language.holds(file));
     let extension = path.extension().and_then(|e| e.to_str());
