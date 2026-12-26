@@ -13,6 +13,13 @@ use crate::shell_settings::{Settings, Tool};
 use crate::sides::{Main, SHELL_MOVED, SHELL_UNDER_MAIN, Sides, Tree, put};
 use crate::toolchain::{find, text};
 
+/// Counts a letter as one, whatever its bytes. macOS has no `C.UTF-8`.
+pub const LOCALE: &str = if cfg!(target_os = "macos") {
+    "en_US.UTF-8"
+} else {
+    "C.UTF-8"
+};
+
 pub struct Shell {
     shfmt: Result<PathBuf, String>,
     shellcheck: Result<PathBuf, String>,
@@ -78,18 +85,12 @@ impl Shell {
     /// Starts a tool with no setting from outside the project, so that one commit gets one verdict.
     pub fn command(&self, tool: Tool, at: &Path) -> Result<Command, String> {
         let mut command = Command::new(self.program(tool).as_ref()?);
-        // Both read names and scripts as UTF-8 only where the locale says so. macOS has no
-        // `C.UTF-8`.
-        let locale = if cfg!(target_os = "macos") {
-            "en_US.UTF-8"
-        } else {
-            "C.UTF-8"
-        };
+        // Both read names and scripts as UTF-8 only where the locale says so.
         command
             .current_dir(at)
             .env("HOME", &self.home)
             .env("XDG_CONFIG_HOME", &self.home)
-            .env("LC_ALL", locale)
+            .env("LC_ALL", LOCALE)
             .env_remove("SHELLCHECK_OPTS")
             .env_remove("FORCE_COLOR")
             .stdin(Stdio::null());

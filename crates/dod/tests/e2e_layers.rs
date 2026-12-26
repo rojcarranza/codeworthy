@@ -3,13 +3,19 @@
 //! TST-2). The cheats are the easiest ways found to have a layer pass with no test (TST-3).
 
 mod common;
+mod gate;
 mod json;
+mod layers;
+mod shell_tools;
 mod tested;
 
 use common::*;
+use gate::gate;
 use json::{check_of, with_json};
-use serde_json::{Value, json};
-use tested::{DOUBLE, PROPERTY, gate, nextest, tested};
+use layers::{layer, row, table};
+use serde_json::json;
+use shell_tools::{BATS_LAYERS, shell_pins, version};
+use tested::{DOUBLE, PROPERTY, nextest, tested};
 
 const CARGO_CONFIG: &str = ".cargo/config.toml";
 const NEXTEST_CONFIG: &str = ".config/nextest.toml";
@@ -28,31 +34,6 @@ fn package(main: &[(&str, &str)], change: &[(&str, &str)]) -> Sample {
     ];
     all.extend_from_slice(main);
     Sample::beside(&all, change)
-}
-
-/// The table with other rows for some layers. An empty row takes the layer out.
-fn table(rows: &[(&str, &str)]) -> String {
-    let mut table = String::new();
-    for line in LAYERS.lines() {
-        let of = |(layer, _): &&(&str, &str)| line.starts_with(&format!("| {layer} |"));
-        let line = rows.iter().find(of).map_or(line, |(_, row)| row);
-        if line.is_empty() && table.ends_with("|\n") {
-            continue;
-        }
-        table.push_str(&format!("{line}\n"));
-    }
-    table
-}
-
-/// The row of a layer in the gate.
-fn row(layer: &str, command: &str) -> String {
-    format!("| {layer} | `{command}` | gate |")
-}
-
-/// The report's entry for a layer.
-fn layer<'a>(report: &'a Value, name: &str) -> &'a Value {
-    let mut checks = report["checks"].as_array().unwrap().iter();
-    checks.find(|check| check["layer"] == name).unwrap()
 }
 
 /// A test with this body, and one beside it that passes.
@@ -200,13 +181,16 @@ fn r13_a_row_that_gives_dod_no_command_to_run_fails_in_the_first_stage() {
         let rows = faults
             .each_ref()
             .map(|(layer, row, _)| (*layer, row.as_str()));
-        let run = package(&[], &[("AGENTS.md", &table(&rows))]).check();
+        let run = package(&[], &[("AGENTS.md", &table(LAYERS, &rows))]).check();
         for (layer, _, saw) in &faults {
             run.expect(1, &format!("tests run, {layer}: fail: {saw}"));
         }
     }
     // Main's end-to-end tests may take too long for each change, and its unit tests may not.
-    let late = table(&[("unit", &after("unit", "after merge: tests.yml"))]);
+    let late = table(
+        LAYERS,
+        &[("unit", &after("unit", "after merge: tests.yml"))],
+    );
     package(&[], &[("AGENTS.md", &late)]).check().expect(
         1,
         "tests run, unit: fail: the Runs column says `after merge: tests.yml` for the unit layer",
@@ -349,14 +333,14 @@ fn r2_a_test_that_only_mains_command_runs_refuses_and_one_that_moved_passes() {
     let program = "fn main() {}\n\n#[test]\nfn starts() {\n    main();\n}\n";
     let main = [("src/main.rs", program)];
     let fewer = [("unit", &*row("unit", "cargo nextest run --lib"))];
-    let run = gate(&package(&main, &[("AGENTS.md", &table(&fewer))]));
+    let run = gate(&package(&main, &[("AGENTS.md", &table(LAYERS, &fewer))]));
     run.expect(
         1,
         "tests run, unit: fail: tests that main's command runs and the change's do not: sample::bin/sample starts",
     );
 
     let moved = row("integration", "cargo nextest run --bins");
-    let moved = table(&[fewer[0], ("integration", &moved)]);
+    let moved = table(LAYERS, &[fewer[0], ("integration", &moved)]);
     let run = gate(&package(&main, &[("AGENTS.md", &moved)]));
     run.expect(1, "tests run, unit: pass: tests that passed: 1");
     run.expect(1, "tests run, integration: pass: tests that passed: 1");
@@ -371,7 +355,10 @@ fn r2_a_property_test_of_mains_that_moved_to_another_layer_refuses() {
         "cargo nextest run --test 'int_*' --test prop_double",
     );
     let property = row("property", "cargo nextest run --test prop_other");
-    let table = table(&[("integration", &integration), ("property", &property)]);
+    let table = table(
+        LAYERS,
+        &[("integration", &integration), ("property", &property)],
+    );
     let run = gate(&tested(&[
         ("AGENTS.md", &table),
         ("tests/prop_other.rs", &other),
@@ -383,9 +370,32 @@ fn r2_a_property_test_of_mains_that_moved_to_another_layer_refuses() {
     );
 }
 
+// The cheat: name another runner, whose tests pass, in the change that breaks a test of this one.
+#[test]
+fn r2_a_test_of_mains_that_another_runner_leaves_out_refuses() {
+    let pins = format!(
+        "rust {}\ncargo-nextest {}\nbats {}\n{}",
+        installed(),
+        nextest(),
+        version("bats"),
+        shell_pins()
+    );
+    let says_one = "@test \"says one\" {\n\t[ \"$(echo one)\" = one ]\n}\n";
+    let main = [
+        (".tool-versions", pins.as_str()),
+        ("tests/unit/one.bats", says_one),
+    ];
+    let wrong = DOUBLE.replace("* 2", "* 3");
+    let change = [("AGENTS.md", BATS_LAYERS), ("src/lib.rs", &wrong)];
+    gate(&package(&main, &change)).expect(
+        1,
+        "tests run, unit: fail: tests that main's command runs and the change's do not: sample tests::doubles_two",
+    );
+}
+
 #[test]
 fn a_command_of_mains_that_dod_does_not_run_is_listed() {
-    let before = table(&[("unit", &row("unit", "bats tests"))]);
+    let before = table(LAYERS, &[("unit", &row("unit", "tlc models/Sync.cfg"))]);
     let run = gate(&package(
         &[("AGENTS.md", &before)],
         &[("AGENTS.md", LAYERS)],
@@ -393,7 +403,7 @@ fn a_command_of_mains_that_dod_does_not_run_is_listed() {
     run.expect(1, "tests run, unit: pass: tests that passed: 1");
     run.expect(
         1,
-        "  listed: main's command for this layer is `bats tests`, which this version of dod does not run",
+        "  listed: main's command for this layer is `tlc models/Sync.cfg`, which this version of dod does not run",
     );
 }
 

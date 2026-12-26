@@ -527,6 +527,14 @@ pub struct Test {
     pub cases: usize,
 }
 
+/// One test of `dod prop`, by whether it held for each generated input that it ran on.
+pub fn prop_test(held: &[bool]) -> Test {
+    Test {
+        passed: !held.is_empty() && held.iter().all(|held| *held),
+        cases: held.iter().filter(|held| **held).count(),
+    }
+}
+
 /// What a layer's tests say together. A layer with none that passed is at fault, and so is a
 /// property test that tried no input.
 pub fn tests_run(layer: Layer, tests: Option<&[Test]>) -> Option<ToolRun> {

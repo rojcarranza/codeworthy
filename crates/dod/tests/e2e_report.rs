@@ -2,13 +2,15 @@
 //! Every sample names its rule and expects its result and reason (TST-1, TST-2).
 
 mod common;
+mod gate;
 mod json;
 mod tested;
 
 use common::*;
+use gate::gate;
 use json::{check_of, with_json};
 use serde_json::{Value, json};
-use tested::{gate, tested};
+use tested::tested;
 
 /// A project of documents alone needs one tool, so its whole report can be typed by hand.
 /// `{commit}`, `{main}`, `{system}` and `{betterleaks}` differ between runs and computers.

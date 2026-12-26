@@ -5,6 +5,7 @@ One case a line, as `Rules/LayerCase.lean` describes them:
   layer <layer> <code> <pin> <tests> <main's> <change's> <command>...  the layer's result, and the
     exit code of a gate that holds it alone
   stage <status>...  the tests of the static layer
+  prop <held>  the test that `dod prop` makes of its runs
 -/
 
 partial def main : IO Unit := do

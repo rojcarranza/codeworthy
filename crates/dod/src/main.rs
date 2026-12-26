@@ -1,3 +1,4 @@
+mod bats;
 mod betterleaks;
 mod binaries;
 mod cargo;
@@ -22,11 +23,13 @@ mod nextest_config;
 mod notes;
 mod pins;
 mod programs;
+mod prop;
 mod proptest;
 mod proven_merge;
 mod release;
 mod report;
 mod rule_file;
+mod runners;
 mod rustfmt;
 mod scan;
 mod scan_folders;
@@ -59,7 +62,7 @@ use shell::Shell;
 use toolchain::Toolchain;
 
 const USAGE: &str = "usage: dod check [--static] [--json <file>], dod report [--json <file>], \
-                     dod release <tag>, or dod block";
+                     dod release <tag>, dod prop <file or folder>..., or dod block";
 /// The run could not judge, which is neither a pass nor a refusal.
 const COULD_NOT_JUDGE: u8 = 2;
 
@@ -69,14 +72,16 @@ fn main() -> ExitCode {
         print!("{}", standard::BLOCK);
         return ExitCode::SUCCESS;
     }
-    let code = match (tag(&args), parse(&args)) {
-        (Some(tag), _) => judge_tag(tag),
+    let code = if let Some(tag) = tag(&args) {
+        judge_tag(tag)
+    } else if let Some(paths) = args.strip_prefix(&["prop".into()]) {
+        property_tests(paths)
+    } else if let Some(asked) = parse(&args) {
         // `report` prints what the gate would find, without refusing.
-        (None, Some(asked)) => judge(&asked).map(|code| if asked.gate { code } else { 0 }),
-        (None, None) => {
-            eprintln!("{USAGE}");
-            return ExitCode::from(COULD_NOT_JUDGE);
-        }
+        judge(&asked).map(|code| if asked.gate { code } else { 0 })
+    } else {
+        eprintln!("{USAGE}");
+        return ExitCode::from(COULD_NOT_JUDGE);
     };
     match code {
         Ok(code) => ExitCode::from(code),
@@ -93,6 +98,16 @@ fn tag(args: &[OsString]) -> Option<&str> {
         [command, tag] if command == "release" => tag.to_str().filter(|tag| !tag.starts_with('-')),
         _ => None,
     }
+}
+
+fn property_tests(paths: &[OsString]) -> Result<u8, String> {
+    let words: Vec<String> = paths
+        .iter()
+        .map(|word| word.to_string_lossy().into_owned())
+        .collect();
+    let (text, passed) = prop::report(&prop::Selection::parse(&words)?)?;
+    print!("{text}");
+    Ok(if passed { 0 } else { 1 })
 }
 
 struct Asked<'a> {
@@ -275,12 +290,7 @@ fn judged(
         let two = [limits::RULE, secrets::RULE];
         checks.extend(two.map(|(rule, tool)| Check::stopped(rule, None, tool, why)));
         checks.push(Check::stopped(release::RULE, None, "dod", why));
-        checks.push(Check::stopped(
-            tests_run::RULE,
-            None,
-            tests_run::NEXTEST,
-            why,
-        ));
+        checks.push(Check::stopped(tests_run::RULE, None, "dod", why));
     } else {
         let contents = contents::Contents::read(project, main)?;
         checks.push(limits::check(project, &contents)?);
@@ -293,7 +303,8 @@ fn judged(
                 root: &project.root,
                 names: tracked,
                 tracked: files,
-                rust: rust.map(|rust| (rust.sides, &rust.tools)),
+                sides: sides.as_ref(),
+                toolchain: rust.map(|rust| &rust.tools),
                 only_static: asked.only_static,
             },
             &checks,

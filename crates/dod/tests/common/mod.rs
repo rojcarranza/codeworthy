@@ -2,6 +2,8 @@
 //! The sources are written here, since a file kept unformatted in dod's tree would fail dod's
 //! own gate.
 
+use std::fs::Permissions;
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -93,10 +95,14 @@ impl Sample {
         sample
     }
 
+    /// A file that starts with `#!` may be started, as in a project whose scripts run.
     pub fn write(&self, path: &str, content: impl AsRef<[u8]>) {
         let path = self.root.join(path);
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        std::fs::write(path, content).unwrap();
+        std::fs::write(&path, &content).unwrap();
+        if content.as_ref().starts_with(b"#!") {
+            std::fs::set_permissions(path, Permissions::from_mode(0o755)).unwrap();
+        }
     }
 
     pub fn commit(&self, files: &[(&str, &str)]) {

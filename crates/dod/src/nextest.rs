@@ -6,6 +6,8 @@ use std::process::{Command, Output};
 use dod_core::{Layer, Test};
 use serde_json::Value;
 
+use crate::command_line::leads_out;
+use crate::runners::{CASES, Ran, SEED};
 use crate::sides::Tree;
 use crate::toolchain::{Toolchain, find, text};
 
@@ -13,9 +15,6 @@ use crate::toolchain::{Toolchain, find, text};
 const CASE_PASSED: &str = "proptest: Test case passed";
 /// What it writes beside that, which would fill the log.
 const CASE_INPUT: &str = "proptest: Next test input:";
-/// The inputs of each property test, which is proptest's own default, and where they start.
-const CASES: &str = "256";
-const SEED: &str = "1";
 
 /// Which tests a layer's command chooses. What would change how a test counts is refused.
 #[derive(Clone, Default, PartialEq, Eq)]
@@ -89,9 +88,7 @@ impl Selection {
                 let value = value.or_else(|| words.next().cloned());
                 let value = value.ok_or_else(|| format!("{name} has no value"))?;
                 if name == "--manifest-path" {
-                    let path = Path::new(&value);
-                    if path.is_absolute() || path.components().any(|part| part.as_os_str() == "..")
-                    {
+                    if leads_out(Path::new(&value)) {
                         return Err(format!("{value} leads out of the project"));
                     }
                     selection.manifest = Some(value.clone());
@@ -125,13 +122,6 @@ pub struct Nextest<'a> {
     program: Result<PathBuf, String>,
     toolchain: &'a Toolchain,
     tree: &'a Tree,
-}
-
-/// A run that left a report which agrees with how it ended.
-pub struct Ran {
-    /// Each test by the names of its target and its own.
-    pub tests: Vec<(String, Test)>,
-    pub milliseconds: u64,
 }
 
 impl<'a> Nextest<'a> {
@@ -227,7 +217,7 @@ impl<'a> Nextest<'a> {
                     // Both say that the command chose no test at all.
                     Some(NO_TESTS) => Some(Ran::none()),
                     Some(NOT_BUILT) if has_no_target(&log) => Some(Ran::none()),
-                    Some(code) => report(&store).filter(|ran| ran.agrees(code)),
+                    Some(code) => report(&store).filter(|ran| ran.agrees(code, FAILED)),
                     None => None,
                 };
                 (ran.ok_or(()), log)
@@ -247,8 +237,8 @@ impl<'a> Nextest<'a> {
             .map_err(|why| format!("no temporary folder: {why}"))?;
 
         let mut command = self.command()?;
-        command.env("PROPTEST_CASES", CASES);
-        command.env("PROPTEST_RNG_SEED", SEED);
+        command.env("PROPTEST_CASES", CASES.to_string());
+        command.env("PROPTEST_RNG_SEED", SEED.to_string());
         if layer == Layer::Property {
             command.env("PROPTEST_VERBOSE", "2");
         }
@@ -265,7 +255,6 @@ impl<'a> Nextest<'a> {
 
 const REPORT: &str = "dod.xml";
 /// The codes cargo-nextest ends with.
-const PASSED: i32 = 0;
 const FAILED: i32 = 100;
 const NO_TESTS: i32 = 4;
 const NOT_BUILT: i32 = 101;
@@ -292,7 +281,8 @@ fn plain(log: &str) -> String {
     log.lines().filter(is_case).collect::<Vec<_>>().join("\n")
 }
 
-/// Reads the report of the one profile that ran.
+/// Reads the report of the one profile that ran, with each test by the names of its target and its
+/// own.
 fn report(store: &Path) -> Option<Ran> {
     let mut profiles = std::fs::read_dir(store).ok()?.flatten();
     let text = profiles.find_map(|profile| {
@@ -322,19 +312,4 @@ fn report(store: &Path) -> Option<Ran> {
         tests,
         milliseconds: (seconds * 1000.0) as u64,
     })
-}
-
-impl Ran {
-    fn none() -> Self {
-        Self {
-            tests: Vec::new(),
-            milliseconds: 0,
-        }
-    }
-
-    /// A report that says another thing than the exit code is no proof of either.
-    fn agrees(&self, code: i32) -> bool {
-        let all_passed = self.tests.iter().all(|(_, test)| test.passed);
-        code == PASSED && all_passed || code == FAILED && !all_passed
-    }
 }

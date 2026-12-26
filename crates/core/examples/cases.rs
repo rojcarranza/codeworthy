@@ -7,7 +7,7 @@ use std::io::BufRead;
 use dod_core::{
     Age, Block, File, FileState, Finding, Given, Held, Language, Layer, LayerFacts, Part, Pin,
     Release, Status, Test, ToolRun, Version, age, block_state, done, exit_code, file_state,
-    files_status, is_lower, layer_status, lint_status, new_findings, pin_state,
+    files_status, is_lower, layer_status, lint_status, new_findings, pin_state, prop_test,
     proven_merge_status, release_status, rule_file_status, rule_status, score, secret_status,
     stage_tests, stricter, tool_status,
 };
@@ -375,12 +375,21 @@ fn layer_case<'a>(mut words: impl Iterator<Item = &'a str>) -> String {
 
 fn stage<'a>(words: impl Iterator<Item = &'a str>) -> String {
     let results: Vec<Status> = words.map(status).collect();
-    let word = |test: &Test| format!("{}{}", if test.passed { "p" } else { "f" }, test.cases);
     match stage_tests(&results) {
         None => "?".into(),
         Some(tests) if tests.is_empty() => "-".into(),
-        Some(tests) => tests.iter().map(word).collect::<Vec<_>>().join(","),
+        Some(tests) => tests.iter().map(test_word).collect::<Vec<_>>().join(","),
     }
+}
+
+fn test_word(test: &Test) -> String {
+    format!("{}{}", if test.passed { "p" } else { "f" }, test.cases)
+}
+
+/// The test that `dod prop` makes of the inputs it ran a script on.
+fn prop(held: &str) -> String {
+    let held: Vec<bool> = held.trim_matches('-').chars().map(|c| c == 'h').collect();
+    test_word(&prop_test(&held))
 }
 
 fn answer(rule: &str, case: &str) -> String {
@@ -392,6 +401,7 @@ fn answer(rule: &str, case: &str) -> String {
     match (rule, first) {
         ("R1" | "R2" | "R9" | "R13", "layer") => layer_case(words),
         ("R1" | "R13", "stage") => stage(words),
+        ("R13", "prop") => prop(words.next().expect("a prop case names its inputs")),
         ("R1", "gate") => exit_code(&words.map(status).collect::<Vec<_>>()).to_string(),
         ("R1", "rules") => exit_code(&rules(words)).to_string(),
         ("R1" | "R9", "tool") => tool(words).to_string(),

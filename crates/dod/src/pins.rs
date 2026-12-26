@@ -60,6 +60,18 @@ pub const NEXTEST: Pinned = Pinned {
     is_rust: false,
 };
 
+pub const BATS: Pinned = Pinned {
+    name: "bats",
+    names: &[
+        "bats",
+        "aqua:bats-core/bats-core",
+        "github:bats-core/bats-core",
+        "ubi:bats-core/bats-core",
+        "npm:bats",
+    ],
+    is_rust: false,
+};
+
 pub const BETTERLEAKS: Pinned = Pinned {
     name: "betterleaks",
     names: &[

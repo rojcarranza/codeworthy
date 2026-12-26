@@ -331,6 +331,11 @@ structure Test where
   cases : Nat
   deriving DecidableEq
 
+/-- One test of `dod prop`, by whether it held for each generated input that it ran on. -/
+def propTest (held : List Bool) : Test where
+  passed := !held.isEmpty && held.all id
+  cases := held.countP id
+
 def isSound (layer : Layer) (test : Test) : Bool :=
   test.passed && (layer ≠ .property || 0 < test.cases)
 

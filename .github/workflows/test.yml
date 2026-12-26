@@ -68,6 +68,19 @@ jobs:
           tar -xzf shellcheck.tar.gz -C bin --strip-components 1 "shellcheck-v$SHELLCHECK/shellcheck"
           chmod +x bin/shfmt
 
+      - name: Install bats, which the samples of Shell tests run
+        env:
+          VERSION: 1.14.0
+          SHA256: bb537b70b15b732f6d8827dd6578e3d8ce166636ce1f18ea9a074184fcce9177
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 2 -o bats.tar.gz \
+            "https://github.com/bats-core/bats-core/archive/refs/tags/v$VERSION.tar.gz"
+          echo "$SHA256  bats.tar.gz" | shasum -a 256 -c -
+          tar -xzf bats.tar.gz
+          # It finds its own files beside the program that the link leads to.
+          ln -s "../bats-core-$VERSION/bin/bats" bin/bats
+
       - name: Install betterleaks, which the samples of secrets run
         run: sh proofs/setup.sh "$RUNNER_TEMP/bin"
 
