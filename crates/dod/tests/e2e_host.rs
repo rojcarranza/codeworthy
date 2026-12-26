@@ -621,7 +621,8 @@ fn a_token_reaches_curl_on_its_input_and_never_as_an_argument() {
     assert_eq!(sent("arguments"), asked);
 }
 
-// The change's code runs while cargo builds it and as its tests, and must not find the token among what it is given.
+// The change's code runs while cargo builds it and as its tests, and must not find the token among
+// what it is given.
 #[test]
 fn a_token_does_not_reach_the_code_of_the_change() {
     let script = "fn main() {\n    for name in [\"GH_TOKEN\", \"GITHUB_TOKEN\"] {\n        \

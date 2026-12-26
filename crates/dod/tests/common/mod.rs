@@ -118,7 +118,8 @@ impl Sample {
         String::from_utf8(out.stdout).unwrap()
     }
 
-    /// The first stage, which holds every rule but the tests of the layers after it.
+    /// The first stage. It refuses on every rule but Proven merge, which asks GitHub, and the tests
+    /// of the layers after it.
     pub fn check(&self) -> Run {
         run(&self.root, &["check", "--static"], &[])
     }
