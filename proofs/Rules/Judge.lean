@@ -92,6 +92,15 @@ def lintStatus (language : Language) (tracked : List File) (pin : Pin)
     (own mains main : Option (List Finding)) : Status :=
   toolStatus language tracked pin (stricter (lintRun own main) (lintRun mains main))
 
+/-- The result of a rule that several checks judge. -/
+def ruleStatus (checks : List Status) : Status :=
+  if .fail ∈ checks then .fail
+  else if .notRun ∈ checks then .notRun
+  else if .pass ∈ checks then .pass
+  else if .doesNotApply ∈ checks then .doesNotApply
+  else if .stated ∈ checks then .stated
+  else .notRun
+
 def blockStart : String := "<!-- dod:standard start -->"
 def blockEnd : String := "<!-- dod:standard end -->"
 
@@ -124,15 +133,6 @@ def ruleFileStatus : Option Block → Status
   | some .absent => .pass
   | some .broken => .notRun
   | none => .notRun
-
-/-- The result of a rule that several checks judge. -/
-def ruleStatus (checks : List Status) : Status :=
-  if .fail ∈ checks then .fail
-  else if .notRun ∈ checks then .notRun
-  else if .pass ∈ checks then .pass
-  else if .doesNotApply ∈ checks then .doesNotApply
-  else if .stated ∈ checks then .stated
-  else .notRun
 
 def isVersionFile (path : String) : Bool :=
   let name := (path.splitOn "/").getLastD path

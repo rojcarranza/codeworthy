@@ -162,6 +162,22 @@ pub fn lint_status<F: AsRef<Finding>>(
     tool_status(language, tracked, pin, run)
 }
 
+/// The result of a rule that several checks judge, such as one for each language and tool. The
+/// worst one counts, so a check that is set aside sets the rule aside only when no other judged it.
+/// A stated line changes nothing that a program's check gave, and is never enough alone.
+pub fn rule_status(checks: &[Status]) -> Status {
+    let worst_first = [
+        Status::Fail,
+        Status::NotRun,
+        Status::Pass,
+        Status::DoesNotApply,
+        Status::Stated,
+    ];
+    let worst = worst_first.into_iter().find(|s| checks.contains(s));
+    // Nothing shows that a rule with no check is met, or that it does not apply.
+    worst.unwrap_or(Status::NotRun)
+}
+
 /// The two lines the standard's block stands between in a rule file.
 pub const BLOCK_START: &str = "<!-- dod:standard start -->";
 pub const BLOCK_END: &str = "<!-- dod:standard end -->";
@@ -214,22 +230,6 @@ pub fn rule_file_status(block: Option<Block>) -> Status {
         Some(Block::Marked | Block::Absent) => Status::Pass,
         Some(Block::Broken) | None => Status::NotRun,
     }
-}
-
-/// The result of a rule that several checks judge, such as one for each language and tool. The
-/// worst one counts, so a check that is set aside sets the rule aside only when no other judged it.
-/// A stated line changes nothing that a program's check gave, and is never enough alone.
-pub fn rule_status(checks: &[Status]) -> Status {
-    let worst_first = [
-        Status::Fail,
-        Status::NotRun,
-        Status::Pass,
-        Status::DoesNotApply,
-        Status::Stated,
-    ];
-    let worst = worst_first.into_iter().find(|s| checks.contains(s));
-    // Nothing shows that a rule with no check is met, or that it does not apply.
-    worst.unwrap_or(Status::NotRun)
 }
 
 /// Whether a file may give the project's version.
