@@ -1,8 +1,9 @@
 //! The project's tracked files, read through Git, in the change and on main.
 
 use std::collections::BTreeMap;
+use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 pub struct Project {
     pub root: PathBuf,
@@ -120,6 +121,80 @@ impl Project {
         }
         Ok(renames)
     }
+
+    /// The names of a commit's files.
+    pub fn names(&self, commit: &str) -> Result<Vec<String>, String> {
+        let list = ["ls-tree", "-r", "-z", "--name-only", "--full-tree", commit];
+        let names = git(Some(&self.root), &list)?;
+        Ok(names.split_terminator('\0').map(String::from).collect())
+    }
+
+    /// The text a file has in a commit. A link counts as the file it leads to in that commit.
+    pub fn text_at(&self, commit: &str, file: &str) -> Result<String, String> {
+        let mut command = Command::new("git");
+        command
+            .current_dir(&self.root)
+            .args(["cat-file", "--batch", "--follow-symlinks"])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped());
+        let mut child = command.spawn().map_err(|why| why.to_string())?;
+        // Git reads this one line whole before it prints, so neither waits for the other.
+        if let Some(mut stdin) = child.stdin.take() {
+            writeln!(stdin, "{commit}:{file}").map_err(|why| why.to_string())?;
+        }
+        let out = child.wait_with_output().map_err(|why| why.to_string())?;
+        let text = String::from_utf8(out.stdout).map_err(|_| "it is not UTF-8")?;
+        match text.split_once('\n') {
+            Some((about, text)) if about.contains(" blob ") => Ok(text.into()),
+            _ => Err("it leads to no file of the project".into()),
+        }
+    }
+
+    /// The commit a tag names, or `None` when there is no such tag.
+    pub fn tagged(&self, tag: &str) -> Option<String> {
+        let commit = format!("refs/tags/{tag}^{{commit}}");
+        let read = ["rev-parse", "--verify", "--quiet", &commit];
+        let commit = git(Some(&self.root), &read).ok()?;
+        Some(commit.trim().into())
+    }
+
+    /// Whether there is any tag, and those on neither the checked-out commit nor a later one.
+    pub fn tags(&self) -> Result<(bool, Vec<String>), String> {
+        let list = |only: &[&str]| {
+            let mut args = vec!["for-each-ref", "--format=%(refname:strip=2)"];
+            args.extend(only);
+            args.push("refs/tags");
+            let tags = git(Some(&self.root), &args)?;
+            Ok::<_, String>(tags.lines().map(String::from).collect::<Vec<_>>())
+        };
+        let all = list(&[])?;
+        let earlier = match self.commit() {
+            Some(_) => list(&["--no-contains=HEAD"])?,
+            None => Vec::new(),
+        };
+        Ok((!all.is_empty(), earlier))
+    }
+}
+
+/// The text of a tracked file, or `None` where there is none. A link counts as the file it leads
+/// to, which has to be tracked too, or two computers could read two texts.
+pub fn text(root: &Path, tracked: &[String], file: &str) -> Result<Option<String>, String> {
+    if !tracked.iter().any(|path| path == file) {
+        return Ok(None);
+    }
+    let path = real(root, Path::new(file)).ok_or("it leads to no file of the project")?;
+    if !tracked.iter().any(|tracked| Path::new(tracked) == path) {
+        return Err(format!("Git does not track {}", path.display()));
+    }
+    std::fs::read_to_string(root.join(path))
+        .map(Some)
+        .map_err(|why| why.to_string())
+}
+
+/// Where a path of the project leads once every link is followed, from the root.
+pub fn real(root: &Path, path: &Path) -> Option<PathBuf> {
+    let to = root.join(path).canonicalize().ok()?;
+    Some(to.strip_prefix(root.canonicalize().ok()?).ok()?.into())
 }
 
 fn git(root: Option<&PathBuf>, args: &[&str]) -> Result<String, String> {

@@ -4,9 +4,9 @@
 use std::io::BufRead;
 
 use dod_core::{
-    Block, File, Finding, Language, Pin, Status, ToolRun, block_state, done, exit_code,
-    lint_status, new_findings, pin_state, rule_file_status, rule_status, score, stricter,
-    tool_status,
+    Block, File, Finding, Given, Language, Part, Pin, Release, Status, ToolRun, block_state, done,
+    exit_code, is_lower, lint_status, new_findings, pin_state, release_status, rule_file_status,
+    rule_status, score, stricter, tool_status,
 };
 
 fn status(word: &str) -> Status {
@@ -185,6 +185,56 @@ fn rule_file(case: &str) -> String {
     format!("{state} {} {}", name(own), exit_code(&[own, beside]))
 }
 
+/// `?` is a list that is not known, and `-` one with nothing in it.
+fn list(word: &str) -> Option<Vec<&str>> {
+    match word {
+        "?" => None,
+        "-" => Some(Vec::new()),
+        _ => Some(word.split(',').collect()),
+    }
+}
+
+fn part(letter: char) -> Part {
+    match letter {
+        't' => Part::There,
+        'm' => Part::Missing,
+        'u' => Part::Unread,
+        _ => panic!("no part is named {letter}"),
+    }
+}
+
+/// A version reads `<place>=<version>`, and a release has its parts after a second `=`.
+fn version(word: &str) -> (Given, &str) {
+    let mut words = word.splitn(3, '=');
+    let mut next = || words.next().expect("a version names its place and itself");
+    let given = Given {
+        place: next().into(),
+        version: next().into(),
+    };
+    (given, words.next().unwrap_or_default())
+}
+
+fn release<'a>(words: impl Iterator<Item = &'a str>) -> &'static str {
+    let mut lists = words.map(list);
+    let mut next = || lists.next().expect("a release case has four lists");
+    let (tracked, mains, change, main) = (next(), next(), next(), next());
+    let releases = |words: Vec<&str>| -> Vec<Release> {
+        let read = words.into_iter().map(version);
+        read.map(|(given, parts)| Release {
+            given,
+            parts: parts.chars().map(part).collect(),
+        })
+        .collect()
+    };
+    let main = main.unwrap_or_default().into_iter();
+    name(release_status(
+        &tracked.unwrap_or_default(),
+        mains.as_deref(),
+        change.map(releases).as_deref(),
+        &main.map(|word| version(word).0).collect::<Vec<_>>(),
+    ))
+}
+
 fn answer(rule: &str, case: &str) -> String {
     let mut words = case.split_whitespace();
     let first = words.next().expect("a case has at least one word");
@@ -206,6 +256,12 @@ fn answer(rule: &str, case: &str) -> String {
         ("R1" | "R2" | "R5" | "R9", "lint") => lint(words).to_string(),
         ("R6", "verdict") => verdict(&words.map(status).collect::<Vec<_>>()),
         ("R6", "rules") => verdict(&rules(words)),
+        ("R6", "lower") => {
+            let mut next = || words.next().expect("an order case names two versions");
+            let lower = is_lower(next(), next());
+            if lower { "lower" } else { "not-lower" }.to_string()
+        }
+        ("R6" | "R9", "release") => release(words).to_string(),
         ("R8", _) => rule_file(case),
         ("R9", "rule") => {
             let checks = checks(words.next().expect("a rule case names its checks"));

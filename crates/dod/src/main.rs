@@ -8,7 +8,10 @@ mod function_lines;
 mod languages;
 mod levels;
 mod lint;
+mod notes;
 mod pins;
+mod programs;
+mod release;
 mod report;
 mod rule_file;
 mod rustfmt;
@@ -21,18 +24,20 @@ mod sides;
 mod standard;
 mod toolchain;
 mod types;
+mod versions;
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use dod_core::{File, Language, exit_code};
+use dod_core::{File, Language};
 
 use check::Code;
+use report::Check;
 use shell::Shell;
 use toolchain::Toolchain;
 
-const USAGE: &str = "usage: dod check|report [--json <file>], or dod block";
+const USAGE: &str = "usage: dod check|report [--json <file>], dod release <tag>, or dod block";
 /// The run could not judge, which is neither a pass nor a refusal.
 const COULD_NOT_JUDGE: u8 = 2;
 
@@ -42,17 +47,29 @@ fn main() -> ExitCode {
         print!("{}", standard::BLOCK);
         return ExitCode::SUCCESS;
     }
-    let Some((gate, json)) = parse(&args) else {
-        eprintln!("{USAGE}");
-        return ExitCode::from(COULD_NOT_JUDGE);
-    };
-    match judge(json) {
+    let code = match (tag(&args), parse(&args)) {
+        (Some(tag), _) => judge_tag(tag),
         // `report` prints what the gate would find, without refusing.
-        Ok(code) => ExitCode::from(if gate { code } else { 0 }),
+        (None, Some((gate, json))) => judge(json).map(|code| if gate { code } else { 0 }),
+        (None, None) => {
+            eprintln!("{USAGE}");
+            return ExitCode::from(COULD_NOT_JUDGE);
+        }
+    };
+    match code {
+        Ok(code) => ExitCode::from(code),
         Err(why) => {
             eprintln!("dod could not judge: {why}");
             ExitCode::from(COULD_NOT_JUDGE)
         }
+    }
+}
+
+/// The tag that `dod release` is to judge. Git allows none that starts as an option does.
+fn tag(args: &[OsString]) -> Option<&str> {
+    match args {
+        [command, tag] if command == "release" => tag.to_str().filter(|tag| !tag.starts_with('-')),
+        _ => None,
     }
 }
 
@@ -80,8 +97,12 @@ fn judge(json: Option<&Path>) -> Result<u8, String> {
     let (rule_file, stops) = rule_file::check(&project.root, &tracked);
     let mut checks = vec![rule_file];
     checks.extend(code_checks(&project, &tracked, &files, &main, stops)?);
-    let results = report::results(&checks);
-    let results: Vec<_> = results.iter().map(|(_, status)| *status).collect();
+    if stops {
+        checks.push(Check::stopped(release::RULE, None, "dod"));
+    } else {
+        checks.extend(release::check(&project, &tracked, &main)?);
+    }
+    let code = report::code(&checks);
     let run = report::Run {
         commit: project.commit(),
         main: main.ok(),
@@ -94,7 +115,20 @@ fn judge(json: Option<&Path>) -> Result<u8, String> {
             .map_err(|why| format!("{} cannot be written: {why}", file.display()))?;
     }
     print!("{}", report.text());
-    Ok(exit_code(&results))
+    Ok(code)
+}
+
+fn judge_tag(tag: &str) -> Result<u8, String> {
+    let project = files::Project::open()?;
+    let tracked = project.tracked()?;
+    let checks = release::tag(&project, &tracked, tag)?;
+    let code = report::code(&checks);
+    let uncommitted = project.uncommitted()?;
+    print!(
+        "{}",
+        report::release_text(checks, project.commit().as_deref(), uncommitted)
+    );
+    Ok(code)
 }
 
 /// Every check of the code, those of one rule beside each other. None of them runs when the rule
@@ -105,7 +139,7 @@ fn code_checks(
     files: &[File],
     main: &Result<String, String>,
     stops: bool,
-) -> Result<Vec<report::Check>, String> {
+) -> Result<Vec<Check>, String> {
     let is_judged = |file: &File| languages::JUDGED.iter().any(|l| l.holds(file));
     // A project with no such file needs no copy and no tool.
     let sides = if !stops && files.iter().any(is_judged) {

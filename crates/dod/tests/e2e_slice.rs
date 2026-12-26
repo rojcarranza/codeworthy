@@ -159,8 +159,13 @@ fn run_8_no_option_gets_past_the_gate() {
         &["check", "--force"],
         &["--help"],
         &["block", "--force"],
+        &["release"],
+        &["release", "--force"],
+        &["release", "v1.0.0", "--force"],
     ] {
-        run(&sample.root, args, &[])
-            .expect(2, "usage: dod check|report [--json <file>], or dod block");
+        run(&sample.root, args, &[]).expect(
+            2,
+            "usage: dod check|report [--json <file>], dod release <tag>, or dod block",
+        );
     }
 }

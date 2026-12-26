@@ -110,22 +110,12 @@ impl<T> Rule<T> {
     pub fn check(&self, tracked: &[File], code: Option<&Code<T>>, stops: bool) -> Check {
         let language = languages::name(self.language);
         if stops {
-            return Check::stopped(self.name, language, self.tool);
+            return Check::stopped(self.name, Some(language), self.tool);
         }
         let mut check = Check {
-            rule: self.name,
-            language: Some(language),
             status: tool_status(self.language, tracked, Pin::Absent, None),
             detail: format!("no {language} file is tracked"),
-            tool: self.tool,
-            tool_version: None,
-            files: Vec::new(),
-            counts: None,
-            ran: None,
-            log: String::new(),
-            fix: None,
-            listed: Vec::new(),
-            older_findings: Vec::new(),
+            ..Check::new(self.name, Some(language), self.tool)
         };
         let Some(code) = code else {
             return check;

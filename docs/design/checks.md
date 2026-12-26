@@ -173,6 +173,28 @@ Where main's differ from the change's, the tool runs on the change a second time
 - On a tag, the host runs `dod release <tag>`: the tag names the files' version, and a program that ships prints it.
 - Crash reports are a rule for agents. A line in the notes about them prints as stated.
 
+Which versions count:
+
+- The files at the root give the project's version: `Cargo.toml`, under `[package]` and `[workspace.package]`, and `VERSION`. Only where they give none does each such file in a folder below count, so a crate's own number beside the project's is no release.
+- Each version is held against main's version in the same file, or against all of main's where main has no such file. A renamed file keeps its version.
+- A version that differs from main's and is not plainly lower counts as raised. So two pre-releases of one version count as a raise, whichever came first. A lower one is no release, so a revert passes.
+- Where main gives no version, nothing is raised. `dod release` judges a project's first one.
+- A version file that cannot be read leaves the rule not run, and so does a main that cannot be found.
+
+Which parts count:
+
+- A tag names a version alone, after a `v`, or after a name, as in `tool-v1.2.3`. A name that is another package's leaves the tag to that package. An earlier tag is one that holds neither the commit judged nor a later one.
+- A copy with no tag at all cannot show that a version is new, so the report lists that.
+- The heading in `CHANGELOG.md` may hold more than the version, such as a date. Text has to stand under it, and in the notes beside the way to roll back. A comment is no text, and a heading in fenced code is no heading.
+
+What `dod release <tag>` adds:
+
+- The tag has to name the version that the files at the root give, all of them. Where only packages have versions, it names one package's.
+- It judges the commit that is checked out, and refuses when the tag is on another. A copy without the tag is judged and listed.
+- dod builds the programs of each package with that version by the pinned Rust, in its copy of the project, and runs each with `--version`. The first version it prints has to be the package's. One that does not build, end well or end in ten seconds reads as not run.
+- Listed, and not run: a program of another version, one behind a feature that is off by default, and the scripts of a Shell project, since one that knows no `--version` would do its work.
+- It prints the release rule alone, with no verdict, and exits as `dod check` does.
+
 ## Proven merge and Exceptions on the host
 
 - dod reads GitHub's rulesets on the main branch with no sign-in. A missing or weaker rule is listed, with the settings to add.

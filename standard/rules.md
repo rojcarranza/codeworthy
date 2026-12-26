@@ -77,7 +77,7 @@ Met when: a commit names the issue, as in `Closes #123`, and each acceptance lin
 ### Release
 
 Asks: A new version tells its users what changed and how to go back.
-Met when: no earlier tag has the version, and the version has a heading in `CHANGELOG.md`, notes in `docs/releases/`, and text under `## Roll back` in those notes.
+Met when: no earlier tag has the version, and the version has an entry in `CHANGELOG.md`, notes in `docs/releases/`, and text under `## Roll back` in those notes. A release's tag names the version that the files give, and each program that ships prints it.
 
 ## Rules no program checks yet
 

@@ -1,6 +1,6 @@
 //! Runs `cargo check` and clippy on a copy of the project, and reads what they print as JSON.
 
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 use std::process::Output;
 
@@ -27,6 +27,8 @@ pub enum Tool<'a> {
     Check,
     /// With the flags that turn on more lints.
     Clippy(&'a [String]),
+    /// Builds the programs, to run them.
+    Build,
 }
 
 #[derive(Deserialize)]
@@ -36,13 +38,17 @@ struct Metadata {
 }
 
 #[derive(Deserialize)]
-struct Package {
-    manifest_path: PathBuf,
+pub struct Package {
+    pub manifest_path: PathBuf,
+    pub version: String,
+    pub targets: Vec<Target>,
 }
 
 /// One line of cargo's output, which is of one of several kinds.
 #[derive(Deserialize)]
 struct Line {
+    /// The program that was built, on the line of a program alone.
+    executable: Option<PathBuf>,
     message: Option<Message>,
     target: Option<Target>,
     #[serde(default)]
@@ -55,8 +61,10 @@ struct Line {
 }
 
 #[derive(Deserialize)]
-struct Target {
+pub struct Target {
     src_path: PathBuf,
+    pub name: String,
+    pub kind: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -116,7 +124,7 @@ pub fn run(toolchain: &Toolchain, tree: &Tree, tool: Tool) -> Ran {
         }
     }
     let mut seen = HashSet::new();
-    for (number, workspace) in workspaces.into_iter().enumerate() {
+    for (number, workspace) in workspaces.into_keys().enumerate() {
         // Two workspaces may each hold a package of one name, which cargo would take for one.
         let target = tree.target().join(number.to_string());
         match start(toolchain, &workspace, &target, tool) {
@@ -142,9 +150,9 @@ pub fn run(toolchain: &Toolchain, tree: &Tree, tool: Tool) -> Ran {
     ran
 }
 
-/// The folder of each workspace, so that a manifest outside the first one is built too. What could
-/// not be read is in the text beside them.
-fn workspaces(toolchain: &Toolchain, tree: &Tree) -> (BTreeSet<PathBuf>, String) {
+/// The folder and the packages of each workspace, so that a manifest outside the first one is built
+/// too. What could not be read is in the text beside them.
+fn workspaces(toolchain: &Toolchain, tree: &Tree) -> (BTreeMap<PathBuf, Vec<Package>>, String) {
     let mut manifests: Vec<PathBuf> = tree
         .tracked
         .iter()
@@ -157,7 +165,7 @@ fn workspaces(toolchain: &Toolchain, tree: &Tree) -> (BTreeSet<PathBuf>, String)
         .collect();
     manifests.sort_by_key(|path| path.components().count());
     let mut covered = BTreeSet::new();
-    let mut roots = BTreeSet::new();
+    let mut roots = BTreeMap::new();
     let mut failed = String::new();
     for manifest in manifests {
         if covered.contains(&manifest) {
@@ -178,8 +186,8 @@ fn workspaces(toolchain: &Toolchain, tree: &Tree) -> (BTreeSet<PathBuf>, String)
         match read {
             Ok(read) => {
                 covered.insert(read.workspace_root.join("Cargo.toml"));
-                covered.extend(read.packages.into_iter().map(|p| p.manifest_path));
-                roots.insert(read.workspace_root);
+                covered.extend(read.packages.iter().map(|p| p.manifest_path.clone()));
+                roots.insert(read.workspace_root, read.packages);
             }
             Err(why) => failed.push_str(&why),
         }
@@ -196,13 +204,18 @@ fn start(
     let mut command = match tool {
         Tool::Check => {
             let mut command = toolchain.cargo(workspace, "cargo");
-            command.arg("check");
+            command.args(["check", "--all-targets"]);
+            command
+        }
+        Tool::Build => {
+            let mut command = toolchain.cargo(workspace, "cargo");
+            command.args(["build", "--bins"]);
             command
         }
         // `cargo clippy` would run an alias of that name from the project's configuration.
         Tool::Clippy(_) => {
             let mut command = toolchain.cargo(workspace, "cargo-clippy");
-            command.arg("clippy");
+            command.args(["clippy", "--all-targets"]);
             command
         }
     };
@@ -210,7 +223,7 @@ fn start(
         .env("CARGO_TARGET_DIR", target)
         // The project may name a folder of its own for what is not the end result.
         .env("CARGO_BUILD_BUILD_DIR", target)
-        .args(["--workspace", "--all-targets", "--message-format=json"]);
+        .args(["--workspace", "--message-format=json"]);
     if workspace.join("Cargo.lock").is_file() {
         command.arg("--locked");
     }
@@ -224,6 +237,73 @@ fn start(
             .args(["-W", "clippy::too_many_lines"]);
     }
     command.output()
+}
+
+/// A program of a package, and the file that was built of it. One that needs a feature which is
+/// off by default is not built.
+pub struct Program {
+    pub name: String,
+    /// The version of its package, and the manifest that names it.
+    pub version: String,
+    pub manifest: String,
+    pub built: Option<PathBuf>,
+}
+
+/// Builds the programs of every workspace of a copy, or gives cargo's output when one fails.
+pub fn programs(toolchain: &Toolchain, tree: &Tree) -> Result<Vec<Program>, String> {
+    let (workspaces, failed) = workspaces(toolchain, tree);
+    if !failed.is_empty() {
+        return Err(failed);
+    }
+    let mut programs = Vec::new();
+    for (number, (workspace, packages)) in workspaces.into_iter().enumerate() {
+        let is_program = |target: &Target| target.kind.iter().any(|kind| kind == "bin");
+        let mut targets = packages.iter().flat_map(|package| &package.targets);
+        if !targets.any(is_program) {
+            continue;
+        }
+        let target = tree.target().join(number.to_string());
+        let out = start(toolchain, &workspace, &target, Tool::Build)
+            .map_err(|why| format!("cargo did not start: {why}"))?;
+        if !out.status.success() {
+            return Err(errors(&out));
+        }
+        let built: BTreeMap<(String, PathBuf), PathBuf> = String::from_utf8_lossy(&out.stdout)
+            .lines()
+            .filter_map(|line| serde_json::from_str::<Line>(line).ok())
+            .filter_map(|line| {
+                let target = line.target?;
+                Some(((target.name, target.src_path), line.executable?))
+            })
+            .collect();
+        for package in &packages {
+            let manifest = named(&package.manifest_path.to_string_lossy(), &workspace, tree);
+            let of_package = package.targets.iter().filter(|target| is_program(target));
+            programs.extend(of_package.map(|target| {
+                Program {
+                    name: target.name.clone(),
+                    version: package.version.clone(),
+                    manifest: manifest.clone(),
+                    built: built
+                        .get(&(target.name.clone(), target.src_path.clone()))
+                        .cloned(),
+                }
+            }));
+        }
+    }
+    Ok(programs)
+}
+
+/// What the compiler says of a build that failed, or cargo where the compiler never ran.
+fn errors(out: &Output) -> String {
+    let shown: String = String::from_utf8_lossy(&out.stdout)
+        .lines()
+        .filter_map(|line| serde_json::from_str::<Line>(line).ok()?.message)
+        .filter(|message| message.level.starts_with("error"))
+        .filter_map(|message| message.rendered)
+        .collect();
+    let said = String::from_utf8_lossy(&out.stderr);
+    if shown.is_empty() { said.into() } else { shown }
 }
 
 /// Reads one workspace's output. `seen` holds the findings so far, since a file is built once for

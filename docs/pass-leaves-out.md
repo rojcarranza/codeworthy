@@ -13,6 +13,7 @@ Each report lists them under "not checked", and leaves them out of the verdict a
 |---|---|
 | Git | Which files are tracked, the checked-out commit, and which commit is main |
 | rustfmt, clippy, cargo and rustc on the search path | The format, lint and types of Rust files, when their release is the pinned one |
+| A project's own programs | That they do no harm when `dod release` builds them and runs each with `--version` |
 | shfmt and shellcheck on the search path | The format and lint of Shell files, and the lines of a Shell function, when their release is the pinned one |
 | The registries a project's packages come from | That a package is what the project means it to be |
 | The computer dod runs on | That the tools are what they say they are, and that nothing outside the project changes them, such as cargo's configuration in the home folder |
@@ -36,7 +37,6 @@ A report that says "with uncommitted changes" judged something other than the co
 | Proven merge | 13, 16 |
 | Exceptions | 10 |
 | What was asked for | 14 |
-| Release | 15 |
 | Documents, dependencies, workflow files, agent guard | After the first version |
 
 The pieces are those of the [build plan](BUILD-PLAN.md).
@@ -83,3 +83,9 @@ When it does, a covered line will mean that a test ran it, and not that a test w
 | Lint, types | A Rust file that no build reads. It is listed |
 | Lint, types | A build script or a macro that changes the files or the tools while they run |
 | Types | An error that shows only when the program is linked |
+| Release | A changelog entry, notes or a way to roll back of empty words, since dod only sees that text stands there |
+| Release | A project's first version, where main has none. `dod release` judges its tag |
+| Release | A version kept in another place than `Cargo.toml` or `VERSION` |
+| Release | A version raised in a folder below, while a file at the root gives the project's. `dod release` lists that program |
+| Release | A version released before, in a copy that did not fetch the tags. It is listed when the copy has no tag at all |
+| Release | A Shell program, or one behind a feature that is off, that prints another version. `dod release` lists both |
